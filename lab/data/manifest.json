@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataVersion": "1.0.0",
+  "dataset": "gsat",
+  "generator": "lab/tools/build_lexicon.py",
+  "sources": [
+    {
+      "year": 111,
+      "file": "111gsat.html",
+      "sha256": "fee71947e60750605dcbea5003592fc7543257f7235f1eaf2b0d407da5e046ff",
+      "bytes": 160266
+    },
+    {
+      "year": 112,
+      "file": "112gsat.html",
+      "sha256": "35f07fb1ced4ebb220dcdf0357188c22de671455543fcf0341f95ca850d6efdb",
+      "bytes": 161892
+    },
+    {
+      "year": 113,
+      "file": "113gsat.html",
+      "sha256": "87f837a3e4ac052f57d795d1d3bf381f71583f9514f7e294d4fa0ff4f8d70cf9",
+      "bytes": 165273
+    },
+    {
+      "year": 114,
+      "file": "114gsat.html",
+      "sha256": "c9b12aa5cd205e52c615c4828fd0ef6f29fc96faebee9cc2d151a3aace8cfbdd",
+      "bytes": 172049
+    },
+    {
+      "year": 115,
+      "file": "115gsat.html",
+      "sha256": "6663247ac7b7073d734714359ea43fad2875721a472aae06feb8487d5ba79589",
+      "bytes": 222096
+    }
+  ],
+  "counts": {
+    "entries": 868,
+    "words": 694,
+    "phrases": 174,
+    "records": 941,
+    "senses": 2616,
+    "originalSenses": 941,
+    "extendedSenses": 1675,
+    "examples": 2616,
+    "multiYearEntries": 56,
+    "multiSourceEntries": 65,
+    "byYear": {
+      "111": {
+        "records": 172,
+        "senses": 480,
+        "entries": 170
+      },
+      "112": {
+        "records": 178,
+        "senses": 496,
+        "entries": 176
+      },
+      "113": {
+        "records": 177,
+        "senses": 502,
+        "entries": 176
+      },
+      "114": {
+        "records": 180,
+        "senses": 512,
+        "entries": 179
+      },
+      "115": {
+        "records": 234,
+        "senses": 626,
+        "entries": 229
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "years/gsat-111.json",
+      "bytes": 767842,
+      "sha256": "24cc077ad418705fdb880c102edd58f59830e076ef93633ffac867c490bb2d83"
+    },
+    {
+      "path": "years/gsat-112.json",
+      "bytes": 790531,
+      "sha256": "b47356c856a1880b2b31c6e742e7ece23d041bb0f35627d4b6818f5054fdfc4d"
+    },
+    {
+      "path": "years/gsat-113.json",
+      "bytes": 797713,
+      "sha256": "2ce6077ff9f8213e44dc1894096826f8bea835371f62df4b150d5340d43a52a0"
+    },
+    {
+      "path": "years/gsat-114.json",
+      "bytes": 817063,
+      "sha256": "66c6d2c9cc9eeae4967fe17cb3a2a48e3321a9009e3885de4ccd49062b7b7723"
+    },
+    {
+      "path": "years/gsat-115.json",
+      "bytes": 1049308,
+      "sha256": "e54251f817eaddca1c8544736d21b0946e358088cf9601903f544a194656613b"
+    },
+    {
+      "path": "lexicon.json",
+      "bytes": 2593167,
+      "sha256": "72f5b02a97fb731d4ff333981d63b4fb1c02d2f759443333c75932f78ed31396"
+    },
+    {
+      "path": "index.json",
+      "bytes": 335437,
+      "sha256": "5b3d9e130c4ddcdb64517b68f0a6dbc014cd4072c6efd5b43426fdc2581c64f8"
+    },
+    {
+      "path": "id-registry.json",
+      "bytes": 319928,
+      "sha256": "979b062e7f2f72fb3352c81367be5c4d6acfd879717ce46843c7583208f4bd87"
+    }
+  ]
+}

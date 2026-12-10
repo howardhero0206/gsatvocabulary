@@ -1,0 +1,285 @@
+# 資料結構說明（schemaVersion 1.0.0）
+
+GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/build_lexicon.py` 從 repo 根目錄的
+原始檔 `111gsat.html`～`115gsat.html` 自動轉換產生。**請勿手動修改 `lab/data/` 中的檔案**；要修正字庫內容，
+請修改原始 HTML 後重新執行轉換程式（見 `lab/README.md`）。
+
+---
+
+## 1. 名詞定義
+
+| 名詞 | 意思 | 數量（111～115） |
+|---|---|---:|
+| **原始詞條**（record） | 原始 HTML 裡的一張詞卡，也就是 `VOC.sections[].groups[].items[]` 的一筆。同一個字出現在不同題目就是不同的原始詞條。 | 941 |
+| **整合詞條**（entry） | 把「相同字詞」的所有原始詞條（跨年度、跨題目）合併成一個詞條，方便查詢與學習紀錄。 | 868 |
+| **字義**（sense） | 每張詞卡上的「原題義」（1 個）與「延伸義」（1～3 個：延伸義、補充 1、補充 2）。**每個字義都分開保存，絕不合併。** | 2,616 |
+| **例句** | 每個字義各有一組英文例句＋中文翻譯，存在該字義的 `example` 中。 | 2,616 組 |
+| **出處**（source） | 整合詞條中，每一個原始詞條的年度、大題、題號等資訊。 | 941 |
+
+### 合併規則
+- 只有「字詞文字相同」才會合併為同一個整合詞條（比對時忽略大小寫、彎引號／直引號、多餘空白）。
+- 115 年的 `dread (dreads)` 格式：括號前 `dread` 為詞條、括號內 `dreads` 為原題字形（存於 `surfaceForm`）。
+- 不做詞形還原（例如 `sprang`、`had sprung` 不會併入 `spring`），以免產生原檔沒有的判斷。
+- 字義**一律不合併**：即使不同年度的字義文字完全相同，也各自保留，並在品質報告中列為「疑似相同，供人工確認」。
+
+---
+
+## 2. 檔案一覽
+
+| 檔案 | 用途 | 網站是否需要載入 |
+|---|---|---|
+| `lab/data/lexicon.json` | **整合字庫**：所有整合詞條，含全部字義、例句、出處 | ✅ 主要資料 |
+| `lab/data/index.json` | **索引**：詞條摘要清單、依年度／大題／詞性／類型／字母分組、ID 對照表 | ✅ 建議（快速列表與篩選） |
+| `lab/data/years/gsat-111.json`～`gsat-115.json` | **各年度字庫**：保留原檔的大題、子分類、順序，以及完整的行號與欄位路徑 | 選用（依年度瀏覽、追溯原文） |
+| `lab/data/manifest.json` | 版本、原始檔雜湊、各資料檔大小與 SHA-256、數量統計 | 選用（離線快取版本判斷） |
+| `lab/data/id-registry.json` | **ID 登錄表**：讓重新轉換時所有 ID 永久不變 | ❌ 僅轉換程式使用 |
+
+網站中請以相對路徑載入，例如 `lab/index.html` 內使用 `fetch('data/lexicon.json')`。
+
+檔案格式：UTF-8、LF 換行。`lexicon.json`、`index.json`、`id-registry.json` 採「每筆資料一行」的緊湊格式
+（檔案較小，且 git 差異可逐筆比對）；年度字庫採縮排格式方便人工閱讀。
+
+---
+
+## 3. ID 規則（永久穩定）
+
+| ID | 格式 | 範例 | 編配方式 |
+|---|---|---|---|
+| 整合詞條 `entryId` | `E` + 5 位數 | `E00024` | 初次建立時依字母順序編號；之後新增的字詞接續編號 |
+| 原始詞條 `recordId` | `R` + 年度 + `-` + 4 位數 | `R111-0001` | 初次建立時依該年度原檔順序編號；之後新增的詞卡接續編號 |
+| 字義 `senseId` | `recordId` + `-O` 或 `-X` + 數字 | `R111-0001-O`、`R111-0001-X2` | `-O`＝原題義；`-X1`、`-X2`、`-X3`＝初次建立時的延伸義、補充 1、補充 2 |
+
+穩定性保證（由 `id-registry.json` 實現，並有單元測試驗證）：
+1. 重新執行轉換程式時，先查登錄表沿用既有 ID。原始詞條以「年度＋大題＋來源代碼＋字詞」辨識；整合詞條以正規化字詞辨識。
+2. 在原檔**插入或刪除**詞卡，其他詞卡的 ID 不會位移。
+3. 修正字義**錯字**：ID 不變（轉換程式會列出「內容有變動但沿用 ID」供確認）。
+4. 調換延伸義**順序**：ID 跟著內容走，不跟著位置走。
+5. 被刪除的資料，其 ID 標記為 `retired`，**永不重用**。
+6. 請把所有 ID 視為不透明字串；年度、順序請讀對應欄位，不要從 ID 字串解析。
+
+> 例句與字義是一對一，因此以 `senseId` 識別例句即可（例如例句發音、例句收藏）。
+
+---
+
+## 4. `lexicon.json`（整合字庫）
+
+```jsonc
+{
+  "schemaVersion": "1.0.0",
+  "dataVersion": "1.0.0",
+  "dataset": "gsat",
+  "title": "GSAT Vocabulary Lab 學測英文整合字庫（111～115）",
+  "years": [111, 112, 113, 114, 115],
+  "parts": [                                   // 考卷大題（固定代碼）
+    {"code": "vocab",     "no": 1, "label": "詞彙題"},
+    {"code": "cloze",     "no": 2, "label": "綜合測驗"},
+    {"code": "wordbank",  "no": 3, "label": "文意選填"},
+    {"code": "structure", "no": 4, "label": "篇章結構"},
+    {"code": "reading",   "no": 5, "label": "閱讀測驗"},
+    {"code": "mixed",     "no": 6, "label": "混合題"}
+  ],
+  "origins": [                                 // 字詞來源類型
+    {"code": "options", "label": "選項字詞"},          // 原檔第一～六部分
+    {"code": "passage", "label": "題幹及文章重點字詞"}  // 原檔第七部分
+  ],
+  "slotLabels": {"0": "原題義", "1": "延伸義", "2": "補充 1", "3": "補充 2"},
+  "posLabels": {"n": "名詞", "vt": "及物動詞", "vi": "不及物動詞", "v": "動詞", "adj": "形容詞", "adv": "副詞",
+                "prep": "介系詞", "conj": "連接詞", "det": "限定詞", "pron": "代名詞", "phr": "片語",
+                "idiom": "慣用語", "pp": "過去分詞", "linking-v": "連綴動詞", "aux": "助動詞", "interj": "感嘆詞"},
+  "sources": [ {"year": 111, "file": "111gsat.html", "sha256": "…", "bytes": 160266}, … ],
+  "counts": { "entries": 868, "words": 694, "phrases": 174, "records": 941, "senses": 2616, … },
+  "entries": [ Entry, … ]                      // 依字詞字母順序
+}
+```
+
+### 4.1 Entry（整合詞條）
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `entryId` | string | 整合詞條 ID |
+| `headword` | string | 單字或片語（顯示用；取第一個出處的寫法） |
+| `key` | string | 合併用正規化鍵（小寫、直引號） |
+| `type` | `"word"`／`"phrase"` | 字詞類型：單字（一個字，含連字號與縮寫）／片語（兩個字以上） |
+| `typeLabel` | string | `"單字"`／`"片語"` |
+| `subtype` | string | 細類：`single` 單字、`hyphenated` 連字號複合字、`contraction` 縮寫形式、`phrase` 片語／詞組、`idiom` 慣用語（原題義詞性為 idiom）、`pattern` 句型／文法結構（原題義為「句型」「過去完成式」等語法標籤） |
+| `subtypeLabel` | string | 細類中文名稱 |
+| `variants` | string[] | 各出處原始寫法（如 `["dread (dreads)"]`） |
+| `pos` | string[] | 此字詞本身的詞性聯集（來自原題義與「描述本字詞」的延伸義；延伸義若描述其他字形，如 `possibility n.`，不計入） |
+| `years` | number[] | 出現年度 |
+| `parts` | string[] | 出現的大題代碼（第七部分已依子分類對應到實際大題） |
+| `origins` | string[] | `options`／`passage` |
+| `sourceCount` | number | 出處數（＝原始詞條數） |
+| `senseCount` | number | 字義數 |
+| `sources` | Source[] | 出處清單（依年度、原檔順序） |
+| `senses` | Sense[] | 全部字義（依出處順序，每個出處先原題義再延伸義） |
+| `ceecLevel` | null | **預留**：大考中心詞彙級別（1～6） |
+| `ipa` | null | **預留**：音標 |
+| `derivatives` | null | **預留**：衍生字 |
+| `synonyms` | null | **預留**：同義字 |
+| `antonyms` | null | **預留**：反義字 |
+| `collocations` | null | **預留**：常見搭配詞 |
+
+> 預留欄位在沒有可靠資料前一律為 `null`，轉換程式不會自行產生內容。
+> 延伸義中已提到的其他字形（如 `possibility`）記錄在字義的 `form` 欄位，可作為日後人工填寫 `derivatives` 的候選，
+> 但**沒有自動填入**（清單見品質報告「延伸義說明的是其他字形或片語」）。
+
+### 4.2 Source（出處）
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `recordId` | string | 原始詞條 ID |
+| `year` | number | 學測年度（民國，如 111） |
+| `headwordRaw` | string | 原檔 `w` 欄位原文 |
+| `surfaceForm` | string／null | 115 年括號內的原題字形 |
+| `section` | object | 原檔大題 `{id, label, kind}`，如 `{"id":"s7","label":"七、題幹及文章重點字詞","kind":""}` |
+| `group` | string | 原檔子分類原文（第一～六部分為空字串；第七部分如 `"混合題｜第47–50題"`） |
+| `part` | object | 實際對應的考卷大題 `{code, no, label}` |
+| `origin` | string | `options`（選項字詞）／`passage`（題幹及文章重點字詞） |
+| `originLabel` | string | 中文名稱 |
+| `src` | string | **原檔來源代碼原文**（如 `1A`、`11–15 P2`、`21–30 選項 A(29)`） |
+| `srcParsed` | object／null | 來源代碼解析結果（見 4.4） |
+| `senseIds` | string[] | 此出處的字義 ID（原題義在前） |
+| `trace` | object | `{file, line, path}`：原檔檔名、詞卡起始行號、欄位路徑 |
+
+### 4.3 Sense（字義）
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `senseId` | string | 字義 ID |
+| `recordId` | string | 所屬原始詞條（僅整合字庫中有） |
+| `year` | number | 年度（僅整合字庫中有） |
+| `kind` | `"original"`／`"extended"` | 原題義／延伸義 |
+| `slot` | number | 0＝原題義，1＝延伸義，2＝補充 1，3＝補充 2（原檔位置） |
+| `slotLabel` | string | `原題義`／`延伸義`／`補充 1`／`補充 2` |
+| `text` | string | **原檔字義原文（權威內容，逐字保留）**，如 `"vt./vi. 推進、前進"` |
+| `posRaw` | string／null | 開頭的詞性原文，如 `"vt./vi."` |
+| `pos` | string[] | 正規化詞性代碼，如 `["vt","vi"]`；同一字串內以「；」接續的其他詞性也會列入（如 `"n. 附件；adj. 附屬的"` → `["n","adj"]`） |
+| `form` | string／null | 延伸義描述的是**其他字形或片語**時填入，如 `"possibility n. 可能性"` → `"possibility"` |
+| `label` | string／null | 語法標籤，如 `句型`、`過去完成式`、`動詞片語`、`關係詞組` |
+| `gloss` | string | 去除開頭詞性／字形／標籤後的說明文字 |
+| `meaning` | string | `gloss` 中「後面接英文的第一個；或：」之前的主要字義（方便測驗出題；顯示時仍建議用 `text`） |
+| `parse` | string | 解析方式：`pos`、`form+pos`、`form`、`label`、`raw`（無法解析，只保留原文） |
+| `example` | object | `{ "en": 英文例句, "zh": 中文翻譯 }` |
+| `synonyms`／`antonyms`／`collocations` | null | **預留**（字義層級） |
+| `trace` | object | 整合字庫：`{file, line, enLine, zhLine}`；年度字庫另含 `path`、`enPath`、`zhPath` |
+
+> `posRaw`、`pos`、`form`、`label`、`gloss`、`meaning` 都是**解析輔助欄位**，以規則自動產生、不改動原文。
+> 有疑義時一律以 `text` 為準。原題義無法以詞性開頭的 42 筆（如「句型 過去曾經是」「be 動詞否定省略」）列於品質報告。
+
+### 4.4 srcParsed（來源代碼解析）
+
+| 欄位 | 說明 |
+|---|---|
+| `pattern` | `question-option`（1A）、`group-paragraph`（11–15 P2）、`group-option`（21–30 選項 A(29)、31–34 選C）、`question-options`（Q36A–D）、`question-scope`（Q39–42 題幹與選項）、`group-passage`（47–50 B After Work）、`group-scope`（16–20 題組、47–50 引言） |
+| `question` | 單一題號（可確定時），否則 null |
+| `questionRange` | `[起, 迄]` 題號範圍 |
+| `options` | 選項代號陣列，如 `["A"]`、`["A","B","C","D"]` |
+| `answerFor` | 文意選填選項括號中的題號（如 `選項 A(29)` → 29） |
+| `paragraph` | 題組段落（`P2` → 2） |
+| `passagePart`／`passageTitle` | 混合題短文分段代號與標題（`B`／`After Work`） |
+| `scope` | 其他範圍說明原文（`題組`、`引言`、`題幹與選項`、`題幹及填空`、`題幹`） |
+
+941 筆來源代碼全部可解析；無法解析時 `srcParsed` 為 null，原文仍在 `src`。
+
+### 4.5 第七部分子分類 → 大題對照
+
+原檔「七、題幹及文章重點字詞」的子分類，依「｜」前的文字對應到實際大題：
+
+| 子分類原文（例） | `part.code` |
+|---|---|
+| `綜合測驗｜第11–20題` | `cloze` |
+| `文意選填｜第21–30題` | `wordbank` |
+| `篇章結構｜第31–34題` | `structure` |
+| `閱讀測驗｜第35–46題` | `reading` |
+| `混合題｜第47–49題`／`混合題｜第47–50題` | `mixed` |
+
+---
+
+## 5. `index.json`（索引）
+
+```jsonc
+{
+  "schemaVersion": "1.0.0", "dataVersion": "1.0.0", "dataset": "gsat",
+  "counts": {"entries": 868, "records": 941, "senses": 2616},
+  "entries": [ {"entryId","headword","type","subtype","pos","years","parts","origins","sourceCount","senseCount","letter"}, … ],
+  "byYear":    {"111": ["E00004", …], …},
+  "byPart":    {"vocab": […], "cloze": […], "wordbank": […], "structure": […], "reading": […], "mixed": […]},
+  "byOrigin":  {"options": […], "passage": […]},
+  "byPos":     {"n": […], "vt": […], …},
+  "byType":    {"word": […], "phrase": […]},
+  "bySubtype": {"single": […], "phrase": […], "pattern": […], "idiom": […], "contraction": […], "hyphenated": […]},
+  "byLetter":  {"a": […], …},
+  "recordToEntry": {"R111-0001": "E00024", …},
+  "senseToEntry":  {"R111-0001-O": "E00024", …}
+}
+```
+
+`entries` 的順序與 `lexicon.json` 完全相同；各分組內的詞條 ID 也依字母順序排列。
+
+---
+
+## 6. `years/gsat-<年度>.json`（各年度字庫）
+
+保留原檔結構，用於依年度瀏覽與追溯原文：
+
+```jsonc
+{
+  "schemaVersion": "1.0.0", "dataset": "gsat", "year": 111,
+  "source": {"file": "111gsat.html", "sha256": "…", "bytes": 160266, "vocLines": [156, 1546]},
+  "meta": {"brand": "…", "title": "…", "meta": "…", "footer": "…", "legend": ["…"]},   // 原檔頁首、頁尾、來源標示說明原文
+  "counts": {"records": 172, "senses": 480, "originalSenses": 172, "extendedSenses": 308, "examples": 480},
+  "sections": [
+    {"sectionId": "s1", "label": "一、詞彙題", "range": "第1–10題", "kind": "全部選項", "note": null,
+     "declaredCount": 40, "actualCount": 40, "origin": "options", "part": {…},
+     "groups": [ {"groupIndex": 0, "sub": "", "subRange": null, "origin": "options", "part": {…},
+                  "recordIds": ["R111-0001", …], "trace": {…}} ],
+     "trace": {"line": 169, "path": "VOC.sections[0]"}}
+  ],
+  "records": [ Record, … ]   // 依原檔順序
+}
+```
+
+**Record** ＝ Source 的全部欄位，另加：`entryId`、`order`（原檔順序，從 1 起）、`headword`、
+`senses`（完整字義，含完整 trace）、`trace.lines`（`w`、`src`、`sense`、`ex1`、`zh1`、`exts` 各欄位所在行號）。
+
+---
+
+## 7. `id-registry.json`（ID 登錄表）
+
+```jsonc
+{
+  "schemaVersion": "1.0.0",
+  "counters": {"entry": 868, "record": {"111": 172, …}},       // 已用過的最大編號（永不倒退）
+  "entries": {"advance": {"id": "E00024", "status": "active"}, …},
+  "records": {"111|s1|1A|advance": {"id": "R111-0001", "status": "active"}, …},
+  "senses":  {"R111-0001": [{"id": "R111-0001-O", "slot": 0, "fp": "內容指紋", "status": "active"}, …]}
+}
+```
+
+`status`：`active` 使用中、`retired` 已停用（永不重用）。請把這個檔案與字庫一起提交到 git，**不要刪除**。
+若原檔修正了字詞或來源代碼的錯字又想沿用舊 ID，可手動把對應的鍵改成新的寫法後再重新轉換。
+
+---
+
+## 8. 追溯原文
+
+每個字義都能追溯到原始 HTML 的確切位置，例如：
+
+```jsonc
+"trace": {"file": "111gsat.html", "line": 172, "enLine": 173, "zhLine": 174,
+          "path": "VOC.sections[0].groups[0].items[0].sense",
+          "enPath": "VOC.sections[0].groups[0].items[0].ex1",
+          "zhPath": "VOC.sections[0].groups[0].items[0].zh1"}
+```
+
+驗證程式會逐一確認 9,730 個文字欄位（單字、來源、字義、英文例句、中文翻譯）在所記錄的行號上確實存在。
+
+---
+
+## 9. 給網站程式的建議用法（Phase 2 起）
+
+- 啟動時載入 `index.json` 顯示清單；需要詳細內容時再從 `lexicon.json` 取出（或一次載入後存入 IndexedDB）。
+- 學習紀錄請以 `entryId`（單字熟悉度）與 `senseId`（個別字義熟悉度、例句）為鍵。
+- 顯示字義請用 `text`；`meaning` 適合用於選擇題選項等需要短字義的場合。
+- 年度篩選用 `sources[].year`；大題篩選用 `sources[].part.code`；選項字詞／文章字詞用 `sources[].origin`。
+- 以 `manifest.json` 的 `dataVersion` 與檔案 `sha256` 判斷離線快取是否需要更新。
