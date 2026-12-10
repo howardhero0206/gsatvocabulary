@@ -188,6 +188,9 @@ export function createFlashcardsView(root) {
     if (deck.skipped.cloze) skipNotes.push(`${fmtNum(deck.skipped.cloze)} 張因例句無法可靠挖空而略過`);
     if (deck.skipped.speech) skipNotes.push(`${fmtNum(deck.skipped.speech)} 張因裝置不支援語音而略過`);
     if (deck.skipped.mode) skipNotes.push(`${fmtNum(deck.skipped.mode)} 張不適用所選的混合模式而略過`);
+    if (deck.skipped.original) skipNotes.push(unit === 'entry'
+      ? `原題字義模式只評價原題字義，${fmtNum(deck.skipped.original)} 個詞條在目前範圍內沒有原題字義，不製成卡片`
+      : `原題字義模式只評價原題字義，${fmtNum(deck.skipped.original)} 個延伸字義不製成卡片`);
     const focusKey = opts.focus || null;
 
     root.innerHTML = `<div class="view fc-view">

@@ -30,7 +30,7 @@ export const FC_DISPLAY = [
   { key: 'showExEn', side: 'back', label: '英文例句', desc: '背面每個字義的英文例句。' },
   { key: 'showExZh', side: 'back', label: '中文翻譯', desc: '例句的中文翻譯；例句挖空的正面提示也會依此設定。' },
   { key: 'showSource', side: 'back', label: '學測來源', desc: '背面每個字義的年度、大題與題號。' },
-  { key: 'showExtended', side: 'back', label: '延伸字義', desc: '「全部詞條」卡片背面的延伸字義；關閉後可在卡片上個別展開，未展開的字義不會被評價。「原題字義」模式一律先只顯示學測考過的字義。' },
+  { key: 'showExtended', side: 'back', label: '延伸字義', desc: '「全部詞條」卡片背面的延伸字義；關閉後可在卡片上個別展開，未展開的字義不會被評價。「原題字義」模式一律只評價學測考過的字義，其他字義展開後僅供查看。' },
 ];
 
 const DEFAULTS = {

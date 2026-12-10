@@ -519,6 +519,52 @@ function speechInit(on) {
       detail: `${e.headword}（${sids.length} 個字義）：等級 ${got.join('、')}（預期 ${want.join('、')}）；整張卡結果 ${sv.results[0].r}；作答紀錄 ${logs.length} 筆；復原後等級歸零、紀錄 ${logs2.length} 筆、回到第 ${sv2.pos + 1} 張` };
   });
 
+  await step('F30', '熟悉度', '原題字義模式只評價原題字義：展開的其他字義僅供查看，評價與「標記已熟練」都不改變其他字義', async () => {
+    const { c, p } = await fresh();
+    // 個別字義：只收原題字義
+    await setup(p); await cfg(p, 'mode', 'original'); await cfg(p, 'size', 0); await p.waitForTimeout(100);
+    const sSense = await sum(p);
+    const note = ws(await p.textContent('.fc-summary'));
+    const origN = E.reduce((n, e) => n + e.senses.filter(x => x.kind === 'original').length, 0);
+    // 詞條卡：多字義詞條
+    await start(p, [['mode', 'original'], ['unit', 'entry'], ['multiSense', 1], ['size', 10], ['order', 'original']]);
+    const sv = await session(p);
+    const e1 = byId.get(sv.cards[0].e), e2 = byId.get(sv.cards[1].e);
+    await p.focus('#fc-card'); await press(p, 'Space');
+    await p.click('.fc-back [data-fc="ext"]'); await p.waitForTimeout(250);
+    const viewIds = await p.$$eval('.fc-back .fc-view-only [data-sid]', a => [...new Set(a.map(x => x.dataset.sid))]);
+    const viewRateBtns = await p.$$eval('.fc-back .fc-view-only [data-srate]', a => a.length);
+    const ratedIds = await p.$$eval('.fc-back > .fc-face-body > .fc-senses > .fc-sense, .fc-back .fc-senses:not(.view) > .fc-sense', a => [...new Set(a.map(x => x.dataset.sid))]);
+    await p.click('.fc-rate-btn[data-rate="good"]'); await settle(p);
+    await p.click('[data-fc="master"]'); await settle(p);
+    const lv = await levels(p);
+    const logs = await idbAll(p, 'reviewLogs');
+    await c.close();
+    const o1 = e1.senses.filter(x => x.kind === 'original').map(x => x.senseId), x1 = e1.senses.filter(x => x.kind !== 'original').map(x => x.senseId);
+    const o2 = e2.senses.filter(x => x.kind === 'original').map(x => x.senseId), x2 = e2.senses.filter(x => x.kind !== 'original').map(x => x.senseId);
+    const ok = sSense.available === origN && /延伸字義不製成卡片/.test(note)
+      && viewIds.length === x1.length && viewIds.every(id => x1.includes(id)) && viewRateBtns === 0 && ratedIds.every(id => o1.includes(id))
+      && o1.every(id => lv[id] === 3) && x1.every(id => !lv[id]) && o2.every(id => lv[id] === 4) && x2.every(id => !lv[id])
+      && logs.length === o1.length + o2.length && logs.every(l => senseById.get(l.senseId).s.kind === 'original');
+    return { ok, detail: `個別字義單位可製成 ${sSense.available} 張（原題字義 ${origN}）；${e1.headword} 展開後 ${viewIds.length} 個字義僅供查看（評價按鈕 ${viewRateBtns} 個），按「會」→ 原題義 ${o1.map(id => lv[id]).join('、')}、其他字義未變動；${e2.headword} 標記已熟練 → 原題義 ${o2.map(id => lv[id]).join('、')}、其他字義未變動；作答紀錄 ${logs.length} 筆皆為原題義` };
+  });
+
+  await step('F31', '熟悉度', '已熟練再評價：不會→不熟悉、不確定→模糊印象（適度降級）、會→維持已熟練；尚未熟練按一次「會」只到大致熟悉', async () => {
+    const { c, p } = await fresh();
+    await start(p, [['size', 10], ['order', 'original']]);
+    const sv = await session(p);
+    const ids = sv.cards.slice(0, 4).map(x => x.k);
+    for (let i = 0; i < 3; i++) { await p.click('[data-fc="master"]'); await settle(p); }
+    await press(p, 'ArrowRight'); // 第 4 張：尚未熟練 → 會
+    const lv0 = await levels(p);
+    await p.click('[data-fc="restart"]'); await p.click('.modal-actions .btn.primary'); await p.waitForSelector('#fc-card'); await settle(p);
+    await press(p, 'ArrowLeft'); await press(p, 'ArrowUp'); await press(p, 'ArrowRight');
+    const lv1 = await levels(p);
+    await c.close();
+    const a = ids.map(id => lv0[id]), b = ids.slice(0, 3).map(id => lv1[id]);
+    return { ok: a.join() === '4,4,4,3' && b.join() === '1,2,4', detail: `標記已熟練×3＋尚未熟練按會 → ${a.join('、')}；再評價 不會／不確定／會 → ${b.join('、')}` };
+  });
+
   /* ============================ 7. 收藏、復原、快速操作 ============================ */
   await step('F15', '收藏', '單字卡收藏與字庫、我的單字本、總覽同步；字庫收藏的詞條在卡片上顯示已收藏', async () => {
     const { c, p } = await fresh();
@@ -926,6 +972,9 @@ function speechInit(on) {
     await snap('11-swipe-right'); await p.mouse.up(); await settle(p);
     await p.click('[data-fc="focus"]'); await snap('12-focus-mode'); await p.click('[data-fc="focus"]');
     await p.goto(base + '#/'); await p.waitForSelector('.fc-home'); await p.evaluate(() => document.querySelector('.fc-home').scrollIntoView({ block: 'center' })); await snap('13-home-resume');
+    await start(p, [['mode', 'original'], ['unit', 'entry'], ['multiSense', 1], ['size', 10], ['order', 'original']]); await snap('17-original-front');
+    await p.focus('#fc-card'); await press(p, 'Space'); await p.click('.fc-back [data-fc="ext"]'); await p.waitForTimeout(250);
+    await p.evaluate(() => { const b = document.querySelector('.fc-back .fc-face-body'); b.scrollTop = b.scrollHeight; }); await snap('18-original-view-only');
   });
   if (!ONLY || ONLY.includes('shots')) await shotsFlow(PHONE, 'mobile', async (p, snap) => {
     await setup(p); await snap('01-setup');

@@ -10,7 +10,7 @@ import { makeCloze } from './cloze.js';
 export const MODES = [
   { key: 'en-zh', label: '英翻中', desc: '正面英文，背面中文字義', icon: 'cards' },
   { key: 'zh-en', label: '中翻英', desc: '正面中文字義，背面英文', icon: 'cards' },
-  { key: 'original', label: '原題字義', desc: '聚焦學測實際考過的字義，其他字義可展開', icon: 'target' },
+  { key: 'original', label: '原題字義', desc: '只評價學測實際考過的字義，其他字義可展開查看', icon: 'target' },
   { key: 'multi', label: '多重字義', desc: '一次呈現詞條的各個字義，分別評價', icon: 'layers', entryOnly: true },
   { key: 'cloze', label: '例句挖空', desc: '依例句上下文回想單字', icon: 'list' },
   { key: 'listen-meaning', label: '聽音辨義', desc: '播放發音後回想字義', icon: 'sound', speech: true },
@@ -122,6 +122,8 @@ export function clozeSenseFor(e, senses) {
 
 function applicable(mode, u, unit, speech) {
   if (mode === 'multi') return unit === 'entry';
+  // 原題字義模式只評價原題字義：一張卡一個字義時只收原題字義；一張卡一個詞條時，範圍內必須含原題字義
+  if (mode === 'original') return u.senses.some(s => s.kind === 'original');
   if (mode === 'cloze') return !!clozeSenseFor(u.e, u.senses);
   if (mode === 'listen-meaning' || mode === 'listen-spell') return !!speech;
   return BASE_MODES.includes(mode);
@@ -157,7 +159,7 @@ function orderUnits(units, order, rnd) {
 
 /*
   建立牌組。ctx 另需 speech（裝置可用語音）與 seed（隨機種子）。
-  回傳 { cards, available, skipped:{ cloze, speech, mode }, entries, senses }
+  回傳 { cards, available, skipped:{ cloze, speech, mode, original }, entries, senses }
   card：{ k:卡片鍵, u:'s'|'e', e:entryId, s:[senseId…], m:模式, x?:挖空用字義 }
 */
 export function buildDeck(data, cfg, scope, ctx) {
@@ -168,18 +170,13 @@ export function buildDeck(data, cfg, scope, ctx) {
     if (unit === 'entry') units.push({ e: it.e, senses: it.senses });
     else it.senses.forEach(s => units.push({ e: it.e, senses: [s] }));
   });
-  const skipped = { cloze: 0, speech: 0, mode: 0 };
+  const skipped = { cloze: 0, speech: 0, mode: 0, original: 0 };
   const cards = [];
   const mixPool = cfg.mode === 'mixed' ? cfg.mixModes.filter(m => m !== 'multi' || unit === 'entry') : null;
   const used = Object.fromEntries(BASE_MODES.map(m => [m, 0]));
 
   // 先決定順序，再逐一指定模式，混合模式才能均勻分配
   units = orderUnits(units, cfg.order, rnd);
-  if (cfg.mode === 'original') {
-    // 原題字義模式：含原題字義的卡片排在前面（穩定排序，保留原本的隨機或原始順序）
-    const pri = u => (u.senses.some(s => s.kind === 'original') ? 0 : 1);
-    units = units.map((u, i) => ({ u, i })).sort((a, b) => (pri(a.u) - pri(b.u)) || (a.i - b.i)).map(x => x.u);
-  }
 
   for (const u of units) {
     let mode = cfg.mode;
@@ -191,6 +188,7 @@ export function buildDeck(data, cfg, scope, ctx) {
       mode = least[Math.floor(rnd() * least.length)];
     } else if (!applicable(mode, u, unit, ctx.speech)) {
       if (mode === 'cloze') skipped.cloze++;
+      else if (mode === 'original') skipped.original++;
       else if (mode === 'listen-meaning' || mode === 'listen-spell') skipped.speech++;
       else skipped.mode++;
       continue;

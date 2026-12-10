@@ -213,7 +213,7 @@ check('U10', '牌組：多重字義固定以詞條為單位；混合模式平均
     detail: `多重字義 ${m.cards.length} 張（單位 ${m.unit}）；混合 ${Object.entries(cnt).map(([k, n]) => `${k} ${n}`).join('、')}` };
 });
 
-check('U11', '牌組：原始順序依年度、大題、題號排列；原題字義模式含原題字義的卡片在前', () => {
+check('U11', '牌組：原始順序依年度、大題、題號排列；原題字義模式的卡片都含原題字義', () => {
   const o = deck.buildDeck(data, cfgOf({ order: 'original' }), full, { speech: true, seed: 1 });
   const years = o.cards.map(c => data.senseById.get(c.s[0])._.year);
   const sorted = years.every((y, i) => !i || years[i - 1] <= y);
@@ -221,18 +221,35 @@ check('U11', '牌組：原始順序依年度、大題、題號排列；原題字
   const flags = og.cards.map(c => c.s.some(id => data.senseById.get(id).kind === 'original'));
   const firstNo = flags.indexOf(false);
   const ok2 = firstNo === -1 || flags.slice(firstNo).every(f => !f);
-  return { ok: sorted && ok2, detail: `原始順序年度遞增 ${sorted}（${years[0]}→${years[years.length - 1]}）；原題字義優先 ${ok2}` };
+  return { ok: sorted && ok2 && firstNo === -1, detail: `原始順序年度遞增 ${sorted}（${years[0]}→${years[years.length - 1]}）；原題字義模式 ${og.cards.length} 張皆含原題字義 ${firstNo === -1}` };
 });
 
-check('U12', '原題字義模式：詞條卡片預設只評價原題字義，其他字義需展開', () => {
+check('U12', '原題字義模式：詞條卡片只評價原題字義；展開的其他字義只供查看，不列入評價', () => {
   const e = E.find(x => x.senses.filter(s => s.kind === 'original').length === 1 && x.senses.length >= 3);
   const card = { k: e.entryId, u: 'e', e: e.entryId, s: e.senses.map(s => s.senseId), m: 'original' };
   const model = cardModel(card, data);
   const v1 = visibleSenses(card, model, { showExtended: true }, false);
   const v2 = visibleSenses(card, model, { showExtended: true }, true);
   const en = visibleSenses({ ...card, m: 'en-zh' }, model, { showExtended: true }, false);
-  return { ok: v1.shown.length === 1 && v1.shown[0].kind === 'original' && v1.hidden.length === e.senses.length - 1 && v2.shown.length === e.senses.length && en.shown.length === e.senses.length,
-    detail: `${e.headword}：原題字義模式顯示 ${v1.shown.length}／隱藏 ${v1.hidden.length}；展開後 ${v2.shown.length}；英翻中 ${en.shown.length}` };
+  const ok = v1.shown.length === 1 && v1.shown[0].kind === 'original' && v1.hidden.length === e.senses.length - 1 && !v1.view.length
+    && v2.shown.length === 1 && v2.shown[0].kind === 'original' && v2.view.length === e.senses.length - 1 && !v2.hidden.length
+    && en.shown.length === e.senses.length;
+  return { ok, detail: `${e.headword}：原題字義模式評價 ${v1.shown.length} 個、隱藏 ${v1.hidden.length} 個；展開後評價 ${v2.shown.length} 個、僅供查看 ${v2.view.length} 個；英翻中評價 ${en.shown.length} 個` };
+});
+
+check('U16', '原題字義模式的牌組只含原題字義：個別字義 941 張、詞條 868 張；只選延伸字義時 0 張', () => {
+  const origN = E.reduce((n, e) => n + e.senses.filter(s => s.kind === 'original').length, 0);
+  const a = deck.buildDeck(data, cfgOf({ mode: 'original', unit: 'sense' }), full, { speech: true, seed: 2 });
+  const b = deck.buildDeck(data, cfgOf({ mode: 'original', unit: 'entry' }), full, { speech: true, seed: 2 });
+  const extScope = deck.selectScope(data, cfgOf({ kinds: 'extended' }), ctx0);
+  const c = deck.buildDeck(data, cfgOf({ mode: 'original', kinds: 'extended' }), extScope, { speech: true, seed: 2 });
+  const allOrig = a.cards.every(k => data.senseById.get(k.s[0]).kind === 'original');
+  const entryHasOrig = b.cards.every(k => k.s.some(id => data.senseById.get(id).kind === 'original'));
+  // 混合模式中的「原題字義」也只分配給原題字義
+  const mix = deck.buildDeck(data, cfgOf({ mode: 'mixed', mixModes: ['original', 'en-zh'] }), full, { speech: true, seed: 2 });
+  const mixOk = mix.cards.filter(k => k.m === 'original').every(k => data.senseById.get(k.s[0]).kind === 'original');
+  return { ok: a.cards.length === origN && origN === 941 && allOrig && a.skipped.original === 2616 - 941 && b.cards.length === 868 && entryHasOrig && c.cards.length === 0 && mixOk,
+    detail: `個別字義 ${a.cards.length} 張（略過延伸字義 ${a.skipped.original}）；詞條 ${b.cards.length} 張；只選延伸字義 ${c.cards.length} 張；混合模式的原題字義卡皆為原題義 ${mixOk}` };
 });
 
 /* ---------------------------- 4. 中翻英遮罩 ---------------------------- */

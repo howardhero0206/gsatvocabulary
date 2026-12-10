@@ -263,6 +263,11 @@ body.fc-studying { overscroll-behavior-y: contain; }
 .fc-result b, .fc-typed { font-family: var(--font-serif); font-size: 1.08em; }
 .fc-typed { text-decoration: line-through; text-decoration-color: var(--fc-again); }
 .fc-senses { list-style: none; margin: 0; padding: 0; }
+/* 原題字義模式：展開的其他字義僅供查看（不評價），以虛線框與次要色區隔 */
+.fc-view-only { margin-top: 12px; padding: 4px 12px 2px; border: 1px dashed var(--border-strong, var(--border)); border-radius: 12px; background: var(--bg-elev); }
+.fc-view-note { display: flex; align-items: center; gap: 6px; margin: 8px 0 2px; font-size: calc(12px * var(--fs)); color: var(--text-3); }
+.fc-view-note .icon-sm { width: 14px; height: 14px; flex: none; }
+.fc-senses.view .fc-def { color: var(--text-2); }
 .fc-sense { padding: 12px 0; border-top: 1px solid var(--border); }
 .fc-sense:first-child { border-top: 0; padding-top: 6px; }
 .fc-sense-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

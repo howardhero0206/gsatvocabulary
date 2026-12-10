@@ -36,14 +36,17 @@ export function cardModel(card, data) {
 
 /* 背面要呈現（也就是會被評價）的字義：延伸字義隱藏時，只列原題字義（可個別展開） */
 export function visibleSenses(card, model, fc, extOpen) {
-  let list = model.senses.slice();
-  if (card.m === 'original') list = list.filter(s => s.kind === 'original').concat(list.filter(s => s.kind !== 'original'));
-  // 原題字義模式：詞條卡片只評價學測考過的字義，其他字義需手動展開（不受「延伸字義」顯示設定影響）
-  const focusOrig = card.m === 'original';
-  if (model.single || extOpen || (fc.showExtended && !focusOrig)) return { shown: list, hidden: [] };
+  const list = model.senses.slice();
+  // 原題字義模式：只評價原題字義；其他字義展開後只供查看（view），不評價、不改變熟悉度（Howard 2026-12-11 確認）
+  if (card.m === 'original') {
+    const orig = list.filter(s => s.kind === 'original');
+    const others = list.filter(s => s.kind !== 'original');
+    if (orig.length) return { shown: orig, hidden: extOpen ? [] : others, view: extOpen ? others : [] };
+  }
+  if (model.single || fc.showExtended || extOpen) return { shown: list, hidden: [], view: [] };
   const orig = list.filter(s => s.kind === 'original');
-  if (!orig.length) return { shown: list, hidden: [] };
-  return { shown: orig, hidden: list.filter(s => s.kind !== 'original') };
+  if (!orig.length) return { shown: list, hidden: [], view: [] };
+  return { shown: orig, hidden: list.filter(s => s.kind !== 'original'), view: [] };
 }
 
 export function srcText(s) {
@@ -181,7 +184,7 @@ export function frontHTML(card, model, ctx) {
         ${fc.frontPos && pos ? `<div class="fc-pos" lang="en">${esc(pos)}</div>` : ''}
         ${fromLine(model)}
         ${isOrig && !model.single && origCount && origCount < model.senses.length
-          ? `<div class="fc-count">原題字義 ${origCount} 個${origCount > 1 ? '・翻面後可分別評價' : ''}・另有 ${model.senses.length - origCount} 個字義可展開</div>`
+          ? `<div class="fc-count">只評價原題字義 ${origCount} 個${origCount > 1 ? '（可分別評價）' : ''}・其他 ${model.senses.length - origCount} 個字義可展開查看</div>`
           : card.m === 'multi' || (!model.single && model.senses.length > 1) ? `<div class="fc-count">共 ${model.senses.length} 個字義・翻面後可分別評價</div>` : ''}
         ${showSrc ? `<div class="fc-src-line">${esc(model.single || isOrig ? srcText(srcFor) : model.e._.years.join('、') + ' 學測')}</div>` : ''}
         ${model.single && !isOrig ? `<div class="fc-front-meta">${kindChip(s0)}</div>` : ''}
@@ -208,13 +211,17 @@ export function backHTML(card, model, ctx) {
     if (r && r.ok) top += `<p class="fc-cloze filled" lang="en">${clozeHTML(r.parts, true)}${speakBtn('播放例句', 'speak-ex', `data-sid="${esc(cs.senseId)}"`, 'fc-ex-speak')}</p>`;
   }
   const items = vis.shown.map(s => senseItem(s, card, ctx, perSense)).join('');
+  const viewOnly = vis.view.length ? `<div class="fc-view-only" role="group" aria-label="其他字義（僅供查看）">
+      <p class="fc-view-note">${icon('info', 'icon-sm')}以下字義僅供查看，不會評價，也不會改變熟悉度。</p>
+      <ul class="fc-senses view">${vis.view.map(s => senseItem(s, card, ctx, false)).join('')}</ul></div>` : '';
   return `<div class="fc-back-head">
       <div class="fc-back-title"><div class="fc-back-word" lang="en">${esc(model.target)}</div>${fromLine(model)}</div>
       ${speakBtn('播放單字發音', 'speak', '', 'fc-speak')}
     </div>
     ${top}
     <ul class="fc-senses">${items}</ul>
-    ${vis.hidden.length ? `<button type="button" class="link-btn fc-ext-btn" data-fc="ext">${card.m === 'original' ? `顯示其他 ${vis.hidden.length} 個字義（展開後一併評價）` : `顯示 ${vis.hidden.length} 個延伸字義（依設定已隱藏，展開後一併評價）`}</button>` : ''}
+    ${vis.hidden.length ? `<button type="button" class="link-btn fc-ext-btn" data-fc="ext">${card.m === 'original' ? `查看其他 ${vis.hidden.length} 個字義（僅供查看，不會評價）` : `顯示 ${vis.hidden.length} 個延伸字義（依設定已隱藏，展開後一併評價）`}</button>` : ''}
+    ${viewOnly}
     ${perSense ? `<p class="fc-srate-hint">可分別評價每個字義；未評價的字義套用下方「不會／不確定／會」，整張卡以最低的評價計入本輪統計。</p>` : ''}`;
 }
 
