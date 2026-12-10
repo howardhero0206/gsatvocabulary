@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>115學測單字總整理｜115學測</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E7EBEE; --card:#FDFDFC;
+  --ink:#10202F; --ink-2:#56687A; --ink-3:#7C8B99;
+  --rule:#C6D0D8; --pen:#17457E; --hl:#FFE773; --miss:#A34234;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace;
+  --read:'Literata',Georgia,'Times New Roman',serif;
+  --han:'PingFang TC','Microsoft JhengHei','Noto Sans TC',system-ui,sans-serif;
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--han);font-size:16px;line-height:1.75}
+:focus-visible{outline:2px solid var(--pen);outline-offset:3px;border-radius:2px}
+
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule)}
+.top-in{max-width:var(--maxw);margin:0 auto;padding:14px 24px 0}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);margin:0 0 4px}
+.title{font-size:23px;font-weight:600;margin:0;line-height:1.3}
+.meta{font-family:var(--mono);font-size:12px;color:var(--ink-2);margin:4px 0 0;letter-spacing:.04em}
+.bar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:12px 0 11px;margin-top:10px;border-top:1px solid var(--rule)}
+.chip{font-family:var(--mono);font-size:12px;letter-spacing:.04em;white-space:nowrap;border:1px solid var(--rule);background:transparent;color:var(--ink-2);padding:5px 10px;border-radius:999px;cursor:pointer;text-decoration:none;transition:border-color .15s,color .15s,background .15s}
+.chip:hover{border-color:var(--pen);color:var(--pen)}
+.chip.solid{border-color:var(--ink);color:var(--ink);font-weight:500}
+.chip.solid:hover{background:var(--ink);color:var(--card)}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.tools{display:flex;gap:7px;align-items:center;margin-left:auto}
+.find{font-family:var(--mono);font-size:12px;border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:5px 11px;border-radius:999px;width:186px;line-height:1.5}
+.find::placeholder{color:var(--ink-3)}
+.find:focus{border-color:var(--pen)}
+.hits{font-family:var(--mono);font-size:11px;color:var(--ink-3);min-width:54px}
+
+.legend{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.legend-box{display:none;background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--ink);padding:14px 20px;margin:18px 0 0}
+.legend-box.on{display:block}
+.legend-box p{margin:0 0 .6em;font-size:13.5px;line-height:1.8;color:var(--ink-2)}
+.legend-box p:last-child{margin:0}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:24px 24px 96px;display:grid;gap:36px;grid-template-columns:minmax(0,1fr) 288px}
+@media (max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr);gap:44px}}
+
+.sec{margin:0 0 46px;scroll-margin-top:150px}
+.sec.hide{display:none}
+.sec-head{display:flex;align-items:baseline;gap:12px;padding-bottom:9px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.sec-num{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--ink-3)}
+.sec-label{font-size:18px;font-weight:600;margin:0}
+.sec-rng{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+.sec-n{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto}
+.sec-kind{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.sub-head{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:26px 0 0;padding-bottom:7px;border-bottom:1px solid var(--rule)}
+.sub-head:first-of-type{margin-top:18px}
+.sub.hide{display:none}
+.sec-note{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--rule);margin:12px 0 0;padding:13px 22px;font-size:14px;line-height:1.8;color:var(--ink-3)}
+
+.e{background:var(--card);border:1px solid var(--rule);margin:12px 0 0;scroll-margin-top:156px}
+.e.hide{display:none}
+.e-top{display:flex;align-items:baseline;gap:11px;padding:14px 22px 0;flex-wrap:wrap}
+.w{font-family:var(--read);font-size:19px;font-weight:600;margin:0;line-height:1.35}
+.src{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-3);border:1px solid var(--rule);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);margin:13px 0 0;border-top:1px solid var(--rule)}
+@media (max-width:700px){.cols{grid-template-columns:1fr}}
+.col{background:var(--card);padding:13px 22px 15px}
+.col-h{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);margin:0 0 7px}
+.col.b{background:#F7F9FA}
+.sense{margin:0;font-size:14.5px;line-height:1.85;color:#22323F}
+.sense+.sense{margin-top:7px;padding-top:7px;border-top:1px dotted var(--rule)}
+.sx{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-3);border:1px solid var(--rule);border-radius:3px;padding:0 5px;margin-right:7px;white-space:nowrap}
+.exbtn{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px dashed var(--rule);padding:10px 22px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;color:var(--pen);cursor:pointer}
+.exbtn:hover{color:var(--ink)}
+.exbtn::after{content:' ▾'}
+.e.open .exbtn::after{content:' ▴'}
+.e.open .exbtn{color:var(--ink-3)}
+.exbox{display:none;border-top:1px solid var(--rule);background:#F7F9FA;padding:14px 22px 16px}
+.e.open .exbox{display:block}
+.exl{display:flex;gap:11px;padding:8px 0;border-bottom:1px dotted var(--rule)}
+.exl:last-child{border-bottom:0;padding-bottom:0}
+.exl-k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink-3);flex:none;width:46px;padding-top:4px}
+.exl-b{min-width:0}
+.exl-s{font-family:var(--read);font-size:14.5px;line-height:1.8;color:#1a2836;margin:0}
+.exl-z{font-size:13.5px;line-height:1.8;color:var(--ink-2);margin:2px 0 0}
+
+.mark{background:var(--hl);border-radius:1px}
+.flash{animation:fl 1.5s ease-out}
+@keyframes fl{0%,22%{background:var(--hl)}100%{background:var(--card)}}
+
+.side{position:sticky;top:150px;align-self:start;max-height:calc(100vh - 178px);overflow:auto;padding-right:4px}
+@media (max-width:1020px){.side{position:static;max-height:none}}
+.side-h{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 3px}
+.side-t{font-size:16px;font-weight:600;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.idx{margin:0;padding:0;list-style:none}
+.idx li{border-bottom:1px solid var(--rule)}
+.idx li.hide{display:none}
+.idx a{display:flex;gap:8px;align-items:baseline;text-decoration:none;color:inherit;padding:7px 0}
+.idx a:hover .iw{background:var(--hl)}
+.iw{font-family:var(--read);font-size:14.5px;line-height:1.4;flex:1 1 auto;min-width:0;word-break:break-word}
+.is{font-family:var(--mono);font-size:10px;color:var(--ink-3);flex:0 1 auto;padding-top:3px;text-align:right;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-note{font-size:12.5px;color:var(--ink-3);line-height:1.7;margin:14px 0 0}
+@media (max-width:700px){
+  .top{position:static}
+  .sec{scroll-margin-top:14px}
+  .e{scroll-margin-top:14px}
+  .side{top:14px}
+  .find{width:100%;flex:1 1 140px}
+  .tools{margin-left:0;width:100%}
+}
+.empty{font-size:14px;color:var(--ink-3);padding:30px 0;display:none}
+.empty.on{display:block}
+.foot{max-width:var(--maxw);margin:0 auto;padding:0 24px 48px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink-3)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+@media print{
+  body{background:#fff;font-size:10pt}
+  .top,.side,.exbtn,.foot,.legend{display:none!important}
+  .wrap{display:block;max-width:none;padding:0}
+  .e .exbox{display:block!important}
+  .e{break-inside:avoid;border-color:#999;margin-bottom:7pt}
+  .cols{border-color:#999}
+  .mark{background:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <p class="eyebrow" id="brand"></p>
+    <h1 class="title" id="vocTitle"></h1>
+    <p class="meta" id="vocMeta"></p>
+    <nav class="bar" id="nav"></nav>
+  </div>
+</header>
+
+<div class="legend"><div class="legend-box" id="legendBox"></div></div>
+<div class="wrap"><main id="main"><p class="empty" id="empty">找不到符合的詞條。</p></main><aside class="side" id="side"></aside></div>
+<p class="foot" id="foot"></p>
+
+<script>
+/* ==========================================================================
+   ①  所有詞條寫在下面的 VOC 物件裡。要改字、加字、修說明，只動這裡。
+
+   section(大題)：{ id, label, range, count, groups:[...] }
+   group(子分類)：{ sub:"全部選項" 或 "", items:[...] }
+   item(一個詞條)：{ w 單字, src 來源, sense 原題義, ex1 原題例句, zh1 原題例句中譯,
+                      exts:[ { sense 延伸義, ex 延伸例句, zh 中譯 }, … ] }
+                      exts 第一筆是主要延伸義，之後依序為補充 1、補充 2。
+   ========================================================================== */
+const VOC = {
+  brand: "115學測單字",
+  title: "115學測單字總整理｜115學測",
+  meta: "Instructor: Howard Chang　·　範圍：115學測",
+  footer: "115 學測英文｜單字與多義字整理　·　共 234 條，例句 626 句",
+  legend: [
+    "1A＝第1題(A)；11–15 P2＝第11–15題題組第2段；Q40B＝第40題(B)；選A＝共用選項(A)。",
+    "題組標示表示出自該題組；干擾選項不表示可填入原句。例句為依詞義另擬之教學例句，非原卷引文。",
+    "詞性：n. 名詞｜vt. 及物動詞｜vi. 不及物動詞｜adj. 形容詞｜adv. 副詞｜prep. 介系詞｜conj. 連接詞｜det. 限定詞｜pron. 代名詞｜phr. 片語｜idiom 慣用語。",
+    "每個詞條除原題用法外，再給一個主要延伸用法，部分詞條另附「補充 1、補充 2」兩個延伸義項，每個義項各配一句例句。延伸義項不是字典全部義項。",
+  ],
+  sections: [
+  /* ===================== 一、詞彙題 ===================== */
+  { id:"s1", label:"一、詞彙題", range:"第1–10題", kind:"全部選項", count:40, groups:[
+    { sub:"", items:[
+      { w:`hasty`, src:`1A`,
+        sense:`adj. 匆促的、草率的(修飾 schedule 不自然)`,
+        ex1:`A hasty decision can lead to regret if you act without considering how your choices may affect other people.`,
+        zh1:`草率的決定可能招致後悔，如果你行動前沒有考慮自己的選擇可能如何影響別人。`,
+        exts:[
+          { sense:`a hasty decision 草率決定；make haste 趕快(n.)；hastily adv. 匆忙地`, ex:`She hastily packed her bag after realizing that the last bus would leave in a few minutes.`, zh:`她發現末班公車再過幾分鐘就要開走，便匆匆忙忙收拾好自己的包包。` },
+        ] },
+      { w:`tight`, src:`1B`,
+        sense:`adj. 緊湊的：a tight schedule`,
+        ex1:`The mayor has a tight schedule because she must meet several groups of local residents before the weekend.`,
+        zh1:`市長的行程很緊湊，因為她週末前必須與好幾個當地居民團體會面。`,
+        exts:[
+          { sense:`adj. 緊的、嚴密的、拮据的、勢均力敵的；adv. 緊緊地：hold tight；money is tight；a tight race`, ex:`Money is tight this month, so we have decided to cook at home instead of eating out.`, zh:`這個月手頭很緊，所以我們決定在家煮飯，不出去外面吃。` },
+          { sense:`adj. 緊貼的；tight clothes`, ex:`The jacket was too tight across her shoulders, so she asked the shop assistant for a slightly larger size.`, zh:`這件外套肩膀部位太緊，所以她請店員拿大一號的尺寸。` },
+          { sense:`adj. 勢均力敵的；a tight race`, ex:`It was a tight race, and the runners were still close together as they approached the finish line.`, zh:`這是一場勢均力敵的比賽，選手跑到接近終點線時仍然緊咬在一起。` },
+        ] },
+      { w:`diligent`, src:`1C`,
+        sense:`adj. 勤勉的`,
+        ex1:`She is a diligent student who always checks her work carefully before handing it in to her teachers.`,
+        zh1:`她是個勤奮的學生，總是在把作業交給老師之前仔細檢查過一遍。`,
+        exts:[
+          { sense:`be diligent in one's work；diligence n. 勤勉；due diligence 盡職調查`, ex:`His diligence impressed the teacher because he continued practicing even when he did not achieve the expected results.`, zh:`他的勤奮讓老師印象深刻，因為即使沒有達到預期的成果，他仍然繼續練習。` },
+        ] },
+      { w:`routine`, src:`1D`,
+        sense:`adj. 例行的、常規的`,
+        ex1:`The machine requires routine checks to make sure that all of its parts are working properly and safely.`,
+        zh1:`這台機器需要例行檢查，以確保它所有的零件都運作正常而且安全。`,
+        exts:[
+          { sense:`n. 常規、固定程序、表演套式；daily routine；routine check`, ex:`Exercise is part of my daily routine because it helps me feel more energetic before I begin working each morning.`, zh:`運動是我每天作息的一部分，因為它讓我每天早上開始工作前覺得更有精神。` },
+          { sense:`n. 表演套式；a dance routine`, ex:`The students practiced their dance routine for several weeks before performing it in front of their families at graduation.`, zh:`這些學生練了好幾週的舞蹈套式，才在畢業典禮上於家人面前表演。` },
+        ] },
+      { w:`official`, src:`2A`,
+        sense:`adj. 官方的、正式的`,
+        ex1:`We waited for an official announcement about the changes to the school calendar before making our holiday plans.`,
+        zh1:`我們等到關於校曆變動的正式公告出來，才決定我們的假期計畫。`,
+        exts:[
+          { sense:`n. 官員、職員；official announcement；government official`, ex:`A government official attended the meeting to explain how the new policy would affect families in the area.`, zh:`一位政府官員出席了這場會議，說明新政策將如何影響這個地區的家庭。` },
+          { sense:`n. 官員；a government official`, ex:`A government official visited the village to discuss how public funds could be used to repair the damaged roads.`, zh:`一位政府官員到這個村子訪視，討論公共經費可以如何用來修復受損的道路。` },
+        ] },
+      { w:`instant`, src:`2B`,
+        sense:`adj. 即時的、速食的`,
+        ex1:`The device provides instant results, allowing users to check their progress without waiting for a detailed report.`,
+        zh1:`這個裝置提供即時的結果，讓使用者不必等待詳細報告就能查看自己的進度。`,
+        exts:[
+          { sense:`n. 瞬間：in an instant；the instant + S + V 一…就…；instant noodles`, ex:`The lights went out in an instant when the storm damaged a power line on the other side of town.`, zh:`當暴風雨破壞了城鎮另一頭的一條電線時，燈光瞬間就熄滅了。` },
+          { sense:`adj. 即食的、速溶的`, ex:`I keep a few packets of instant noodles at home for evenings when I have very little time to cook.`, zh:`我在家裡備了幾包速食麵，以備某些晚上幾乎沒時間下廚。` },
+        ] },
+      { w:`amateur`, src:`2C`,
+        sense:`adj. 業餘的：an amateur art designer`,
+        ex1:`Jane started as an amateur designer before gaining enough experience to open a small studio of her own.`,
+        zh1:`Jane 一開始是業餘設計師，後來累積了足夠的經驗，才開了一間屬於自己的小工作室。`,
+        exts:[
+          { sense:`n. 業餘愛好者、外行；an amateur photographer；反義 professional`, ex:`The competition is open to amateurs who have never received payment for taking part in a sporting event.`, zh:`這場比賽開放給從未因參加運動賽事而收取報酬的業餘人士。` },
+          { sense:`n. 業餘愛好者`, ex:`Although she is an amateur, her photographs of birds have won several prizes in competitions organized by local museums.`, zh:`雖然她是業餘愛好者，她拍的鳥類照片仍在當地博物館辦的比賽中得過好幾個獎。` },
+        ] },
+      { w:`elementary`, src:`2D`,
+        sense:`adj. 初級的、基本的`,
+        ex1:`The course covers elementary principles that students must understand before they can solve more complicated scientific problems.`,
+        zh1:`這門課涵蓋基本原理，學生必須先理解這些原理，才能解決更複雜的科學問題。`,
+        exts:[
+          { sense:`elementary school 小學；elementary principles 基本原理`, ex:`She teaches at an elementary school where she helps young children develop their reading and communication skills.`, zh:`她在一所小學任教，在那裡幫助年幼的孩子發展閱讀與溝通的能力。` },
+          { sense:`adj. 基本的、初步的`, ex:`The course introduces elementary principles of chemistry through experiments that students can perform safely with everyday materials.`, zh:`這門課透過學生能用日常材料安全操作的實驗，介紹化學的基本原理。` },
+        ] },
+      { w:`career`, src:`3A`,
+        sense:`n. 職業生涯(非職缺)`,
+        ex1:`He began his teaching career in 2020 after spending several years studying education and working with children as a volunteer.`,
+        zh1:`他在二○二○年展開教職生涯，在那之前他花了好幾年研讀教育，並以志工身分與孩子相處。`,
+        exts:[
+          { sense:`vi. 猛衝、飛奔：career down the hill；career prospects 職涯前景`, ex:`The car careered down the hill when the driver lost control of it on the wet mountain road.`, zh:`駕駛在濕滑的山路上失去控制，車子便失速衝下山坡。` },
+        ] },
+      { w:`vacancy`, src:`3B`,
+        sense:`n. 職缺：a teaching vacancy`,
+        ex1:`The school advertised a teaching vacancy after learning that one of its English teachers would retire in June.`,
+        zh1:`學校得知一位英文老師將在六月退休之後，就刊登了一個教職職缺。`,
+        exts:[
+          { sense:`n. 空房、空缺、茫然；vacancies available；vacant adj. 空置的、空缺的`, ex:`The hotel has several vacancies tonight because many visitors have canceled their bookings due to the bad weather.`, zh:`這家旅館今晚有好幾間空房，因為許多旅客因天候不佳取消了訂房。` },
+          { sense:`n. 空房`, ex:`We called several hotels to ask whether they had any vacancies for the weekend of the annual music festival.`, zh:`我們打了好幾家飯店，詢問一年一度音樂節那個週末是否還有空房。` },
+        ] },
+      { w:`expectation`, src:`3C`,
+        sense:`n. 期待、預期`,
+        ex1:`His expectations were too high because he had never considered the amount of time needed to complete the project.`,
+        zh1:`他的期望太高了，因為他從來沒有考慮過完成這個專案所需要的時間。`,
+        exts:[
+          { sense:`meet/exceed expectations；in expectation of 預期；expectation of life 預期壽命`, ex:`The service exceeded our expectations, and we decided to recommend the hotel to our friends and relatives.`, zh:`這裡的服務超出我們的期待，於是我們決定把這家旅館推薦給親友。` },
+          { sense:`n. 期望；live up to expectations`, ex:`The movie did not live up to our expectations, even though many of our friends had recommended it to us.`, zh:`這部電影沒有達到我們的期待，儘管許多朋友都向我們推薦過它。` },
+        ] },
+      { w:`inspiration`, src:`3D`,
+        sense:`n. 靈感、鼓舞`,
+        ex1:`The painting gave her inspiration for a story about a young girl who dreamed of traveling around the world.`,
+        zh1:`這幅畫給了她靈感，讓她寫下一個關於小女孩夢想環遊世界的故事。`,
+        exts:[
+          { sense:`n. 啟發者、靈感來源；draw inspiration from；inspiration 亦指吸氣(醫學)`, ex:`She drew inspiration from nature when designing clothes that reflected the colors of trees and flowers in spring.`, zh:`她從大自然汲取靈感，設計出能反映春天樹木與花朵色彩的服裝。` },
+          { sense:`n. 啟發者、靈感來源`, ex:`Her grandmother was an inspiration to many young people because she continued learning new things well into her eighties.`, zh:`她的奶奶是許多年輕人的榜樣，因為她到了八十多歲仍持續學習新事物。` },
+        ] },
+      { w:`initially`, src:`4A`,
+        sense:`adv. 起初：than initially expected`,
+        ex1:`The project cost more than initially expected because some of the materials became more expensive during the construction work.`,
+        zh1:`這個工程的花費比最初預期的還高，因為部分材料在施工期間變得更貴了。`,
+        exts:[
+          { sense:`initial adj. 最初的；n. 首字母；vt. 簽姓名縮寫`, ex:`Please write your initials here to show that you have read and agreed to the terms above.`, zh:`請在這裡簽上你姓名的縮寫，表示你已經讀過並同意以上條款。` },
+        ] },
+      { w:`genuinely`, src:`4B`,
+        sense:`adv. 真誠地、真正地`,
+        ex1:`She was genuinely concerned about him when she heard that he had been absent from school for several days.`,
+        zh1:`她聽說他已經好幾天沒來上學時，是真心地替他擔心。`,
+        exts:[
+          { sense:`genuine adj. 真品的、真誠的：genuine concern`, ex:`Her concern was genuine, and she offered to help him with the problems he was facing.`, zh:`她的關心是真誠的，而且她主動表示願意幫他處理所面臨的問題。` },
+        ] },
+      { w:`alternatively`, src:`4C`,
+        sense:`adv. 或者、作為另一選擇`,
+        ex1:`We could take the bus; alternatively, we could walk through the park if the weather stays pleasant this afternoon.`,
+        zh1:`我們可以搭公車；或者，如果今天下午天氣一直很舒服，我們也可以走路穿過公園。`,
+        exts:[
+          { sense:`alternative n. 替代方案；adj. 替代的；an alternative to`, ex:`We need an alternative to plastic because too much of it ends up in the ocean and harms wildlife.`, zh:`我們需要塑膠的替代品，因為有太多塑膠最後流入海洋，傷害了野生動物。` },
+        ] },
+      { w:`fundamentally`, src:`4D`,
+        sense:`adv. 根本上、基本上`,
+        ex1:`The two plans are fundamentally different in their approach to reducing waste and improving the quality of public services.`,
+        zh1:`這兩個方案在減少廢棄物和提升公共服務品質的做法上根本不同。`,
+        exts:[
+          { sense:`fundamental adj. 根本的；n. 基本原理(常複數)；fundamentally different`, ex:`Trust is fundamental to friendship because people need to feel comfortable sharing their thoughts and feelings with each other.`, zh:`信任對友誼而言是根本的，因為人需要能自在地與彼此分享想法和感受。` },
+        ] },
+      { w:`dimension`, src:`5A`,
+        sense:`n. 尺寸、面向`,
+        ex1:`Measure the dimensions of the room before buying furniture to make sure that everything will fit in the available space.`,
+        zh1:`買家具之前先量好房間的尺寸，確保所有東西都放得進可用的空間裡。`,
+        exts:[
+          { sense:`n. 長寬高、維度、層面；social dimension；three-dimensional adj. 三維的`, ex:`The issue has an important social dimension because the proposed changes will affect the daily lives of many local families.`, zh:`這個議題有重要的社會面向，因為所提出的改變將影響許多當地家庭的日常生活。` },
+          { sense:`n. 層面；a social dimension`, ex:`The issue has a social dimension because the proposed changes would affect families from very different backgrounds and income levels.`, zh:`這個議題有社會層面的考量，因為這些擬議的改變會影響背景與收入差異很大的家庭。` },
+        ] },
+      { w:`integration`, src:`5B`,
+        sense:`n. 整合、融合`,
+        ex1:`The project promotes social integration by bringing people from different backgrounds together to share their experiences and ideas.`,
+        zh1:`這個計畫把來自不同背景的人聚在一起分享經驗與想法，藉此促進社會融合。`,
+        exts:[
+          { sense:`social integration；integrate A into B 將A整合進B；數學：積分`, ex:`We integrated technology into our lessons so that students could practice new skills in ways that suited their learning styles.`, zh:`我們把科技融入課程中，好讓學生能用適合自己學習風格的方式練習新技能。` },
+          { sense:`n. 融入、融合；social integration`, ex:`The community center promotes social integration by organizing activities where newcomers and longtime residents can meet and learn together.`, zh:`社區活動中心舉辦讓新住民與長住居民能見面、一起學習的活動，以促進社會融合。` },
+        ] },
+      { w:`provision`, src:`5C`,
+        sense:`n. 提供、供應`,
+        ex1:`The provision of clean water is essential for communities where many people have difficulty maintaining good health and preventing diseases.`,
+        zh1:`乾淨飲水的供應，對那些許多人難以維持健康、難以預防疾病的社區來說至關重要。`,
+        exts:[
+          { sense:`n. 法律條款、預先準備；provisions 糧食；vt. 供應物資；make provision for`, ex:`The contract contains a provision for refunds if the company fails to deliver the goods within the agreed period.`, zh:`這份合約有一項條款規定，如果公司未能在約定期限內交貨就必須退款。` },
+          { sense:`n. 法律條款`, ex:`The contract includes a provision that allows customers to cancel their orders within seven days without paying a fee.`, zh:`這份合約有一項條款，允許顧客在七天內取消訂單而不必支付費用。` },
+          { sense:`n. 糧食、物資(常複數)`, ex:`The hikers carried enough provisions to last several days in case they were unable to find food along the trail.`, zh:`登山者帶了足夠數天的糧食，以防他們在路上找不到食物。` },
+        ] },
+      { w:`consumption`, src:`5D`,
+        sense:`n. 消耗、攝取：consumption of fruit and vegetables`,
+        ex1:`Regular consumption of fruit and vegetables supports good health by providing the body with important nutrients.`,
+        zh1:`規律攝取蔬果能為身體提供重要的營養素，因而有益健康。`,
+        exts:[
+          { sense:`n. 消費、用量；energy consumption；肺結核(舊稱)；consume vt. 消耗、吃喝、吞噬`, ex:`The device reduces energy consumption by turning off the lights automatically when nobody is using the room.`, zh:`這個裝置會在沒有人使用房間時自動關燈，藉此減少能源消耗。` },
+        ] },
+      { w:`dread (dreads)`, src:`6A`,
+        sense:`vt. 害怕、畏懼：dread the thought of`,
+        ex1:`He dreads speaking in public because he worries that he might forget what he has prepared to say.`,
+        zh1:`他很怕在公開場合說話，因為他擔心自己可能會忘記準備好要講的內容。`,
+        exts:[
+          { sense:`n. 恐懼；adj. 可怕的(較少見)；dread doing；in dread of`, ex:`She lived in dread of failure until she learned that making mistakes was a natural part of learning.`, zh:`她一直活在對失敗的恐懼中，直到她明白犯錯是學習過程中很自然的一部分。` },
+        ] },
+      { w:`stress (stresses)`, src:`6B`,
+        sense:`vt. 強調；使承受壓力`,
+        ex1:`The teacher stresses the importance of reading because books help students develop both their imagination and their knowledge of language.`,
+        zh1:`這位老師強調閱讀的重要性，因為書本能幫助學生同時發展想像力與語言知識。`,
+        exts:[
+          { sense:`n. 壓力、重音、應力；vt. 重讀；stress the importance of；under stress`, ex:`She is under considerable stress because she has to finish several difficult assignments before the end of the week.`, zh:`她承受著相當大的壓力，因為她必須在本週結束前完成好幾份困難的作業。` },
+          { sense:`n. 重音；word stress`, ex:`English learners often need to practice word stress because placing it incorrectly can make familiar words hard to recognize.`, zh:`英語學習者常需要練習單字重音，因為重音放錯會讓熟悉的字變得難以辨認。` },
+        ] },
+      { w:`wander (wanders)`, src:`6C`,
+        sense:`vi. 漫遊、走神`,
+        ex1:`He wandered through the streets for hours, admiring the old buildings and occasionally stopping to visit small shops.`,
+        zh1:`他在街上閒晃了好幾個小時，一邊欣賞老建築，偶爾停下來逛逛小店。`,
+        exts:[
+          { sense:`vt. 漫遊某地(較少見)；wander around；one's mind wanders；wander off 走失`, ex:`My mind often wanders during lectures when I have not had enough sleep or find the subject difficult to follow.`, zh:`我沒睡飽或覺得科目太難跟上的時候，上課常常會分心。` },
+          { sense:`vi. 走神；one's mind wanders`, ex:`My mind tends to wander during long lectures when I have not had enough sleep the night before.`, zh:`前一晚睡不夠時，我在長時間的講課中容易走神。` },
+        ] },
+      { w:`escape (escapes)`, src:`6D`,
+        sense:`vi./vt. 逃離、逃避`,
+        ex1:`The prisoner escaped from jail by taking advantage of an opportunity when the guards were looking in another direction.`,
+        zh1:`這名囚犯趁警衛朝另一個方向看的時候抓住機會，從監獄逃了出去。`,
+        exts:[
+          { sense:`n. 逃脫、出口、消遣；escape from prison；escape punishment；escape one's notice 未被察覺`, ex:`The error escaped my notice even though I had checked the report twice before sending it to my teacher.`, zh:`這個錯誤沒有被我注意到，儘管我在把報告交給老師之前已經檢查過兩次。` },
+          { sense:`vt. 未被察覺；escape one's notice`, ex:`The small error escaped her notice because she was concentrating on the overall meaning of the long English passage.`, zh:`她沒注意到那個小錯誤，因為她當時專注在那篇長篇英文文章的整體意思上。` },
+          { sense:`n. 暫時解脫、消遣`, ex:`Reading gives her an escape from the pressures of school and allows her to relax before going to bed.`, zh:`閱讀讓她從課業壓力中暫時得到解脫，也讓她在睡前能放鬆下來。` },
+        ] },
+      { w:`resource`, src:`7A`,
+        sense:`n. 資源、手段`,
+        ex1:`Water is a valuable resource that people need for drinking, producing food, and maintaining a healthy environment.`,
+        zh1:`水是一種珍貴的資源，人類需要它來飲用、生產食物並維持健康的環境。`,
+        exts:[
+          { sense:`n. 財力、智謀；human resources；vt. 提供資源(英式)；resourceful adj. 足智多謀的`, ex:`She is a resourceful problem solver who can find useful solutions even when she has very limited time and money.`, zh:`她很會想辦法解決問題，即使時間和金錢都非常有限，也能找出有用的辦法。` },
+          { sense:`n. 財力、資源(常複數)`, ex:`The family had limited financial resources, so they carefully planned how much money they could spend on the trip.`, zh:`這家人的財力有限，所以他們仔細規畫了這趟旅行能花多少錢。` },
+        ] },
+      { w:`impact`, src:`7B`,
+        sense:`n. 影響、撞擊`,
+        ex1:`The policy had a major impact on students because it changed how they could use their phones during school hours.`,
+        zh1:`這項政策對學生造成重大影響，因為它改變了他們在校期間使用手機的方式。`,
+        exts:[
+          { sense:`vt./vi. 影響、撞擊；have an impact on；impact on health；impact force`, ex:`The storm impacted local businesses by preventing customers from traveling to shops near the coast for several days.`, zh:`這場風暴讓顧客好幾天無法前往海岸附近的商店，因而衝擊了當地商家。` },
+          { sense:`vt./vi. 影響；impact on`, ex:`Changes in the weather can impact local farmers who depend on regular rainfall to grow healthy crops each season.`, zh:`天氣的變化會影響那些仰賴規律降雨才能每季種出健康作物的當地農民。` },
+        ] },
+      { w:`passion`, src:`7C`,
+        sense:`n. 熱愛：his life's passion`,
+        ex1:`Music is his life's passion, and he spends most of his free time practicing and composing new songs.`,
+        zh1:`音樂是他一生的熱愛，他把大部分空閒時間都花在練習與創作新歌上。`,
+        exts:[
+          { sense:`n. 激情、強烈情感、熱衷事物；have a passion for；passionate about`, ex:`She is passionate about art and often visits exhibitions to learn about different styles of painting and design.`, zh:`她對藝術充滿熱情，常常去看展覽，了解各種不同的繪畫與設計風格。` },
+          { sense:`n. 強烈情感；with passion`, ex:`She spoke with passion about the need to protect animals whose natural homes were being destroyed by human activities.`, zh:`她滿懷激動地談到保護動物的必要，那些動物的自然棲地正被人類活動破壞。` },
+        ] },
+      { w:`emphasis`, src:`7D`,
+        sense:`n. 強調、重視`,
+        ex1:`The course places emphasis on practical skills that students can use when they begin working in a professional environment.`,
+        zh1:`這門課著重於實用技能，學生開始在專業環境中工作時就能派上用場。`,
+        exts:[
+          { sense:`n. 重音；place/lay/put emphasis on；emphases 複數；emphasize vt. 強調`, ex:`Put the emphasis on the first syllable so that you can pronounce the new English word correctly during your presentation.`, zh:`把重音放在第一個音節上，這樣你在簡報時才能正確唸出這個新的英文單字。` },
+          { sense:`n. 重音、重讀`, ex:`The teacher placed emphasis on the second syllable so that students could hear the correct pronunciation of the new word.`, zh:`老師把重音放在第二個音節，讓學生能聽出這個新單字的正確發音。` },
+        ] },
+      { w:`shatter (shattered)`, src:`8A`,
+        sense:`vt. 粉碎、使破裂`,
+        ex1:`The impact shattered the window and scattered pieces of broken glass across the floor of the empty room.`,
+        zh1:`這一撞把窗戶震得粉碎，碎玻璃散落在那間空房間的地板上。`,
+        exts:[
+          { sense:`vi. 碎裂；shatter glass/hopes/illusions；be shattered 精疲力竭(英口語)`, ex:`His words shattered her hopes because he told her that the company had offered the position to someone else.`, zh:`他的話粉碎了她的希望，因為他告訴她公司已經把那個職位給了別人。` },
+          { sense:`vt. 粉碎(希望、信心)`, ex:`The disappointing news shattered his hopes of attending the competition that he had been preparing for all year.`, zh:`這個令人失望的消息粉碎了他參加那場比賽的希望，而他整年都在為此準備。` },
+        ] },
+      { w:`assault (assaulted)`, src:`8B`,
+        sense:`vt. 攻擊：assault them with glass bottles`,
+        ex1:`The man assaulted a passerby who was walking home from work and had never met him before.`,
+        zh1:`這名男子襲擊了一位下班走路回家的路人，而他之前從來沒見過對方。`,
+        exts:[
+          { sense:`n. 攻擊、侵犯；an assault on；physical assault`, ex:`The police investigated the assault after several witnesses gave detailed descriptions of what had happened outside the station.`, zh:`好幾位目擊者詳細描述了車站外發生的事情之後，警方便著手調查這起攻擊事件。` },
+          { sense:`n. 攻擊、抨擊；an assault on`, ex:`The article was seen as an assault on the reputation of teachers who had worked hard to support their students.`, zh:`這篇文章被視為對那些努力支持學生的老師的名譽的一種抨擊。` },
+        ] },
+      { w:`overturn (overturned)`, src:`8C`,
+        sense:`vt. 推翻、翻倒`,
+        ex1:`The crash overturned the truck and forced the authorities to close the busy road for several hours.`,
+        zh1:`這場車禍讓卡車翻覆，迫使當局把這條繁忙的道路封閉了好幾個小時。`,
+        exts:[
+          { sense:`vi. 翻覆；overturn a ruling/vehicle；推翻判決、使車翻覆`, ex:`The court overturned the ruling after deciding that the evidence had not been examined carefully during the original trial.`, zh:`法院認定原審並未仔細檢視證據，因而推翻了原來的判決。` },
+          { sense:`vt. 推翻(判決、決定)`, ex:`The higher court overturned the earlier ruling after reviewing new evidence that had not been presented during the first trial.`, zh:`高等法院審閱了初審時未提出的新證據之後，推翻了先前的判決。` },
+        ] },
+      { w:`condemn (condemned)`, src:`8D`,
+        sense:`vt. 譴責、判刑`,
+        ex1:`The public condemned his actions because they believed that he had treated his employees in an unfair manner.`,
+        zh1:`大眾譴責他的行為，因為他們認為他以不公平的方式對待自己的員工。`,
+        exts:[
+          { sense:`condemn A for B；condemn sb to death；condemn a building 宣告不宜使用`, ex:`The building was condemned as unsafe after engineers discovered that its walls had been seriously damaged during the earthquake.`, zh:`工程人員發現這棟建築的牆面在地震中嚴重受損之後，它就被判定為不安全而禁止使用。` },
+          { sense:`vt. 宣告(建築)不宜使用`, ex:`The city condemned the old building after inspectors discovered serious damage that made it unsafe for people to enter.`, zh:`檢查人員發現嚴重損壞、使人員進入並不安全之後，市政府宣告這棟老建築不宜使用。` },
+        ] },
+      { w:`crash`, src:`9A`,
+        sense:`vi./vt. 撞擊、墜毀`,
+        ex1:`The car crashed into a wall when the driver lost control while turning a corner on the mountain road.`,
+        zh1:`駕駛在山路轉彎時失去控制，車子便撞上了一面牆。`,
+        exts:[
+          { sense:`n. 撞車、崩盤、巨響；computer crashes；crash into；crash a party 闖入派對`, ex:`My computer crashed during the meeting, and I lost the important notes I had been preparing to share.`, zh:`我的電腦在會議中當機，我把準備要分享的重要筆記全弄丟了。` },
+          { sense:`vi.(電腦、系統)當機`, ex:`My computer crashed while I was editing the report, but luckily I had saved most of my work earlier.`, zh:`我在編輯報告時電腦當機了，幸好我先前已經存下大部分的內容。` },
+          { sense:`vi. 暫住、借宿(非正式)`, ex:`Can I crash at your place tonight because the last train has already left and I cannot get home?`, zh:`我今晚可以在你那裡借住嗎？末班車已經開走，我回不了家。` },
+        ] },
+      { w:`tumble`, src:`9B`,
+        sense:`vi./vt. 跌倒、翻滾`,
+        ex1:`The child tumbled down the hill after losing his balance while trying to catch a ball on the grass.`,
+        zh1:`這個孩子想在草地上接球時失去平衡，從山坡上滾了下去。`,
+        exts:[
+          { sense:`n. 跌倒、滾落；prices tumble；tumble down；tumble dry 滾筒烘乾`, ex:`Stock prices tumbled yesterday when investors learned that the company had earned far less money than expected.`, zh:`投資人得知這家公司賺的錢遠低於預期之後，股價昨天應聲重挫。` },
+          { sense:`vi.(價格等)急跌`, ex:`The company's share prices tumbled after it announced that sales had been much lower than expected during the previous quarter.`, zh:`這家公司宣布上一季銷售遠低於預期之後，股價急跌。` },
+        ] },
+      { w:`elbow`, src:`9C`,
+        sense:`vt. 用手肘推擠：elbow one's way through`,
+        ex1:`She elbowed her way through the crowd because she was worried that she would miss the last bus home.`,
+        zh1:`她用手肘擠過人群，因為她擔心自己會錯過最後一班回家的公車。`,
+        exts:[
+          { sense:`n. 手肘、彎頭；elbow room 活動空間；rub elbows with 與…交往`, ex:`He hurt his elbow during the game and had to leave the field before his team finished playing the match.`, zh:`他在比賽中傷到了手肘，在球隊打完這場比賽之前就得先離場。` },
+          { sense:`n. 手肘`, ex:`He rested his elbows on the desk while carefully reading the instructions for the difficult science experiment in his textbook.`, zh:`他把手肘靠在桌上，仔細讀課本裡那個困難科學實驗的操作說明。` },
+        ] },
+      { w:`struggle`, src:`9D`,
+        sense:`vi. 奮力、掙扎(struggle one's way 亦可成搭配，但 elbow 更直接對應擁擠情境)`,
+        ex1:`She struggled to get through the crowd while trying to reach the platform where her train was about to depart.`,
+        zh1:`她努力擠過人群，想趕到她那班火車即將開出的月台。`,
+        exts:[
+          { sense:`n. 奮鬥、鬥爭；struggle with/against；struggle to V；a struggle for survival`, ex:`Learning to walk again was a struggle because the injury had left him unable to move his injured leg properly.`, zh:`重新學會走路是一件很吃力的事，因為那次受傷讓他的傷腿無法正常活動。` },
+        ] },
+      { w:`swift`, src:`10A`,
+        sense:`adj. 迅速的`,
+        ex1:`We received a swift response from the company after reporting a serious problem with one of its products.`,
+        zh1:`我們通報該公司某項產品有嚴重問題之後，很快就收到了他們的回覆。`,
+        exts:[
+          { sense:`n. 雨燕；swift action；a swift response；swiftly adv.`, ex:`A swift flew over the garden and disappeared behind the trees before I had a chance to photograph it.`, zh:`一隻雨燕飛過花園，在我還來不及拍照之前就消失在樹後。` },
+          { sense:`n. 雨燕(鳥類)`, ex:`A group of swifts flew above the village in the evening as they searched for insects near the river.`, zh:`傍晚時一群雨燕飛過村子上方，在河邊尋找昆蟲。` },
+        ] },
+      { w:`brutal`, src:`10B`,
+        sense:`adj. 殘暴的、嚴酷的`,
+        ex1:`The attack was brutal and left many people in the neighborhood feeling worried about their own safety.`,
+        zh1:`這起攻擊事件十分殘暴，使社區裡許多人開始擔心自身的安全。`,
+        exts:[
+          { sense:`brutal attack；brutal honesty 直率得令人難受；brutality n. 殘暴`, ex:`I appreciated his brutal honesty because I needed someone to tell me exactly what was wrong with my writing.`, zh:`我很感謝他毫不留情的坦白，因為我需要有人明確告訴我我的文章哪裡出了問題。` },
+          { sense:`adj. 直言不諱的；brutal honesty`, ex:`Her brutal honesty surprised him, but he later realized that her advice had helped him recognize an important weakness.`, zh:`她直言不諱的坦率讓他很意外，但他後來明白她的建議幫他看見了一個重要的弱點。` },
+        ] },
+      { w:`harsh`, src:`10C`,
+        sense:`adj. 嚴厲的、刺耳的、惡劣的`,
+        ex1:`The manager faced harsh criticism after announcing that several workers would lose their jobs without receiving any additional support.`,
+        zh1:`這位經理宣布好幾名員工將失去工作、而且不會得到任何額外協助之後，面臨了嚴厲的批評。`,
+        exts:[
+          { sense:`harsh criticism/weather/light；harshly adv. 嚴厲地`, ex:`These plants can survive harsh winters because their roots can remain alive even when the temperature drops below zero.`, zh:`這些植物能撐過嚴寒的冬天，因為即使氣溫降到零度以下，它們的根仍能存活。` },
+          { sense:`adj. 刺耳的、刺眼的`, ex:`The harsh light in the room made it difficult for her to read the small print in the old book.`, zh:`房間裡刺眼的光線讓她很難讀清那本舊書上的小字。` },
+        ] },
+      { w:`grave`, src:`10D`,
+        sense:`adj. 嚴重的：grave concerns`,
+        ex1:`The incident raised grave concerns about the safety of students who travel to school by bicycle every day.`,
+        zh1:`這起事件引發了各界對每天騎腳踏車上學的學生安全的嚴重關切。`,
+        exts:[
+          { sense:`adj. 莊重的；n. 墳墓；grave danger；from cradle to grave 從生到死；grave accent 重音符`, ex:`They placed flowers on her grave to remember the kindness she had shown to members of the local community.`, zh:`他們在她的墓前獻花，紀念她曾經對社區成員展現的善意。` },
+          { sense:`n. 墳墓`, ex:`Every year, the family visits their grandfather's grave and leaves flowers to remember the happy times they spent together.`, zh:`這家人每年都會去爺爺的墳前獻花，懷念他們一起度過的美好時光。` },
+        ] },
+    ]},
+  ]},
+  /* ===================== 二、綜合測驗 ===================== */
+  { id:"s2", label:"二、綜合測驗", range:"第11–20題", kind:"全部選項", count:40, groups:[
+    { sub:"", items:[
+      { w:`what is more`, src:`11A`,
+        sense:`phr. 此外、而且`,
+        ex1:`The room is spacious; what is more, it is affordable even for students on a tight budget.`,
+        zh1:`這個房間很寬敞；而且，即使是預算吃緊的學生也負擔得起。`,
+        exts:[
+          { sense:`遞進補充；moreover；what's more`, ex:`The plan is practical; moreover, it is inexpensive enough for our school to put into action.`, zh:`這個計畫很實際；此外，它便宜到我們學校也能付諸實行。` },
+        ] },
+      { w:`it turns out`, src:`11B`,
+        sense:`句型 結果發現、原來`,
+        ex1:`It turns out that the animals communicate through scent that allows them to share information without seeing one another.`,
+        zh1:`結果發現，這些動物是透過氣味來溝通，讓牠們不必見到彼此就能交換訊息。`,
+        exts:[
+          { sense:`turn out to be；it turns out that…；turn out 也指出席、生產、關燈`, ex:`Hundreds of people turned out for the event despite the heavy rain that continued throughout most of the morning.`, zh:`儘管整個上午大半時間都下著大雨，仍有數百人出席了這場活動。` },
+        ] },
+      { w:`in other words`, src:`11C`,
+        sense:`phr. 換句話說`,
+        ex1:`The service is free; in other words, you need not pay to receive advice from experienced teachers.`,
+        zh1:`這項服務是免費的；換句話說，你不必付錢就能得到有經驗的老師的建議。`,
+        exts:[
+          { sense:`that is (to say)；word n. 字、消息、承諾；in a word 總而言之`, ex:`In a word, the trip was unforgettable because we discovered beautiful places and met people who were kind to us.`, zh:`總而言之，這趟旅行令人難忘，因為我們發現了美麗的地方，也遇到對我們很好的人。` },
+        ] },
+      { w:`all in all`, src:`11D`,
+        sense:`phr. 總而言之`,
+        ex1:`All in all, the experiment was successful because the results supported the researchers’ idea about animal behavior.`,
+        zh1:`整體而言，這個實驗是成功的，因為結果支持了研究人員對動物行為的想法。`,
+        exts:[
+          { sense:`on the whole；all in all 常用於總結`, ex:`On the whole, the students enjoyed the course because it gave them opportunities to practice English with classmates.`, zh:`整體來說，學生很喜歡這門課，因為它讓他們有機會和同學一起練習英文。` },
+        ] },
+      { w:`demonstrate`, src:`12A`,
+        sense:`vt. 證明、展示`,
+        ex1:`The scientist demonstrated the new technique by showing the students how to collect data without damaging the equipment.`,
+        zh1:`這位科學家示範了新技術，讓學生看到如何在不損壞設備的情況下蒐集數據。`,
+        exts:[
+          { sense:`vi. 示威；demonstrate how/that；demonstrate against；demonstration n. 示範、抗議`, ex:`Protesters demonstrated against the policy because they believed it would make life more difficult for families with low incomes.`, zh:`抗議者示威反對這項政策，因為他們認為它會讓低收入家庭的生活更艱難。` },
+          { sense:`vi. 示威、遊行`, ex:`Students demonstrated outside the city hall to express their concerns about the proposed closure of a popular public library.`, zh:`學生在市政府外示威，表達他們對一座受歡迎的公立圖書館可能關閉的憂慮。` },
+        ] },
+      { w:`immigrate`, src:`12B`,
+        sense:`vi. 移入外國定居`,
+        ex1:`Her grandparents immigrated to Canada in search of better educational opportunities for their children and more stable jobs.`,
+        zh1:`她的祖父母移民到加拿大，為的是替孩子尋求更好的教育機會和更穩定的工作。`,
+        exts:[
+          { sense:`immigrate to；emigrate from 移出；migrate 遷徙、移動`, ex:`Many birds migrate south for winter because they cannot find enough food when temperatures fall in their usual habitats.`, zh:`許多鳥類冬天會南遷，因為原本棲地的氣溫下降時，牠們找不到足夠的食物。` },
+        ] },
+      { w:`communicate`, src:`12C`,
+        sense:`vi. 溝通(本題指犀牛傳遞訊息)`,
+        ex1:`Rhinos communicate through chemical signals that provide important information about the other animals living in the same group.`,
+        zh1:`犀牛透過化學訊號溝通，這些訊號提供了關於同群其他動物的重要資訊。`,
+        exts:[
+          { sense:`vt. 傳達、傳播；communicate with sb；communicate ideas to sb；rooms communicate 相通`, ex:`She communicated her ideas clearly to the team by giving examples of how each suggestion could improve the product.`, zh:`她舉例說明每項建議能如何改善產品，把自己的想法清楚地傳達給團隊。` },
+          { sense:`vt. 傳達(情感、訊息)`, ex:`The artist used simple shapes and bright colors to communicate feelings of happiness and hope to people of all ages.`, zh:`這位畫家用簡單的形狀與明亮的色彩，向各年齡層的人傳達快樂與希望的感受。` },
+        ] },
+      { w:`manipulate`, src:`12D`,
+        sense:`vt. 操控、操縱`,
+        ex1:`The politician manipulated public opinion by sharing misleading information about the people who disagreed with his proposed changes.`,
+        zh1:`這位政治人物散布關於反對他改革的人的誤導性資訊，藉此操縱輿論。`,
+        exts:[
+          { sense:`manipulate data/people；操作器具、以手調整；manipulation n.`, ex:`The technician manipulated the controls carefully while trying to move the heavy equipment into a narrow space beside the wall.`, zh:`這名技師小心地操作控制裝置，試著把沉重的設備移進牆邊那個狹窄的空間。` },
+          { sense:`vt. 操縱(數據、結果)`, ex:`The company was criticized for manipulating sales figures to make its financial situation appear better than it really was.`, zh:`這家公司因操縱銷售數字、讓財務狀況看起來比實際更好而受到批評。` },
+          { sense:`vt. 操作(物體、工具)`, ex:`The device allows surgeons to manipulate small instruments with great care during operations that require very precise movements.`, zh:`這項裝置讓外科醫師能在需要極精準動作的手術中，非常小心地操作細小的器械。` },
+        ] },
+      { w:`doubt (doubts)`, src:`13A`,
+        sense:`n. 疑慮`,
+        ex1:`The report raised doubts about the claim that the new product was completely safe for children to use at home.`,
+        zh1:`這份報告讓人開始懷疑這項新產品讓孩童在家使用是否真的完全安全。`,
+        exts:[
+          { sense:`vt. 懷疑；doubt whether/that；without doubt；cast doubt on`, ex:`I doubt whether he will come because he has not replied to any of the messages I sent him.`, zh:`我懷疑他會不會來，因為我傳給他的訊息他一封都沒有回。` },
+          { sense:`vt. 懷疑、不相信`, ex:`I doubt that we will finish the project today unless everyone agrees to help with the remaining tasks.`, zh:`我懷疑我們今天完成不了這個專題，除非大家都同意幫忙剩下的工作。` },
+        ] },
+      { w:`icon (icons)`, src:`13B`,
+        sense:`n. 圖示、象徵人物`,
+        ex1:`The app displays a small icon that users can press to view the messages they have received from friends.`,
+        zh1:`這個應用程式會顯示一個小圖示，使用者按下去就能查看朋友傳來的訊息。`,
+        exts:[
+          { sense:`n. 宗教聖像；a cultural icon；iconic adj. 具代表性的`, ex:`She became a cultural icon because her music and unusual style inspired young people from many different countries.`, zh:`她成了文化偶像，因為她的音樂和獨特的風格啟發了許多不同國家的年輕人。` },
+          { sense:`n. 代表性人物`, ex:`The singer became a cultural icon because her songs inspired young people from many different parts of the world.`, zh:`這位歌手成了文化上的代表性人物，因為她的歌曲鼓舞了世界許多地方的年輕人。` },
+        ] },
+      { w:`match (matches)`, src:`13C`,
+        sense:`n. 比賽、相配的人事物`,
+        ex1:`The team won three matches during the tournament and advanced to the final without losing a single game.`,
+        zh1:`這支隊伍在錦標賽中贏了三場比賽，一場未敗就晉級到決賽。`,
+        exts:[
+          { sense:`n. 火柴；vt./vi. 相配、匹敵、配對；match A with B；a perfect match`, ex:`These shoes match your dress, but you might need a warmer jacket if the weather gets colder tonight.`, zh:`這雙鞋跟你的洋裝很搭，不過今晚如果天氣轉涼，你可能需要一件保暖一點的外套。` },
+          { sense:`n. 火柴`, ex:`She used a match to light the candle after the electricity went out during the heavy storm that evening.`, zh:`那天晚上強烈暴風雨導致停電之後，她用一根火柴點燃了蠟燭。` },
+          { sense:`vt. 媲美、比得上`, ex:`Few restaurants in the area can match the quality of the food served at this small family-run restaurant.`, zh:`這一帶很少有餐廳比得上這家小型家庭餐館的食物品質。` },
+        ] },
+      { w:`clue (clues)`, src:`13D`,
+        sense:`n. 線索：clues about age, sex…`,
+        ex1:`The chemicals provide clues about each rhino, including information about its age, health, and relationships with other members.`,
+        zh1:`這些化學物質提供了關於每一頭犀牛的線索，包括年齡、健康狀況以及和其他成員的關係。`,
+        exts:[
+          { sense:`n. 提示；vt. 提供線索(常用 clue sb in on)；have no clue 不知道`, ex:`I have no clue where he went because he left the restaurant without telling any of us about his plans.`, zh:`我完全不知道他去了哪裡，因為他離開餐廳時沒有跟我們任何人說他的打算。` },
+          { sense:`vt. 告知線索；clue sb in(口語)`, ex:`Could you clue me in on what happened at the meeting while I was helping students in another classroom?`, zh:`我在另一間教室指導學生的時候，會議上發生了什麼事，你可以跟我說一下嗎？` },
+        ] },
+      { w:`hardly surprising`, src:`14A`,
+        sense:`adv. + adj. 一點也不令人意外`,
+        ex1:`The result was hardly surprising because the research team had predicted that the animals would behave in this way.`,
+        zh1:`這個結果並不令人意外，因為研究團隊早就預測這些動物會有這樣的行為。`,
+        exts:[
+          { sense:`hardly 幾乎不；hardly ever 幾乎從不；surprise n./vt. 驚訝、使驚訝`, ex:`I hardly ever skip breakfast because eating a good meal helps me concentrate during my morning classes at school.`, zh:`我幾乎從不跳過早餐，因為吃一頓好的早餐能幫助我在上午的課堂上專心。` },
+        ] },
+      { w:`more acceptable`, src:`14B`,
+        sense:`adj. 比較級：更可接受的`,
+        ex1:`This proposal is more acceptable to the public because it protects the environment without requiring residents to spend more.`,
+        zh1:`這項提案比較能被大眾接受，因為它既保護環境，又不需要居民多花錢。`,
+        exts:[
+          { sense:`acceptable to sb；acceptance n. 接受；accept vt. 接受、承認`, ex:`The committee accepted her application after reviewing the documents that showed her experience and ability to work with children.`, zh:`委員會審閱了能證明她的經驗與帶孩子能力的文件之後，便接受了她的申請。` },
+        ] },
+      { w:`truly important`, src:`14C`,
+        sense:`adv. + adj. 真正重要的`,
+        ex1:`The discovery is truly important because it may help scientists understand how wild animals share information with one another.`,
+        zh1:`這項發現真的很重要，因為它可能幫助科學家了解野生動物如何彼此交換訊息。`,
+        exts:[
+          { sense:`truly 確實、真誠地；importance n. 重要性`, ex:`The study highlights the importance of sleep for people who need to concentrate on their studies throughout the school day.`, zh:`這項研究凸顯了睡眠對於整天都必須專注於課業的人有多重要。` },
+        ] },
+      { w:`less likely`, src:`14D`,
+        sense:`adj. 比較級：較不可能的(打鬥機率較低)`,
+        ex1:`The animals are less likely to fight when they are aware of the health and other conditions of group members.`,
+        zh1:`當這些動物知道群體成員的健康與其他狀況時，比較不容易發生打鬥。`,
+        exts:[
+          { sense:`likely adj./adv. 可能的／很可能；be likely to V；it is likely that…`, ex:`She is likely to arrive early because she usually leaves home well before the traffic becomes heavy in the morning.`, zh:`她很可能會提早到，因為她通常在早上交通變壅塞之前就出門了。` },
+        ] },
+      { w:`responsive to`, src:`15A`,
+        sense:`adj. 對…有反應的(雄性對氣味有反應)`,
+        ex1:`The males are responsive to certain smells that provide information about other animals ready to mate within the group.`,
+        zh1:`公犀牛對某些氣味特別有反應，因為那些氣味透露了群體中哪些個體已準備好交配。`,
+        exts:[
+          { sense:`respond to；response to；responsive 亦指樂於回應的`, ex:`The team responded to the request immediately and sent several useful documents to help us prepare for our upcoming meeting.`, zh:`這個團隊立刻回應了我們的請求，寄來好幾份有用的文件，幫助我們準備即將到來的會議。` },
+          { sense:`adj. 回應需求、對…有反應的`, ex:`A good school is responsive to the needs of students who learn at different speeds and have different interests.`, zh:`一所好學校能回應那些學習速度不同、興趣各異的學生的需求。` },
+        ] },
+      { w:`annoyed at`, src:`15B`,
+        sense:`adj. 對…感到惱怒`,
+        ex1:`She was annoyed at the delay because she had arranged to meet her friends soon after the train arrived.`,
+        zh1:`她對誤點感到惱火，因為她已經約好火車一到就要跟朋友碰面。`,
+        exts:[
+          { sense:`annoyed with sb/about sth；annoy vt. 惹惱；annoying adj. 惱人的`, ex:`His constant interruptions annoyed me while I was trying to explain the reasons for my decision to the class.`, zh:`我正想向全班說明我做這個決定的理由時，他不斷插話讓我很惱火。` },
+        ] },
+      { w:`considerate of`, src:`15C`,
+        sense:`adj. 體貼、顧及…`,
+        ex1:`He is considerate of others and always tries to avoid doing things that might make them feel uncomfortable.`,
+        zh1:`他很替別人著想，總是盡量避免做出可能讓別人感到不自在的事。`,
+        exts:[
+          { sense:`be considerate of others；considerable adj. 相當大的(勿混淆)`, ex:`The repairs will cost a considerable amount because several parts of the machine have been damaged and must be replaced.`, zh:`這次維修要花上相當可觀的金額，因為這台機器好幾個零件都損壞了，必須更換。` },
+        ] },
+      { w:`tolerant with`, src:`15D`,
+        sense:`adj. 寬容的(原選項 tolerant with；常見搭配為 tolerant of 或 tolerant toward)`,
+        ex1:`The teacher was tolerant of minor mistakes because she knew that students needed time to develop their language skills.`,
+        zh1:`這位老師能容忍小錯誤，因為她知道學生需要時間來發展語言能力。`,
+        exts:[
+          { sense:`一般較常用 tolerant of/toward；tolerate vt. 容忍、耐受；tolerance n. 容忍、耐受度、公差`, ex:`Try to be tolerant of other people’s opinions even when you believe your ideas are supported by stronger evidence.`, zh:`即使你認為自己的想法有更有力的證據支持，也要試著包容別人的意見。` },
+        ] },
+      { w:`accommodate`, src:`16A`,
+        sense:`vt. 容納、接待：accommodate weary travelers`,
+        ex1:`The teahouse accommodated weary travelers by offering them a place to rest and something warm to drink.`,
+        zh1:`這間茶館為疲憊的旅人提供一個休息的地方和熱飲，讓他們得以歇腳。`,
+        exts:[
+          { sense:`vt. 配合、使適應；accommodate needs；accommodate oneself to；accommodation n. 住宿、調適`, ex:`The schedule accommodates different needs by giving students a choice between attending classes in the morning or the afternoon.`, zh:`這份課表能兼顧不同的需求，讓學生可以選擇上午或下午上課。` },
+          { sense:`vt. 配合(需求)；accommodate a request`, ex:`The teacher adjusted the deadline to accommodate students who had to participate in an important competition that week.`, zh:`老師調整了截止期限，以配合那些必須參加那週一場重要比賽的學生。` },
+        ] },
+      { w:`compensate`, src:`16B`,
+        sense:`vt./vi. 補償、彌補`,
+        ex1:`The airline compensated us for the delay by offering a free meal while we waited for our flight.`,
+        zh1:`這家航空公司提供免費餐點，補償我們在等待班機時所受的誤點之苦。`,
+        exts:[
+          { sense:`compensate sb for loss；compensate for a weakness；compensation n. 賠償、報酬`, ex:`Extra practice can compensate for a lack of experience when you are learning a skill requiring regular effort and patience.`, zh:`當你在學習一項需要規律付出與耐心的技能時，額外的練習可以彌補經驗的不足。` },
+        ] },
+      { w:`anticipate`, src:`16C`,
+        sense:`vt. 預期、預料`,
+        ex1:`We anticipate a rise in demand because more people are looking for affordable places to stay near the station.`,
+        zh1:`我們預期需求會上升，因為越來越多人在找車站附近負擔得起的住處。`,
+        exts:[
+          { sense:`vt. 預先準備、搶先；anticipate doing；anticipate demand`, ex:`She anticipated meeting him again when she returned to the town where they had first met several years earlier.`, zh:`當她回到兩人多年前初次相遇的那個小鎮時，她期待著能再見到他。` },
+          { sense:`vt. 預先準備因應；anticipate problems`, ex:`Experienced teachers anticipate possible problems and prepare extra activities in case students finish their assigned tasks earlier than expected.`, zh:`有經驗的老師會預先設想可能的問題，並準備額外的活動，以防學生比預期更早做完指定的任務。` },
+        ] },
+      { w:`reinforce`, src:`16D`,
+        sense:`vt. 加強、強化`,
+        ex1:`Steel bars reinforce the building and help it remain stable when it is exposed to strong winds or earthquakes.`,
+        zh1:`鋼筋強化了這棟建築，幫助它在遭受強風或地震時仍能保持穩固。`,
+        exts:[
+          { sense:`reinforce a belief/structure；reinforcement n. 強化、增援`, ex:`The study reinforced our belief in exercise by showing that regular physical activity can improve people's sleep and mental health.`, zh:`這項研究顯示規律的身體活動能改善睡眠與心理健康，因而強化了我們對運動的信念。` },
+          { sense:`vt. 增援`, ex:`The rescue team was reinforced by volunteers from nearby towns after the heavy rain caused further damage to the roads.`, zh:`大雨使道路進一步受損之後，鄰近鄉鎮的志工前來增援這支救難隊。` },
+          { sense:`vt. 強化(觀念、學習)`, ex:`The teacher used a short quiz to reinforce the vocabulary that students had learned during the previous two lessons.`, zh:`老師用一份小考來強化學生在前兩堂課學過的字彙。` },
+        ] },
+      { w:`would hardly develop`, src:`17A`,
+        sense:`動詞片語 幾乎不會發展`,
+        ex1:`Without support, the industry would hardly develop because the owners would have difficulty finding the money needed to start businesses.`,
+        zh1:`若是沒有支持，這個產業幾乎不可能發展起來，因為業主很難籌到創業所需的資金。`,
+        exts:[
+          { sense:`would + 原形；hardly 幾乎不；develop vt./vi. 發展、養成、沖洗(照片)、罹患`, ex:`She developed a passion for music after her parents took her to a concert given by a famous local orchestra.`, zh:`她的父母帶她去聽當地一個著名管弦樂團的音樂會之後，她便對音樂產生了熱情。` },
+        ] },
+      { w:`had yet to develop`, src:`17B`,
+        sense:`動詞片語 當時尚未發展出來`,
+        ex1:`At that time, the culinary tradition had yet to develop because people believed drinking tea with food was inappropriate.`,
+        zh1:`在那個時候，這項飲食傳統還沒有發展出來，因為人們認為配著食物喝茶並不得體。`,
+        exts:[
+          { sense:`have yet to V 尚未…；過去完成式形式表示截至過去時間點仍未發生`, ex:`The team has yet to make a decision because its members disagree about how to spend the available money.`, zh:`這個團隊還沒有做出決定，因為成員們對於這筆可用的經費該怎麼花意見不一。` },
+        ] },
+      { w:`was fast developing`, src:`17C`,
+        sense:`動詞片語 正快速發展`,
+        ex1:`The industry was fast developing as more businesses discovered that customers were interested in buying and using its products.`,
+        zh1:`這個產業當時正快速發展，因為越來越多商家發現顧客有興趣購買並使用它的產品。`,
+        exts:[
+          { sense:`fast adv. 快速地、牢牢地；adj. 快的；vi./n. 禁食`, ex:`He held fast to the rope until the other members of his group helped him climb onto the boat.`, zh:`他緊緊抓住繩子不放，直到隊上其他成員幫他爬上船。` },
+        ] },
+      { w:`had almost developed`, src:`17D`,
+        sense:`動詞片語 當時已幾乎發展完成`,
+        ex1:`By then, the technology had almost developed into its modern form because engineers had already solved the most serious problems.`,
+        zh1:`到那時，這項技術幾乎已經發展成現代的樣貌，因為工程師早已解決了最嚴重的問題。`,
+        exts:[
+          { sense:`almost adv. 幾乎；had + p.p. 過去完成式`, ex:`She had almost finished the report when I called because she had started working on it early that morning.`, zh:`你打電話來的時候她報告差不多寫完了，因為她那天一大早就開始動筆。` },
+        ] },
+      { w:`passed on to`, src:`18A`,
+        sense:`動詞片語 被傳給…(原句前有 is)`,
+        ex1:`The recipe was passed on to the next generation by relatives who wanted to preserve the dish’s traditional preparation.`,
+        zh1:`這道食譜由想要保存這道菜傳統做法的親戚傳給了下一代。`,
+        exts:[
+          { sense:`pass on 傳遞、轉交、去世(亦作 pass away)；pass sth on to sb`, ex:`Please pass the message on to your friends so everyone knows where and when tomorrow's group activity will begin.`, zh:`請把這個訊息轉告給你的朋友，好讓大家都知道明天的團體活動在哪裡、什麼時候開始。` },
+          { sense:`phr. 傳承、傳遞`, ex:`The traditional cooking skills were passed on to younger family members who wanted to keep the old recipes alive.`, zh:`這些傳統烹飪技藝傳給了想讓老食譜延續下去的年輕家族成員。` },
+        ] },
+      { w:`brought up as`, src:`18B`,
+        sense:`動詞片語 被培養為…`,
+        ex1:`He was brought up as a musician because his parents wanted him to learn how to play several musical instruments.`,
+        zh1:`他從小被當成音樂家來培養，因為他的父母希望他學會演奏好幾種樂器。`,
+        exts:[
+          { sense:`bring up 養育、提出議題、嘔吐；be brought up to V`, ex:`She brought up an interesting question about the ways in which new technology could affect young people's learning habits.`, zh:`她提出了一個很有意思的問題，關於新科技可能如何影響年輕人的學習習慣。` },
+          { sense:`phr. 以某種身分或方式養育`, ex:`She was brought up as an only child, but she always enjoyed spending time with her cousins during holidays.`, zh:`她是以獨生女的身分長大的，但她一直很喜歡在假期和表兄弟姊妹相處。` },
+        ] },
+      { w:`thought to have`, src:`18C`,
+        sense:`動詞片語 被認為擁有…(選項原文)`,
+        ex1:`The artist is thought to have several studios where she develops designs and teaches people how to create beautiful objects.`,
+        zh1:`一般認為這位藝術家有好幾間工作室，她在那裡發展設計，也教人如何創作美麗的物件。`,
+        exts:[
+          { sense:`be thought to V；be thought to have + p.p. 被認為曾…`, ex:`The building is thought to have been constructed in 1900 and has been repaired several times since then.`, zh:`一般認為這棟建築建於一九○○年，自那時起已經整修過好幾次。` },
+        ] },
+      { w:`meant to be`, src:`18D`,
+        sense:`動詞片語 意在成為：is meant to be an enjoyable dining experience`,
+        ex1:`Dim sum is meant to be an enjoyable experience that encourages families and friends to spend time talking together.`,
+        zh1:`港式飲茶本來就應該是一種愉快的體驗，鼓勵家人與朋友花時間坐下來聊天。`,
+        exts:[
+          { sense:`be meant to V 理應、旨在；mean to V 打算；mean V-ing 意味著`, ex:`I meant to call you yesterday, but I was too busy finishing my report to remember before going to bed.`, zh:`我昨天本來想打給你，但我忙著趕報告，上床前都沒想起來。` },
+          { sense:`phr. 注定會…、命中注定`, ex:`Their friendship seemed meant to be because they shared so many interests despite growing up in different countries.`, zh:`他們的友誼似乎是命中注定，因為儘管在不同國家長大，他們有非常多共同的興趣。` },
+        ] },
+      { w:`if so`, src:`19A`,
+        sense:`phr. 如果是這樣`,
+        ex1:`Do you need help with your science project? If so, let me know before class tomorrow.`,
+        zh1:`你的自然科專題需要幫忙嗎？如果需要，明天上課前告訴我一聲。`,
+        exts:[
+          { sense:`if not 若非如此；so adv. 如此、那麼；conj. 因此`, ex:`Do you think this solution will work? If not, we can try another method before the deadline next week.`, zh:`你覺得這個解決辦法行得通嗎？如果行不通，我們可以在下週截止前試試別的方法。` },
+        ] },
+      { w:`as such`, src:`19B`,
+        sense:`phr. 因此身分／就其本身而言；本題指以點心的身分`,
+        ex1:`The dishes were originally snacks and were enjoyed as such because the portions were not meant to replace meals.`,
+        zh1:`這些菜色原本是點心，也被當成點心來享用，因為份量本來就不是要取代正餐的。`,
+        exts:[
+          { sense:`such adj./det. 這樣的；as such 依前述身分；not … as such 不完全算是…`, ex:`The room is not a library as such, but students can borrow books that teachers have placed there.`, zh:`這個房間本身不算是圖書館，但學生可以借閱老師放在那裡的書。` },
+        ] },
+      { w:`by then`, src:`19C`,
+        sense:`phr. 到那時為止`,
+        ex1:`By then, the guests had left because the meeting had continued for much longer than most people had originally expected.`,
+        zh1:`到那時候客人都已經離開了，因為這場會議開得比大多數人原本預期的久得多。`,
+        exts:[
+          { sense:`by now；then adv. 當時、然後；adj. 當時的：the then president`, ex:`The project should be finished by now if everyone has completed the tasks they agreed to do last week.`, zh:`如果大家都完成了上週答應要做的工作，這個專案現在應該已經完成了。` },
+        ] },
+      { w:`in that`, src:`19D`,
+        sense:`conj. 因為、在於`,
+        ex1:`The two methods differ in that one requires electricity while the other uses energy from the sun.`,
+        zh1:`這兩種方法的差別在於，一種需要用電，另一種則利用太陽的能量。`,
+        exts:[
+          { sense:`引導原因或解釋子句：differ in that…；in that case 在那種情況下`, ex:`In that case, we should stay home because driving through the mountains during a heavy storm would be dangerous.`, zh:`既然如此，我們應該待在家裡，因為暴風雨中開車穿越山區會很危險。` },
+        ] },
+      { w:`a widely known delicacy`, src:`20A`,
+        sense:`n. phr. 廣為人知的美食`,
+        ex1:`The dish is a widely known delicacy that attracts visitors who want to learn about the culture through its food.`,
+        zh1:`這道菜是廣為人知的美食，吸引了想透過飲食認識當地文化的遊客。`,
+        exts:[
+          { sense:`widely adv. 廣泛地；delicacy n. 美食、精緻、敏感性；delicate adj.`, ex:`She handled the delicate glass with care because it had belonged to her grandmother and could easily break.`, zh:`她小心翼翼地拿著那只易碎的玻璃杯，因為那是她祖母留下來的，很容易破。` },
+        ] },
+      { w:`an intimate romantic dinner`, src:`20B`,
+        sense:`n. phr. 親密浪漫的晚餐`,
+        ex1:`They enjoyed an intimate romantic dinner at the little restaurant where they had first met more than ten years ago.`,
+        zh1:`他們在十多年前初次相遇的那家小餐館享用了一頓親密的浪漫晚餐。`,
+        exts:[
+          { sense:`intimate adj. 親密的、私人的；vt. 暗示(重音不同)；romantic n. 浪漫主義者／浪漫的人`, ex:`He intimated that he might resign if the company continued to ask him to work late without paying him fairly.`, zh:`他暗示，如果公司繼續要他加班卻不給合理的報酬，他可能會辭職。` },
+        ] },
+      { w:`a joyful social activity`, src:`20C`,
+        sense:`n. phr. 愉快的社交活動(共同用餐)`,
+        ex1:`The meal is a joyful social activity where friends and family members have time to relax and talk together.`,
+        zh1:`這頓飯是一種愉快的社交活動，讓親友有時間放鬆下來、一起聊天。`,
+        exts:[
+          { sense:`joyful adj. 歡樂的；social adj. 社交的、社會的；n. 聯誼活動；activity n. 活動、活躍程度`, ex:`The children were joyful at the news that their teacher was taking them to a popular amusement park.`, zh:`孩子們聽到老師要帶他們去一座熱門遊樂園的消息，都非常開心。` },
+        ] },
+      { w:`an amazing local cuisine`, src:`20D`,
+        sense:`n. phr. 令人驚豔的當地料理`,
+        ex1:`The city offers an amazing local cuisine that reflects its long history of trade with people from different regions.`,
+        zh1:`這座城市有令人驚豔的當地料理，反映出它與各地人們長久以來的貿易歷史。`,
+        exts:[
+          { sense:`cuisine n. 菜系、烹調方式；local adj. 當地的、局部的；n. 當地人`, ex:`The locals welcomed the visitors warmly and showed them some interesting places that were not mentioned in their travel guides.`, zh:`當地人熱情地歡迎這些遊客，還帶他們去看一些旅遊指南上沒有提到的有趣地方。` },
+        ] },
+    ]},
+  ]},
+  /* ===================== 三、文意選填 ===================== */
+  { id:"s3", label:"三、文意選填", range:"第21–30題", kind:"全部選項", count:10, groups:[
+    { sub:"", items:[
+      { w:`retain`, src:`21–30 選項 A`,
+        sense:`vt. 保留、記住：retain acquired knowledge(A，25)`,
+        ex1:`Students need time to retain acquired knowledge after studying new material instead of immediately trying to learn something else.`,
+        zh1:`學生在學完新教材之後需要時間把學到的知識記牢，而不是立刻又想學別的東西。`,
+        exts:[
+          { sense:`vt. 保持、聘用(律師等)；retain one's title；retain information`, ex:`The firm retained a lawyer to help protect its interests during a disagreement over an important business contract.`, zh:`這家公司聘請了一位律師，在一份重要商業合約的爭議中協助維護自身權益。` },
+          { sense:`vt. 記住(資訊)`, ex:`Students often retain new information better when they connect it to something they have experienced in their daily lives.`, zh:`學生把新資訊和自己日常生活中的經驗連結起來時，往往能記得更牢。` },
+        ] },
+      { w:`depend on`, src:`21–30 選項 B`,
+        sense:`phr. 取決於：depend on physical condition(B，27)`,
+        ex1:`The ideal nap length may depend on your condition and the amount of time you have available for rest.`,
+        zh1:`理想的午睡長度可能取決於你的身體狀況，以及你有多少時間可以休息。`,
+        exts:[
+          { sense:`依賴、信賴；depend on sb for sth；depend on whether…`, ex:`Children depend on adults for support as they learn how to solve problems and make important decisions on their own.`, zh:`孩子在學習如何自己解決問題、做出重要決定的過程中，需要仰賴大人的支持。` },
+          { sense:`phr. 取決於`, ex:`Whether we can hold the event outdoors will depend on the weather conditions predicted for the coming weekend.`, zh:`我們能否在戶外舉辦這場活動，取決於這個週末預報的天氣狀況。` },
+        ] },
+      { w:`atmosphere`, src:`21–30 選項 C`,
+        sense:`n. 氣氛：a relaxing atmosphere(C，30)`,
+        ex1:`A relaxing atmosphere helps you sleep by reducing the noise and bright light that might prevent your body from relaxing.`,
+        zh1:`放鬆的氣氛能減少可能妨礙身體放鬆的噪音與強光，因而幫助你入睡。`,
+        exts:[
+          { sense:`n. 大氣層、氣體環境、標準大氣壓；the atmosphere；an atmosphere of trust`, ex:`Earth's atmosphere contains oxygen that humans and many other living things need to carry out their daily activities.`, zh:`地球的大氣層含有氧氣，人類和許多其他生物都需要它來進行日常活動。` },
+          { sense:`n. 大氣層`, ex:`Scientists study changes in the Earth's atmosphere to understand how human activities affect temperatures around the world over time.`, zh:`科學家研究地球大氣層的變化，以了解人類活動如何長期影響全球氣溫。` },
+        ] },
+      { w:`delay`, src:`21–30 選項 D`,
+        sense:`vt. 延緩：delay brain shrinkage(D，24)`,
+        ex1:`Regular naps may delay brain shrinkage, although more research is needed to understand the long-term effects on people's health.`,
+        zh1:`規律的午睡可能延緩大腦萎縮，不過還需要更多研究才能了解對健康的長期影響。`,
+        exts:[
+          { sense:`vi. 耽擱；n. 延誤；delay doing；without delay`, ex:`Do not delay making a decision if you have enough information to understand the possible benefits and risks involved.`, zh:`如果你已經有足夠的資訊能了解其中可能的好處與風險，就不要拖延做決定。` },
+          { sense:`vt. 延後(行程、決定)`, ex:`The organizers delayed the start of the race because several participants had not yet arrived at the sports center.`, zh:`主辦單位延後了比賽的起跑時間，因為有幾位參賽者還沒抵達運動中心。` },
+        ] },
+      { w:`unproductive`, src:`21–30 選項 E`,
+        sense:`adj. 無生產力的、沒有成效的(E，21)`,
+        ex1:`A short nap is not necessarily unproductive because it may help you return to work with more energy and focus.`,
+        zh1:`短暫的午睡未必就是沒有生產力，因為它可能讓你回到工作時更有精神、更專注。`,
+        exts:[
+          { sense:`productive adj. 富有成效的、生產性的；productivity n. 生產力`, ex:`We had a productive discussion about the ways in which the school could make its library more useful to students.`, zh:`我們針對學校如何讓圖書館對學生更有用，進行了一場很有成效的討論。` },
+        ] },
+      { w:`risk`, src:`21–30 選項 F`,
+        sense:`n. 風險：dementia risk(F，23)`,
+        ex1:`Napping may lower dementia risk, according to some research that has examined the brain size of people who nap regularly.`,
+        zh1:`根據一些檢視規律午睡者腦容量的研究，午睡可能降低失智的風險。`,
+        exts:[
+          { sense:`vt. 冒…風險；risk doing；at risk；take/run the risk of`, ex:`He risked losing his job when he reported the unsafe working conditions that his manager had repeatedly failed to improve.`, zh:`他冒著丟掉工作的風險，通報了主管一再沒有改善的不安全工作環境。` },
+        ] },
+      { w:`function`, src:`21–30 選項 G`,
+        sense:`n. 功能：brain size and function(G，22)`,
+        ex1:`Sleep is important for brain function because it allows the body to rest and helps people remember new information.`,
+        zh1:`睡眠對大腦功能很重要，因為它讓身體得以休息，也幫助人記住新的資訊。`,
+        exts:[
+          { sense:`n. 職責、正式活動、函數；vi. 運作、起作用；function as`, ex:`The room functions as a classroom during the day and is used for community meetings after the students go home.`, zh:`這個房間白天是教室，學生回家之後則用來開社區會議。` },
+          { sense:`n. 正式社交活動、宴會`, ex:`The school held a small function to thank the volunteers who had supported its reading program throughout the year.`, zh:`學校辦了一場小型餐會，感謝整年支持閱讀計畫的志工。` },
+        ] },
+      { w:`minimal`, src:`21–30 選項 H`,
+        sense:`adj. 極少的：minimal light(H，29)`,
+        ex1:`Try to nap in a room with minimal light if you want to fall asleep quickly during the afternoon.`,
+        zh1:`如果你想在下午很快入睡，就盡量在光線極少的房間裡午睡。`,
+        exts:[
+          { sense:`adj. 最低限度的；minimal effort；minimum n./adj. 最低量／最低的`, ex:`We need a minimum of ten volunteers to help prepare the materials and guide visitors around the building.`, zh:`我們至少需要十名志工來幫忙準備材料，並帶訪客參觀這棟建築。` },
+        ] },
+      { w:`dramatic`, src:`21–30 選項 I`,
+        sense:`adj. 顯著的：dramatic benefits(I，28)`,
+        ex1:`The study revealed dramatic benefits in people who took regular breaks and allowed their brains enough time to rest.`,
+        zh1:`這項研究發現，在那些會定期休息、讓大腦有足夠時間休養的人身上有顯著的好處。`,
+        exts:[
+          { sense:`adj. 戲劇性的、引人注目的；a dramatic change；dramatically adv.`, ex:`The actor gave a dramatic performance that held the attention of the audience until the final moments of the show.`, zh:`這位演員的演出極具戲劇張力，一直抓住觀眾的注意力直到演出的最後一刻。` },
+          { sense:`adj. 戲劇性的、令人印象深刻的`, ex:`The sudden change in lighting created a dramatic effect as the main character entered the empty room on stage.`, zh:`主角走上舞台、進入那個空房間時，燈光的突然轉變造出了戲劇性的效果。` },
+        ] },
+      { w:`point to`, src:`21–30 選項 J`,
+        sense:`phr. 指向、顯示；本題指研究結果支持較短午睡(J，26)`,
+        ex1:`The findings point to the benefits of short naps for people who need to remain alert throughout the day.`,
+        zh1:`這些研究結果顯示，短暫午睡對需要整天保持警覺的人有好處。`,
+        exts:[
+          { sense:`point at 指著；point out 指出；point n. 要點、尖端、分數、時刻`, ex:`She pointed out a mistake in the report before the document was sent to everyone attending the meeting.`, zh:`她在這份文件寄給所有與會者之前，指出了報告中的一個錯誤。` },
+          { sense:`phr. 顯示、表明`, ex:`Several recent studies point to a connection between regular physical activity and better mental health among young adults.`, zh:`最近好幾項研究顯示，規律運動與年輕成人較佳的心理健康之間有關聯。` },
+        ] },
+    ]},
+  ]},
+  /* ===================== 四、篇章結構 ===================== */
+  { id:"s4", label:"四、篇章結構", range:"第31–34題", kind:"選項重點字詞", count:4, groups:[
+    { sub:"", items:[
+      { w:`contribute to`, src:`31–34 選B`,
+        sense:`phr. 促成、有助於`,
+        ex1:`Cultural differences contribute to the phenomenon because people's expressions are influenced by the expectations of the communities they belong to.`,
+        zh1:`文化差異是促成這個現象的原因之一，因為人的表情會受到所屬群體期待的影響。`,
+        exts:[
+          { sense:`contribute vt./vi. 貢獻、捐助、投稿；contribute money to；contribute to V-ing`, ex:`She contributed money to a local charity that provides meals and educational materials to children whose families have little money.`, zh:`她捐款給一個地方慈善機構，該機構為家境清寒的孩子提供餐食與教育資源。` },
+          { sense:`phr. 導致、促成(結果)`, ex:`A lack of sleep can contribute to poor concentration and make it more difficult for students to remember new information.`, zh:`睡眠不足會導致注意力不佳，也讓學生更難記住新的資訊。` },
+        ] },
+      { w:`genuine`, src:`31–34 選D`,
+        sense:`adj. 真誠的：genuine smile`,
+        ex1:`A genuine smile indicates contentment and may help others understand that someone is enjoying a pleasant experience at the moment.`,
+        zh1:`真心的微笑代表心滿意足，也可能讓別人明白這個人此刻正享受著一段愉快的經驗。`,
+        exts:[
+          { sense:`adj. 真品的、真正的；genuine leather；genuinely adv.`, ex:`The painting is a genuine masterpiece that has attracted the attention of collectors and art lovers from around the world.`, zh:`這幅畫是一件貨真價實的傑作，吸引了世界各地收藏家與藝術愛好者的目光。` },
+        ] },
+      { w:`underlying`, src:`31–34 選D`,
+        sense:`adj. 潛在的、根本的`,
+        ex1:`A forced smile may hide underlying distress when someone does not feel comfortable sharing their true emotions with others.`,
+        zh1:`當一個人不願與他人分享真實情緒時，勉強的笑容可能掩蓋了底下的苦惱。`,
+        exts:[
+          { sense:`underlie vt. 構成…的基礎、為…的潛在原因；underlying cause 根本原因`, ex:`A lack of trust underlies their disagreement because neither side believes that the other has been honest about the situation.`, zh:`他們之所以有歧見，根源在於缺乏信任，因為雙方都不相信對方對這件事說了實話。` },
+        ] },
+      { w:`distress`, src:`31–34 選D`,
+        sense:`n. 苦惱、痛苦`,
+        ex1:`The expression suggested emotional distress even though the person had tried to appear calm and confident in front of others.`,
+        zh1:`這個表情透露出情緒上的苦惱，儘管當事人已經試著在人前表現得冷靜而有自信。`,
+        exts:[
+          { sense:`n. 危難、困境；vt. 使苦惱；in distress；distress signal`, ex:`The news distressed her deeply because she had been worried about her friend's safety since hearing about the accident.`, zh:`這個消息讓她非常難過，因為自從聽說那場意外之後，她就一直擔心朋友的安危。` },
+          { sense:`n. 危難；a distress signal`, ex:`The fishing boat sent a distress signal after its engine stopped working several kilometers away from the nearest harbor.`, zh:`這艘漁船在離最近的港口好幾公里處引擎故障後，發出了求救信號。` },
+          { sense:`vt. 使苦惱、使悲傷`, ex:`The news distressed her because she had been hoping that the injured animal would recover and return to the wild.`, zh:`這則消息讓她很難過，因為她一直希望那隻受傷的動物能復原、回到野外。` },
+        ] },
+    ]},
+  ]},
+  /* ===================== 五、閱讀測驗 ===================== */
+  { id:"s5", label:"五、閱讀測驗", range:"第35–46題", kind:"選項重點字詞", count:6, groups:[
+    { sub:"", items:[
+      { w:`break the ice`, src:`Q36A–D`,
+        sense:`idiom 打破僵局(A)`,
+        ex1:`A friendly joke helped break the ice at the meeting because everyone had felt a little nervous at first.`,
+        zh1:`一個友善的玩笑化解了會議上的尷尬，因為大家一開始都有點緊張。`,
+        exts:[
+          { sense:`開啟交談、消除尷尬；icebreaker n. 破冰船、破冰活動`, ex:`The ship served as an icebreaker in polar waters and allowed researchers to travel through areas covered in thick ice.`, zh:`這艘船在極地水域擔任破冰船，讓研究人員得以航行穿越覆蓋著厚冰的區域。` },
+        ] },
+      { w:`cost an arm and a leg`, src:`Q36A–D`,
+        sense:`idiom 花費極高(B)`,
+        ex1:`The repairs cost an arm and a leg because several car parts had to be replaced after the accident.`,
+        zh1:`這次維修貴得要命，因為事故之後有好幾個車子零件必須更換。`,
+        exts:[
+          { sense:`cost vt. 花費、使付出代價；n. 成本；cost sb sth`, ex:`His carelessness cost him his job because he had failed to check whether the equipment was safe before using it.`, zh:`他的粗心讓他丟了工作，因為他在使用設備前沒有確認它是否安全。` },
+        ] },
+      { w:`miss the boat`, src:`Q36A–D`,
+        sense:`idiom 錯失良機(C)`,
+        ex1:`Apply early, or you might miss the boat and lose the chance to join this year's exchange program.`,
+        zh1:`早點報名，不然你可能會錯失良機，失去參加今年交換計畫的機會。`,
+        exts:[
+          { sense:`miss vt. 錯過、想念、未擊中；a near miss 差點撞上`, ex:`I miss my friends from high school because we used to spend lunch breaks sharing stories and discussing our plans.`, zh:`我很想念高中時代的朋友，因為我們以前午休時會一起聊天、討論彼此的規畫。` },
+        ] },
+      { w:`add fuel to the fire`, src:`Q36A–D`,
+        sense:`idiom 火上加油、使情況更糟(D)`,
+        ex1:`His angry reply only added fuel to the fire and made the disagreement between the two groups worse.`,
+        zh1:`他憤怒的回應只是火上加油，讓兩個群體之間的爭執變得更嚴重。`,
+        exts:[
+          { sense:`fuel n. 燃料；vt. 加燃料、助長；fuel anger；add fuel to the flames`, ex:`The rumor fueled public anxiety because residents were already worried about the future of several important services in their community.`, zh:`這則謠言加劇了民眾的焦慮，因為居民原本就擔心社區裡好幾項重要服務的未來。` },
+        ] },
+      { w:`favor`, src:`Q39–42 題幹與選項`,
+        sense:`vt. 有利於、偏向(Q42B)`,
+        ex1:`The new policy favors small businesses that cannot afford the same advertising costs as their larger competitors.`,
+        zh1:`這項新政策對小型企業有利，因為它們負擔不起和大型競爭對手一樣的廣告費用。`,
+        exts:[
+          { sense:`n. 恩惠、支持；vt. 偏愛；in favor of；do sb a favor`, ex:`Could you do me a favor by taking these documents to the office before you leave school this afternoon?`, zh:`可以幫我個忙，今天下午放學前把這些文件送到辦公室嗎？` },
+          { sense:`n. 恩惠；do sb a favor`, ex:`Could you do me a favor and return these library books while you are walking past the main office?`, zh:`你能幫我一個忙，經過辦公室時順便把這幾本圖書館的書還掉嗎？` },
+        ] },
+      { w:`evolve`, src:`Q43–46 題幹與選項`,
+        sense:`vi. 演變(Q43C)`,
+        ex1:`Map orientation has evolved over time in response to different cultural beliefs, trading practices, and developments in technology.`,
+        zh1:`地圖的方位隨著時間演變，反映出不同的文化信念、貿易習慣與科技的發展。`,
+        exts:[
+          { sense:`vt. 逐步發展；evolve from/into；evolution n.`, ex:`The species adapted through evolution as changes in its environment made certain physical features more useful for survival.`, zh:`隨著環境改變使某些身體特徵對生存更有利，這個物種透過演化而適應下來。` },
+          { sense:`vt. 逐步發展出`, ex:`The team evolved a new method of teaching vocabulary after trying several approaches with students of different ages.`, zh:`這個團隊在不同年齡的學生身上試過好幾種方法之後，逐步發展出一套新的單字教學法。` },
+        ] },
+    ]},
+  ]},
+  /* ===================== 六、混合題 ===================== */
+  { id:"s6", label:"六、混合題", range:"", kind:"選項重點字詞", count:0, note:"本卷此大題未收錄選項字詞；相關重點字詞請見「七、題幹及文章重點字詞」。", groups:[] },
+  /* ===================== 七、題幹及文章重點字詞 ===================== */
+  { id:"s7", label:"七、題幹及文章重點字詞", range:"", kind:"", count:134, groups:[
+    { sub:"綜合測驗｜第11–20題", items:[
+      { w:`gather`, src:`11–15 P1`,
+        sense:`vi. 聚集：gather together`,
+        ex1:`People gathered around the campfire to tell stories, share their experiences, and enjoy the warmth during the cold evening.`,
+        zh1:`人們圍在營火旁說故事、分享經驗，在寒冷的夜裡享受那份溫暖。`,
+        exts:[
+          { sense:`vt. 蒐集、推斷、收攏；gather information；I gather that…`, ex:`I gathered information from several sources to make sure that the details in my report were accurate and complete.`, zh:`我從好幾個來源蒐集資料，以確保報告裡的細節正確而且完整。` },
+        ] },
+      { w:`share`, src:`11–15 P1`,
+        sense:`vt. 分享消息`,
+        ex1:`They share the latest news with each other when they meet at a small cafe near their homes after work.`,
+        zh1:`他們下班後在住家附近一間小咖啡館碰面時，會彼此分享最新的消息。`,
+        exts:[
+          { sense:`n. 份額、股份；vt. 共同使用、分擔；share sth with sb；market share`, ex:`The company increased its market share by introducing a less expensive product that was popular among young people.`, zh:`這家公司推出一款較便宜、很受年輕人歡迎的產品，藉此提高了市占率。` },
+          { sense:`n. 股份`, ex:`She bought a few shares in the company after reading about its plans to develop more environmentally friendly products.`, zh:`她讀到這家公司打算開發更多環保產品的計畫之後，買了幾股它的股票。` },
+          { sense:`n. 應分得或負擔的一份`, ex:`Everyone paid their share of the cost so that no single person had to cover the entire restaurant bill.`, zh:`每個人都付了自己該分擔的那一份，這樣就不必由一個人付整頓餐的帳。` },
+        ] },
+      { w:`pile`, src:`11–15 P1`,
+        sense:`n. 堆：a pile of poop`,
+        ex1:`There was a pile of books on the desk because I was collecting information for my history project.`,
+        zh1:`桌上堆著一疊書，因為我當時正在為我的歷史專題蒐集資料。`,
+        exts:[
+          { sense:`vt./vi. 堆積；pile up；n. 絨毛(地毯)`, ex:`Dirty dishes piled up in the sink while we were preparing the house for relatives who were coming to visit.`, zh:`我們正在為即將來訪的親戚整理房子時，髒碗盤在水槽裡越堆越多。` },
+          { sense:`vt. 堆疊；pile sth up`, ex:`The students piled their textbooks on the table before sorting them into separate groups for different school subjects.`, zh:`這些學生把課本堆在桌上，再依不同科目分成幾堆。` },
+        ] },
+      { w:`indicate`, src:`11–15 P2`,
+        sense:`vt. 顯示、指出`,
+        ex1:`The findings indicate a change in behavior that scientists had not expected to observe among the animals in this group.`,
+        zh1:`這些研究結果顯示了一種行為上的改變，是科學家先前沒有預期會在這群動物身上觀察到的。`,
+        exts:[
+          { sense:`vt. 表明意向、打方向燈；indicate that；indication n.`, ex:`Use your turn signal to indicate that you are turning so other drivers have enough time to react safely.`, zh:`請打方向燈示意你要轉彎，好讓其他駕駛有足夠的時間安全反應。` },
+        ] },
+      { w:`leave`, src:`11–15 P2`,
+        sense:`vt. 留下：leave messages`,
+        ex1:`The rhinos leave messages in their dung that other animals in the group can use to learn about them.`,
+        zh1:`這些犀牛在糞便裡留下訊息，群體中其他動物可以藉此了解牠們。`,
+        exts:[
+          { sense:`vt./vi. 離開、遺留、使維持狀態；n. 休假、許可；leave sth undone；on leave`, ex:`She is on leave this week because she needs to care for a family member recovering from an illness.`, zh:`她這週請假，因為她必須照顧一位正在養病的家人。` },
+          { sense:`n. 休假；on leave`, ex:`She was on leave for two weeks because she needed time to care for a member of her family.`, zh:`她請了兩週的假，因為她需要時間照顧一位家人。` },
+          { sense:`vt. 將…留給(他人)；leave sth to sb`, ex:`My grandfather left his collection of books to the local library so that more people could enjoy reading them.`, zh:`爺爺把他的藏書留給了當地的圖書館，讓更多人能享受閱讀這些書。` },
+        ] },
+      { w:`chemical`, src:`11–15 P2`,
+        sense:`n. 化學物質`,
+        ex1:`The animals release different chemicals that allow others in the group to recognize information about their age and health.`,
+        zh1:`這些動物會釋放不同的化學物質，讓群體中的其他成員得以辨識牠們的年齡與健康資訊。`,
+        exts:[
+          { sense:`adj. 化學的；chemical reaction；chemistry n. 化學、默契`, ex:`The students observed a chemical reaction and recorded the changes in color that occurred when the two substances were mixed.`, zh:`學生觀察了一場化學反應，並記錄兩種物質混合時所產生的顏色變化。` },
+          { sense:`adj. 化學的；a chemical reaction`, ex:`The students observed a chemical reaction when they mixed two substances according to the instructions provided by their teacher.`, zh:`這些學生依照老師提供的步驟混合兩種物質，觀察到了化學反應。` },
+        ] },
+      { w:`condition`, src:`11–15 P2`,
+        sense:`n. 狀況：reproductive conditions`,
+        ex1:`The dung provides clues about reproductive conditions that help other animals identify individuals that are ready to produce young.`,
+        zh1:`糞便提供了關於生殖狀態的線索，幫助其他動物辨認哪些個體已準備好繁殖後代。`,
+        exts:[
+          { sense:`n. 條件、疾病、環境；vt. 使適應、訓練、保養；on condition that；in good condition`, ex:`You can go on condition that you return early so you have enough time to prepare for tomorrow's examination.`, zh:`你可以去，條件是要早點回來，這樣你才有足夠的時間準備明天的考試。` },
+          { sense:`vt. 使習慣、制約；condition sb to`, ex:`Repeated practice can condition athletes to respond quickly when they hear the signal at the beginning of a race.`, zh:`反覆練習能讓運動員習慣在比賽開始聽到信號時迅速反應。` },
+          { sense:`n. 條件；on condition that`, ex:`You can borrow my bicycle on condition that you return it before I leave for work tomorrow morning.`, zh:`你可以借我的腳踏車，條件是明天早上我出門上班前要還我。` },
+        ] },
+      { w:`significance`, src:`11–15 P2`,
+        sense:`n. 重要性：of great significance`,
+        ex1:`The discovery is of great significance to biologists who study how animals maintain peaceful relationships within their groups.`,
+        zh1:`這項發現對研究動物如何在群體中維持和平關係的生物學家而言意義重大。`,
+        exts:[
+          { sense:`n. 意義、顯著性；significant adj. 重要的、顯著的`, ex:`The results showed a significant improvement in students' writing after they had received regular feedback from their English teachers.`, zh:`結果顯示，學生在接受英文老師定期回饋之後，寫作有了顯著的進步。` },
+          { sense:`n. 特殊意義`, ex:`The ring has great personal significance for her because it was a gift from her grandmother many years ago.`, zh:`這只戒指對她有很深的個人意義，因為它是多年前奶奶送的禮物。` },
+        ] },
+      { w:`dominant`, src:`11–15 P3`,
+        sense:`adj. 支配性的、佔優勢的`,
+        ex1:`Dominant males respond strongly to certain scents that provide information about females that are ready to mate.`,
+        zh1:`居於優勢地位的公獸對某些氣味反應強烈，因為那些氣味透露了哪些母獸已準備好交配。`,
+        exts:[
+          { sense:`n. 顯性基因／屬音(音樂)；dominate vt. 支配；dominant trait`, ex:`One company dominates the local market because it can offer products at much lower prices than the smaller businesses nearby.`, zh:`有一家公司主導了當地市場，因為它能以遠低於附近小商家的價格提供產品。` },
+          { sense:`adj. 顯性的；a dominant gene`, ex:`A dominant gene may affect a child's physical characteristics even when only one parent passes that gene on.`, zh:`顯性基因即使只由一方父母傳下，仍可能影響孩子的外在特徵。` },
+        ] },
+      { w:`carry`, src:`11–15 P3`,
+        sense:`vt. 帶有：carries chemicals`,
+        ex1:`The scent carries chemicals that provide important information about the animal to other members of its group.`,
+        zh1:`這種氣味帶有化學物質，為群體中其他成員提供關於這隻動物的重要資訊。`,
+        exts:[
+          { sense:`vt. 攜帶、運送、販售、刊載、傳播；carry out 執行；carry weight 有分量`, ex:`She carried the suitcase upstairs because the hotel had no elevator and her room was on the second floor.`, zh:`她把行李箱搬上樓，因為這家旅館沒有電梯，而她的房間在二樓。` },
+          { sense:`vt. 刊載(新聞、報導)`, ex:`Several local newspapers carried the story of the students who had helped an injured bird return to the wild.`, zh:`好幾家地方報刊載了那些學生幫助一隻受傷的鳥回到野外的故事。` },
+          { sense:`vt. 攜帶(疾病)；carry a disease`, ex:`Some animals can carry diseases without showing any obvious signs that they are sick or behaving in unusual ways.`, zh:`有些動物可能帶有疾病，卻看不出任何明顯的病徵或異常行為。` },
+        ] },
+      { w:`mate`, src:`11–15 P3`,
+        sense:`vi. 交配`,
+        ex1:`The birds are ready to mate in spring, when food is plentiful and temperatures are suitable for raising young.`,
+        zh1:`這些鳥在春天準備交配，那時食物充足，氣溫也適合養育幼鳥。`,
+        exts:[
+          { sense:`n. 配偶、伴侶、朋友(英)、船副；vt. 使配對、交配`, ex:`He shared the room with his college mate while they were both studying at a university far from home.`, zh:`他和大學室友共住一個房間，當時兩人都在離家很遠的大學念書。` },
+          { sense:`n. 朋友、夥伴(英式口語)`, ex:`He invited a few mates from his football team to watch the final game at his house on Saturday.`, zh:`他邀了幾個足球隊的夥伴星期六到他家看冠軍賽。` },
+        ] },
+      { w:`duration`, src:`11–15 P3`,
+        sense:`n. 持續時間`,
+        ex1:`The duration of each visit varies depending on the type of message the animal discovers on its approach.`,
+        zh1:`每次造訪持續的時間長短不一，取決於這隻動物靠近時發現的是哪一種訊息。`,
+        exts:[
+          { sense:`for the duration 在整段期間；during prep. 在…期間；of long duration`, ex:`During the experiment, the animals were observed closely to understand how they responded to the different substances.`, zh:`實驗進行期間，研究人員密切觀察這些動物，以了解牠們對不同物質的反應。` },
+          { sense:`n.(全程)持續時間；for the duration`, ex:`Visitors must remain seated for the duration of the performance so that they do not disturb the other audience members.`, zh:`觀眾在整場演出期間必須留在座位上，以免打擾其他聽眾。` },
+        ] },
+      { w:`spot`, src:`11–15 P3`,
+        sense:`n. 地點：same spot`,
+        ex1:`The rhino returned to the same spot because it wanted to gather more information about the animals in its group.`,
+        zh1:`這頭犀牛回到了同一個地點，因為牠想蒐集更多關於群體中其他動物的資訊。`,
+        exts:[
+          { sense:`n. 斑點、少量；vt. 發現、認出、弄髒；on the spot 當場`, ex:`She spotted an error in the report before sending it to the company that had requested information about the project.`, zh:`她在把報告寄給那家要求提供專案資訊的公司之前，發現了一處錯誤。` },
+          { sense:`n. 斑點；a red spot`, ex:`The doctor noticed a small red spot on her arm and asked whether it caused any pain or discomfort.`, zh:`醫生注意到她手臂上有一個小紅點，便問她會不會痛或不舒服。` },
+          { sense:`adj. 當場的、現場的；spot check`, ex:`The manager made a spot check of the kitchen to see whether the staff were following safety rules.`, zh:`經理對廚房做了一次現場抽查，看員工是否遵守安全規定。` },
+        ] },
+      { w:`stretch`, src:`16–20 P1`,
+        sense:`vi. 延伸：stretch back to`,
+        ex1:`The history stretches back centuries to a period when people traveled long distances to exchange goods with other countries.`,
+        zh1:`這段歷史可以上溯好幾個世紀，回到人們長途跋涉與其他國家交換貨物的年代。`,
+        exts:[
+          { sense:`vt. 拉伸、延長、勉強使用；n. 一段時間／路程、伸展；stretch one's budget`, ex:`Stretch your legs before running to prepare your muscles for physical activity and reduce the risk of getting injured.`, zh:`跑步前先伸展雙腿，讓肌肉為運動做好準備，並降低受傷的風險。` },
+          { sense:`n. 一段(時間或路程)；a stretch of road`, ex:`There is a long stretch of road without any shops or gas stations between these two villages.`, zh:`這兩個村子之間有很長一段路沒有任何商店或加油站。` },
+        ] },
+      { w:`network`, src:`16–20 P1`,
+        sense:`n. 網絡：network of trade routes`,
+        ex1:`The Silk Road was a network of trade routes that connected different cultures and allowed merchants to exchange various goods.`,
+        zh1:`絲路是一個貿易路線網絡，連結了不同的文化，也讓商人得以交換各式各樣的貨物。`,
+        exts:[
+          { sense:`vt./vi. 建立人脈、聯網；social network；network with`, ex:`She networks with other teachers to share useful classroom activities and discuss ways of helping students learn more effectively.`, zh:`她和其他老師建立人脈，分享好用的課堂活動，並討論如何幫助學生學得更有效率。` },
+          { sense:`vt. 將…連成網路`, ex:`The technician networked the computers so that students could easily share their files with others in the computer classroom.`, zh:`技術人員把電腦連成網路，讓學生能在電腦教室輕鬆和同學分享檔案。` },
+        ] },
+      { w:`spring up`, src:`16–20 P1`,
+        sense:`phr. 突然出現、興起：sprang up`,
+        ex1:`Teahouses sprang up along the routes to serve tired people who needed somewhere to rest during their long journeys.`,
+        zh1:`茶館沿著這些路線一間間冒了出來，服務那些長途跋涉、需要地方歇腳的疲憊旅人。`,
+        exts:[
+          { sense:`spring vi. 跳躍、突然出現；n. 春天、泉水、彈簧；spring–sprang–sprung`, ex:`A spring supplies the village with water and provides clean drinking water even during the hottest months of the year.`, zh:`一處泉水供應這個村子用水，即使在一年中最炎熱的月份也提供乾淨的飲用水。` },
+          { sense:`spring n. 彈簧`, ex:`A broken spring inside the chair made it uncomfortable to sit on, so we decided to have it repaired.`, zh:`椅子裡有一根彈簧壞了，坐起來很不舒服，所以我們決定拿去修。` },
+        ] },
+      { w:`weary`, src:`16–20 P1`,
+        sense:`adj. 疲倦的`,
+        ex1:`The weary travelers stopped to rest after walking for several hours in the hot sun without finding any shade.`,
+        zh1:`這些疲憊的旅人在烈日下走了好幾個鐘頭都找不到遮蔭，於是停下來休息。`,
+        exts:[
+          { sense:`vt./vi. 使疲倦、厭倦；be weary of；weary travelers`, ex:`She grew weary of his complaints because he continued to criticize the plan without offering useful suggestions for improvement.`, zh:`她對他的抱怨感到厭煩，因為他一直批評這個計畫，卻沒有提出有用的改進建議。` },
+        ] },
+      { w:`pair`, src:`16–20 P1`,
+        sense:`vt. 搭配：pair tea with food`,
+        ex1:`The owners paired tea with food once people discovered that tea could help the body digest food.`,
+        zh1:`人們發現茶能幫助身體消化食物之後，店家便把茶和食物搭配在一起。`,
+        exts:[
+          { sense:`n. 一對；vt./vi. 配對；pair up with；a pair of`, ex:`She bought a pair of shoes that would be comfortable enough to wear while walking around the city all day.`, zh:`她買了一雙鞋，舒適到足以讓她穿著在城裡走上一整天。` },
+        ] },
+      { w:`aid`, src:`16–20 P1`,
+        sense:`vi. 幫助：aid in digestion`,
+        ex1:`Tea may aid in digestion, especially when people drink a small amount of it after eating a heavy meal.`,
+        zh1:`茶可能有助於消化，特別是人們在吃完大餐後喝上一小杯的時候。`,
+        exts:[
+          { sense:`vt. 協助；n. 援助、輔助工具；first aid；aid sb in doing`, ex:`The volunteers provided first aid to several people who had fallen while trying to escape from the crowded building.`, zh:`這些志工為好幾位在逃離擁擠建築物時跌倒的民眾提供了急救。` },
+        ] },
+      { w:`accompaniment`, src:`16–20 P1`,
+        sense:`n. 搭配物、佐餐物`,
+        ex1:`The snacks were served as an accompaniment to tea, allowing travelers to enjoy a light meal during their breaks.`,
+        zh1:`這些點心是配茶的佐餐小食，讓旅人在休息時間享用一頓輕食。`,
+        exts:[
+          { sense:`n. 伴奏、伴隨物；to the accompaniment of；accompany vt. 陪伴、伴奏`, ex:`She sang to the accompaniment of a piano while the guests listened quietly and enjoyed the music.`, zh:`她在鋼琴伴奏下唱歌，賓客們安靜地聆聽，享受這段音樂。` },
+        ] },
+      { w:`delicacy`, src:`16–20 P1`,
+        sense:`n. 美食：Cantonese delicacies`,
+        ex1:`The restaurant serves local delicacies that are prepared using traditional methods and ingredients grown in the surrounding mountain villages.`,
+        zh1:`這家餐廳供應當地美食，以傳統做法烹調，食材則來自周圍山村所栽種的作物。`,
+        exts:[
+          { sense:`n. 精緻、細膩、脆弱性、敏感性；a local delicacy`, ex:`We handled the delicate glass with care because the thin material could break if it struck something hard.`, zh:`我們小心地拿著那只易碎的玻璃杯，因為這麼薄的材質一碰到硬物就會破。` },
+          { sense:`n. 謹慎、得體`, ex:`The teacher handled the situation with great delicacy because she knew that the student was upset about a personal matter.`, zh:`老師以極為得體的方式處理了這個狀況，因為她知道這位學生正為一件私事難過。` },
+        ] },
+      { w:`span`, src:`16–20 P2`,
+        sense:`vt. 持續、跨越：span hours`,
+        ex1:`The dining experience can span several hours if large groups of friends gather to enjoy a variety of dishes together.`,
+        zh1:`如果一大群朋友聚在一起享用各式菜餚，這頓飯可以持續好幾個小時。`,
+        exts:[
+          { sense:`n. 跨度、期間；life span；attention span；span a river`, ex:`The average attention span varies with age and depends on how tired or interested someone is in a task.`, zh:`平均專注時間長度因年齡而異，也取決於一個人有多累、對一件事有多感興趣。` },
+          { sense:`n. 注意力持續時間；attention span`, ex:`Short breaks can help students with a limited attention span remain focused during activities that require a lot of reading.`, zh:`短暫的休息能幫助注意力持續時間較短的學生，在需要大量閱讀的活動中保持專注。` },
+        ] },
+      { w:`portion`, src:`16–20 P2`,
+        sense:`n. 一份(食物)`,
+        ex1:`Each dish comes in a small portion so that customers can enjoy several different flavors without eating too much food.`,
+        zh1:`每道菜的份量都很小，讓顧客可以嘗到好幾種不同的風味，又不至於吃得太飽。`,
+        exts:[
+          { sense:`n. 部分、份額；vt. 分配：portion out`, ex:`They portioned out the food equally to make sure everyone received enough to eat before the long journey began.`, zh:`他們把食物平均分配，確保每個人在長途旅程開始前都吃得夠飽。` },
+          { sense:`vt. 分成數份；portion out`, ex:`The volunteers portioned out the rice into separate containers before distributing the meals to families in the neighborhood.`, zh:`志工把米分裝進不同的容器裡，再把餐點送到社區的各個家庭。` },
+        ] },
+      { w:`order`, src:`16–20 P2`,
+        sense:`vt. 點餐`,
+        ex1:`Customers order a variety of dishes and share them with friends who have different preferences when it comes to food.`,
+        zh1:`顧客點各式各樣的菜色，再和飲食偏好不同的朋友一起分享。`,
+        exts:[
+          { sense:`vt. 命令、訂購、排列；n. 順序、命令、訂單、秩序；in order；order sb to V`, ex:`The teacher ordered the students to sit down because she needed to explain the instructions for the next activity.`, zh:`這位老師命令學生坐下，因為她需要說明下一個活動的指示。` },
+          { sense:`n. 秩序；maintain order`, ex:`The teachers worked together to maintain order while hundreds of students entered the gym for the school's annual sports festival.`, zh:`數百位學生進入體育館參加校內運動會時，老師們合力維持秩序。` },
+          { sense:`vt. 命令；order sb to V`, ex:`The officer ordered everyone to leave the building after smoke was reported coming from a room on the second floor.`, zh:`有人通報二樓一個房間冒出濃煙之後，這位警官命令所有人離開這棟建築。` },
+        ] },
+      { w:`customary`, src:`16–20 P2`,
+        sense:`adj. 慣常的`,
+        ex1:`It is customary to share dishes in many restaurants where families and friends gather to enjoy traditional meals together.`,
+        zh1:`在許多親友聚在一起享用傳統餐點的餐廳裡，分食菜餚是慣常的做法。`,
+        exts:[
+          { sense:`custom n. 習俗；customs n. 海關、關稅；it is customary to V`, ex:`The country has many unique customs that reflect the history and beliefs of people who have lived there for centuries.`, zh:`這個國家有許多獨特的習俗，反映出在那裡生活了好幾個世紀的人們的歷史與信念。` },
+        ] },
+    ]},
+    { sub:"文意選填｜第21–30題", items:[
+      { w:`guilty`, src:`21–30 P1`,
+        sense:`adj. 內疚的：feel guilty about`,
+        ex1:`She felt guilty about taking a break even though she had been working hard and had completed several important tasks.`,
+        zh1:`她為了休息一下而感到內疚，儘管她一直很努力工作，也完成了好幾項重要任務。`,
+        exts:[
+          { sense:`adj. 有罪的；be guilty of a crime；guilt n. 罪責、內疚`, ex:`He was found guilty of theft after the court reviewed evidence that showed he had taken the property without permission.`, zh:`法院審視了證明他未經許可拿走財物的證據之後，判定他犯了竊盜罪。` },
+        ] },
+      { w:`by no means`, src:`21–30 P1`,
+        sense:`phr. 絕不、一點也不`,
+        ex1:`A short nap is by no means a waste of time if it helps you concentrate better afterward.`,
+        zh1:`如果短暫的午睡能讓你之後更專心，那它絕對不是在浪費時間。`,
+        exts:[
+          { sense:`means n. 手段、財力；by all means 當然可以；by means of 藉由；句首否定倒裝 By no means is it…`, ex:`They communicated by means of sign language because they could not hear each other clearly in the noisy environment.`, zh:`他們用手語溝通，因為在那樣吵雜的環境裡彼此都聽不清楚。` },
+        ] },
+      { w:`recharge`, src:`21–30 P1`,
+        sense:`vt./vi. 充電；恢復精力(本題)`,
+        ex1:`A short nap can help you recharge when you are tired and need to concentrate on an important task later.`,
+        zh1:`當你很累、而且稍後還得專注於重要工作時，短暫的午睡能幫助你充電。`,
+        exts:[
+          { sense:`recharge batteries；charge n./vt. 費用、指控、充電、負責`, ex:`Remember to recharge your phone before leaving home because you may need to use it throughout the entire day.`, zh:`記得出門前先把手機充電，因為你可能一整天都要用到它。` },
+        ] },
+      { w:`turn up`, src:`21–30 P1`,
+        sense:`phr. 出現、到來：turn up refreshed`,
+        ex1:`After a nap, she turned up refreshed for class and was able to concentrate on her teacher's explanations.`,
+        zh1:`午睡之後，她神清氣爽地出現在課堂上，能夠專心聽老師講解。`,
+        exts:[
+          { sense:`調高音量、被找到；turn up the volume；turn out 結果是`, ex:`Could you turn up the volume because I cannot hear what the speaker is saying from across the room?`, zh:`可以請你把音量調大嗎？我在房間另一頭聽不清楚講者在說什麼。` },
+          { sense:`phr. 被找到、出現`, ex:`The missing key finally turned up inside a bag that I had not used since the previous school term.`, zh:`那把不見的鑰匙終於出現在一個我上學期之後就沒用過的包包裡。` },
+        ] },
+      { w:`boost`, src:`21–30 P2`,
+        sense:`vt. 提升：boost cognition`,
+        ex1:`Napping may boost memory by helping the brain process and retain information that students have learned during the morning.`,
+        zh1:`午睡可能提升記憶力，因為它幫助大腦處理並記住學生在上午學到的資訊。`,
+        exts:[
+          { sense:`n. 提升、推動力；boost confidence/sales；give a boost to`, ex:`The news gave her a boost in confidence after receiving encouraging feedback about her presentation to classmates.`, zh:`聽到同學對她簡報的鼓勵回饋之後，這個消息讓她的信心大為提升。` },
+          { sense:`n. 激勵、助力；give sb a boost`, ex:`The positive feedback gave her a boost and encouraged her to enter another writing competition later in the year.`, zh:`這些正面回饋給了她一股助力，鼓勵她在同年再參加另一場寫作比賽。` },
+        ] },
+      { w:`shrink`, src:`21–30 P2`,
+        sense:`vi. 萎縮：brain starts shrinking`,
+        ex1:`The brain may shrink with age, which is one reason researchers are interested in ways of protecting people's mental abilities.`,
+        zh1:`大腦可能隨著年齡而萎縮，這也是研究人員對保護心智能力的方法感興趣的原因之一。`,
+        exts:[
+          { sense:`vt. 使縮小；vi. 退縮；shrink from；shrank–shrunk；n. 精神科醫師(非正式)`, ex:`The company is trying to shrink its workforce because it cannot afford so many employees after losing customers.`, zh:`這家公司正試著縮減人力，因為流失顧客之後，它已經養不起這麼多員工。` },
+        ] },
+      { w:`habitual`, src:`21–30 P2`,
+        sense:`adj. 習慣性的`,
+        ex1:`Habitual nappers often follow a regular schedule that allows them to rest during a quiet period of their day.`,
+        zh1:`習慣午睡的人通常有固定的作息，讓自己能在一天中比較安靜的時段休息。`,
+        exts:[
+          { sense:`habitual offender 慣犯；habit n. 習慣；out of habit 出於習慣`, ex:`He checks his phone out of habit whenever he is waiting for a bus or sitting alone in public.`, zh:`只要在等公車或獨自坐在公共場所，他就習慣性地滑手機。` },
+        ] },
+      { w:`preserve`, src:`21–30 P2`,
+        sense:`vt. 保存、維持：brain size is preserved`,
+        ex1:`Sleep may help preserve brain function and help people remain mentally active as they grow older and experience physical changes.`,
+        zh1:`睡眠可能有助於保住大腦功能，讓人在年紀漸長、身體產生變化時仍能保持頭腦靈活。`,
+        exts:[
+          { sense:`vt. 保存食物、防腐、保護；preserve fruit in syrup；n. 果醬、保護區`, ex:`The fruit was preserved in syrup so that it could be stored for several months without losing its sweet flavor.`, zh:`這些水果用糖漿保存起來，這樣就能放上好幾個月而不失去它們的甜味。` },
+          { sense:`n. 專屬領域；the preserve of`, ex:`Online learning is no longer the preserve of young people, as many older adults now take courses from home.`, zh:`線上學習已不再是年輕人的專屬領域，現在許多年長者也在家修課。` },
+          { sense:`vt. 保存食物`, ex:`The villagers preserve fruit in jars so that they can enjoy it during the months when fresh fruit is unavailable.`, zh:`村民把水果保存在玻璃罐裡，好在沒有新鮮水果的月份也能享用。` },
+        ] },
+      { w:`cram`, src:`21–30 P2`,
+        sense:`vi. 臨時抱佛腳：cram for exams`,
+        ex1:`Students cram for exams when they have left themselves very little time to review the material they need to know.`,
+        zh1:`當學生留給自己的複習時間非常少時，他們就會臨時抱佛腳應付考試。`,
+        exts:[
+          { sense:`vt. 塞滿、硬塞；cram A into B；be crammed with`, ex:`The suitcase was crammed with clothes because she had packed enough warm clothing for a two-week trip to the mountains.`, zh:`這個行李箱塞滿了衣服，因為她為了去山區兩個星期的行程帶足了保暖衣物。` },
+        ] },
+      { w:`acquire`, src:`21–30 P2`,
+        sense:`vt. 獲得：acquired knowledge`,
+        ex1:`Sleep helps students retain newly acquired knowledge by giving their brains time to process information.`,
+        zh1:`睡眠讓大腦有時間處理資訊，因而幫助學生記住剛學到的知識。`,
+        exts:[
+          { sense:`vt. 習得、收購；acquire a skill/company；acquisition n.`, ex:`The company acquired a smaller rival to expand its business and reach customers who lived in parts of the country.`, zh:`這家公司併購了一個規模較小的對手，以拓展業務並觸及住在該國其他地區的顧客。` },
+          { sense:`vt. 收購(企業)`, ex:`The small business was acquired by a larger company that wanted to expand into the market for healthy snacks.`, zh:`這家小企業被一家想進軍健康零食市場的大公司收購了。` },
+        ] },
+      { w:`perfect`, src:`21–30 P3`,
+        sense:`vt. 使臻於完善：perfect your nap`,
+        ex1:`She tried to perfect her napping routine by experimenting with lengths of rest and choosing a suitable place to sleep.`,
+        zh1:`她試著讓自己的午睡習慣更完美，實驗不同的休息長度，也挑選合適的睡覺地點。`,
+        exts:[
+          { sense:`adj. 完美的、完全的；n. 完成式(文法)；perfect a technique(動詞重音在後)`, ex:`The weather was perfect for a picnic because the sky was clear and a cool breeze blew across the park.`, zh:`那天的天氣非常適合野餐，因為天空晴朗，還有一陣涼風吹過公園。` },
+          { sense:`adj. 完全的；a perfect stranger`, ex:`A perfect stranger helped me find the right bus when I was lost in an unfamiliar part of the city.`, zh:`我在城裡陌生的區域迷路時，一位完全不相識的陌生人幫我找到正確的公車。` },
+        ] },
+      { w:`vital`, src:`21–30 P3`,
+        sense:`adj. 極重要的：be vital for`,
+        ex1:`Adequate rest is vital for students who need to concentrate during long periods of study at school.`,
+        zh1:`對於在學校必須長時間專注念書的學生來說，充足的休息至關重要。`,
+        exts:[
+          { sense:`adj. 生命攸關的、充滿活力的；vital signs 生命徵象；be vital to`, ex:`The doctor checked his vital signs before deciding whether he needed to remain in the hospital for further treatment.`, zh:`醫生檢查了他的生命徵象，才決定他是否需要留在醫院接受進一步治療。` },
+        ] },
+      { w:`reap`, src:`21–30 P3`,
+        sense:`vt. 獲得：reap benefits`,
+        ex1:`Regular naps may help us reap health benefits by allowing our bodies and brains to recover from daily activities.`,
+        zh1:`規律的午睡讓身體和大腦從日常活動中恢復，因而可能幫助我們收穫健康上的好處。`,
+        exts:[
+          { sense:`vt. 收割、收穫；reap the rewards；reap what you sow`, ex:`Farmers reap the wheat in summer before storing the grain in a dry place protected from rain.`, zh:`農夫在夏天收割小麥，再把穀物存放在乾燥且不會淋到雨的地方。` },
+        ] },
+      { w:`fatigue`, src:`21–30 P3`,
+        sense:`n. 疲勞`,
+        ex1:`The ideal nap length may depend on your level of fatigue and the overall quality of your sleep.`,
+        zh1:`理想的午睡長度可能取決於你的疲勞程度，以及你整體的睡眠品質。`,
+        exts:[
+          { sense:`vt./vi. 使疲倦／疲倦；n. 金屬疲勞；fatigues 軍服；mental fatigue`, ex:`The long hike fatigued the children because the path was steep and they had carried heavy bags for several hours.`, zh:`這趟長途健行讓孩子們疲憊不堪，因為路很陡，而且他們背著沉重的包包走了好幾個小時。` },
+          { sense:`n. 金屬疲勞`, ex:`Engineers regularly inspect the bridge for signs of metal fatigue that could eventually weaken its structure and cause serious problems.`, zh:`工程師定期檢查這座橋是否出現金屬疲勞的徵象，那可能最終削弱橋的結構並造成嚴重問題。` },
+        ] },
+      { w:`bring about`, src:`21–30 P3`,
+        sense:`phr. 引起、帶來`,
+        ex1:`A short rest can bring about a noticeable change in mood and help people feel more positive afterward.`,
+        zh1:`短暫的休息能帶來心情上明顯的轉變，讓人之後感覺更正面。`,
+        exts:[
+          { sense:`bring up 養育、提出；bring out 使顯現；bring about changes`, ex:`The teacher brought up an important question about how students could manage their time more effectively during the examination period.`, zh:`這位老師提出了一個重要的問題：學生在考試期間該如何更有效地安排時間。` },
+        ] },
+      { w:`distraction`, src:`21–30 P4`,
+        sense:`n. 干擾、分心事物`,
+        ex1:`A quiet room has fewer distractions and makes it easier for people to relax without being interrupted while they sleep.`,
+        zh1:`安靜的房間干擾比較少，讓人在睡覺時比較容易放鬆、不被打擾。`,
+        exts:[
+          { sense:`n. 娛樂、消遣；distract sb from；to distraction 到極度困擾的程度`, ex:`The noise distracted me from my work, so I moved to another room where I could concentrate on my assignment.`, zh:`噪音讓我無法專心工作，於是我換到另一個房間，好專注在我的作業上。` },
+          { sense:`n. 消遣、讓人轉移注意力的事物`, ex:`The music provided a pleasant distraction while she waited for the results of an exam she had taken that morning.`, zh:`她等待當天早上考試成績的時候，音樂成了一種愉快的消遣。` },
+        ] },
+      { w:`soothe`, src:`21–30 P4`,
+        sense:`vt. 安撫：soothing sounds`,
+        ex1:`Soothing music can help people relax by creating a peaceful environment where they can forget about the pressures of life.`,
+        zh1:`舒緩的音樂能營造出一個寧靜的環境，讓人暫時忘掉生活的壓力，藉此幫助放鬆。`,
+        exts:[
+          { sense:`vt. 緩解疼痛、使平靜；soothe anxiety；soothing adj.`, ex:`The cream soothed the pain for a short period, but she needed to see a doctor about the injury.`, zh:`這個藥膏暫時緩解了疼痛，但她還是得去看醫生處理那處傷口。` },
+          { sense:`vt. 緩解(疼痛、不適)`, ex:`The cool water helped soothe her sore feet after she had spent several hours walking around the busy city.`, zh:`她在繁忙的城市裡走了好幾個小時，冰涼的水幫她緩解了腳的痠痛。` },
+        ] },
+    ]},
+    { sub:"篇章結構｜第31–34題", items:[
+      { w:`gesture`, src:`31–34 P1`,
+        sense:`n. 手勢、表情動作`,
+        ex1:`A smile is a common gesture that people often use to express happiness or show that they are being friendly.`,
+        zh1:`微笑是一個常見的動作，人們常用它來表達開心或表示自己很友善。`,
+        exts:[
+          { sense:`n. 表示心意的行動；vi./vt. 打手勢；a gesture of goodwill`, ex:`She gestured toward the door to indicate that the visitors should leave the room without disturbing the other students.`, zh:`她朝門的方向比了個手勢，示意訪客應該離開房間，不要打擾其他學生。` },
+          { sense:`n. 表示心意的行動`, ex:`The flowers were a simple gesture of thanks to the neighbors who had helped the family during a difficult time.`, zh:`這些花是向這家人在困難時期伸出援手的鄰居致謝的小小心意。` },
+        ] },
+      { w:`engage in`, src:`31–34 P1`,
+        sense:`phr. 從事、參與：engage in smiling`,
+        ex1:`Many people engage in smiling without thinking about it because it is a part of their everyday interactions with others.`,
+        zh1:`許多人微笑時並沒有特別去想，因為那已經是他們日常與人互動的一部分。`,
+        exts:[
+          { sense:`engage vt. 吸引、聘用、使參與；engage with 互動；be engaged to 訂婚`, ex:`The speaker engaged the audience with a humorous story about a mistake he had made at work.`, zh:`這位講者用一個關於自己工作上出錯的幽默故事，吸引了聽眾的注意。` },
+          { sense:`engage vt. 吸引(注意力)；engage one's attention`, ex:`The teacher used a short video to engage the students' attention before introducing the main topic of the lesson.`, zh:`老師用一支短片吸引學生的注意力，再介紹這堂課的主題。` },
+        ] },
+      { w:`hold true`, src:`31–34 P1`,
+        sense:`phr. 仍然成立、適用`,
+        ex1:`This belief may not hold true in every culture because people have different expectations about appropriate social behavior.`,
+        zh1:`這個看法未必在每個文化裡都成立，因為人們對於適當的社交行為有不同的期待。`,
+        exts:[
+          { sense:`hold vt. 握住、容納、舉辦、持有；vi. 維持；hold a meeting；hold one's breath`, ex:`The hall can hold 500 people, making it a suitable place for the school's annual meeting with parents.`, zh:`這個禮堂可以容納五百人，是學校每年與家長會面的合適場地。` },
+        ] },
+      { w:`depict`, src:`31–34 P2`,
+        sense:`vt. 描繪`,
+        ex1:`Early portraits often depicted people with serious expressions because people had different ideas about appropriate behavior in public.`,
+        zh1:`早期的肖像畫常把人畫成表情嚴肅的樣子，因為當時的人對於公開場合的合宜舉止有不同的看法。`,
+        exts:[
+          { sense:`depict A as B；depiction n. 描述；portray vt. 描繪、扮演`, ex:`The film depicts him as a generous man who helps people in need without expecting anything in return.`, zh:`這部電影把他描繪成一個慷慨的人，不求回報地幫助有需要的人。` },
+        ] },
+      { w:`stem from`, src:`31–34 P2`,
+        sense:`phr. 源於：stemmed from`,
+        ex1:`Their reluctance to smile stemmed from social customs that considered a serious expression more appropriate in formal situations.`,
+        zh1:`他們不願微笑源自於當時的社會習俗，那些習俗認為正式場合中嚴肅的表情比較得體。`,
+        exts:[
+          { sense:`stem n. 莖、詞幹；vt. 阻止、遏止：stem the flow；stemmed–stemming`, ex:`The measures helped stem the spread of disease by encouraging people with symptoms to stay home and avoid crowds.`, zh:`這些措施鼓勵有症狀的人待在家裡、避開人群，因而有助於遏止疾病的擴散。` },
+          { sense:`stem vt. 阻止、遏止；stem the flow`, ex:`The school introduced several measures to stem the flow of waste from disposable cups used in the cafeteria each day.`, zh:`學校推出好幾項措施，以遏止自助餐廳每天因免洗杯產生的垃圾。` },
+        ] },
+      { w:`decay`, src:`31–34 P2`,
+        sense:`vi. 腐壞(decayed teeth 為分詞形容詞)`,
+        ex1:`Poor dental hygiene can cause teeth to decay and eventually make it difficult for someone to eat certain foods.`,
+        zh1:`口腔衛生不佳會使牙齒蛀壞，最後讓人難以食用某些食物。`,
+        exts:[
+          { sense:`vt. 使腐朽(較少見)；n. 腐敗、衰退；tooth decay`, ex:`Regular brushing helps prevent tooth decay by removing small pieces of food that remain in the mouth after meals.`, zh:`定期刷牙能清除飯後殘留在口中的細小食物碎屑，有助於預防蛀牙。` },
+          { sense:`n. 衰退、衰敗`, ex:`The old neighborhood fell into decay after many businesses moved away and fewer people could afford to repair their homes.`, zh:`許多商家搬走、能負擔修繕自家房屋的人也變少之後，這個老社區逐漸衰敗。` },
+        ] },
+      { w:`perceive`, src:`31–34 P2`,
+        sense:`vt. 視為：be perceived as`,
+        ex1:`Smiling was once perceived as a sign of poor manners in particular social settings and periods of history.`,
+        zh1:`微笑在某些社交場合與歷史時期曾被視為沒有禮貌的表現。`,
+        exts:[
+          { sense:`vt. 察覺、理解；perceive A as B；perception n.`, ex:`She perceived a slight change in his tone when she asked whether he was satisfied with their project’s results.`, zh:`當她問他對這個專案的成果滿不滿意時，她察覺到他的語氣有一點細微的變化。` },
+        ] },
+      { w:`manifestation`, src:`31–34 P2`,
+        sense:`n. 表現、顯現`,
+        ex1:`Laughter was regarded as a manifestation of poor self-control by people who valued serious behavior in public.`,
+        zh1:`在重視公開場合莊重舉止的人眼中，大笑被當成缺乏自制力的表現。`,
+        exts:[
+          { sense:`n. 表現、症狀；manifest vt. 顯示、表明；manifest itself 顯現`, ex:`The symptoms manifested themselves gradually, making it difficult for the doctor to recognize the disease at an early stage.`, zh:`症狀是逐漸顯現出來的，使得醫生難以在早期階段辨認出這個疾病。` },
+          { sense:`n. 症狀、徵象`, ex:`Difficulty sleeping can be a manifestation of stress, especially when someone is facing several important changes in daily life.`, zh:`難以入睡可能是壓力的一種表現，尤其當一個人正面臨日常生活中好幾項重大改變時。` },
+        ] },
+      { w:`emerge`, src:`31–34 P2`,
+        sense:`vi. 出現`,
+        ex1:`Paintings with smiling faces emerged in the eighteenth century as social attitudes toward showing emotions changed.`,
+        zh1:`隨著社會對於表露情緒的態度改變，帶有笑容的畫作在十八世紀開始出現。`,
+        exts:[
+          { sense:`vi. 浮現、脫穎而出、真相揭曉；emerge from；emerge as`, ex:`She emerged as the leading candidate after the members of the committee reviewed her experience and plans for the organization.`, zh:`委員會成員審視過她的資歷與對組織的規畫之後，她便成為領先的人選。` },
+          { sense:`vi.(事實、消息)逐漸明朗`, ex:`It emerged that several students had missed the announcement because their classroom computer was not working that morning.`, zh:`後來才明朗，有好幾位學生沒看到公告，因為他們教室的電腦那天早上故障了。` },
+        ] },
+      { w:`value`, src:`31–34 P2`,
+        sense:`vt. 重視：valued perception`,
+        ex1:`The society valued responsiveness because people were expected to react appropriately to the feelings of those around them.`,
+        zh1:`這個社會重視對他人的回應力，因為人們被期待要對周遭的人的感受做出適當反應。`,
+        exts:[
+          { sense:`n. 價值、數值、價值觀(values)；vt. 估價；value A at $100`, ex:`The painting is valued at a million dollars because it is considered an important work by a well-known artist.`, zh:`這幅畫估價一百萬美元，因為它被認為是一位知名藝術家的重要作品。` },
+          { sense:`vt. 估價；value sth at`, ex:`The painting was valued at several thousand dollars after an expert examined its condition and confirmed that it was authentic.`, zh:`一位專家檢視了這幅畫的狀況、確認是真品之後，它被估價為好幾千美元。` },
+        ] },
+      { w:`interpretation`, src:`31–34 P3`,
+        sense:`n. 詮釋、理解`,
+        ex1:`Interpretations of a smile differ across cultures because people learn different ways of expressing their emotions as they grow up.`,
+        zh1:`對微笑的詮釋因文化而異，因為人們在成長過程中學到的情緒表達方式各不相同。`,
+        exts:[
+          { sense:`n. 口譯、演繹；interpret vt. 解釋、口譯；interpret A as B`, ex:`The interpreter interpreted the speech into English so visitors could understand the speaker despite not speaking her language.`, zh:`口譯員把這場演說口譯成英文，讓訪客即使不懂講者的語言也能理解。` },
+          { sense:`n. 演繹(藝術作品)`, ex:`Her interpretation of the song was different from the original version because she wanted to express a more hopeful message.`, zh:`她對這首歌的演繹和原版不同，因為她想表達更帶希望的訊息。` },
+        ] },
+      { w:`associate`, src:`31–34 P3`,
+        sense:`vt. 聯繫：be associated with`,
+        ex1:`Smiling is often associated with positive emotions, although it may have a very different meaning in some situations.`,
+        zh1:`微笑常與正面情緒連結在一起，不過在某些情境下它可能有非常不同的意思。`,
+        exts:[
+          { sense:`vi. 交往；n. 同事、夥伴；adj. 副的：associate professor；associate A with B`, ex:`She prefers to associate with people who share her interests because she enjoys discussing books and music with them.`, zh:`她偏好跟興趣相同的人來往，因為她喜歡和他們討論書和音樂。` },
+          { sense:`n. 同事、夥伴`, ex:`She discussed the new project with several business associates before deciding whether to invest her savings in the company.`, zh:`她和好幾位事業上的夥伴討論了這項新計畫，才決定是否把積蓄投入這家公司。` },
+          { sense:`adj. 副的；associate professor`, ex:`He became an associate professor after spending several years conducting research and teaching undergraduate students at the university.`, zh:`他在這所大學從事研究、教授大學部學生好幾年之後，升任副教授。` },
+        ] },
+      { w:`take precedence over`, src:`31–34 P4`,
+        sense:`phr. 優先於、比…重要`,
+        ex1:`Individual rights sometimes take precedence over group needs when people make difficult decisions about public policies in their communities.`,
+        zh1:`當人們針對社區的公共政策做出艱難決定時，個人權利有時會優先於群體的需求。`,
+        exts:[
+          { sense:`precedence n. 優先權、優先地位；give precedence to；precedent n. 先例`, ex:`The judge referred to an earlier legal precedent before deciding how the disagreement between the two businesses should be resolved.`, zh:`法官參考了先前的一項判例，才決定這兩家企業之間的爭議該如何解決。` },
+        ] },
+      { w:`resort to`, src:`31–34 P4`,
+        sense:`phr. 訴諸、採用(某種手段)：resort to smiling`,
+        ex1:`Without a common language, they resorted to smiling to show that they wanted to communicate in a friendly way.`,
+        zh1:`由於沒有共同的語言，他們只好訴諸微笑來表示自己想要友善地交流。`,
+        exts:[
+          { sense:`resort n. 度假勝地、求助手段；vi. resort to + N/V-ing；as a last resort`, ex:`They spent a week at a seaside resort where they could swim in the ocean and explore villages each day.`, zh:`他們在一處海濱度假勝地待了一週，每天都能下海游泳、探訪附近的村落。` },
+          { sense:`resort n. 度假勝地`, ex:`The family spent a week at a seaside resort where they could swim, ride bicycles, and enjoy fresh local food.`, zh:`這家人在一個海濱度假勝地待了一週，可以游泳、騎腳踏車，享用新鮮的當地食物。` },
+        ] },
+      { w:`straightforward`, src:`31–34 P4`,
+        sense:`adj. 直接明瞭的`,
+        ex1:`A smile is a straightforward way to show friendliness when people are unable to communicate using the same language.`,
+        zh1:`當人們無法用同一種語言溝通時，微笑是表達友善最直接的方式。`,
+        exts:[
+          { sense:`adj. 坦率的、簡單的；a straightforward answer`, ex:`He gave a straightforward answer to the question instead of avoiding the issue and leaving participants confused.`, zh:`他對這個問題給了一個直截了當的答覆，而不是迴避問題、讓與會者一頭霧水。` },
+          { sense:`adj. 坦率的`, ex:`Her straightforward response helped us understand why the original plan would not work and what we needed to change.`, zh:`她坦率的回應讓我們明白原本的計畫為什麼行不通，以及我們需要改變什麼。` },
+        ] },
+    ]},
+    { sub:"閱讀測驗｜第35–46題", items:[
+      { w:`vessel`, src:`35–38 P1`,
+        sense:`n. 船隻`,
+        ex1:`The lost vessel was found decades later after researchers used modern technology to search the seabed in a remote area.`,
+        zh1:`這艘失蹤的船隻在數十年後被尋獲，研究人員當時用現代科技搜索了一處偏遠海域的海床。`,
+        exts:[
+          { sense:`n. 容器、血管；blood vessel；a sailing vessel`, ex:`Blood vessels carry blood through the body so oxygen and nutrients can reach organs and help them function.`, zh:`血管把血液輸送到全身，讓氧氣和養分能抵達各個器官，幫助它們運作。` },
+          { sense:`n. 容器(正式)`, ex:`The ancient clay vessel was used to store water before glass bottles became widely available to people in the region.`, zh:`在玻璃瓶於這個地區普及之前，這只古代陶製容器是用來儲水的。` },
+        ] },
+      { w:`sink`, src:`35–38 P1`,
+        sense:`vi. 下沉：sank`,
+        ex1:`The ship sank beneath the sea after its wooden structure had become too badly damaged to remain above the water.`,
+        zh1:`這艘船的木造結構受損嚴重到無法浮在水面上，最後沉入海中。`,
+        exts:[
+          { sense:`vt. 使沉沒、使降低；n. 水槽；sink into despair；sink–sank–sunk`, ex:`She washed the dishes in the sink while her brother cleared the table and put away the leftovers.`, zh:`她在水槽裡洗碗，她弟弟則清理桌面、把剩菜收起來。` },
+          { sense:`vi.(心情)低落；one's heart sinks`, ex:`Her heart sank when she realized that the final bus had left and she had no way to get home.`, zh:`她發現末班公車已經開走、無法回家時，心一下子沉了下來。` },
+        ] },
+      { w:`mark`, src:`35–38 P1`,
+        sense:`vt. 標誌著：marked the final chapter`,
+        ex1:`The discovery marked the final chapter of the story and provided information about an event that occurred years earlier.`,
+        zh1:`這項發現為這個故事畫下了最後一章，也提供了關於多年前那起事件的資訊。`,
+        exts:[
+          { sense:`n. 記號、分數、痕跡；vt. 標記、評分、慶祝；mark the beginning of`, ex:`She marked the correct answer with a pen before handing her examination paper to the teacher near the door.`, zh:`她用筆標出正確答案，然後把考卷交給門邊的老師。` },
+          { sense:`vt. 紀念(重要事件)；mark an occasion`, ex:`The school held a special concert to mark the hundredth anniversary of its founding and thank the local community.`, zh:`學校辦了一場特別的音樂會，紀念創校一百週年並感謝當地社區。` },
+        ] },
+      { w:`perseverance`, src:`35–38 P1`,
+        sense:`n. 毅力、不屈不撓`,
+        ex1:`The crew showed remarkable perseverance throughout their long journey and continued working together despite the difficulties they encountered.`,
+        zh1:`這群船員在漫長的旅程中展現出驚人的毅力，即使遭遇困難仍持續合作。`,
+        exts:[
+          { sense:`persevere in/with；persevere despite setbacks`, ex:`She persevered despite repeated setbacks and eventually achieved the goal she had been working toward for several years.`, zh:`儘管一再受挫，她仍堅持下去，最後達成了她努力了好幾年的目標。` },
+        ] },
+      { w:`crew`, src:`35–38 P2`,
+        sense:`n. 全體船員`,
+        ex1:`The ship carried a skilled crew whose members had experience working in extreme weather conditions in remote regions.`,
+        zh1:`這艘船上有一群技術純熟的船員，他們都有在偏遠地區極端天候下工作的經驗。`,
+        exts:[
+          { sense:`n. 機組人員、工作團隊；vt./vi. 擔任船員；a film crew`, ex:`A camera crew filmed the event and interviewed several people who had been involved in organizing the activities that day.`, zh:`一組攝影團隊拍攝了這場活動，並採訪了好幾位當天參與籌辦的人。` },
+          { sense:`n. 工作團隊`, ex:`The film crew arrived early in the morning to prepare the classroom for a scene involving several young actors.`, zh:`這支拍片團隊清早就抵達，為一場有好幾位年輕演員的戲佈置教室。` },
+        ] },
+      { w:`settlement`, src:`35–38 P2`,
+        sense:`n. 聚落`,
+        ex1:`The island was the last settlement before Antarctica where the crew could obtain fresh food and other supplies.`,
+        zh1:`這座島是前往南極之前最後一個聚落，船員可以在那裡補給新鮮食物與其他物資。`,
+        exts:[
+          { sense:`n. 定居、協議、和解、結算；settle a dispute；settle down`, ex:`They reached a settlement after months of negotiation over the conditions of an agreement that would affect both businesses.`, zh:`雙方就一份會影響兩家企業的協議條件談判了好幾個月，最後達成和解。` },
+          { sense:`n. 和解、協議`, ex:`The two neighbors reached a settlement after discussing how to share the cost of repairing the damaged garden fence.`, zh:`這兩位鄰居討論了如何分擔修理損壞花園圍籬的費用之後，達成了和解。` },
+        ] },
+      { w:`encounter`, src:`35–38 P2`,
+        sense:`vt. 遭遇：encountered floating ice`,
+        ex1:`The vessel encountered floating ice that made it more difficult for the crew to continue traveling toward their destination.`,
+        zh1:`這艘船遭遇了浮冰，使船員更難繼續朝目的地前進。`,
+        exts:[
+          { sense:`n. 遭遇、相遇；an encounter with；encounter difficulties`, ex:`Their first encounter was brief, but they remembered the experience when they met again several years later.`, zh:`他們第一次相遇很短暫，但多年後再次見面時，兩人都還記得那次經驗。` },
+          { sense:`n. 偶然相遇、接觸；an encounter with`, ex:`Her unexpected encounter with a former teacher reminded her of the encouragement she had received as a high school student.`, zh:`她與昔日老師的意外相遇，讓她想起高中時期曾得到的鼓勵。` },
+        ] },
+      { w:`trap`, src:`35–38 P2`,
+        sense:`vt. 困住：be trapped in`,
+        ex1:`The ship was trapped in pack ice and the crew could not move it toward open water for months.`,
+        zh1:`這艘船被困在密集的浮冰中，船員有好幾個月都無法把它駛向開闊的水域。`,
+        exts:[
+          { sense:`n. 陷阱、圈套；trap sb into V-ing；fall into a trap`, ex:`The mouse escaped from the trap because someone had forgotten to check whether the small door had been closed properly.`, zh:`那隻老鼠從捕鼠器裡逃走了，因為有人忘了檢查那扇小門有沒有確實關好。` },
+          { sense:`vt. 誘使；trap sb into V-ing`, ex:`The misleading question was designed to trap people into agreeing to something that they had not fully understood.`, zh:`這個誤導性的問題是設計來誘使人們同意他們其實沒有完全理解的事情。` },
+        ] },
+      { w:`hold up`, src:`35–38 P3`,
+        sense:`phr. 支撐住、撐下去(船隻維持九個月)`,
+        ex1:`The vessel held up for nine months despite the pressure of ice against its sides during winter.`,
+        zh1:`儘管冬天兩側承受著冰層的壓力，這艘船仍撐了九個月。`,
+        exts:[
+          { sense:`舉起、延誤、搶劫；hold up traffic；hold up well`, ex:`Traffic was held up by construction work on the main road, forcing many drivers to find another way into town.`, zh:`主要幹道的施工造成交通受阻，許多駕駛被迫改走別條路進城。` },
+        ] },
+      { w:`drift`, src:`35–38 P3`,
+        sense:`vi. 漂流`,
+        ex1:`The ship drifted slowly southward as the ice surrounding it moved in response to the changing winds and ocean currents.`,
+        zh1:`隨著周圍的冰層因風向與洋流變化而移動，這艘船也緩緩向南漂流。`,
+        exts:[
+          { sense:`n. 漂移、趨勢、堆積物；vt. 使漂流；drift apart；get the drift 領會大意`, ex:`Her attention began to drift after the speaker had been discussing the same complicated topic for almost an hour.`, zh:`當講者就同一個複雜的主題講了將近一個鐘頭之後，她的注意力開始渙散。` },
+        ] },
+      { w:`buckle`, src:`35–38 P3`,
+        sense:`vt. 使彎曲、變形：buckled the planks`,
+        ex1:`The pressure buckled the wooden planks and made it clear that the ship would not remain safe for much longer.`,
+        zh1:`壓力使木板彎曲變形，讓人清楚看出這艘船撐不了多久了。`,
+        exts:[
+          { sense:`vi. 彎曲、屈服；vt. 扣上；n. 扣環；buckle up 繫好安全帶`, ex:`Buckle your seat belt before driving so that you will be properly protected if the car stops very suddenly.`, zh:`開車前先繫好安全帶，這樣萬一車子急停，你才能得到妥善的保護。` },
+        ] },
+      { w:`exacerbate`, src:`35–38 P3`,
+        sense:`vt. 加劇、惡化：exacerbate the situation`,
+        ex1:`The cold water exacerbated the situation and made the crew's efforts to deal with the damaged ship even more difficult.`,
+        zh1:`冰冷的海水讓情況雪上加霜，使船員處理受損船隻的努力變得更加困難。`,
+        exts:[
+          { sense:`exacerbation n. 惡化、加劇；exacerbate symptoms 加重症狀`, ex:`The exacerbation of symptoms worried the doctor because the patient had followed all the instructions from her last visit.`, zh:`症狀的惡化讓醫生很擔心，因為這位病人已經完全遵照上次看診時的指示。` },
+        ] },
+      { w:`abandon`, src:`35–38 P3`,
+        sense:`vt. 放棄、棄置：abandon the ship`,
+        ex1:`The crew abandoned the ship when they realized that it was no longer safe to remain on the damaged vessel.`,
+        zh1:`當船員意識到留在這艘受損的船上已不再安全時，他們便棄船了。`,
+        exts:[
+          { sense:`vt. 放棄計畫、遺棄；n. 放縱、無拘束：with reckless abandon`, ex:`He danced with reckless abandon, enjoying the music without worrying about what the other people at the party thought.`, zh:`他盡情忘我地跳舞，享受音樂，完全不在意派對上其他人的看法。` },
+          { sense:`n. 放縱、無拘束；with abandon`, ex:`The children danced with abandon in the garden because they were happy to celebrate the end of the school year.`, zh:`孩子們在花園裡無拘無束地跳舞，因為他們很開心能慶祝學年結束。` },
+        ] },
+      { w:`pitch`, src:`35–38 P3`,
+        sense:`vt. 搭建：pitch tents`,
+        ex1:`They pitched tents on the ice and used their limited supplies to stay warm while waiting for conditions to improve.`,
+        zh1:`他們在冰上搭起帳篷，靠著有限的補給保暖，等待情況好轉。`,
+        exts:[
+          { sense:`vt./vi. 投擲、推銷、俯仰；n. 音高、球場、推銷說詞、瀝青；sales pitch；pitch in 幫忙`, ex:`The singer struggled to reach the right pitch when she performed a particularly difficult song before the large audience.`, zh:`這位歌手在廣大觀眾面前演唱一首特別困難的歌時，難以唱準音高。` },
+          { sense:`n. 推銷說詞；a sales pitch`, ex:`The students prepared a short sales pitch to explain why their handmade product would be useful to people who travel.`, zh:`這些學生準備了一段簡短的推銷說詞，說明他們手作的產品為什麼對經常旅行的人很實用。` },
+        ] },
+      { w:`seal`, src:`35–38 P4`,
+        sense:`n. 海豹`,
+        ex1:`The crew survived on penguins and seals when they could no longer depend on the supplies they had brought.`,
+        zh1:`當船員再也不能靠帶來的補給維生時，他們就以企鵝和海豹果腹。`,
+        exts:[
+          { sense:`n. 印章、封條、密封裝置；vt. 密封、封住、敲定；seal a deal`, ex:`Please seal the envelope before mailing it to ensure that the documents inside do not fall out during the journey.`, zh:`寄出前請把信封封好，確保裡面的文件不會在運送途中掉出來。` },
+          { sense:`vt. 敲定(協議)；seal a deal`, ex:`The two organizations finally sealed the deal after agreeing on how they would share the responsibilities of the new project.`, zh:`這兩個組織在新計畫的責任分擔上談定之後，終於敲定了這項合作。` },
+        ] },
+      { w:`break up`, src:`35–38 P4`,
+        sense:`phr. 碎裂、分裂：the ice broke up`,
+        ex1:`The ice broke up as the weather grew warmer, allowing the remaining parts of the ship to sink.`,
+        zh1:`隨著天氣轉暖，冰層開始碎裂，使這艘船殘存的部分跟著沉沒。`,
+        exts:[
+          { sense:`分手、解散、放假(英)；break down 故障、崩潰；break out 爆發`, ex:`The couple broke up last year because they had different ideas about where they wanted to live in the future.`, zh:`這對情侶去年分手了，因為他們對將來想住在哪裡有不同的想法。` },
+        ] },
+      { w:`at hand`, src:`35–38 P5`,
+        sense:`phr. 近在眼前、即將到來`,
+        ex1:`Help was almost at hand, but the travelers still needed to remain calm until they reached a safe place.`,
+        zh1:`救援近在眼前，但這些旅人在抵達安全地點之前仍得保持冷靜。`,
+        exts:[
+          { sense:`hand n. 手、協助、指針；vt. 交給；on hand 在手邊；in hand 在處理中`, ex:`We should focus on the task at hand instead of wasting time worrying about problems that have not occurred.`, zh:`我們應該專注在手邊的任務上，而不是浪費時間擔心還沒發生的問題。` },
+        ] },
+      { w:`hinder`, src:`35–38 P5`,
+        sense:`vt. 阻礙：hinder their return`,
+        ex1:`Bad weather hindered their return because the small boats could not travel safely across the rough and freezing sea.`,
+        zh1:`惡劣的天候阻礙了他們的回程，因為小船無法安全地航過洶湧而冰冷的海面。`,
+        exts:[
+          { sense:`hinder A from V-ing 阻礙A做某事；hindrance n. 阻礙`, ex:`The fallen tree was a hindrance to traffic until workers arrived with equipment to remove it from the road.`, zh:`那棵倒下的樹一直妨礙交通，直到工人帶著機具前來把它移出道路。` },
+          { sense:`vt. 阻礙(進展、發展)`, ex:`A lack of reliable internet access can hinder students' progress when their classes require them to use online learning materials.`, zh:`當課程需要使用線上學習材料時，缺乏穩定的網路會阻礙學生的學習進度。` },
+        ] },
+      { w:`spiral`, src:`39–42 P1`,
+        sense:`adj. 螺旋形的：spiral staircase`,
+        ex1:`A spiral staircase winds up the building and allows people to reach the upper floors without taking up much space.`,
+        zh1:`一座螺旋梯盤旋而上貫穿這棟建築，讓人不必占用太多空間就能抵達上層樓面。`,
+        exts:[
+          { sense:`n. 螺旋、連鎖變化；vi./vt. 螺旋上升／下降；prices spiral upward`, ex:`Prices spiraled out of control after the cost of basic materials increased and several local businesses stopped producing goods.`, zh:`基本原料的成本上漲、好幾家當地廠商停止生產之後，物價便一發不可收拾地飆漲。` },
+          { sense:`vi. 急劇增加、惡化`, ex:`The cost of repairs began to spiral after workers discovered several other problems hidden behind the walls of the house.`, zh:`工人發現房屋牆後還藏著好幾個問題之後，修繕費用開始急劇攀升。` },
+        ] },
+      { w:`wind`, src:`39–42 P1`,
+        sense:`vi. 蜿蜒：winds up the building(讀 /waɪnd/)`,
+        ex1:`The staircase winds up the tower and provides a way for visitors to reach a room with a beautiful view.`,
+        zh1:`這道樓梯盤旋而上穿過塔樓，讓訪客得以抵達一間視野優美的房間。`,
+        exts:[
+          { sense:`vt. 纏繞、上發條；wind–wound–wound；n. 風(讀 /wɪnd/)；wind up 結束、終於成為`, ex:`She wound the clock before going to bed because she wanted it to keep working until the next morning.`, zh:`她睡前把時鐘上緊發條，因為她希望它能一直走到隔天早上。` },
+          { sense:`n. 風`, ex:`A strong wind blew across the field, making it difficult for the children to keep their kites in the air.`, zh:`一陣強風吹過空地，讓孩子們很難把風箏留在空中。` },
+        ] },
+      { w:`prominent`, src:`39–42 P1`,
+        sense:`adj. 顯眼的：prominent structure`,
+        ex1:`The staircase is a prominent structure in the castle that attracts the attention of visitors as they enter it.`,
+        zh1:`這道樓梯是城堡中一個醒目的結構，訪客一進門就會被它吸引目光。`,
+        exts:[
+          { sense:`adj. 傑出的、突出的；a prominent figure；prominence n.`, ex:`She is a prominent scientist whose research has helped doctors understand how certain diseases affect people as they grow older.`, zh:`她是一位傑出的科學家，她的研究幫助醫生了解某些疾病如何隨著年齡影響人體。` },
+        ] },
+      { w:`testament`, src:`39–42 P2`,
+        sense:`n. (專名)Old Testament 舊約聖經`,
+        ex1:`The Old Testament mentions spiral staircases, according to some accounts of early examples of this type of structure.`,
+        zh1:`根據一些關於這類結構早期案例的記載，舊約聖經裡就提到過螺旋梯。`,
+        exts:[
+          { sense:`n. 證明、遺囑；a testament to one's courage；last will and testament`, ex:`The discovery is a testament to the team's perseverance after years of work under conditions that were often difficult.`, zh:`經過多年在往往艱困的條件下工作，這項發現證明了這個團隊的毅力。` },
+        ] },
+      { w:`reference`, src:`39–42 P2`,
+        sense:`n. 提及：reference is made to`,
+        ex1:`The text makes reference to spiral staircases that were built at different times for various purposes in several countries.`,
+        zh1:`這份文獻提到了螺旋梯，它們在好幾個國家於不同時期為各種用途而建造。`,
+        exts:[
+          { sense:`n. 參考、推薦信、引文；vt. 引用；with reference to；refer to`, ex:`Use a dictionary as a reference to check the meaning of a word with several common uses.`, zh:`用字典當參考工具，查一查某個有好幾種常見用法的字是什麼意思。` },
+          { sense:`n. 推薦人、推薦信`, ex:`The company asked for a reference from someone who could describe her experience and ability to work with others.`, zh:`這家公司要求她提供一位推薦人，能說明她的經歷以及與人共事的能力。` },
+          { sense:`n. 參考資料`, ex:`Keep this chart for future reference because it contains several useful examples of how to organize information in a report.`, zh:`請保留這張圖表供日後參考，裡面有幾個很有用的例子，說明如何在報告中整理資訊。` },
+        ] },
+      { w:`carve`, src:`39–42 P2`,
+        sense:`vt. 雕刻：steps carved in stone`,
+        ex1:`The steps were carved in stone by skilled workers who had to make each part fit together with the others.`,
+        zh1:`這些階梯是由技術純熟的工匠在石頭上雕鑿出來的，他們必須讓每一塊都彼此密合。`,
+        exts:[
+          { sense:`vt. 切肉、開創；carve out a career；carve A out of B`, ex:`She carved out a successful career by using her experience to help people develop confidence in their abilities at work.`, zh:`她運用自己的經驗幫助別人在職場上建立自信，為自己闖出了一番成功的事業。` },
+          { sense:`vt. 開創(事業、地位)；carve out`, ex:`She carved out a successful career as a designer by developing her own style and learning from each difficult experience.`, zh:`她發展出自己的風格、也從每一次艱難的經驗中學習，為自己開創了成功的設計師生涯。` },
+        ] },
+      { w:`feature`, src:`39–42 P3`,
+        sense:`n. 特色：feature of castles`,
+        ex1:`The stairs became a feature of castles because they allowed access to upper floors within a limited space.`,
+        zh1:`這種樓梯成了城堡的一項特色，因為它能在有限的空間裡提供通往上層的通道。`,
+        exts:[
+          { sense:`n. 特徵、專題、五官；vt./vi. 以…為特色、由…主演；feature in`, ex:`The hotel features a rooftop garden where guests can relax and enjoy views of the surrounding buildings and city streets.`, zh:`這家旅館的特色是一座頂樓花園，房客可以在那裡放鬆，欣賞周圍建築與市街的景色。` },
+          { sense:`n. 專題報導`, ex:`The magazine published a feature about a village that had successfully reduced plastic waste through a community recycling project.`, zh:`這本雜誌刊出一篇專題報導，介紹一個村子如何透過社區回收計畫成功減少塑膠垃圾。` },
+        ] },
+      { w:`ascend`, src:`39–42 P3`,
+        sense:`vi. 向上攀登`,
+        ex1:`The attackers had to ascend the stairs one at a time because the passage was very narrow.`,
+        zh1:`攻擊者必須一次一個往上爬樓梯，因為那條通道非常狹窄。`,
+        exts:[
+          { sense:`vt./vi. 攀登、上升；反義 descend 下降；descent n. 下降、血統`, ex:`The plane began its descent after the pilot informed passengers that they would soon be arriving at their destination.`, zh:`機長告知乘客即將抵達目的地之後，飛機便開始下降。` },
+          { sense:`vi. 升任(職位、地位)`, ex:`She ascended to a leadership position after several years of hard work and successful projects at the company.`, zh:`她在這家公司努力工作、完成多項成功的專案好幾年之後，升上了領導職位。` },
+        ] },
+      { w:`launch`, src:`39–42 P3`,
+        sense:`vt. 發動：launch a mass attack`,
+        ex1:`In the novel, the army launched an attack, forcing the main characters to leave the village where they lived.`,
+        zh1:`在這部小說裡，軍隊發動了攻擊，迫使主角們離開他們居住的村莊。`,
+        exts:[
+          { sense:`vt. 發射、推出、創辦；n. 發射、上市；launch a campaign/product`, ex:`The company launched a new product that allows people to charge their devices without needing to carry several different cables.`, zh:`這家公司推出了一項新產品，讓人充電時不必再帶著好幾條不同的傳輸線。` },
+        ] },
+      { w:`retreat`, src:`39–42 P3`,
+        sense:`vi. 後退、撤退`,
+        ex1:`The hikers decided to retreat to a nearby shelter when the weather became too dangerous to continue.`,
+        zh1:`當天候危險到無法繼續前進時，這些登山客決定撤退到附近一處山屋。`,
+        exts:[
+          { sense:`n. 撤退、隱居處、靜修；retreat from；a mountain retreat`, ex:`We spent the weekend at a quiet mountain retreat where we could enjoy fresh air and escape our busy schedules.`, zh:`我們在一個安靜的山中度假處待了一個週末，在那裡能呼吸新鮮空氣，暫時擺脫忙碌的行程。` },
+        ] },
+      { w:`stumble`, src:`39–42 P3`,
+        sense:`vi. 絆倒`,
+        ex1:`The uneven steps caused several visitors to stumble as they climbed toward the top of the tower.`,
+        zh1:`高低不平的階梯讓好幾位訪客在爬向塔頂的途中絆了一跤。`,
+        exts:[
+          { sense:`vi. 結巴、偶然發現；n. 絆倒、失誤；stumble upon；stumble over`, ex:`I stumbled upon an interesting article about how people in different countries celebrate the arrival of the new year.`, zh:`我偶然看到一篇有趣的文章，談各國的人如何慶祝新年的到來。` },
+        ] },
+      { w:`confines`, src:`39–42 P3`,
+        sense:`n. 界限、狹小範圍(常複數)`,
+        ex1:`The stairs were dark within their narrow confines because very little natural light entered the passage.`,
+        zh1:`這些樓梯在狹窄的空間裡顯得昏暗，因為幾乎沒有自然光照進這條通道。`,
+        exts:[
+          { sense:`confine vt. 限制、監禁；confine A to B；be confined to；名動詞重音不同`, ex:`Please confine your comments to the topic so everyone has an opportunity to express an opinion before the meeting ends.`, zh:`請把你的發言限制在這個主題上，好讓每個人在會議結束前都有機會表達意見。` },
+          { sense:`n.(活動或規則)限制範圍；within the confines of`, ex:`The students had to design their projects within the confines of a small budget and a limited amount of time.`, zh:`學生必須在有限的預算與時間範圍內設計他們的專題。` },
+        ] },
+      { w:`cast`, src:`39–42 P4`,
+        sense:`adj./p.p. 鑄造的：cast iron`,
+        ex1:`Cast iron was used for the staircases because the material was strong and could be formed into various shapes.`,
+        zh1:`這些樓梯使用鑄鐵，因為這種材料堅固，而且可以塑造成各種形狀。`,
+        exts:[
+          { sense:`vt. 投擲、鑄造、選派演員、投票；n. 演員陣容、石膏；cast a shadow；cast–cast–cast`, ex:`She was cast in the leading role after the director had seen her perform at a local school theater competition.`, zh:`導演看過她在一場校內戲劇比賽中的演出之後，便選她擔任主角。` },
+          { sense:`vt. 投下(影子)；cast a shadow`, ex:`The tall trees cast long shadows across the path as the sun began to disappear behind the nearby hills.`, zh:`太陽開始沉入附近的山丘後方時，高大的樹木在小徑上投下長長的影子。` },
+        ] },
+      { w:`latter`, src:`39–42 P4`,
+        sense:`adj. 後半的：latter half`,
+        ex1:`The material became common in the latter half of the century because changes in manufacturing made it less expensive.`,
+        zh1:`這種材料在該世紀的後半葉變得普遍，因為製造方式的改變讓它變得比較便宜。`,
+        exts:[
+          { sense:`n. 後者：the latter；the former and the latter`, ex:`Of the two designs, I prefer the latter because it uses less material and is easier to produce.`, zh:`這兩個設計中，我比較喜歡後者，因為它用的材料較少，也比較容易生產。` },
+        ] },
+      { w:`concrete`, src:`39–42 P4`,
+        sense:`n. 混凝土`,
+        ex1:`The stairs were made of concrete because the material was strong enough to support the weight of people using them.`,
+        zh1:`這些階梯是用混凝土做的，因為這種材料夠堅固，足以承受使用者的重量。`,
+        exts:[
+          { sense:`adj. 具體的、實在的；vt. 用混凝土覆蓋；concrete evidence`, ex:`The police found no concrete evidence to support the claim that the missing objects had been taken by the employee.`, zh:`警方找不到具體的證據，能證明失蹤的物品是這名員工拿走的。` },
+        ] },
+      { w:`appeal`, src:`39–42 P4`,
+        sense:`n. 吸引力：timeless appeal`,
+        ex1:`The timeless appeal of the stairs attracted buyers who wanted historic-looking homes while saving floor space.`,
+        zh1:`這種樓梯歷久不衰的魅力吸引了想要有歷史感的住家、同時又想省下地板空間的買家。`,
+        exts:[
+          { sense:`n. 呼籲、上訴；vi./vt. 呼籲、上訴、吸引；appeal to sb；appeal for help`, ex:`The design appeals to young customers who want a modern home that is comfortable and requires very little maintenance.`, zh:`這個設計吸引年輕的顧客，他們想要一個現代、舒適而且幾乎不需要維護的家。` },
+          { sense:`n. 上訴；an appeal against a decision`, ex:`The lawyer filed an appeal against the decision because he believed that the court had overlooked important evidence.`, zh:`這位律師對這項判決提出上訴，因為他認為法院忽略了重要的證據。` },
+          { sense:`vi. 吸引；appeal to sb`, ex:`The novel appeals to young readers because its main character faces problems that many teenagers experience at school.`, zh:`這本小說吸引年輕讀者，因為主角面對的問題是許多青少年在學校都會遇到的。` },
+        ] },
+      { w:`orient`, src:`43–46 P2`,
+        sense:`vt. 使朝向：be oriented to the east`,
+        ex1:`Early maps were oriented to the east because people in some cultures considered that direction particularly important for religious reasons.`,
+        zh1:`早期的地圖是朝向東方的，因為某些文化的人基於宗教理由認為那個方向特別重要。`,
+        exts:[
+          { sense:`vt. 使熟悉環境、確定方位；orient oneself；the Orient n. 東方(歷史用語)`, ex:`The program helps orient new employees by introducing them to their colleagues and explaining how the different departments work together.`, zh:`這個方案把新進員工介紹給同事，並說明各部門如何協同運作，藉此幫助他們適應環境。` },
+        ] },
+      { w:`ample`, src:`43–46 P2`,
+        sense:`adj. 充足的：ample evidences(原卷用字)`,
+        ex1:`There was ample evidence to support the claim, including several historical records that described the same practice in different regions.`,
+        zh1:`有充足的證據支持這項說法，包括好幾份描述不同地區相同做法的歷史紀錄。`,
+        exts:[
+          { sense:`adj. 充裕的、寬敞的；ample space/time；amply adv. 充分地`, ex:`The hall offers ample space for the exhibition, so we can display the students' artwork without crowding the pieces together.`, zh:`這個大廳為展覽提供了充裕的空間，所以我們可以展出學生的作品而不必擠在一起。` },
+        ] },
+      { w:`refer to A as B`, src:`43–46 P2`,
+        sense:`phr. 稱A為B：east is referred to as the Orient`,
+        ex1:`The east was once referred to as the Orient, a term that appears in many historical records and maps.`,
+        zh1:`東方一度被稱為the Orient，這個詞出現在許多歷史文獻與地圖上。`,
+        exts:[
+          { sense:`refer to 指涉、提及、查閱；refer sb to a specialist 轉介；reference n.`, ex:`You should refer to a dictionary for the pronunciation if you are unsure how to say a word.`, zh:`如果你不確定一個字怎麼唸，應該查字典確認發音。` },
+        ] },
+      { w:`vital`, src:`43–46 P3`,
+        sense:`adj. 極重要的：vital to livelihood`,
+        ex1:`The Nile was vital to Egyptian livelihood because its water allowed farming in a region with little rainfall.`,
+        zh1:`尼羅河對埃及人的生計至關重要，因為它的河水讓這個雨量稀少的地區得以耕作。`,
+        exts:[
+          { sense:`adj. 生命攸關的、充滿活力的；vital signs；be vital for/to`, ex:`The doctor checked his vital signs before deciding whether he was well enough to leave the hospital that afternoon.`, zh:`醫生檢查了他的生命徵象，才決定他那天下午是否已經康復到可以出院。` },
+        ] },
+      { w:`livelihood`, src:`43–46 P3`,
+        sense:`n. 生計`,
+        ex1:`The Nile was vital to the people's livelihood because it provided water for farming and transport between communities.`,
+        zh1:`尼羅河對人民的生計至關重要，因為它既提供灌溉用水，也連接各個聚落的交通。`,
+        exts:[
+          { sense:`earn/make a livelihood；source of livelihood；make a living`, ex:`Many residents make a living by fishing because their villages are located near the coast and have few employment opportunities.`, zh:`許多居民以捕魚為生，因為他們的村子位於海岸附近，就業機會又不多。` },
+        ] },
+      { w:`originate`, src:`43–46 P3`,
+        sense:`vi. 起源：originated in the south`,
+        ex1:`The Nile originates in the south and flows through regions where communities have depended on its water for centuries.`,
+        zh1:`尼羅河發源於南方，流經那些好幾個世紀以來都仰賴它的河水維生的地區。`,
+        exts:[
+          { sense:`vt. 創始、首創；originate from/in；origin n. 起源`, ex:`The idea originated with a young engineer who was looking for an easier way to complete a task at work.`, zh:`這個構想出自一位年輕工程師，他當時正在尋找一個更簡便的方法來完成工作上的任務。` },
+        ] },
+      { w:`arise`, src:`43–46 P4`,
+        sense:`vi. 出現、產生：arose`,
+        ex1:`The preference for north arose during the age of exploration as travel and trade routes became increasingly important.`,
+        zh1:`對北方的偏好在大航海時代逐漸形成，當時旅行與貿易路線變得日益重要。`,
+        exts:[
+          { sense:`vi. 起身(正式)；arise from；arose–arisen；rise 上升／raise 提高`, ex:`The disagreement arose from a misunderstanding about how group members were expected to complete their work.`, zh:`這場爭執起因於一個誤會，大家對於小組成員該如何完成工作有不同的理解。` },
+          { sense:`vi. 起身(正式)`, ex:`The guests arose from their seats when the speaker entered the hall and walked toward the front of the room.`, zh:`講者走進大廳、朝房間前方走去時，賓客們紛紛起身。` },
+        ] },
+      { w:`peak`, src:`43–46 P4`,
+        sense:`n. 高峰：at its peak`,
+        ex1:`Trade was at its peak in the sixteenth century when merchants traveled long distances to exchange goods.`,
+        zh1:`貿易在十六世紀達到高峰，當時商人長途跋涉去交換貨物。`,
+        exts:[
+          { sense:`n. 山峰、尖端；adj. 高峰時段的；vi. 達到頂峰；peak at；peak hours`, ex:`The climbers reached the mountain peak just as the clouds began to clear and the sun appeared above the horizon.`, zh:`這群登山者抵達山頂時，雲層正好開始散去，太陽也從地平線上升起。` },
+          { sense:`vi. 達到最高點`, ex:`The number of visitors usually peaks in July when many families travel during the long summer holidays with their children.`, zh:`遊客人數通常在七月達到最高點，那時許多家庭會帶孩子趁漫長的暑假出遊。` },
+        ] },
+      { w:`practice`, src:`43–46 P4`,
+        sense:`n. 慣例：north up practice`,
+        ex1:`The north-on-top practice became the standard as more people began using maps for long journeys and international trade.`,
+        zh1:`隨著越來越多人把地圖用於長途旅行與國際貿易，北方在上的做法便成為標準。`,
+        exts:[
+          { sense:`n. 練習、實踐、專業業務；vt./vi. 練習、執業(美式；英式動詞 practise)；put into practice`, ex:`She runs a successful medical practice that provides affordable treatment to families living in the area surrounding the town.`, zh:`她經營一家成功的診所，為住在這個城鎮周圍地區的家庭提供負擔得起的治療。` },
+        ] },
+      { w:`take on`, src:`43–46 P5`,
+        sense:`phr. 呈現、具有：take on a new perspective`,
+        ex1:`The way we view maps is taking on a new meaning because digital tools can adjust their displays automatically.`,
+        zh1:`我們看待地圖的方式正呈現出新的意義，因為數位工具能自動調整顯示的畫面。`,
+        exts:[
+          { sense:`承擔、聘用、迎戰；take on responsibility；take on staff`, ex:`He agreed to take on more responsibility after gaining enough experience to guide the members of his team at work.`, zh:`他累積了足夠的經驗、足以帶領團隊成員之後，便同意承擔更多責任。` },
+          { sense:`phr. 聘用`, ex:`The company plans to take on more workers because demand for its products has increased steadily over the past year.`, zh:`這家公司打算聘用更多員工，因為過去一年對其產品的需求穩定成長。` },
+        ] },
+      { w:`cease`, src:`43–46 P5`,
+        sense:`vi. 停止：cease to be`,
+        ex1:`Directions have ceased to be as important because digital maps can change according to the user’s direction of travel.`,
+        zh1:`方位已經不再那麼重要，因為數位地圖能隨著使用者行進的方向而改變。`,
+        exts:[
+          { sense:`cease doing/to V 停止做某事；ceasefire n. 停火`, ex:`They negotiated a ceasefire after several months of discussion about how to bring the conflict to an end.`, zh:`雙方就如何結束這場衝突討論了好幾個月之後，談成了停火協議。` },
+          { sense:`vt. 停止(營運、活動)`, ex:`The company ceased production at its old factory after moving all its equipment to a larger building outside the city.`, zh:`這家公司把所有設備搬到城外一棟更大的廠房之後，停止了舊工廠的生產。` },
+        ] },
+      { w:`dynamic`, src:`43–46 P5`,
+        sense:`adj. 動態的`,
+        ex1:`GPS layouts are dynamic and can change according to the user's location, speed, or direction of travel.`,
+        zh1:`GPS的版面是動態的，會隨著使用者的位置、速度或行進方向而改變。`,
+        exts:[
+          { sense:`adj. 充滿活力的；n. 動力、互動關係；group dynamics；dynamic system`, ex:`She is a dynamic and energetic teacher who encourages students to participate actively and share their ideas with one another.`, zh:`她是一位充滿活力與幹勁的老師，鼓勵學生積極參與、彼此分享想法。` },
+          { sense:`n. 互動關係(常複數)；group dynamics`, ex:`The teacher observed the group dynamics to understand why some students were reluctant to share their ideas during the discussion.`, zh:`老師觀察小組的互動關係，以了解為什麼有些學生在討論時不願分享自己的想法。` },
+        ] },
+      { w:`blip`, src:`43–46 P6`,
+        sense:`n. 短暫插曲／短期異常：a blip`,
+        ex1:`The custom may be little more than a historical blip as digital tools become more widely used.`,
+        zh1:`隨著數位工具的使用越來越普及，這個習慣也許只不過是歷史上短暫的一個小插曲。`,
+        exts:[
+          { sense:`n. 雷達上的小光點、短暫異常；a temporary blip`, ex:`A small blip appeared on the radar screen when an object began moving toward the area the researchers were observing.`, zh:`當一個物體開始朝研究人員正在觀測的區域移動時，雷達螢幕上出現了一個小光點。` },
+        ] },
+      { w:`end up`, src:`43–46 P6`,
+        sense:`phr. 最終處於：ended up right where we began`,
+        ex1:`We ended up where we began because the narrow path we had followed curved around the entire mountain.`,
+        zh1:`我們最後繞回了出發的地方，因為我們走的那條窄路繞了整座山一圈。`,
+        exts:[
+          { sense:`end up V-ing / adj. / prep. phr.；end n./vt. 結束、終點`, ex:`They ended up taking the bus home after discovering that the final train had left before they reached the station.`, zh:`他們發現最後一班火車在他們抵達車站前就開走了，最後只好搭公車回家。` },
+        ] },
+    ]},
+    { sub:"混合題｜第47–50題", items:[
+      { w:`indigenous`, src:`47–50 引言`,
+        sense:`adj. 原住民族的、本土的`,
+        ex1:`The village is an indigenous district where visitors can learn about the culture and traditions of the people living there.`,
+        zh1:`這個村落是一個原住民族聚落，訪客可以在這裡認識居民的文化與傳統。`,
+        exts:[
+          { sense:`be indigenous to 原產於；Indigenous peoples 原住民族(常大寫)`, ex:`This plant is indigenous to Taiwan and can be found growing naturally in several of the island's mountain regions.`, zh:`這種植物原產於台灣，在島上好幾個山區都能看到它自然生長。` },
+          { sense:`adj. 原產於某地的`, ex:`Several plants indigenous to the island are now protected because they cannot be found growing naturally anywhere else.`, zh:`好幾種原產於這座島的植物現在受到保護，因為在其他任何地方都找不到它們自然生長。` },
+        ] },
+      { w:`exhibit`, src:`47–50 引言`,
+        sense:`vt. 展示：exhibits the traditional way of life`,
+        ex1:`The village exhibits traditional ways of life through its buildings, businesses, and events that bring members of the community together.`,
+        zh1:`這個村落透過它的建築、店家以及凝聚社區成員的活動，展現出傳統的生活方式。`,
+        exts:[
+          { sense:`vt. 表現(特質、症狀)；n. 展品、證物；exhibit symptoms；exhibition n.`, ex:`The museum opened a new exhibit that introduces visitors to the history of the region through photographs and everyday objects.`, zh:`這間博物館推出了一個新展覽，透過照片與日常器物帶訪客認識這個地區的歷史。` },
+          { sense:`vt. 表現(症狀、特質)`, ex:`Children may exhibit signs of stress when they face sudden changes in their daily routines at home or at school.`, zh:`孩子在家裡或學校的日常作息突然改變時，可能表現出壓力的徵象。` },
+        ] },
+      { w:`spring up`, src:`47–50 引言`,
+        sense:`phr. 興起、突然出現：have sprung up`,
+        ex1:`New shops have sprung up in the village as more visitors discover its history and local culture.`,
+        zh1:`隨著越來越多遊客發現這裡的歷史與在地文化，村子裡冒出了許多新店家。`,
+        exts:[
+          { sense:`spring n. 春天、彈簧、泉水；vi. 跳躍；spring–sprang–sprung`, ex:`A spring supplies the village with water and continues to provide clean drinking water during the warmest months.`, zh:`一處泉水供應這個村子用水，即使在最炎熱的月份也持續提供乾淨的飲用水。` },
+          { sense:`spring n. 彈簧`, ex:`A broken spring inside the chair made it uncomfortable to sit on, so we decided to have it repaired.`, zh:`椅子裡有一根彈簧壞了，坐起來很不舒服，所以我們決定拿去修。` },
+        ] },
+      { w:`commercial`, src:`47–50 引言`,
+        sense:`adj. 商業的：commercial zone`,
+        ex1:`The district became a commercial zone as more businesses opened shops and restaurants to serve residents and visitors from elsewhere.`,
+        zh1:`隨著越來越多業者開設商店和餐廳服務居民與外地訪客，這一區成了商業區。`,
+        exts:[
+          { sense:`adj. 營利的；n. 商業廣告；commerce n. 商業`, ex:`The program was interrupted by a commercial for a type of kitchen equipment that promised to save time and energy.`, zh:`節目被一則廚房設備的廣告打斷，那則廣告標榜能省時又省力。` },
+          { sense:`adj. 以營利為目的的`, ex:`The park is open to the public, but commercial photography requires permission from the local government office.`, zh:`這座公園對外開放，但以營利為目的的攝影需要向當地政府機關申請許可。` },
+        ] },
+      { w:`concerned`, src:`47–50 A Oh Eco`,
+        sense:`adj. 擔憂的：be concerned about`,
+        ex1:`The owner was concerned about fake products because she wanted customers to know whether the goods were truly environmentally friendly.`,
+        zh1:`這位店主很在意假的環保產品，因為她希望顧客知道商品是不是真的對環境友善。`,
+        exts:[
+          { sense:`adj. 有關的；be concerned with 涉及；concern n./vt. 憂慮、關係到；as far as … is concerned`, ex:`The new rule concerns all employees who are responsible for sharing information about the company's products with the public.`, zh:`這條新規定與所有負責對外傳達公司產品資訊的員工都有關。` },
+          { sense:`adj. 有關的、涉及的`, ex:`All the teachers concerned were invited to a meeting to discuss how the new policy would affect their daily responsibilities.`, zh:`所有相關的老師都被邀請參加一場會議，討論這項新政策會如何影響他們日常的職責。` },
+        ] },
+      { w:`green`, src:`47–50 A Oh Eco`,
+        sense:`adj. 環保的(加引號表示宣稱)`,
+        ex1:`The shop avoids selling fake green products because its owner wants to protect the environment rather than simply increase profits.`,
+        zh1:`這家店不賣假的環保商品，因為店主想保護環境，而不只是提高利潤。`,
+        exts:[
+          { sense:`adj. 綠色的、未成熟的、缺乏經驗的；n. 綠色、蔬菜(複數)；green energy`, ex:`The new employee is still a little green, so we should guide her before asking her to manage the project.`, zh:`這位新進員工還有點生嫩，所以我們應該先帶她，再把專案交給她負責。` },
+          { sense:`n. 綠葉蔬菜(複數)`, ex:`The doctor encouraged him to include more greens in his daily meals instead of relying mainly on bread and meat.`, zh:`醫生鼓勵他在日常飲食中多加一些綠色蔬菜，而不要主要只吃麵包和肉。` },
+        ] },
+      { w:`look out for`, src:`47–50 A Oh Eco`,
+        sense:`phr. 照顧、留意：look out for each other`,
+        ex1:`Neighbors look out for each other and often share useful information or offer help when someone is facing difficulties.`,
+        zh1:`鄰居們彼此照應，常常分享有用的訊息，或在有人遇到困難時伸出援手。`,
+        exts:[
+          { sense:`提防、留心尋找；look out! 小心；look after 照顧`, ex:`Look out for discounts when shopping online because some stores offer lower prices to customers ordering during certain periods.`, zh:`網購時留意折扣，因為有些商店會在特定期間給下單的顧客比較低的價格。` },
+        ] },
+      { w:`rejoice`, src:`47–50 B After Work`,
+        sense:`vi. 欣喜、歡欣`,
+        ex1:`The neighbors rejoiced when the shop opened because they had wanted a place to buy environmentally friendly household goods.`,
+        zh1:`這家店開幕時鄰居們都很高興，因為他們一直希望有個地方可以買到環保的家用品。`,
+        exts:[
+          { sense:`rejoice at/over/in；rejoice that；rejoicing n. 歡慶`, ex:`They rejoiced at the good news that their school had received funding to build a new library for the students.`, zh:`他們為這個好消息感到欣喜：學校獲得了經費，可以為學生蓋一座新圖書館。` },
+        ] },
+      { w:`aside from`, src:`47–50 B After Work`,
+        sense:`phr. 除…之外(還有)`,
+        ex1:`Aside from beer, the restaurant serves pizza with various unusual toppings that reflect the owner's interest in different cuisines.`,
+        zh1:`除了啤酒之外，這家餐廳還供應加上各種特別配料的披薩，反映出老闆對各國料理的興趣。`,
+        exts:[
+          { sense:`亦可指除了…以外(排除)；apart from；aside adv. 在旁邊；set aside`, ex:`Aside from one small mistake, the report was excellent and included the information the committee needed for its decision.`, zh:`除了一個小錯誤之外，這份報告非常出色，也包含了委員會做決定所需要的資訊。` },
+        ] },
+      { w:`boast`, src:`47–50 B After Work`,
+        sense:`vt. 擁有(引以為傲的事物)：menu boasts…`,
+        ex1:`The menu boasts handmade pizzas that combine fresh local ingredients with flavors inspired by dishes from other countries.`,
+        zh1:`這份菜單主打手工披薩，把新鮮的在地食材與來自其他國家菜餚的風味結合在一起。`,
+        exts:[
+          { sense:`vi./vt. 自誇；n. 自誇的話；boast about；boast of；a city boasting fine museums`, ex:`He boasted about his achievements even though several members of his team had contributed just as much to the project.`, zh:`他誇耀自己的成就，儘管團隊裡有好幾位成員對這個專案的付出並不亞於他。` },
+          { sense:`n. 自誇的話`, ex:`His boast that he could finish the task in ten minutes made his friends laugh when he needed an hour.`, zh:`他自誇能在十分鐘內完成這項工作，結果花了一小時，讓朋友們都笑了。` },
+        ] },
+      { w:`load`, src:`47–50 B After Work`,
+        sense:`vt. 裝滿：loaded with roast duck`,
+        ex1:`The pizza is loaded with cheese and several other ingredients that give it a rich flavor and an unusual appearance.`,
+        zh1:`這款披薩滿滿都是起司和其他好幾種食材，讓它風味濃郁、外觀也很特別。`,
+        exts:[
+          { sense:`n. 負荷、裝載量；vt. 裝載、載入；a load of；load A with B`, ex:`The truck carried a heavy load of furniture to the house where the family would be living from now on.`, zh:`這輛卡車載了一大批家具，送到這家人從今以後要住的房子。` },
+          { sense:`n. 工作量；a heavy load`, ex:`She had a heavy load of schoolwork that week, so she decided to spend less time using social media.`, zh:`她那週的課業量很重，所以決定減少使用社群媒體的時間。` },
+          { sense:`vt. 載入(資料)；load a file`, ex:`The computer took several minutes to load the large video file that we needed for our final class presentation.`, zh:`這台電腦花了好幾分鐘才載入我們期末課堂報告需要的那個大型影片檔。` },
+        ] },
+      { w:`duck`, src:`47–50 B After Work`,
+        sense:`n. 鴨、鴨肉`,
+        ex1:`The pizza is topped with roast duck and other ingredients that are not usually found on a traditional Italian pizza.`,
+        zh1:`這款披薩鋪上了烤鴨和其他一些在傳統義式披薩上通常看不到的食材。`,
+        exts:[
+          { sense:`vi./vt. 低頭躲避、逃避；duck under；duck a question`, ex:`He ducked under the low doorway because he would hit his head if he walked through it normally.`, zh:`他彎身低頭穿過那道矮門，因為正常走過去的話會撞到頭。` },
+          { sense:`vt. 逃避(問題、責任)`, ex:`The speaker tried to duck the question because he did not want to explain why the project had been delayed.`, zh:`這位講者試圖迴避這個問題，因為他不想說明這個計畫為什麼延誤了。` },
+        ] },
+      { w:`blend`, src:`47–50 B After Work`,
+        sense:`n. 混合物、融合：a truly unique blend`,
+        ex1:`The pizza offers a unique blend of flavors that reflects both local food culture and the owner’s travels abroad.`,
+        zh1:`這款披薩提供一種獨特的風味組合，既反映在地飲食文化，也反映老闆在國外的旅行經驗。`,
+        exts:[
+          { sense:`vt./vi. 混合、融合；blend A with B；blend in with；a blend of`, ex:`The chef blended the ingredients together to create a smooth sauce to serve with roasted meat and vegetables.`, zh:`這位主廚把食材調和在一起，做出一道滑順的醬汁，搭配烤肉與蔬菜上桌。` },
+          { sense:`vi. 融入、與周遭相似；blend in`, ex:`The building was designed to blend in with the surrounding landscape rather than stand out from the other houses nearby.`, zh:`這棟建築的設計是為了融入周遭景觀，而不是在附近其他房屋中顯得突出。` },
+        ] },
+      { w:`customize`, src:`47–50 C Aroma Paradise`,
+        sense:`vt. 客製化：are customized`,
+        ex1:`The shop customizes fragrances for individual customers according to the scents they enjoy using every day.`,
+        zh1:`這家店依照顧客平常喜歡的香氣，為每一位顧客客製調配香水。`,
+        exts:[
+          { sense:`custom n. 習俗；adj. 訂製的；customize A for B；customized products`, ex:`It is a local custom to greet guests with tea when they arrive at someone's home for the first time.`, zh:`客人第一次到家裡來時以茶招待，是當地的習俗。` },
+        ] },
+      { w:`meet`, src:`47–50 C Aroma Paradise`,
+        sense:`vt. 滿足：meet the shopper's taste`,
+        ex1:`The fragrances are designed to meet shoppers’ tastes by combining different scents according to each customer's preferences.`,
+        zh1:`這些香氣是依照每位顧客的喜好調配不同香味，以迎合消費者的品味。`,
+        exts:[
+          { sense:`vt. 遇見、迎接、符合、支付；vi. 會合；meet expectations/needs；met–met`, ex:`I met an old friend at the station whom I had not seen since we graduated from university years earlier.`, zh:`我在車站遇到一位老朋友，我們從多年前大學畢業之後就沒再見過面。` },
+          { sense:`vt. 應付、支付(費用)`, ex:`The money from the fundraiser will help the family meet the cost of medical treatment for their daughter.`, zh:`這場募款活動的款項將幫助這家人支付女兒的醫療費用。` },
+        ] },
+      { w:`state`, src:`47–50 C Aroma Paradise`,
+        sense:`vt. 陳述：he states`,
+        ex1:`The owner stated his opinion about the importance of supporting small businesses that use local materials to make their products.`,
+        zh1:`這位老闆陳述了他的看法，談支持那些用在地材料製作產品的小商家有多重要。`,
+        exts:[
+          { sense:`n. 狀態、國家、州；state one's opinion；statement n.`, ex:`The room was in a state of disorder because the children had made decorations for the upcoming school festival.`, zh:`房間一片凌亂，因為孩子們正在為即將到來的校慶做布置。` },
+          { sense:`n. 州`, ex:`She moved to another state to attend university and had to learn how to manage her daily expenses independently.`, zh:`她搬到另一州念大學，必須學著自己管理日常開銷。` },
+        ] },
+      { w:`antique`, src:`47–50 D Something Different`,
+        sense:`adj. 古董的：antique store`,
+        ex1:`The antique store sells old lamps and furniture that show visitors popular styles of home decoration from years ago.`,
+        zh1:`這家古董店販售舊燈具與家具，讓訪客看見多年前流行的居家裝飾風格。`,
+        exts:[
+          { sense:`n. 古董；adj. 古老的；antiquity n. 古代、古物`, ex:`She collects antiques from the nineteenth century because she is interested in how people made everyday objects by hand.`, zh:`她蒐集十九世紀的古董，因為她對當時的人如何以手工製作日常器物很感興趣。` },
+        ] },
+      { w:`feature`, src:`47–50 D Something Different`,
+        sense:`vt. 以…為特色：store features accessories`,
+        ex1:`The store features traditional home accessories that reflect the craftsmanship and artistic styles of different communities around the world.`,
+        zh1:`這家店主打傳統的居家配飾，反映出世界各地不同社群的工藝與藝術風格。`,
+        exts:[
+          { sense:`n. 特色、特徵、專題報導；vt. 以…為特色；a key feature`, ex:`The balcony is my favorite feature of the house because I can read there and enjoy the garden view.`, zh:`陽台是我最喜歡這間房子的一點，因為我可以在那裡讀書，還能欣賞花園的景色。` },
+          { sense:`n. 專題報導`, ex:`The magazine published a feature about a village that had successfully reduced plastic waste through a community recycling project.`, zh:`這本雜誌刊出一篇專題報導，介紹一個村子如何透過社區回收計畫成功減少塑膠垃圾。` },
+        ] },
+      { w:`accessory`, src:`47–50 D Something Different`,
+        sense:`n. 配件、裝飾品`,
+        ex1:`The store sells a variety of home accessories made by skilled workers using materials and designs reflecting their cultural traditions.`,
+        zh1:`這家店販售各式居家配飾，由技術純熟的工匠以反映自身文化傳統的材料與設計製成。`,
+        exts:[
+          { sense:`n. 附件、共犯(法律)；adj. 附屬的；an accessory to a crime`, ex:`He was charged as an accessory to the crime after investigators discovered he had helped someone hide important evidence.`, zh:`調查人員發現他曾幫人藏匿重要證物之後，他便以共犯的身分遭到起訴。` },
+        ] },
+      { w:`range from A to B`, src:`47–50 D Something Different`,
+        sense:`phr. 範圍從A到B：ranging from cabinets…`,
+        ex1:`The products range from cabinets to mirrors that reflect a variety of artistic traditions from different countries and historical periods.`,
+        zh1:`商品從櫃子到鏡子都有，反映出不同國家與歷史時期各式各樣的藝術傳統。`,
+        exts:[
+          { sense:`range n. 範圍、系列、山脈、爐具；vi. 變動、延伸；a wide range of`, ex:`The store offers a wide range of gifts for customers seeking personal and meaningful gifts for special occasions.`, zh:`這家店為那些想找有個人意義的禮物的顧客，提供種類廣泛的禮品。` },
+          { sense:`range n. 山脈；a mountain range`, ex:`The mountain range protects the valley from strong winds and creates a pleasant climate for farmers throughout the year.`, zh:`這道山脈為山谷擋住強風，也為農民營造出全年宜人的氣候。` },
+          { sense:`range n. 一系列商品；a range of`, ex:`The shop offers a range of affordable gifts that are made by local artists using materials from the surrounding area.`, zh:`這家店有一系列價格親民的禮品，由當地藝術家用周邊地區的材料製作。` },
+        ] },
+      { w:`showcase`, src:`47–50 E Beyond World`,
+        sense:`vt. 展示：showcase the skill and spirit`,
+        ex1:`The boutique showcases local artisans' skills by displaying products that reflect their creativity and experience working with different materials.`,
+        zh1:`這家精品店展示在地工匠的技藝，陳列能反映他們創意與不同材質操作經驗的作品。`,
+        exts:[
+          { sense:`n. 展示櫃、展示場合；showcase one's talent`, ex:`The festival is a showcase for young talent and allows students to share the results of their hard work.`, zh:`這場藝術節是年輕人才的展示舞台，讓學生得以分享自己努力的成果。` },
+        ] },
+      { w:`carry`, src:`47–50 E Beyond World`,
+        sense:`vt. 販售：carries products`,
+        ex1:`The shop carries products from local makers who create handmade objects that reflect local history and traditions.`,
+        zh1:`這家店販售在地創作者的商品，他們做的手工物件反映了當地的歷史與傳統。`,
+        exts:[
+          { sense:`vt. 攜帶、運送、刊載、傳播；carry out；carry a brand`, ex:`She carried the suitcase upstairs because the building lacked an elevator and her room was upstairs.`, zh:`她把行李箱搬上樓，因為這棟建築沒有電梯，而她的房間在樓上。` },
+          { sense:`vt. 刊載(新聞、報導)`, ex:`Several local newspapers carried the story of the students who had helped an injured bird return to the wild.`, zh:`好幾家地方報刊載了那些學生幫助一隻受傷的鳥回到野外的故事。` },
+          { sense:`vt. 攜帶(疾病)；carry a disease`, ex:`Some animals can carry diseases without showing any obvious signs that they are sick or behaving in unusual ways.`, zh:`有些動物可能帶有疾病，卻看不出任何明顯的病徵或異常行為。` },
+        ] },
+      { w:`populate`, src:`47–50 F The Pinery`,
+        sense:`vt. 遍布、使有人居住：farms populated the area`,
+        ex1:`Pineapple farms once populated the area before it developed into a neighborhood filled with restaurants and small businesses.`,
+        zh1:`這一帶過去遍布鳳梨田，後來才發展成一個滿是餐廳與小商家的社區。`,
+        exts:[
+          { sense:`vt. 填入資料(資訊)；populate a database；populated adj. 有人口的`, ex:`The country's population is growing because more people have moved there in search of jobs and better educational opportunities.`, zh:`這個國家的人口正在成長，因為有更多人為了工作和更好的教育機會遷入。` },
+          { sense:`vt. 填入資料(資訊)`, ex:`The assistant populated the database with information from the registration forms before checking that all the student records were complete.`, zh:`這位助理用報名表上的資料把資料庫填好，再確認所有學生紀錄都完整。` },
+        ] },
+      { w:`jam`, src:`47–50 F The Pinery`,
+        sense:`n. 果醬：pineapple jam`,
+        ex1:`The restaurant serves dishes made with pineapple jam that remind visitors of the area’s agricultural history.`,
+        zh1:`這家餐廳供應用鳳梨果醬做的餐點，讓訪客想起這一帶的農業歷史。`,
+        exts:[
+          { sense:`n. 塞車、卡住、即興演奏；vt./vi. 塞住、擠入、即興演奏；traffic jam`, ex:`We were stuck in a traffic jam because many people were driving home early in the long holiday weekend.`, zh:`我們卡在車陣裡，因為許多人在這個連假一開始就提早開車返家。` },
+          { sense:`vi./vt. 卡住`, ex:`The printer jammed while the teacher was preparing worksheets, so the students offered to help remove the paper carefully.`, zh:`老師在印製學習單時印表機卡紙了，學生們便主動幫忙小心取出紙張。` },
+          { sense:`vi. 即興合奏(非正式)`, ex:`The musicians often jam together after their formal rehearsals to try out new ideas and develop their own musical styles.`, zh:`這些樂手常在正式排練後一起即興合奏，嘗試新想法、發展自己的音樂風格。` },
+        ] },
+      { w:`characterize`, src:`Q47–48 題幹及填空`,
+        sense:`vt. 以…為特徵：be characterized by`,
+        ex1:`The village is characterized by cultural diversity, which can be seen in the different types of goods its shops sell.`,
+        zh1:`這個村落的特色是文化多元，這一點從店家販售的各種商品就看得出來。`,
+        exts:[
+          { sense:`vt. 描述特徵、形容；characterize A as B；character n. 性格、角色、字元`, ex:`Her patience is characteristic of a good teacher who understands that students need different amounts of time to learn.`, zh:`她的耐心是一位好老師的特質，她明白學生學會一件事所需要的時間各不相同。` },
+          { sense:`vt. 描述…為；characterize A as B`, ex:`The reporter characterized the changes as an important step toward improving the quality of education in small rural communities.`, zh:`這位記者把這些改變描述為提升小型鄉村社區教育品質的重要一步。` },
+        ] },
+      { w:`coexist`, src:`Q47–48 題幹及填空`,
+        sense:`vi. 共存：coexists harmoniously with`,
+        ex1:`Traditional and modern businesses coexist in the village, attracting people who are interested in both kinds of goods.`,
+        zh1:`傳統與現代的店家在這個村子裡並存，吸引了對兩種商品都有興趣的人。`,
+        exts:[
+          { sense:`coexist with 與…共存；coexistence n. 共存`, ex:`Peaceful coexistence requires mutual respect among people who have different beliefs and ways of life but share the same community.`, zh:`和平共存需要彼此尊重，即使人們有不同的信念與生活方式，卻共享同一個社區。` },
+        ] },
+      { w:`innovation`, src:`Q47–48 題幹及填空`,
+        sense:`n. 創新(47：innovative 的名詞形式)`,
+        ex1:`Tradition coexists with innovation when local businesses create new products inspired by the history and customs of the area.`,
+        zh1:`當在地業者從這個地區的歷史與習俗汲取靈感、創造出新產品時，傳統就與創新並存了。`,
+        exts:[
+          { sense:`innovate vi./vt. 創新；innovative adj. 創新的`, ex:`The company is known for its innovative designs that make household objects more useful without making them harder to repair.`, zh:`這家公司以創新的設計聞名，讓家用物品更好用，卻不會變得更難修理。` },
+        ] },
+      { w:`blend`, src:`Q47–48 題幹及填空`,
+        sense:`vt. 融合(48：blended；源自B段名詞 blend)`,
+        ex1:`Local features are blended with foreign elements to create products that reflect the experiences of people from different cultural backgrounds.`,
+        zh1:`在地特色與外來元素融合在一起，創造出能反映不同文化背景者經驗的產品。`,
+        exts:[
+          { sense:`vt./vi. 混合；n. 混合物；blend A with B；be blended with`, ex:`The tea is a blend of several varieties selected to give the drink a fresh and pleasant flavor.`, zh:`這款茶是由好幾個品種調配而成，讓這杯飲料喝起來清新宜人。` },
+          { sense:`vi. 融入、與周遭相似；blend in`, ex:`The building was designed to blend in with the surrounding landscape rather than stand out from the other houses nearby.`, zh:`這棟建築的設計是為了融入周遭景觀，而不是在附近其他房屋中顯得突出。` },
+        ] },
+      { w:`one of a kind`, src:`Q50 題幹`,
+        sense:`phr. 獨一無二(C段原文；Q50答案)`,
+        ex1:`Each shop in the village is one of a kind because each owner brings unique experiences and ideas.`,
+        zh1:`村子裡每一家店都獨一無二，因為每位店主都帶來了自己獨特的經驗與想法。`,
+        exts:[
+          { sense:`one-of-a-kind adj. 獨特的(名詞前加連字號)；unique；unlike any other`, ex:`She found a one-of-a-kind necklace at the market made by an artist using colorful stones collected from beaches.`, zh:`她在市集上找到一條獨一無二的項鍊，是一位藝術家用海灘上撿來的彩色石頭做成的。` },
+        ] },
+    ]},
+  ]},
+  ]
+};
+
+/* ==========================================================================
+   ②  以下為繪製與互動程式。一般情況不需要修改。
+   ========================================================================== */
+(function(){
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const $  = s => document.querySelector(s);
+
+  document.getElementById('brand').textContent    = VOC.brand || '';
+  document.getElementById('vocTitle').textContent = VOC.title || '';
+  document.getElementById('vocMeta').textContent  = VOC.meta || '';
+  document.title = VOC.title || document.title;
+
+  /* ---------- 來源標示說明 ---------- */
+  $('#legendBox').innerHTML = (VOC.legend || []).map(p => '<p>' + esc(p) + '</p>').join('');
+
+  /* ---------- 導覽列 ---------- */
+  const nav = $('#nav');
+  let navHTML = VOC.sections.map(s =>
+    '<a class="chip" href="#' + s.id + '">' + esc(s.label) + ' <span style="color:var(--ink-3)">' + s.count + '</span></a>'
+  ).join('');
+  navHTML += '<span class="tools">'
+          +  '<input class="find" id="find" type="search" placeholder="搜尋單字／字義／來源" autocomplete="off">'
+          +  '<span class="hits" id="hits"></span>'
+          +  '<button class="chip" id="legendBtn">來源標示</button>'
+          +  '<button class="chip solid" id="allBtn">全部例句</button>'
+          +  '</span>';
+  nav.innerHTML = navHTML;
+
+  /* ---------- 主體 ---------- */
+  let uid = 0;
+  const all = [];
+  const main = $('#main');
+  const html = VOC.sections.map((s, si) => {
+    const groups = s.groups.map(g => {
+      const items = g.items.map(it => {
+        const id = 'e' + (++uid);
+        const exts = it.exts || [{ sense:it.ext, ex:it.ex2, zh:it.zh2 }];
+        all.push({ id:id, w:it.w, src:it.src, sec:s.id,
+                   hay:(it.w+' '+it.src+' '+it.sense+' '+it.ex1+' '+it.zh1+' '
+                        + exts.map(e => e.sense+' '+e.ex+' '+(e.zh||'')).join(' ')).toLowerCase() });
+        return '<article class="e" id="' + id + '">'
+             +   '<div class="e-top"><h3 class="w">' + esc(it.w) + '</h3>'
+             +     '<span class="src">' + esc(it.src) + '</span></div>'
+             +   '<div class="cols">'
+             +     '<div class="col"><p class="col-h">原題詞性、字義與搭配</p>'
+             +       '<p class="sense">' + esc(it.sense) + '</p></div>'
+             +     '<div class="col b"><p class="col-h">延伸詞性、字義與常見搭配</p>'
+             +       exts.map((e, k) => '<p class="sense">' + (k ? '<span class="sx">補充 ' + k + '</span>' : '') + esc(e.sense) + '</p>').join('')
+             +     '</div>'
+             +   '</div>'
+             +   '<button class="exbtn">例句</button>'
+             +   '<div class="exbox">'
+             +     '<div class="exl"><span class="exl-k">原題義</span><div class="exl-b">'
+             +       '<p class="exl-s">' + esc(it.ex1) + '</p>'
+             +       (it.zh1 ? '<p class="exl-z">' + esc(it.zh1) + '</p>' : '') + '</div></div>'
+             +     exts.map((e, k) => '<div class="exl"><span class="exl-k">' + (k ? '補充 ' + k : '延伸義') + '</span><div class="exl-b">' + '<p class="exl-s">' + esc(e.ex) + '</p>' + (e.zh ? '<p class="exl-z">' + esc(e.zh) + '</p>' : '') + '</div></div>').join('')
+             +   '</div>'
+             + '</article>';
+      }).join('');
+      return '<section class="sub">'
+           + (g.sub ? '<p class="sub-head">' + esc(g.sub) + '</p>' : '')
+           + items + '</section>';
+    }).join('');
+    return '<section class="sec' + (s.count ? '' : ' noitems') + '" id="' + s.id + '">'
+         +   '<div class="sec-head"><span class="sec-num">' + String(si+1).padStart(2,'0') + '</span>'
+         +     '<h2 class="sec-label">' + esc(s.label) + '</h2>'
+         +     (s.range ? '<span class="sec-rng">' + esc(s.range) + '</span>' : '')
+         +     (s.kind ? '<span class="sec-kind">' + esc(s.kind) + '</span>' : '')
+         +     '<span class="sec-n">' + s.count + ' 條</span></div>'
+         +   (s.note ? '<p class="sec-note">' + esc(s.note) + '</p>' : '')
+         +   groups + '</section>';
+  }).join('');
+  main.insertAdjacentHTML('afterbegin', html);
+
+  /* ---------- 側邊字母索引 ---------- */
+  const sorted = all.slice().sort((a,b) =>
+    a.w.toLowerCase().localeCompare(b.w.toLowerCase(), 'en'));
+  $('#side').innerHTML =
+      '<p class="side-h">Index</p>'
+    + '<p class="side-t">全部詞條 ' + all.length + ' 條</p>'
+    + '<ul class="idx" id="idx">'
+    + sorted.map(x => '<li data-for="' + x.id + '"><a href="#' + x.id + '" title="' + esc(x.w + '　' + x.src) + '">'
+        + '<span class="iw">' + esc(x.w) + '</span>'
+        + '<span class="is">' + esc(x.src) + '</span></a></li>').join('')
+    + '</ul>'
+    + '<p class="side-note">依字母排序。點任一詞條可跳到該大題中的位置。</p>';
+
+  $('#foot').textContent = VOC.footer || '';
+
+  /* ---------- 例句展開 ---------- */
+  main.addEventListener('click', e => {
+    const b = e.target.closest('.exbtn');
+    if (!b) return;
+    b.closest('.e').classList.toggle('open');
+    syncAll();
+  });
+
+  const allBtn = $('#allBtn');
+  function visibleCards(){ return [...document.querySelectorAll('.e:not(.hide)')]; }
+  function syncAll(){
+    const v = visibleCards();
+    const open = v.filter(x => x.classList.contains('open')).length;
+    allBtn.textContent = (v.length && open === v.length) ? '全部收合' : '全部例句';
+    allBtn.classList.toggle('on', !!v.length && open === v.length);
+  }
+  allBtn.addEventListener('click', () => {
+    const v = visibleCards();
+    const open = v.filter(x => x.classList.contains('open')).length;
+    const to = !(v.length && open === v.length);
+    v.forEach(x => x.classList.toggle('open', to));
+    syncAll();
+  });
+
+  /* ---------- 來源標示說明 ---------- */
+  $('#legendBtn').addEventListener('click', e => {
+    const box = $('#legendBox');
+    box.classList.toggle('on');
+    e.target.classList.toggle('on', box.classList.contains('on'));
+  });
+
+  /* ---------- 搜尋 ---------- */
+  const find = $('#find'), hits = $('#hits'), empty = $('#empty');
+  const idxLi = [...document.querySelectorAll('#idx li')];
+  function run(){
+    const q = find.value.trim().toLowerCase();
+    let n = 0;
+    all.forEach(x => {
+      const ok = !q || x.hay.indexOf(q) >= 0;
+      document.getElementById(x.id).classList.toggle('hide', !ok);
+      if (ok) n++;
+    });
+    idxLi.forEach(li => {
+      const card = document.getElementById(li.dataset.for);
+      li.classList.toggle('hide', card.classList.contains('hide'));
+    });
+    document.querySelectorAll('.sub').forEach(sub => {
+      sub.classList.toggle('hide', !sub.querySelector('.e:not(.hide)'));
+    });
+    document.querySelectorAll('.sec').forEach(sec => {
+      const isEmpty = sec.classList.contains('noitems');
+      sec.classList.toggle('hide', isEmpty ? !!q : !sec.querySelector('.e:not(.hide)'));
+    });
+    hits.textContent = q ? (n + ' / ' + all.length) : '';
+    empty.classList.toggle('on', q && n === 0);
+    syncAll();
+  }
+  find.addEventListener('input', run);
+  find.addEventListener('keydown', e => { if (e.key === 'Escape') { find.value=''; run(); } });
+
+  /* ---------- 索引跳轉：展開並標示 ---------- */
+  document.getElementById('side').addEventListener('click', e => {
+    const a = e.target.closest('a'); if (!a) return;
+    const card = document.getElementById(a.getAttribute('href').slice(1));
+    if (!card) return;
+    card.classList.add('open');
+    card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+    syncAll();
+  });
+
+  syncAll();
+})();
+</script>
+</body>
+</html>
