@@ -1,0 +1,181 @@
+/* ==========================================================================
+   GSAT Vocabulary Lab — 程式進入點
+   載入順序：主題與字體 → 學習紀錄（IndexedDB／localStorage）→ 字庫 JSON → 路由
+   ========================================================================== */
+import * as store from './store.js';
+import { loadData, getData } from './data.js';
+import { applyTheme, applyFontScale, getSettings, setSetting, onSettings } from './settings.js';
+import { esc, icon, fmtNum, fmtTime, toast, createDrawer } from './ui.js';
+import { ROUTES, ROUTE_ALIASES, ORIGINAL_SITES } from './nav.js';
+import { isFavAny } from './progress.js';
+import { createHomeView } from './views/home.js';
+import { createLibraryView } from './views/library.js';
+import { createSettingsView } from './views/settings.js';
+
+const main = document.getElementById('main');
+let current = null;
+let currentKey = null;
+let moreSheet = null;
+
+function currentPath() {
+  const h = (location.hash || '#/').replace(/^#/, '').split('?')[0] || '/';
+  return ROUTE_ALIASES[h] || h;
+}
+function routeFor(path) { return ROUTES.find(x => x.path === path) || ROUTES[0]; }
+
+function favCount() {
+  const d = getData();
+  return d ? d.entries.filter(isFavAny).length : 0;
+}
+
+function navItem(r, key, cls) {
+  const favs = r.key === 'my' ? favCount() : 0;
+  return `<a class="${cls}" href="#${r.path}" ${r.key === key ? 'aria-current="page"' : ''}>${icon(r.icon)}<span class="nav-label">${r.label}</span>`
+    + (r.ready ? (favs ? `<span class="count" aria-label="${favs} 個收藏">${fmtNum(favs)}</span>` : '') : `<span class="soon">開發中</span>`)
+    + `</a>`;
+}
+
+function renderNav() {
+  const key = currentKey;
+  document.getElementById('side-nav').innerHTML = ROUTES.map(r => navItem(r, key, 'nav-item' + (r.ready ? '' : ' not-ready'))).join('');
+  const tabs = ROUTES.filter(r => r.tab);
+  const inTabs = tabs.some(r => r.key === key);
+  document.getElementById('tab-nav').innerHTML = tabs.map(r =>
+    `<a class="tab" href="#${r.path}" ${r.key === key ? 'aria-current="page"' : ''}>${icon(r.icon)}<span>${r.tab}</span></a>`).join('')
+    + `<button type="button" class="tab" data-act="more" aria-haspopup="dialog" ${!inTabs && key ? 'aria-current="page"' : ''}>${icon('more')}<span>更多</span></button>`;
+  if (moreSheet && moreSheet.isOpen) renderMoreSheet();
+}
+
+function renderMoreSheet() {
+  moreSheet.body.innerHTML = `<nav class="more-nav" aria-label="全部功能">${ROUTES.map(r => navItem(r, currentKey, 'nav-item' + (r.ready ? '' : ' not-ready'))).join('')}</nav>
+    <div class="side-section"><div class="side-label">原始年度網站</div><div class="year-links">${yearLinks()}</div></div>
+    <div class="side-section"><div class="side-label">主題</div><div class="theme-switch" role="group" aria-label="主題">${themeButtons()}</div></div>`;
+}
+
+function yearLinks() {
+  return ORIGINAL_SITES.map(o =>
+    `<a class="year-link" href="${esc(o.href)}" target="_blank" rel="noopener"><span>${o.year} 學測單字</span>${icon('external')}</a>`).join('');
+}
+function themeButtons() {
+  const t = getSettings().theme;
+  return [['light', '淺色', '淺色', 'sun'], ['dark', '深色', '深色', 'moon'], ['system', '系統', '跟隨系統', 'monitor']].map(([v, l, full, i]) =>
+    `<button type="button" data-theme-set="${v}" aria-pressed="${t === v}" title="${full}" aria-label="主題：${full}">${icon(i)}<span class="lbl">${l}</span></button>`).join('');
+}
+function renderThemeSwitch() {
+  document.getElementById('theme-switch').innerHTML = themeButtons();
+  if (moreSheet && moreSheet.isOpen) renderMoreSheet();
+}
+
+function renderSaveStatus(evt) {
+  const s = store.getStatus();
+  const el = document.getElementById('save-status');
+  const txt = document.getElementById('save-text');
+  if (!s.idb && !s.ls) { el.dataset.state = 'error'; txt.textContent = '無法儲存紀錄'; el.title = '瀏覽器封鎖了儲存空間（例如無痕模式），重新整理後紀錄會遺失。'; return; }
+  if ((evt && evt.type === 'error') || s.error) { el.dataset.state = 'error'; txt.textContent = s.idb || s.ls ? '已改用備援儲存' : '儲存失敗'; el.title = s.error || ''; return; }
+  el.dataset.state = 'saved';
+  txt.textContent = s.lastSavedAt ? `已自動儲存 ${fmtTime(s.lastSavedAt).slice(-5)}` : '學習紀錄自動儲存';
+  el.title = `學習紀錄儲存於此瀏覽器（${s.idb ? 'IndexedDB' : ''}${s.idb && s.ls ? ' + ' : ''}${s.ls ? 'localStorage' : ''}）`;
+}
+
+/* 尚未開放的區塊：只顯示說明，不提供任何操作或假數據 */
+function createPlaceholderView(root, r) {
+  root.innerHTML = `<div class="view">
+    <header class="page-head">
+      <h1 class="page-title">${esc(r.label)} <span class="badge soon-badge">開發中</span></h1>
+      <p class="page-desc">${esc(r.en)}</p>
+    </header>
+    <section class="card placeholder">
+      ${icon(r.icon, 'placeholder-icon')}
+      <h2>這個區塊將在後續階段開放</h2>
+      <p>${esc(r.desc || '')}</p>
+      <p class="muted">Phase 2 已在學習紀錄中預留這個功能需要的資料結構；你現在標記的字義熟悉度與收藏，之後都會直接沿用。</p>
+      <div class="placeholder-actions">
+        <a class="btn primary" href="#/library">${icon('book')}前往歷屆學測字庫</a>
+        <a class="btn" href="#/my">${icon('star')}我的單字本</a>
+      </div>
+    </section>
+  </div>`;
+  return { destroy() {} };
+}
+
+function mount() {
+  const path = currentPath();
+  const r = routeFor(path);
+  if (current && current.destroy) current.destroy();
+  current = null;
+  currentKey = r.key;
+  main.innerHTML = '';
+  if (moreSheet && moreSheet.isOpen) moreSheet.close();
+  if (!r.ready) current = createPlaceholderView(main, r);
+  else if (r.key === 'home') current = createHomeView(main);
+  else if (r.key === 'library') current = createLibraryView(main, { mode: 'library' });
+  else if (r.key === 'my') current = createLibraryView(main, { mode: 'my' });
+  else if (r.key === 'settings') current = createSettingsView(main);
+  document.title = (r.key !== 'home' ? r.label + '｜' : '') + 'GSAT Vocabulary Lab｜學測英文字彙個人化學習平台';
+  renderNav();
+  window.scrollTo(0, 0);
+}
+
+function showError(err) {
+  const isFile = location.protocol === 'file:';
+  main.innerHTML = `<div class="error-box card">
+    <h2>字庫載入失敗</h2>
+    ${isFile
+      ? `<p>瀏覽器不允許以「直接開啟檔案（file://）」的方式讀取字庫 JSON。請改用以下任一方式開啟：</p>
+         <ul><li>部署到 GitHub Pages 後，以網址開啟 <code>/lab/</code>。</li>
+         <li>在專案資料夾執行 <code>python3 -m http.server</code>，再開啟 <code>http://localhost:8000/lab/</code>。</li></ul>`
+      : `<p>無法讀取 <code>data/lexicon.json</code>（${esc(err && err.message || '未知錯誤')}）。請確認 <code>lab/data/</code> 資料夾已完整上傳，然後重新整理頁面。</p>`}
+    <p><button type="button" class="btn" data-act="reload">重新整理</button></p>
+  </div>`;
+  main.querySelector('[data-act="reload"]').addEventListener('click', () => location.reload());
+}
+
+async function boot() {
+  applyTheme();
+  applyFontScale();
+  renderThemeSwitch();
+  document.getElementById('side-years').innerHTML = yearLinks();
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-theme-set]');
+    if (t) setSetting('theme', t.dataset.themeSet);
+    const m = e.target.closest('.tabbar [data-act="more"]');
+    if (m) {
+      if (!moreSheet) moreSheet = createDrawer({ title: '全部功能', id: 'more-sheet' });
+      renderMoreSheet();
+      moreSheet.open();
+    }
+  });
+  onSettings(key => { if (key === 'theme' || key === '*') renderThemeSwitch(); });
+
+  /* 全站快捷鍵：Ctrl／⌘＋Z 復原上一個學習紀錄變更 */
+  document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || (e.key !== 'z' && e.key !== 'Z')) return;
+    const a = document.activeElement;
+    if (a && (/input|textarea|select/i.test(a.tagName) || a.isContentEditable)) return;
+    if (!store.canUndo()) return;
+    e.preventDefault();
+    const label = store.undo();
+    if (label) toast(`已復原：${label}`);
+  });
+
+  await store.init();
+  renderSaveStatus();
+  store.subscribe(evt => {
+    renderSaveStatus(evt);
+    if (evt.type !== 'saved') renderNav();
+  });
+
+  try {
+    await loadData();
+  } catch (err) {
+    console.error(err);
+    currentKey = 'home';
+    renderNav();
+    showError(err);
+    return;
+  }
+  window.addEventListener('hashchange', mount);
+  mount();
+}
+
+boot();

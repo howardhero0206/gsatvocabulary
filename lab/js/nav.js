@@ -1,0 +1,38 @@
+/* 導覽相關常數與跳轉工具（供各頁面共用，避免循環相依） */
+import { defaultState, sanitizeState } from './search.js';
+import { getViewState, saveViewState } from './settings.js';
+
+/* 原始五個年度網站（位於 repo 根目錄，lab/ 的上一層；原檔不移動、不修改） */
+export const ORIGINAL_SITES = [111, 112, 113, 114, 115].map(year => ({ year, href: `../${year}gsat.html` }));
+
+/*
+  平台九大區塊。ready:false 的區塊在導覽中標示「開發中」，
+  只顯示說明頁，不提供任何操作或數據。
+*/
+export const ROUTES = [
+  { path: '/',           key: 'home',       label: '學習總覽',     en: 'Dashboard',          icon: 'home',    ready: true,  tab: '總覽' },
+  { path: '/library',    key: 'library',    label: '歷屆學測字庫', en: 'Vocabulary Library', icon: 'book',    ready: true,  tab: '字庫' },
+  { path: '/flashcards', key: 'flashcards', label: '單字卡',       en: 'Flashcards',         icon: 'cards',   ready: false, desc: '以左右滑動的單字卡練習，搭配單字與例句發音，並可直接標記熟悉度。' },
+  { path: '/review',     key: 'review',     label: '智慧複習',     en: 'Smart Review',       icon: 'refresh', ready: false, desc: '依每個字義的熟悉度與上次學習時間安排間隔複習。' },
+  { path: '/quiz',       key: 'quiz',       label: '自我測驗',     en: 'Quiz',               icon: 'target',  ready: false, desc: '多種題型的自我測驗，並自動整理錯題。' },
+  { path: '/planner',    key: 'planner',    label: '學習計畫',     en: 'Study Planner',      icon: 'calendar',ready: false, desc: '依考試日期與每日時間安排個人化學習計畫。' },
+  { path: '/my',         key: 'my',         label: '我的單字本',   en: 'My Vocabulary',      icon: 'star',    ready: true,  tab: '單字本' },
+  { path: '/analytics',  key: 'analytics',  label: '學習分析',     en: 'Analytics',          icon: 'chart',   ready: false, desc: '學習進度、熟悉度變化與高頻字、多義字分析。' },
+  { path: '/settings',   key: 'settings',   label: '個人設定',     en: 'Settings',           icon: 'sliders', ready: true,  tab: '設定' },
+];
+export const ROUTE_ALIASES = { '/favorites': '/my' };
+
+/* 以指定條件開啟字庫：保留搜尋範圍與排序，其餘篩選重設後套用 patch */
+export function openLibraryWith(patch, view = 'library') {
+  const cur = sanitizeState(getViewState(view) || defaultState());
+  const next = sanitizeState({ ...defaultState(), scopes: cur.scopes, sort: cur.sort, seed: cur.seed, ...patch });
+  saveViewState(view, next);
+  const hash = view === 'my' ? '#/my' : '#/library';
+  if (location.hash === hash) window.dispatchEvent(new HashChangeEvent('hashchange'));
+  else location.hash = hash;
+}
+
+/* 接續上次瀏覽：記下要捲動到的詞條，進入頁面後自動定位 */
+let pendingScroll = null;
+export function setPendingScroll(entryId) { pendingScroll = entryId; }
+export function takePendingScroll() { const v = pendingScroll; pendingScroll = null; return v; }
