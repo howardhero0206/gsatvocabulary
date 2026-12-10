@@ -3,15 +3,62 @@
 給臺灣高中生準備學測英文的字彙學習平台。以 111～115 學年度學測英文單字整理為基礎，
 分階段開發，最終可直接部署在 GitHub Pages（純 HTML／CSS／Vanilla JS，無後端、無付費 API）。
 
+> Designed & Developed by **Howard Chang**
+> Kaohsiung Girls' Senior High School
+> *Every word brings you one step closer.*
+
+目前網站版本：**v2.1.0**（Phase 2.1）。
+
 ## 目前進度
 
 | 階段 | 內容 | 狀態 |
 |---|---|---|
 | Phase 1 | 整合及正規化 111～115 學測字庫（JSON 字庫、索引、轉換程式、核對報告） | ✅ 完成 |
-| Phase 2 | 網站核心平台：九大區塊導覽、學習總覽、歷屆學測字庫（三種檢視、交叉篩選、個別字義熟悉度、收藏、批次標記、復原）、我的單字本、個人設定（字體、深色模式、備份） | ✅ 完成（PR 審核中） |
+| Phase 2 | 網站核心平台：九大區塊導覽、學習總覽、歷屆學測字庫（三種檢視、交叉篩選、個別字義熟悉度、收藏、批次標記、復原）、我的單字本、個人設定（字體、深色模式、備份） | ✅ 完成（已合併） |
+| Phase 2.1 | 介面文字與品牌識別：第二人稱統一為「妳」、開發者署名（首頁標語、側邊導覽列底部、全站頁尾）、個人設定「關於本站」、網站 Metadata（Author） | ✅ 完成（PR 審核中） |
 | Phase 3 起 | 單字卡、發音、智慧複習、自我測驗、學習計畫、學習分析等（導覽已預留位置） | 尚未開始 |
 
 網站入口：`lab/index.html`（部署到 GitHub Pages 後為 `https://howardhero0206.github.io/gsatvocabulary/lab/`）。
+
+## 介面文字與品牌識別規範（Phase 2.1 起，所有開發階段都必須延續）
+
+### 一、第二人稱一律使用「妳」
+
+- 所有面向學生的繁體中文介面文字，稱呼使用者時一律寫「妳」，不使用「你」或「您」。
+  範圍包含：頁面標題與說明、提示文字、按鈕、對話框、提示訊息（toast）、動態產生的訊息、
+  `title`／`aria-label`／`placeholder` 屬性、網站簡介與「關於本站」等所有介面文字。
+- **不適用**於字庫內容：`lab/data/` 的單字、字義、英文例句、中文翻譯，以及原始 `111gsat.html`～`115gsat.html`
+  一律保持原文（字庫中的「你」共 169 處，必須原樣保留，不得改寫）。
+- 英文署名標語「Every word brings you one step closer.」是指定文字，維持原樣。
+- 每個階段提交前執行檢查（不需安裝套件，任何一處不符即失敗）：
+  ```bash
+  node lab/tests/check-ui-text.mjs
+  ```
+
+### 二、開發者署名
+
+署名文字固定為下列三行，不得改寫、翻譯或增減：
+
+```
+Designed & Developed by Howard Chang
+Kaohsiung Girls' Senior High School
+Every word brings you one step closer.
+```
+
+- **唯一來源**：`lab/js/site.js` 的 `CREDIT`（署名）與 `SITE`（網站名稱、版本、簡介）。新頁面需要顯示署名或版本時，一律從這裡讀取，不要另外寫死文字。
+- **配置位置**（簡潔、低調，同一個畫面中每一行只出現一次，不放進字庫列表、工具列或任何學習操作區）：
+
+  | 位置 | 內容 | 顯示條件 |
+  |---|---|---|
+  | 首頁「學習總覽」標題下方 | 標語（襯線斜體） | 只在首頁 |
+  | 側邊導覽列底部 | Designed & Developed by／Howard Chang／學校（點擊開啟「關於本站」） | 電腦版（寬度 ≥ 1100px）；手機版放在「更多」選單底部；平板圖示側欄不顯示 |
+  | 全站頁尾 | 標語＋署名＋學校＋「GSAT Vocabulary Lab v版本・關於本站」 | 每一頁內容最下方；電腦版因側邊欄已有署名，頁尾只留標語與版本；首頁頁尾不重複標語；個人設定頁不重複署名（由「關於本站」呈現） |
+  | 個人設定 →「關於本站」 | 開發者姓名、學校名稱、網站簡介、目前版本、更新日期、字庫資訊、原始年度網站 | 網址 `#/settings?section=about` |
+
+- **Metadata**：`lab/index.html` 的 `<meta name="author" content="Howard Chang">` 必須保留；`og:description` 也含署名。
+- **頁尾是全站共用元件**（`index.html` 的 `<footer id="site-footer">`，由 `js/app.js` 繪製），新增頁面時自動出現，不需要也不應該在頁面內再加一次署名。
+- **版本號**：每個階段完成時更新 `lab/js/site.js` 的 `version`、`phase`、`releasedAt`（例如 Phase 3 → `3.0.0`），「關於本站」與頁尾會自動同步。
+- 自動化測試 `lab/tests/e2e-phase2-1.js` 會檢查署名逐字正確、各頁面各尺寸「每行只出現一次」、Metadata 與「關於本站」內容；未來階段請持續執行。
 
 ## 資料夾結構
 
@@ -24,9 +71,11 @@
     ├── .gitignore                 忽略 Python 暫存檔（__pycache__）
     ├── index.html                 網站入口（Phase 2）
     ├── css/app.css                全部樣式（淺色／深色主題、響應式）
-    ├── js/                        網站程式（ES Modules，詳見下方「Phase 2」）
+    ├── js/                        網站程式（ES Modules，詳見下方「Phase 2」；js/site.js 為署名與版本的唯一來源）
     ├── assets/favicon.svg         網站圖示
     ├── tests/e2e-phase2.js        Phase 2 網站端對端測試（開發用，需 Node.js＋Playwright）
+    ├── tests/e2e-phase2-1.js      Phase 2.1 測試：介面用字、署名配置、關於本站、Metadata、升級保留紀錄
+    ├── tests/check-ui-text.mjs    介面文字規範檢查（「妳」、署名、Author；只需 Node.js）
     ├── data/                      字庫（由轉換程式產生，請勿手動修改）
     │   ├── lexicon.json           整合字庫：868 個整合詞條、941 個出處、2,616 個字義與例句
     │   ├── index.json             索引：依年度／大題／詞性／類型／字母分組，ID 對照表
@@ -45,11 +94,13 @@
         ├── STORAGE.md             學習紀錄資料結構（IndexedDB／localStorage／匯出格式）
         ├── phase1-notes.md        Phase 1 修改說明與待確認事項
         ├── phase2-notes.md        Phase 2 修改說明、上傳 GitHub 操作說明
+        ├── phase2.1-notes.md      Phase 2.1 修改說明（介面文字與品牌識別）
         └── reports/
             ├── count-report.md    原始資料與轉換後資料的數量核對報告
             ├── quality-report.md  資料遺漏、重複及異常檢查報告
             ├── test-report.md     Phase 1 測試報告
             ├── phase2-test-report.md  Phase 2 網站測試報告
+            ├── phase2.1-test-report.md  Phase 2.1 測試報告
             ├── verification.md    驗證程式輸出
             └── build-report.json  機器可讀的完整檢查結果
 ```
@@ -84,7 +135,7 @@
 | 6 學習計畫 Study Planner | `lab/#/planner` | 開發中（已預留資料結構） |
 | 7 我的單字本 My Vocabulary | `lab/#/my` | ✅ 我的收藏（舊網址 `#/favorites` 會自動轉到這裡） |
 | 8 學習分析 Analytics | `lab/#/analytics` | 開發中 |
-| 9 個人設定 Settings | `lab/#/settings` | ✅ 主題、字體大小、顯示選項、鍵盤操作、匯出／匯入／清除紀錄 |
+| 9 個人設定 Settings | `lab/#/settings` | ✅ 主題、字體大小、顯示選項、鍵盤操作、匯出／匯入／清除紀錄、關於本站（`#/settings?section=about`） |
 
 開發中的區塊在導覽中標示「開發中」，頁面只有說明，不提供任何操作或假數據。
 
@@ -126,6 +177,16 @@ node lab/tests/e2e-phase2.js http://localhost:8000/lab/ lab/data/lexicon.json /t
 
 需要 Node.js 18+ 與 Playwright（Chromium）。43 項檢查的預期值都直接由 `lexicon.json` 獨立計算；結果見 [`docs/reports/phase2-test-report.md`](docs/reports/phase2-test-report.md)。
 
+Phase 2.1 起另外執行：
+
+```bash
+node lab/tests/check-ui-text.mjs                                   # 介面用字與署名（不需瀏覽器）
+node lab/tests/e2e-phase2-1.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/phase2-1-test-output
+```
+
+`e2e-phase2-1.js` 可加第 4 個參數：同一個網域下的舊版網址（例如把上一版放在 `old/lab/`），用來驗證升級後學習紀錄完整保留。
+結果見 [`docs/reports/phase2.1-test-report.md`](docs/reports/phase2.1-test-report.md)。
+
 ### 程式結構
 
 ```
@@ -133,7 +194,7 @@ lab/
 ├── index.html            # 單頁應用程式外框（導覽列、圖示、跳到主要內容）
 ├── css/app.css           # 全部樣式（淺色／深色主題變數、字體縮放、響應式斷點）
 ├── js/
-│   ├── app.js            # 進入點：主題與字體、儲存初始化、載入字庫、九大區塊路由、全站快捷鍵
+│   ├── app.js            # 進入點：主題與字體、儲存初始化、載入字庫、九大區塊路由、全站快捷鍵、署名與頁尾
 │   ├── data.js           # 載入 lexicon.json，建立查找表、字義層搜尋索引、排序鍵
 │   ├── search.js         # 兩層篩選（詞條層／字義層）、搜尋、排序（純函式）
 │   ├── progress.js       # 熟悉度計算規則與學習統計（詞條＝最低字義等級）
@@ -141,12 +202,13 @@ lab/
 │   ├── settings.js       # 介面設定、頁面狀態、最近瀏覽位置（localStorage）
 │   ├── levels.js         # 熟悉度五級定義
 │   ├── nav.js            # 九大區塊路由表、原始網站連結、跨頁跳轉
+│   ├── site.js           # 網站名稱、版本、簡介、開發者署名（Phase 2.1，署名唯一來源）
 │   ├── ui.js             # 共用工具：跳脫、標示、提示、對話框、抽屜
 │   └── views/            # home.js（學習總覽）、library.js（字庫／我的單字本）、settings.js
 ├── assets/favicon.svg
 ├── data/                 # Phase 1 字庫（網站只載入 lexicon.json；manifest.json 選用）
 ├── tools/                # Phase 1 轉換與驗證程式（網站不需要）
-├── tests/                # Phase 2 端對端測試（開發用）
+├── tests/                # 端對端測試與介面文字檢查（開發用）
 └── docs/                 # 資料結構與學習紀錄說明、測試報告
 ```
 
@@ -186,6 +248,7 @@ node lab/tools/crosscheck_node.mjs .                           # 以 Node.js 獨
 - 新版放在 `lab/`，使用相對路徑，可直接部署 GitHub Pages。
 - 保留原始 111～115 HTML，不得覆蓋；字庫資料完整保留，不刪除、不杜撰。
 - 詞條 ID、字義 ID 永久穩定（見 [`docs/DATA-STRUCTURE.md`](docs/DATA-STRUCTURE.md) 第 3 節）。
-- 介面為臺灣繁體中文、手機優先。
+- 介面為臺灣繁體中文、手機優先；第二人稱一律用「妳」（見上方「介面文字與品牌識別規範」）。
+- 保留開發者署名與 `<meta name="author" content="Howard Chang">`，署名只從 `lab/js/site.js` 讀取。
 
 詳細資料格式請見 [`docs/DATA-STRUCTURE.md`](docs/DATA-STRUCTURE.md)。

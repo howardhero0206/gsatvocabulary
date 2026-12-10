@@ -1,0 +1,28 @@
+/* ==========================================================================
+   網站識別資訊（Phase 2.1）：網站名稱、版本、開發者署名
+   全站署名（側邊導覽列、頁尾、首頁標語、個人設定「關於本站」）都從這裡讀取，
+   修改時只改這一個檔案；index.html 的 <meta name="author"> 需同步維持「Howard Chang」。
+   ========================================================================== */
+
+export const SITE = Object.freeze({
+  name: 'GSAT Vocabulary Lab',
+  nameZh: '學測英文字彙個人化學習平台',
+  /* 網站版本：主版號對應開發階段（Phase 2.1 → 2.1.x）；字庫資料版本另見 data/manifest.json */
+  version: '2.1.0',
+  phase: 'Phase 2.1',
+  releasedAt: '2026-12-10',
+  intro: '專為臺灣高中生準備學測英文設計的字彙學習平台。整合 111～115 學年度學測英文單字，'
+    + '每個字義都附中英文例句與學測出處，並可個別標記熟悉度、收藏與備份學習紀錄。'
+    + '免登入、不需安裝，學習紀錄只存在妳自己的瀏覽器。',
+});
+
+/* 開發者署名：三行文字固定不變，請勿改寫或翻譯 */
+export const CREDIT = Object.freeze({
+  lead: 'Designed & Developed by',
+  author: 'Howard Chang',
+  school: "Kaohsiung Girls' Senior High School",
+  motto: 'Every word brings you one step closer.',
+});
+
+/* 「關於本站」的網址（個人設定頁內的區塊） */
+export const ABOUT_HREF = '#/settings?section=about';

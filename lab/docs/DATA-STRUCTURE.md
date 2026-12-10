@@ -1,5 +1,9 @@
 # 資料結構說明（schemaVersion 1.0.0）
 
+> **版本紀錄**：Phase 1 建立（schemaVersion 1.0.0／dataVersion 1.0.0）。Phase 2、Phase 2.1 都沒有修改字庫資料或資料結構；
+> 網站版本（例如 v2.1.0）與字庫資料版本分開管理：網站版本見 `lab/js/site.js`，字庫版本見 `lab/data/manifest.json`。
+> 學習紀錄的資料結構另見 [`STORAGE.md`](STORAGE.md)。
+
 GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/build_lexicon.py` 從 repo 根目錄的
 原始檔 `111gsat.html`～`115gsat.html` 自動轉換產生。**請勿手動修改 `lab/data/` 中的檔案**；要修正字庫內容，
 請修改原始 HTML 後重新執行轉換程式（見 `lab/README.md`）。

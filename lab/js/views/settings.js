@@ -1,6 +1,7 @@
 /* ==========================================================================
    個人設定：外觀（主題、字體大小）、字庫顯示、鍵盤操作、
-   學習紀錄（儲存狀態、匯出、匯入驗證、合併／覆蓋、清除＋再次確認）、計算規則、字庫資訊
+   學習紀錄（儲存狀態、匯出、匯入驗證、合併／覆蓋、清除＋再次確認）、計算規則、
+   關於本站（Phase 2.1：開發者、學校、網站簡介、目前版本、字庫資訊、原始年度網站）
    ========================================================================== */
 import * as store from '../store.js';
 import { getData } from '../data.js';
@@ -8,6 +9,7 @@ import { getSettings, setSetting, onSettings, importSettings, FONT_SCALES, VIEW_
 import { computeStats, RULES } from '../progress.js';
 import { esc, icon, fmtNum, fmtTime, toast, modal, downloadJSON } from '../ui.js';
 import { ORIGINAL_SITES } from '../nav.js';
+import { SITE, CREDIT } from '../site.js';
 
 const SHORTCUTS = [
   ['/', '跳到搜尋框'],
@@ -121,10 +123,25 @@ export function createSettingsView(root) {
         <div class="card rules"><ol>${RULES.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>
       </section>
 
-      <section class="section" aria-labelledby="h-data">
-        <div class="section-head"><h2 class="section-title" id="h-data">字庫資訊</h2></div>
-        <div class="card settings-group">
-          <dl class="kv">
+      <section class="section about" data-section="about" aria-labelledby="h-about">
+        <div class="section-head"><h2 class="section-title" id="h-about" tabindex="-1">關於本站</h2></div>
+        <div class="card settings-group about-card">
+          <div class="about-head">
+            <span class="brand-mark" aria-hidden="true">G</span>
+            <div class="about-title">
+              <div class="about-name" lang="en">${esc(SITE.name)}</div>
+              <div class="about-sub">${esc(SITE.nameZh)}</div>
+            </div>
+          </div>
+          <p class="about-intro" data-k="intro">${esc(SITE.intro)}</p>
+          <dl class="kv about-kv">
+            <dt>開發者</dt><dd lang="en" data-k="author">${esc(CREDIT.author)}</dd>
+            <dt>學校</dt><dd lang="en" data-k="school">${esc(CREDIT.school)}</dd>
+            <dt>目前版本</dt><dd data-k="site-version">v${esc(SITE.version)}（${esc(SITE.phase)}）</dd>
+            <dt>更新日期</dt><dd>${esc(SITE.releasedAt)}</dd>
+          </dl>
+          <h3 class="about-subhead" id="h-data">字庫資訊</h3>
+          <dl class="kv about-kv" aria-labelledby="h-data">
             <dt>整合詞條</dt><dd>${fmtNum(data.counts.entries)}（單字 ${fmtNum(data.counts.words)}、片語 ${fmtNum(data.counts.phrases)}）</dd>
             <dt>原始詞卡（出處）</dt><dd>${fmtNum(data.counts.records)}</dd>
             <dt>字義／例句</dt><dd>${fmtNum(data.counts.senses)}／${fmtNum(data.counts.examples)}</dd>

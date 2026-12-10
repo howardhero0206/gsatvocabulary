@@ -7,6 +7,7 @@ import { loadData, getData } from './data.js';
 import { applyTheme, applyFontScale, getSettings, setSetting, onSettings } from './settings.js';
 import { esc, icon, fmtNum, fmtTime, toast, createDrawer } from './ui.js';
 import { ROUTES, ROUTE_ALIASES, ORIGINAL_SITES } from './nav.js';
+import { SITE, CREDIT, ABOUT_HREF } from './site.js';
 import { isFavAny } from './progress.js';
 import { createHomeView } from './views/home.js';
 import { createLibraryView } from './views/library.js';
@@ -20,6 +21,12 @@ let moreSheet = null;
 function currentPath() {
   const h = (location.hash || '#/').replace(/^#/, '').split('?')[0] || '/';
   return ROUTE_ALIASES[h] || h;
+}
+/* 網址中的區塊定位，例如 #/settings?section=about */
+function currentSection() {
+  const q = (location.hash || '').split('?')[1] || '';
+  const m = /(?:^|&)section=([\w-]+)/.exec(q);
+  return m ? m[1] : null;
 }
 function routeFor(path) { return ROUTES.find(x => x.path === path) || ROUTES[0]; }
 
@@ -49,7 +56,26 @@ function renderNav() {
 function renderMoreSheet() {
   moreSheet.body.innerHTML = `<nav class="more-nav" aria-label="全部功能">${ROUTES.map(r => navItem(r, currentKey, 'nav-item' + (r.ready ? '' : ' not-ready'))).join('')}</nav>
     <div class="side-section"><div class="side-label">原始年度網站</div><div class="year-links">${yearLinks()}</div></div>
-    <div class="side-section"><div class="side-label">主題</div><div class="theme-switch" role="group" aria-label="主題">${themeButtons()}</div></div>`;
+    <div class="side-section"><div class="side-label">主題</div><div class="theme-switch" role="group" aria-label="主題">${themeButtons()}</div></div>
+    ${creditLink()}`;
+}
+
+/* ---------------- 開發者署名（Phase 2.1）：側邊導覽列底部、行動版「更多」選單、全站頁尾 ---------------- */
+function creditLink() {
+  return `<a class="side-credit" href="${ABOUT_HREF}" title="關於本站" lang="en">
+    <span class="sc-lead">${esc(CREDIT.lead)}</span>
+    <span class="sc-name">${esc(CREDIT.author)}</span>
+    <span class="sc-school">${esc(CREDIT.school)}</span>
+  </a>`;
+}
+function renderCredit() {
+  document.getElementById('side-credit').innerHTML = creditLink();
+  /* 頁尾三行依頁面與螢幕寬度顯示（見 app.css「開發者署名」），同一畫面不重複出現 */
+  document.getElementById('site-footer').innerHTML = `<div class="footer-inner">
+    <p class="footer-motto" lang="en">${esc(CREDIT.motto)}</p>
+    <p class="footer-credit" lang="en"><span>${esc(CREDIT.lead)} <strong>${esc(CREDIT.author)}</strong></span><span class="footer-dot" aria-hidden="true">·</span><span>${esc(CREDIT.school)}</span></p>
+    <p class="footer-meta"><span lang="en">${esc(SITE.name)}</span> <span class="footer-ver">v${esc(SITE.version)}</span><span class="footer-dot" aria-hidden="true">·</span><a href="${ABOUT_HREF}">關於本站</a></p>
+  </div>`;
 }
 
 function yearLinks() {
@@ -88,7 +114,7 @@ function createPlaceholderView(root, r) {
       ${icon(r.icon, 'placeholder-icon')}
       <h2>這個區塊將在後續階段開放</h2>
       <p>${esc(r.desc || '')}</p>
-      <p class="muted">Phase 2 已在學習紀錄中預留這個功能需要的資料結構；你現在標記的字義熟悉度與收藏，之後都會直接沿用。</p>
+      <p class="muted">Phase 2 已在學習紀錄中預留這個功能需要的資料結構；妳現在標記的字義熟悉度與收藏，之後都會直接沿用。</p>
       <div class="placeholder-actions">
         <a class="btn primary" href="#/library">${icon('book')}前往歷屆學測字庫</a>
         <a class="btn" href="#/my">${icon('star')}我的單字本</a>
@@ -104,6 +130,7 @@ function mount() {
   if (current && current.destroy) current.destroy();
   current = null;
   currentKey = r.key;
+  document.querySelector('.app').dataset.route = r.key;
   main.innerHTML = '';
   if (moreSheet && moreSheet.isOpen) moreSheet.close();
   if (!r.ready) current = createPlaceholderView(main, r);
@@ -114,6 +141,13 @@ function mount() {
   document.title = (r.key !== 'home' ? r.label + '｜' : '') + 'GSAT Vocabulary Lab｜學測英文字彙個人化學習平台';
   renderNav();
   window.scrollTo(0, 0);
+  const sec = currentSection();
+  const target = sec && main.querySelector(`[data-section="${sec}"]`);
+  if (target) {
+    target.scrollIntoView({ block: 'start' });
+    const h = target.querySelector('[tabindex="-1"]');
+    if (h) h.focus({ preventScroll: true });
+  }
 }
 
 function showError(err) {
@@ -134,10 +168,17 @@ async function boot() {
   applyTheme();
   applyFontScale();
   renderThemeSwitch();
+  renderCredit();
   document.getElementById('side-years').innerHTML = yearLinks();
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-theme-set]');
     if (t) setSetting('theme', t.dataset.themeSet);
+    /* 已在同一個網址（例如再次點「關於本站」）時，重新定位到該區塊 */
+    const same = e.target.closest('a[href*="?section="]');
+    if (same && same.getAttribute('href') === location.hash && !e.defaultPrevented) {
+      e.preventDefault();
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    }
     const m = e.target.closest('.tabbar [data-act="more"]');
     if (m) {
       if (!moreSheet) moreSheet = createDrawer({ title: '全部功能', id: 'more-sheet' });
@@ -170,6 +211,7 @@ async function boot() {
   } catch (err) {
     console.error(err);
     currentKey = 'home';
+    document.querySelector('.app').dataset.route = 'error';
     renderNav();
     showError(err);
     return;
