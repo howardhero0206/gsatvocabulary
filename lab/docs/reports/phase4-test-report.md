@@ -133,4 +133,4 @@ node lab/tests/e2e-phase4.js http://localhost:8100/new/lab/ lab/data/lexicon.jso
 
 - 與工作目錄逐檔比對（`diff -rq`），沒有差異。
 - 在解壓縮的資料夾執行 `unit-phase4.mjs`：24 / 24 通過。
-- 以解壓縮的網站執行 `e2e-phase4.js` 的 R01、R02、R03、R16（從 Phase 3 舊版升級）、R17（備份還原）、R23、R24：7 / 7 通過。
+- 以解壓縮的網站執行 `e2e-phase4.js` 的 R01、R02、R03、R04（含手動調整熟悉度）、R16（從 Phase 3 舊版升級）、R17（備份還原）、R23、R24：8 / 8 通過（依 Howard 確認補強後的最新版本重新抽查）。
