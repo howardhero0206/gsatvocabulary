@@ -575,6 +575,8 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     return { ok: !!lv && shown === lv.headword && focused === lv.entryId && inView, detail: `上次瀏覽 ${lv && lv.headword}（${lv && lv.entryId}）→ 點「繼續」後定位並聚焦` };
   });
   await step('T31', '總覽', '快速進入不熟悉單字清單', async () => {
+    const weakE = E.filter(e => e.senses.length >= 3)[5];
+    await P.evaluate(async e => { const st = await import(new URL('js/store.js', location.href).href); st.change([{ kind: 'sense', id: e.senses[1].senseId, entryId: e.entryId, level: 1 }], 't'); }, { entryId: weakE.entryId, senses: weakE.senses.map(s => ({ senseId: s.senseId })) });
     await P.goto(base + '#/'); await P.waitForSelector('[data-quick="weak"]');
     await P.click('[data-quick="weak"]'); await P.waitForSelector('#count-library [data-count="entries"]'); await P.waitForTimeout(200);
     const c = { entries: Number((await P.textContent('#count-library [data-count="entries"]')).replace(/\D/g, '')), senses: Number((await P.textContent('#count-library [data-count="senses"]')).replace(/\D/g, '')) };
@@ -583,7 +585,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     const ex = expectSenses((e, s) => set.has(s.senseId));
     const pressed = await P.getAttribute('.filter-panel button[data-f="levels"][data-v="1"]', 'aria-pressed');
     await P.click('.filter-panel [data-act="clear-all"]');
-    return { ok: c.entries === ex.entries && c.senses === ex.senses && pressed === 'true', detail: `${c.entries} 個詞條、${c.senses} 個字義（預期 ${ex.entries}/${ex.senses}）` };
+    return { ok: c.entries >= 1 && c.entries === ex.entries && c.senses === ex.senses && pressed === 'true', detail: `${c.entries} 個詞條、${c.senses} 個字義（預期 ${ex.entries}/${ex.senses}）` };
   });
   await step('T32', '保存', '上次使用的篩選條件與排序在重新整理後保留', async () => {
     await P.goto(base + '#/library'); await P.waitForSelector('#count-library [data-count="entries"]');
