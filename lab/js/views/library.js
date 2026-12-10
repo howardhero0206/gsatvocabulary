@@ -11,6 +11,8 @@ import { getSettings, setSetting, onSettings, getViewState, saveViewState, saveL
 import { entryLevel, entryMarkedCount, isLearned, isFavAny } from '../progress.js';
 import { takePendingScroll } from '../nav.js';
 import { esc, icon, highlight, normalizeForMatch, fmtNum, toast, createDrawer } from '../ui.js';
+import * as srs from '../srs/engine.js';
+import { dayIndex, fmtDate as fmtTwDate } from '../srs/time.js';
 
 const BATCH = 30;
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -626,9 +628,10 @@ export function createLibraryView(root, { mode }) {
       ex = `<div class="sense-ex${orig ? ' orig' : ''}">${en}${zh}</div>`;
     }
     const time = rec.lastStudiedAt ? `<span class="sense-time" title="首次學習 ${fmtFull(rec.firstStudiedAt)}｜最近學習 ${fmtFull(rec.lastStudiedAt)}">最近學習 ${fmtDate(rec.lastStudiedAt)}</span>` : '';
+    const srsChip = srsChipHTML(s.senseId);
     return `<div class="sense${orig ? ' orig' : ''}" data-sid="${esc(s.senseId)}" tabindex="-1">
       <div class="sense-main">
-        <div class="sense-kind"><span class="k${orig ? ' orig' : ''}">${esc(s.slotLabel || (orig ? '原題義' : '延伸義'))}</span>${time}</div>
+        <div class="sense-kind"><span class="k${orig ? ' orig' : ''}">${esc(s.slotLabel || (orig ? '原題義' : '延伸義'))}</span>${time}${srsChip}</div>
         <p class="sense-def">${posHTML}${restHTML}</p>
       </div>
       <div class="sense-ctrl">
@@ -637,6 +640,15 @@ export function createLibraryView(root, { mode }) {
       </div>
       ${ex}
     </div>`;
+  }
+  /* Phase 4：智慧複習排程（每個字義獨立）；沒有排程的字義不顯示 */
+  function srsChipHTML(sid) {
+    const st = srs.isReady() ? srs.getState(sid) : null;
+    if (!st || !st.due) return '';
+    const now = Date.now();
+    const d = dayIndex(st.due) - dayIndex(now);
+    const txt = d < 0 ? '複習已逾期' : d === 0 ? '今天複習' : `下次複習 ${fmtTwDate(st.due)}`;
+    return `<span class="sense-srs${d <= 0 ? ' due' : ''}" title="智慧複習：已複習 ${st.reviews} 次，下次複習 ${fmtFull(st.due)}">${icon('refresh', 'icon-sm')}${txt}</span>`;
   }
   function headerHTML(e, opts = {}) {
     const id = e.entryId;
@@ -949,6 +961,12 @@ export function createLibraryView(root, { mode }) {
     if (affects) { stale = true; renderCount(); }
     queueFilters();
     if (isMy) renderLetters();
+  }));
+
+  /* Phase 4：智慧複習評價、復原、其他分頁更新 → 更新畫面上的複習排程標示（熟悉度變更已由上方處理） */
+  cleanups.push(srs.subscribe(evt => {
+    if (evt.type === 'rate' || evt.type === 'undo') { const eid = data.senseToEntry.get(evt.sid); if (eid) replaceEntry(eid); return; }
+    if (evt.type === 'reload' || evt.type === 'import' || evt.type === 'clear' || evt.type === 'ready') rerenderVisible();
   }));
 
   /* ------------------------------ 最近瀏覽位置 ------------------------------ */

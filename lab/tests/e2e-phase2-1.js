@@ -110,7 +110,7 @@ async function uiText(page) {
     const check = async label => { const t = await uiText(p); seen[label] = (t.match(/妳/g) || []).length; if (/[你您]/.test(t)) bad.push(label); };
     await check('學習總覽');
     for (const [h, l, sel] of [['#/library', '歷屆學測字庫', '#count-library'], ['#/my', '我的單字本', '#count-my'], ['#/settings', '個人設定', '.about-card'],
-      ['#/flashcards', '單字卡', '.fc-setup'], ['#/review', '智慧複習', '.placeholder'], ['#/quiz', '自我測驗', '.placeholder'], ['#/planner', '學習計畫', '.placeholder'], ['#/analytics', '學習分析', '.placeholder']]) {
+      ['#/flashcards', '單字卡', '.fc-setup'], ['#/review', '智慧複習', '.rv-view'], ['#/quiz', '自我測驗', '.placeholder'], ['#/planner', '學習計畫', '.placeholder'], ['#/analytics', '學習分析', '.placeholder']]) {
       await p.goto(base + h); await p.waitForSelector(sel); await p.waitForTimeout(150); await check(l);
     }
     // 對話框：清除紀錄（兩段）、匯入錯誤
@@ -338,7 +338,9 @@ async function uiText(page) {
   });
 
   /* ============================ 6. 既有學習紀錄 ============================ */
-  await step('P16', '相容', '沒有新增任何儲存空間名稱；Phase 2 的 IndexedDB 與 localStorage 名稱不變', async () => {
+  // Phase 4 起：智慧複習在啟動時會寫入遷移紀錄與排程備援（gsatVocabLab.srs.*，見 docs/STORAGE.md 第 6 節），
+  // 因此本項改為檢查「只使用文件列出的本專案專屬名稱」，Phase 2 原有的名稱仍不變。
+  await step('P16', '相容', '只使用本專案專屬的儲存空間名稱（文件列出的 gsatVocabLab.* 鍵）；Phase 2 的 IndexedDB 與 localStorage 名稱不變', async () => {
     const { c, p } = await open(DESK, '#/', '.stats');
     await p.goto(base + '#/settings?section=about'); await p.waitForSelector('.about-card');
     await p.goto(base + '#/library'); await p.waitForSelector('#count-library');
@@ -347,7 +349,9 @@ async function uiText(page) {
       return { dbs, keys: Object.keys(localStorage) };
     });
     await c.close();
-    const allowed = ['gsatVocabLab.progressBackup.v1', 'gsatVocabLab.settings.v1', 'gsatVocabLab.ui.v1', 'gsatVocabLab.lastView.v1'];
+    const allowed = ['gsatVocabLab.progressBackup.v1', 'gsatVocabLab.settings.v1', 'gsatVocabLab.ui.v1', 'gsatVocabLab.lastView.v1',
+      'gsatVocabLab.flashcards.v1', 'gsatVocabLab.flashcards.session.v1', 'gsatVocabLab.reviewLogs.v1',
+      'gsatVocabLab.srs.settings.v1', 'gsatVocabLab.srs.session.v1', 'gsatVocabLab.srs.sprint.v1', 'gsatVocabLab.srs.states.v1', 'gsatVocabLab.srs.migration.v1'];
     const ok = info.dbs.length === 1 && info.dbs[0] === 'gsat-vocabulary-lab' && info.keys.every(k => allowed.includes(k));
     return { ok, detail: `IndexedDB：${info.dbs.join('、')}；localStorage：${info.keys.join('、') || '（無）'}` };
   });
@@ -391,7 +395,7 @@ async function uiText(page) {
         && JSON.stringify(before.settings) === JSON.stringify(after.settings) && before.last && after.last && before.last.entryId === after.last.entryId;
       const expectS = picks[0].senses.length + 2;
       const ok = same && before.s.length === expectS && JSON.stringify(oldStats) === JSON.stringify(newStats) && resume === picks[1].headword
-        && ex.format === 'gsat-vocabulary-lab/progress' && ex.formatVersion === 1 && ex.senses.length === before.s.length;
+        && ex.format === 'gsat-vocabulary-lab/progress' && ex.formatVersion === 2 && ex.senses.length === before.s.length;
       return { ok, detail: `接續上次瀏覽 預期 ${picks[1].headword}／實際 ${resume}；字義紀錄 ${before.s.length}（預期 ${expectS}）→ ${after.s.length}、詞條紀錄 ${before.e.length} → ${after.e.length}（逐欄相同 ${same}）；總覽數字 ${oldStats.join('/')} → ${newStats.join('/')}；匯出格式 v${ex.formatVersion}` };
     });
   } else {

@@ -712,7 +712,10 @@ function speechInit(on) {
     const logs = await idbAll(p, 'reviewLogs');
     const L = logs[0];
     const fieldsOk = L && /^E\d{5}$/.test(L.entryId) && /^R\d{3}-\d{4}-(O|X\d)$/.test(L.senseId) && L.mode === 'en-zh' && L.rating === 'good' && L.grade === 3 && L.levelBefore === 0 && L.levelAfter === 3 && L.at > 0 && L.sessionId && L.v === 1;
+    await p.waitForTimeout(300);
     const reviewStates = (await idbAll(p, 'reviewStates')).length;
+    // Phase 4 起：看過答案的「會／不會」依轉換規則建立智慧複習起始排程；「不確定」不轉換
+    const expectRS = new Set(logs.filter(l => l.flipped && (l.rating === 'good' || l.rating === 'again')).map(l => l.senseId)).size;
     await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="export"]');
     await p.waitForTimeout(300);
     const cnt = ws(await p.textContent('[data-k="logs"]'));
@@ -731,9 +734,9 @@ function speechInit(on) {
     const back = await idbAll(p, 'reviewLogs');
     const lv = await levels(p);
     await c.close();
-    const ok = l0 === 0 && logs.length === 2 && fieldsOk && reviewStates === 0 && /2/.test(cnt) && ex.formatVersion === 1 && ex.reviewLogs.length === 2 && ex.counts.reviewLogs === 2
+    const ok = l0 === 0 && logs.length === 2 && fieldsOk && reviewStates === expectRS && /2/.test(cnt) && ex.formatVersion === 2 && ex.reviewLogs.length === 2 && ex.counts.reviewLogs === 2
       && afterClear === 0 && sessGone && /作答紀錄/.test(preview) && back.length === 2 && lv[logs[0].senseId] === 3;
-    return { ok, detail: `翻卡兩次、跳過、上一張後紀錄 ${l0} 筆；評價兩張後 ${logs.length} 筆（欄位 ${Object.keys(L || {}).join(',')}）；複習排程表 reviewStates 維持空白（${reviewStates}）；設定頁顯示「${cnt}」；匯出 v${ex.formatVersion} 含 ${ex.reviewLogs.length} 筆；清除後 ${afterClear} 筆且練習進度清除；匯入後 ${back.length} 筆、熟悉度還原` };
+    return { ok, detail: `翻卡兩次、跳過、上一張後紀錄 ${l0} 筆；評價兩張後 ${logs.length} 筆（欄位 ${Object.keys(L || {}).join(',')}）；智慧複習起始排程 ${reviewStates} 筆（依轉換規則預期 ${expectRS}）；設定頁顯示「${cnt}」；匯出 v${ex.formatVersion} 含 ${ex.reviewLogs.length} 筆；清除後 ${afterClear} 筆且練習進度清除；匯入後 ${back.length} 筆、熟悉度還原` };
   });
 
   /* ============================ 11. 發音 ============================ */
@@ -847,7 +850,7 @@ function speechInit(on) {
     for (let i = 0; i < 10; i++) await press(p, 'ArrowRight');
     await p.waitForSelector('.fc-report'); await ov('report');
     await c.close();
-    return { ok: !over.length && sticky && tabs.join() === '總覽,字庫,單字卡,單字本,設定,更多' && btnH >= 44 && tools.join() === 'prev,undo,skip,master,restart' && fits,
+    return { ok: !over.length && sticky && tabs.join() === '總覽,字庫,單字卡,複習,單字本,更多' && btnH >= 44 && tools.join() === 'prev,undo,skip,master,restart' && fits,
       detail: `水平溢出 ${over.length ? over.join(' ') : '無'}；開始按鈕固定在下方 ${sticky}；底部導覽 ${tabs.join('／')}；評價按鈕高 ${Math.round(btnH)}px；工具 ${tools.join('、')}；評價按鈕未被導覽列遮住 ${fits}` };
   });
 

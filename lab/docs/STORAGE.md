@@ -1,4 +1,4 @@
-# 學習紀錄資料結構（Phase 2 起；Phase 3 更新）
+# 學習紀錄資料結構（Phase 2 起；Phase 3、Phase 4 更新）
 
 GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽器中，不會上傳到任何伺服器。
 所有儲存名稱都使用本專案專屬名稱，避免與同一網域（例如同一個 GitHub Pages 帳號下的其他網站）衝突：
@@ -13,6 +13,12 @@ GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽
 > 新增的資料只寫入 Phase 2 已預留的 `reviewLogs`、`meta` 資料表與三個新的 localStorage 鍵（見第 5 節）；
 > 單字卡的評價直接寫入原本的 `senseStates.level`，所以字庫、我的單字本與學習總覽即時同步。
 > 匯出檔維持 `formatVersion: 1`，只多了可省略的 `reviewLogs`、`flashcardSettings` 欄位，Phase 2／2.1 的備份檔可直接匯入。
+>
+> **Phase 4（網站 v4.0.0，智慧間隔複習）**：**仍然沒有升級資料庫版本（v1），沒有改動任何既有紀錄**。
+> 排程寫入 Phase 2 預留的 `reviewStates`；智慧複習的評價寫入同一個 `reviewLogs`（`source: "srs"`、`v: 2`，單字卡紀錄格式不變）；
+> 新增 5 個 localStorage 鍵與 3 個 `meta` 鍵（第 6 節）。第一次開啟時執行**資料遷移 v1**：只讀取單字卡紀錄建立起始排程，
+> 不修改、不刪除任何原始紀錄，可重複執行（第 6.4 節）。匯出檔升為 `formatVersion: 2`（新增 `srs` 區塊），
+> 新版網站仍可匯入 Phase 2／3 的 v1 備份；**舊版網站無法匯入 v2 備份**（會提示先更新網站）。
 >
 > **學習邏輯規範**（Howard 已確認；Phase 4 智慧間隔複習、Phase 5 測驗系統必須遵守）：已熟練答「不會」／「不確定」要降級、答「會」維持，
 > 一次「會」不會升為已熟練；「原題字義」模式只評價原題字義，其他字義只供查看、不得修改。詳見第 5 節〈學習邏輯規範〉。
@@ -78,12 +84,12 @@ GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽
 
 | Object store | keyPath／索引 | 用途 | 狀態 |
 |---|---|---|---|
-| `reviewStates` | `senseId`；索引 `due` | 智慧間隔複習：每個字義的下次複習時間、間隔、難度 | 預留（Phase 4） |
-| `reviewLogs` | `logId`；索引 `senseId`、`at` | 單字卡／複習的正式作答紀錄 | **Phase 3 啟用**（第 5.1 節） |
-| `quizResults` | `resultId`（自動遞增）；索引 `at` | 自我測驗成績與錯題 | 預留 |
+| `reviewStates` | `senseId`；索引 `due` | 智慧間隔複習：每個字義的 FSRS 記憶狀態與下次複習時間 | **Phase 4 啟用**（第 6.1 節） |
+| `reviewLogs` | `logId`；索引 `senseId`、`at` | 單字卡／智慧複習的正式作答紀錄 | **Phase 3 啟用**（第 5.1 節）；Phase 4 加入 `source:"srs"`（第 6.2 節） |
+| `quizResults` | `resultId`（自動遞增）；索引 `at` | 自我測驗成績與錯題 | 預留（Phase 5；格式草案見 `js/srs/evidence.js`） |
 | `studyPlans` | `id` | 學習計畫 | 預留 |
 | `wordLists` | `id` | 自訂單字本 | 預留 |
-| `meta` | `key` | 內部資訊 | **Phase 3**：鍵 `flashcardSession` 存單字卡進度備份（第 5.2 節） |
+| `meta` | `key` | 內部資訊 | **Phase 3**：`flashcardSession`（第 5.2 節）；**Phase 4**：`srsSession`、`srsMigration`、`srsMigrationBackup`（第 6 節） |
 
 `reviewLogs` 建立時設定了自動遞增，但 Phase 3 一律自行指定字串 `logId`（`工作階段ID-序號`），
 匯入、匯出與復原都以這個 ID 對應，同一筆紀錄重複匯入不會重複計算。
@@ -99,6 +105,11 @@ GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽
 | `gsatVocabLab.flashcards.v1` | **Phase 3**：單字卡顯示與發音設定、上次使用的學習範圍（第 5.3 節） |
 | `gsatVocabLab.flashcards.session.v1` | **Phase 3**：目前（或最近完成）的單字卡練習進度（第 5.2 節） |
 | `gsatVocabLab.reviewLogs.v1` | **Phase 3**：只在瀏覽器無法使用 IndexedDB 時才使用，保存最近 3,000 筆作答紀錄 |
+| `gsatVocabLab.srs.settings.v1` | **Phase 4**：智慧複習學習設定（第 6.5 節） |
+| `gsatVocabLab.srs.session.v1` | **Phase 4**：目前（或最近完成）的智慧複習進度（第 6.3 節） |
+| `gsatVocabLab.srs.sprint.v1` | **Phase 4**：考前衝刺計畫（第 6.6 節） |
+| `gsatVocabLab.srs.states.v1` | **Phase 4**：排程精簡備援（第 6.1 節） |
+| `gsatVocabLab.srs.migration.v1` | **Phase 4**：資料遷移紀錄（第 6.4 節，與 `meta.srsMigration` 相同） |
 
 快照格式（`v: 2`）：
 
@@ -150,6 +161,9 @@ GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽
 ```
 
 - `reviewLogs`、`flashcardSettings`、`counts.reviewLogs` 是 Phase 3 新增的**可省略**欄位；`app.phase` 改為 3。
+- **Phase 4 起 `formatVersion` 為 2**、`app.phase` 為 4，新增可省略的 `srs` 區塊與 `counts.srsStates`（格式見第 6.7 節）。
+  升版的原因：舊版網站若匯入含智慧複習的備份，會因不認得 `source:"srs"` 的紀錄而默默遺失排程；升版後舊版網站會直接提示「請先更新網站」，不會遺失資料。
+  新版網站仍接受 `formatVersion` 1（Phase 2／2.1／3 的備份）。
 - 匯入時 `reviewLogs` 逐筆驗證（第 5.1 節），合併模式以 `logId` 去除重複；覆蓋模式先清除目前的作答紀錄。
 - `flashcardSettings` 只有在匯入時勾選「一併套用顯示設定」才會套用。
 
@@ -301,3 +315,142 @@ Phase 3 的以下兩項設計經 Howard 確認維持，作為後續所有會寫�
 | `gestureHintSeen` | `false` | 是否已看過手勢提示 |
 
 主題（淺色／深色）沿用全站設定 `gsatVocabLab.settings.v1`，不重複保存。發音只使用瀏覽器內建的 Web Speech API。
+
+## 6. Phase 4：智慧間隔複習
+
+演算法、評價與熟悉度規則、轉換規則見 `SRS-ALGORITHM.md`。本節只說明儲存格式。
+三種資料分開保存，任何一種都不會覆蓋另一種：
+
+| 資料 | 位置 | 說明 |
+|---|---|---|
+| 主觀熟悉度 | `senseStates.level` | 學生自己的判斷（字庫、總覽顯示的值）；智慧複習評價依規則更新 |
+| 作答事件 | `reviewLogs` | 只增加（復原時刪除對應的一筆）；單字卡 `source:"flashcards"`、智慧複習 `source:"srs"` |
+| 複習排程 | `reviewStates` | 每個字義一筆，**由作答事件重播 FSRS 得到**，可隨時重建 |
+
+### 6.1 `reviewStates`（keyPath `senseId`，索引 `due`）
+
+```json
+{
+  "senseId": "R113-0007-O", "entryId": "E00412", "v": 1,
+  "algo": "fsrs@ts-fsrs-5.4.2", "paramsId": "gsat-fsrs6-default-r90-max365-v1",
+  "mem": { "due": 1765900800000, "s": 8.29, "d": 5.31, "ed": 0, "sd": 8, "ls": 0, "reps": 3, "lapses": 0, "st": 2, "lr": 1765209600000 },
+  "due": 1765900800000, "status": "review",
+  "firstReviewAt": 1765100000000, "lastReviewAt": 1765209600000, "intervalDays": 8,
+  "reviews": 3, "successes": 3, "failures": 0, "lapses": 0, "streak": 3, "lastRating": "good",
+  "seeded": 1, "peakS": 8.29, "relapsed": false,
+  "basis": { "n": 3, "lastLogId": "Rmj9a2b3c-c4", "lastAt": 1765209600000 },
+  "historyIncomplete": false, "updatedAt": 1765209600123
+}
+```
+
+| 欄位 | 說明 |
+|---|---|
+| `mem` | FSRS 記憶狀態：`due` 下次複習時間、`s` 記憶穩定度（天）、`d` 難度（1～10）、`ed` 上次經過天數、`sd` 排定間隔（天）、`ls` 學習步驟、`reps`、`lapses`、`st` 狀態（0 新、1 學習中、2 複習、3 重新學習）、`lr` 上次複習時間 |
+| `status` | `learning`／`review`／`relearning`（沒有紀錄＝尚未學習，不建立資料） |
+| `reviews`／`successes`／`failures` | 累計評價次數、回想成功（Hard／Good／Easy）、回想失敗（Again） |
+| `lapses` | 遺忘次數（FSRS 定義：已進入長期複習後忘記） |
+| `streak` | 連續成功回想次數（自動升為已熟練的條件之一） |
+| `seeded` | 由 Phase 3 單字卡紀錄轉換而來的事件數 |
+| `peakS`／`relapsed` | 曾達到的最高穩定度、曾熟練後又忘記 |
+| `basis` | 重播依據：事件數、最後一筆紀錄的 `logId` 與時間（雙分頁衝突檢查用） |
+| `historyIncomplete` | 作答紀錄不完整時（例如只剩 localStorage 備援）沿用已儲存的狀態，並標記為 true |
+
+所有時間都是 UTC 毫秒；「今天」以 Asia/Taipei 計算。
+
+精簡備援 `gsatVocabLab.srs.states.v1`：`{ v: 1, savedAt, algo, paramsId, s: { senseId: [26 個欄位的陣列] } }`，
+每次評價後約 0.3 秒寫入。啟動時以 IndexedDB 的作答紀錄重建為準；只有某個字義完全沒有作答紀錄時才採用備援，並標記 `historyIncomplete`。
+
+### 6.2 智慧複習作答紀錄（`reviewLogs`，`source:"srs"`，`v: 2`）
+
+與單字卡紀錄共用欄位（第 5.1 節），另外加上：
+
+| 欄位 | 說明 |
+|---|---|
+| `rating` | `again`／`hard`／`good`／`easy`（`grade` 1～4） |
+| `mode`／`cardUnit` | 固定為 `srs`／`sense` |
+| `queue` | 評價前的狀態：`new`／`learning`／`review`／`relearning` |
+| `practice` | 考前衝刺的加練（尚未到期且記得）：記錄作答與熟悉度，**不影響排程** |
+| `sprint`／`scope` | 是否在考前衝刺中、本輪範圍（`today`、`custom`、`retry`、`list:清單鍵`，例如 `list:leech`，或 `sprint:計畫ID`） |
+| `dueBefore`／`dueAfter`／`ivl` | 評價前後的下次複習時間、間隔（毫秒）；供稽核，排程本身由重播得到 |
+| `s`／`d` | 評價後的記憶穩定度與難度 |
+| `skew`／`deviceAt` | 裝置時間早於上次複習時為 true，並記下裝置原本的時間 |
+| `algo` | 參數代號 `gsat-fsrs6-default-r90-max365-v1` |
+
+`logId` 為「本輪 ID－卡片序號」（例如 `Rmj9a2b3c-c4`），同一張卡只能寫入一次；雙分頁同時評價時，交易內比對最後一筆紀錄，
+後到的一方會被拒絕並重新讀取。單字卡紀錄（`v: 1`）的格式完全不變。
+
+### 6.3 複習進度 `gsatVocabLab.srs.session.v1`（備份：`meta` 鍵 `srsSession`）
+
+```json
+{
+  "v": 1, "id": "Rmj9a2b3c", "kind": "today", "label": "今日任務", "listKey": null, "sprintId": null, "config": null,
+  "status": "active", "createdAt": 1765209000000, "startedAt": 1765209000000, "updatedAt": 1765209600000,
+  "lastActionAt": 1765209600000, "lastTickAt": 1765209600000, "finishedAt": null, "activeMs": 312000,
+  "owner": "Tk3j2h1g0", "ownerAt": 1765209600000,
+  "cards": [ { "u": "c1", "sid": "R113-0007-O", "eid": "E00412", "q": "review", "rep": 0 } ],
+  "pos": 1, "seq": 16,
+  "results": { "c1": { "r": "good", "at": 1765209600000, "logId": "Rmj9a2b3c-c1", "practice": false, "lv": [2, 3], "due": 1765900800000, "q": "review" } },
+  "stack": [ { "kind": "rate", "u": "c1", "…": "…" } ]
+}
+```
+
+- `kind`：`today`、`list`、`custom`、`sprint`、`retry`；`cards[].rep` 為本輪重排次數（學習中的字義最多重排 2 次，`seq` 是下一個卡片序號）。
+- `results[u].r`：`again`／`hard`／`good`／`easy`／`skip`；`conflict: true` 表示另一個分頁已評價而略過。
+- `stack`：復原堆疊（最多 80 步）。`activeMs`：有效學習時間（閒置超過 2 分鐘不計）。
+- `owner`／`ownerAt`：目前操作這一輪的分頁與心跳時間；超過 30 秒沒有心跳視為已關閉，可由其他分頁接手。
+- localStorage 與 IndexedDB 兩份以 `updatedAt` 較新者為準；格式不符的進度不會被套用。
+
+### 6.4 資料遷移 v1（`meta` 鍵 `srsMigration`、`srsMigrationBackup`；localStorage `gsatVocabLab.srs.migration.v1`）
+
+```json
+{
+  "version": 1, "status": "done", "startedAt": 1765209000000, "finishedAt": 1765209000040, "runs": 1, "error": null,
+  "algo": "fsrs@ts-fsrs-5.4.2", "paramsId": "gsat-fsrs6-default-r90-max365-v1",
+  "pre": { "senseStates": 120, "reviewLogs": 340, "reviewStates": 0 },
+  "seed": { "flashcardLogs": 340, "converted": 210, "skippedUnflipped": 12, "skippedUnsure": 70, "skippedMastered": 8,
+            "skippedSpellWrong": 3, "skippedDuplicate": 37, "skippedAfterSrs": 0, "srsLogs": 0, "sensesWithSeed": 150 },
+  "states": 150
+}
+```
+
+- 狀態為 `done` 且版本相同時不再執行；`failed` 時下次開啟網站自動重試；也可在個人設定手動「由作答紀錄重新建立複習排程」。
+- `srsMigrationBackup`：`{ at, records: [遷移前的 reviewStates] }`，驗證失敗時用來還原。
+- 遷移**只寫入** `reviewStates` 與 `meta`，`senseStates`、`entryStates`、`reviewLogs` 一筆都不修改。
+
+### 6.5 學習設定 `gsatVocabLab.srs.settings.v1`
+
+`preset`（light／normal／intense／sprint／custom）、`newPerDay`（選項 5／10／15／20／30／50，或自訂 0～200）、`reviewsPerDay`（選項 20／30／50／100／200，0＝不限；可接受 0～1000）、
+`roundSize`、`dailyMinutes`、`prioOriginal`、`prioWeak`、`prioHighFreq`、`includeExtended`、`years`、`parts`、`autoNew`、
+`showNextTime`、`requireFlip`、`swipe`、`pauseNewDay`（今天暫停新字義的日序號，隔天自動恢復）、`extraReviewDay`＋`extraReviews`（今天多複習的數量）、`hintSeen`。
+讀取時逐項驗證，不合法的值改用預設值。
+
+### 6.6 考前衝刺計畫 `gsatVocabLab.srs.sprint.v1`
+
+`{ v: 1, id, createdAt, startDay, config: { days 1～400, years, parts, minutes 5～240, kinds: "original"|"all", prioHighFreq, prioWeak } }`。
+只存計畫本身；結束計畫只刪除這個鍵，`reviewStates` 不受影響。
+
+### 6.7 匯出檔的 `srs` 區塊（`formatVersion: 2`）
+
+```json
+"srs": {
+  "stateVersion": 1,
+  "algorithm": { "name": "FSRS", "library": "ts-fsrs", "libraryVersion": "5.4.2", "fsrsVersion": "v5.4.2 using FSRS-6.0",
+                 "license": "MIT", "paramsId": "gsat-fsrs6-default-r90-max365-v1", "params": { "request_retention": 0.9, "…": "…" } },
+  "exportedStates": 150,
+  "migration": { "version": 1, "status": "done", "…": "…" },
+  "states": [ { "senseId": "R113-0007-O", "mem": { "…": "…" }, "…": "…" } ],
+  "settings": { "preset": "normal", "newPerDay": 15, "…": "…" },
+  "session": { "v": 1, "id": "Rmj9a2b3c", "…": "…" },
+  "sprint": null
+}
+```
+
+匯入流程（合併與覆蓋都相同）：
+
+1. 先依第 4 節匯入熟悉度與收藏，作答紀錄以 `logId` 去除重複後合併（覆蓋模式先清除）。
+2. **由合併後的作答紀錄重新計算排程**，不是把檔案中的次數加上去，所以同一份檔案匯入兩次結果不變。
+3. 檔案中的 `states` 只用在「目前完全沒有作答紀錄」的字義（例如備份時已無完整歷史），並標記 `historyIncomplete`。
+4. 進度 `session` 與衝刺計畫只在目前沒有進行中的進度／計畫時套用；學習設定只在勾選「一併套用設定」時套用。
+5. 每筆狀態都會驗證（字義 ID、記憶狀態數值），不合格的略過並顯示筆數。
+
+清除紀錄：一併清除 `reviewStates`、作答紀錄、`srsMigrationBackup`、排程備援、複習進度與衝刺計畫；學習設定保留（與顯示設定相同）。
