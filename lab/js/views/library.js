@@ -88,6 +88,7 @@ export function createLibraryView(root, { mode }) {
             <button type="button" class="btn sm" data-act="expand-all" aria-pressed="false">${icon('layers')}<span>展開全部</span></button>
             <button type="button" class="btn sm" data-act="open-display" aria-haspopup="dialog">${icon('eye')}<span>顯示</span></button>
             <button type="button" class="btn sm" data-act="select-mode" aria-pressed="false">${icon('check-square')}<span>批次</span></button>
+            <button type="button" class="btn sm fc-launch" data-act="flashcards" title="以目前的搜尋與篩選結果練習單字卡">${icon('cards')}<span>單字卡</span></button>
             <button type="button" class="btn sm filter-btn" data-act="open-filters" aria-haspopup="dialog">${icon('filter')}<span>篩選</span><span class="badge-count" hidden></span></button>
           </div>
           <div class="letter-bar" role="group" aria-label="字母索引" id="letters-${mode}"></div>
@@ -416,6 +417,11 @@ export function createLibraryView(root, { mode }) {
       case 'expand-all': setSetting('expandAll', !S.expandAll); break;
       case 'refresh': update({ keepScroll: true }); break;
       case 'undo': doUndo(); break;
+      case 'flashcards':
+        // 以目前的搜尋與篩選結果建立單字卡（Phase 3）
+        clearTimeout(saveTimer); saveTimer = null; saveViewState(mode, state);
+        location.hash = `#/flashcards?from=${isMy ? 'my' : 'library'}`;
+        break;
     }
   });
   function doUndo() {

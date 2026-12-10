@@ -7,12 +7,12 @@ export const ORIGINAL_SITES = [111, 112, 113, 114, 115].map(year => ({ year, hre
 
 /*
   平台九大區塊。ready:false 的區塊在導覽中標示「開發中」，
-  只顯示說明頁，不提供任何操作或數據。
+  只顯示說明頁，不提供任何操作或數據。Phase 3 起「單字卡」正式開放，並加入手機底部導覽。
 */
 export const ROUTES = [
   { path: '/',           key: 'home',       label: '學習總覽',     en: 'Dashboard',          icon: 'home',    ready: true,  tab: '總覽' },
   { path: '/library',    key: 'library',    label: '歷屆學測字庫', en: 'Vocabulary Library', icon: 'book',    ready: true,  tab: '字庫' },
-  { path: '/flashcards', key: 'flashcards', label: '單字卡',       en: 'Flashcards',         icon: 'cards',   ready: false, desc: '以左右滑動的單字卡練習，搭配單字與例句發音，並可直接標記熟悉度。' },
+  { path: '/flashcards', key: 'flashcards', label: '單字卡',       en: 'Flashcards',         icon: 'cards',   ready: true,  tab: '單字卡' },
   { path: '/review',     key: 'review',     label: '智慧複習',     en: 'Smart Review',       icon: 'refresh', ready: false, desc: '依每個字義的熟悉度與上次學習時間安排間隔複習。' },
   { path: '/quiz',       key: 'quiz',       label: '自我測驗',     en: 'Quiz',               icon: 'target',  ready: false, desc: '多種題型的自我測驗，並自動整理錯題。' },
   { path: '/planner',    key: 'planner',    label: '學習計畫',     en: 'Study Planner',      icon: 'calendar',ready: false, desc: '依考試日期與每日時間安排個人化學習計畫。' },

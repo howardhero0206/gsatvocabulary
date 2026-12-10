@@ -9,6 +9,8 @@ import { computeStats, RULES } from '../progress.js';
 import { esc, icon, fmtNum, fmtPct, fmtTime } from '../ui.js';
 import { ORIGINAL_SITES, openLibraryWith, setPendingScroll } from '../nav.js';
 import { CREDIT } from '../site.js';
+import { peek as peekFlashcards, tally as fcTally } from '../flashcards/session.js';
+import { MODE_LABEL } from '../flashcards/deck.js';
 
 export function createHomeView(root) {
   const data = getData();
@@ -22,6 +24,25 @@ export function createHomeView(root) {
     if (h < 24) return `${h} 小時前`;
     const d = Math.round(h / 24);
     return d < 30 ? `${d} 天前` : fmtTime(ts).slice(0, 10);
+  }
+
+  /* 單字卡：有尚未完成的一輪時顯示「繼續練習」（Phase 3） */
+  function flashcardCard() {
+    const fs = peekFlashcards();
+    const active = fs && fs.status === 'active';
+    const t = active ? fcTally(fs) : null;
+    return `<section class="card resume fc-home" aria-labelledby="h-fc" data-fc-home="${active ? 'active' : 'idle'}">
+        <div class="resume-icon">${icon('cards')}</div>
+        <div class="resume-body">
+          <h2 class="resume-title" id="h-fc">${active ? '繼續單字卡練習' : '單字卡練習'}</h2>
+          ${active
+            ? `<p class="resume-desc">上次練習：${esc(MODE_LABEL[fs.config && fs.config.mode] || '單字卡')}・已完成 <strong>${fmtNum(t.handled)}</strong> / ${fmtNum(t.total)} 張（${esc(relTime(fs.updatedAt))}）</p>`
+            : `<p class="resume-desc">點一下翻面、左右滑動標記會與不會，評價會直接更新妳每個字義的熟悉度。</p>`}
+        </div>
+        ${active
+          ? `<a class="btn primary" href="#/flashcards?resume=1">繼續練習${icon('arrow-right')}</a>`
+          : `<a class="btn" href="#/flashcards">開始單字卡</a>`}
+      </section>`;
   }
 
   function render() {
@@ -63,6 +84,8 @@ export function createHomeView(root) {
           ? `<button type="button" class="btn primary" data-act="resume">繼續${icon('arrow-right')}</button>`
           : `<a class="btn" href="#/library">從 A 開始</a>`}
       </section>
+
+      ${flashcardCard()}
 
       <section class="section" aria-labelledby="h-stats">
         <div class="section-head"><h2 class="section-title" id="h-stats">學習統計</h2><span class="section-note">依個別字義的熟悉度即時計算</span></div>

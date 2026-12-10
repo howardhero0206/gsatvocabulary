@@ -7,12 +7,12 @@
 export const SITE = Object.freeze({
   name: 'GSAT Vocabulary Lab',
   nameZh: '學測英文字彙個人化學習平台',
-  /* 網站版本：主版號對應開發階段（Phase 2.1 → 2.1.x）；字庫資料版本另見 data/manifest.json */
-  version: '2.1.0',
-  phase: 'Phase 2.1',
+  /* 網站版本：主版號對應開發階段（Phase 2.1 → 2.1.x、Phase 3 → 3.0.x）；字庫資料版本另見 data/manifest.json */
+  version: '3.0.0',
+  phase: 'Phase 3',
   releasedAt: '2026-12-10',
   intro: '專為臺灣高中生準備學測英文設計的字彙學習平台。整合 111～115 學年度學測英文單字，'
-    + '每個字義都附中英文例句與學測出處，並可個別標記熟悉度、收藏與備份學習紀錄。'
+    + '每個字義都附中英文例句與學測出處，並可個別標記熟悉度、收藏、以互動單字卡練習與備份學習紀錄。'
     + '免登入、不需安裝，學習紀錄只存在妳自己的瀏覽器。',
 });
 

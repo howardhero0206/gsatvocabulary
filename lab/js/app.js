@@ -12,6 +12,7 @@ import { isFavAny } from './progress.js';
 import { createHomeView } from './views/home.js';
 import { createLibraryView } from './views/library.js';
 import { createSettingsView } from './views/settings.js';
+import { createFlashcardsView } from './views/flashcards.js';
 
 const main = document.getElementById('main');
 let current = null;
@@ -138,6 +139,7 @@ function mount() {
   else if (r.key === 'library') current = createLibraryView(main, { mode: 'library' });
   else if (r.key === 'my') current = createLibraryView(main, { mode: 'my' });
   else if (r.key === 'settings') current = createSettingsView(main);
+  else if (r.key === 'flashcards') current = createFlashcardsView(main);
   document.title = (r.key !== 'home' ? r.label + '｜' : '') + 'GSAT Vocabulary Lab｜學測英文字彙個人化學習平台';
   renderNav();
   window.scrollTo(0, 0);
@@ -188,11 +190,13 @@ async function boot() {
   });
   onSettings(key => { if (key === 'theme' || key === '*') renderThemeSwitch(); });
 
-  /* 全站快捷鍵：Ctrl／⌘＋Z 復原上一個學習紀錄變更 */
+  /* 全站快捷鍵：Ctrl／⌘＋Z 復原上一個學習紀錄變更（單字卡練習中改為復原單字卡操作） */
   document.addEventListener('keydown', e => {
     if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || (e.key !== 'z' && e.key !== 'Z')) return;
     const a = document.activeElement;
     if (a && (/input|textarea|select/i.test(a.tagName) || a.isContentEditable)) return;
+    if (document.querySelector('.modal-wrap')) return;
+    if (current && typeof current.handleUndoShortcut === 'function' && current.handleUndoShortcut()) { e.preventDefault(); return; }
     if (!store.canUndo()) return;
     e.preventDefault();
     const label = store.undo();
