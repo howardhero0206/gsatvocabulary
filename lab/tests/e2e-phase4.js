@@ -221,7 +221,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     return { ok, detail: `前 3 張＝3 個逾期字義；${wordOf(A)}（已熟練→Again）＝${lv[A]}、${wordOf(B)}（已熟練→Good）＝${lv[B]}、${wordOf(C)}（大致熟悉→Good，連續成功 ${stC.streak} 次）＝${lv[C]}；同詞條其他 ${siblings.length} 個字義排程與熟悉度不變 ${sibOk}` };
   });
 
-  await step('R04', '熟悉度', 'Hard 與 Again 分開：新字義 Hard → 模糊印象、Again → 不熟悉、Easy → 大致熟悉；同步到字庫與總覽', async () => {
+  await step('R04', '熟悉度', 'Hard 與 Again 分開：新字義 Hard → 模糊印象、Again → 不熟悉、Easy → 大致熟悉；同步到字庫與總覽；學生仍可在字庫手動調整熟悉度（排程不受影響）', async () => {
     const { c, p } = await fresh();
     await goReview(p); await startToday(p);
     const r = {};
@@ -233,9 +233,14 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     await p.goto(base + '#/library'); await p.waitForSelector('#q-library');
     await p.fill('#q-library', wordOf(r.easy)); await p.waitForTimeout(600);
     const chip = await p.$$eval('.sense-srs', a => a.map(x => x.textContent.trim()));
+    // 手動調整：在字庫把剛評為 Easy 的字義標記為「已熟練」→ 熟悉度改變、排程完全不變
+    const before = core(await getState(p, r.easy));
+    await p.click(`[data-act="slv"][data-sid="${r.easy}"][data-v="4"]`); await p.waitForTimeout(400);
+    const manual = (await levels(p))[r.easy];
+    const after = core(await getState(p, r.easy));
     await c.close();
-    const ok = lv[r.hard] === 2 && lv[r.again] === 1 && lv[r.easy] === 3 && num(learnedTile) >= 3 && chip.length >= 1;
-    return { ok, detail: `Hard＝${lv[r.hard]}、Again＝${lv[r.again]}、Easy＝${lv[r.easy]}；總覽已學習詞條 ${learnedTile}；字庫顯示排程標籤「${chip[0] || '無'}」` };
+    const ok = lv[r.hard] === 2 && lv[r.again] === 1 && lv[r.easy] === 3 && num(learnedTile) >= 3 && chip.length >= 1 && manual === 4 && before === after;
+    return { ok, detail: `Hard＝${lv[r.hard]}、Again＝${lv[r.again]}、Easy＝${lv[r.easy]}；總覽已學習詞條 ${learnedTile}；字庫顯示排程標籤「${chip[0] || '無'}」；字庫手動標記已熟練＝${manual}、排程不變 ${before === after}` };
   });
 
   /* ============================ 4. 學習中重練、復原、防重複 ============================ */

@@ -405,7 +405,7 @@ check('S23', '學習設定：預設模式數值（輕量 5/30、一般 15/50、�
   return { ok, detail: `輕量 ${P.light.newPerDay}/${P.light.reviewsPerDay}、一般 ${P.normal.newPerDay}/${P.normal.reviewsPerDay}、加強 ${P.intense.newPerDay}/${P.intense.reviewsPerDay}；無效輸入略過；今天多複習 20 個＝${lim}、隔天恢復 ${lim2}、不限＝${lim0}` };
 });
 
-check('S24', 'Phase 5 預留：測驗結果格式驗證；Phase 4 測驗結果不影響排程；正確率與自評回想分開計算', () => {
+check('S24', 'Phase 5 預留：測驗結果格式驗證；測驗結果不影響排程；正確率與自評回想分開計算；升為已熟練的連續成功只算自評回想', () => {
   const good = EV.cleanQuizResult({ at: 1765000000000, type: 'meaning-choice', senseId: 'R113-0007-O', entryId: 'E00012', correct: true, elapsedMs: 4200, choices: ['a', 'b'] });
   const bad = [
     EV.cleanQuizResult({ at: 1, type: 'essay', senseId: 'R113-0007-O', correct: true }),
@@ -416,9 +416,18 @@ check('S24', 'Phase 5 預留：測驗結果格式驗證；Phase 4 測驗結果�
   const ev = EV.quizToEvent(good);
   const acc = EV.accuracy([good, { ...good, correct: false }, { ...good, correct: false }, { bad: 1 }]);
   const evs = M.scheduleEvents([{ ...good, source: 'quiz', rating: 'good', logId: 'q-1' }]);
+  // 自評回想與正式測驗分開：自動升為已熟練所需的「連續成功回想」只計算自評（智慧複習／單字卡），測驗答對不計入
+  const sid = 'R113-0007-O', t0 = 1765000000000;
+  const mixed = [
+    { source: 'srs', rating: 'good', at: t0, logId: 'S-1', senseId: sid },
+    { source: 'srs', rating: 'good', at: t0 + 3 * DAY, logId: 'S-2', senseId: sid },
+    { source: 'quiz', rating: 'good', correct: true, at: t0 + 5 * DAY, logId: 'Q-1', senseId: sid },
+    { source: 'quiz', rating: 'good', correct: true, at: t0 + 6 * DAY, logId: 'Q-2', senseId: sid },
+  ];
+  const st = M.replay(sid, 'E00012', M.scheduleEvents(mixed));
   const ok = good && good.v === 1 && good.entryId === 'E00012' && bad.every(b => b === null) && EV.SCHEDULE_FROM_QUIZ === false && ev === null
-    && Math.abs(acc - 1 / 3) < 1e-9 && evs.length === 0 && EV.QUIZ_TYPES.length === 5;
-  return { ok, detail: `合格 1 筆、不合格 ${bad.filter(b => b === null).length}/4 拒絕；SCHEDULE_FROM_QUIZ=${EV.SCHEDULE_FROM_QUIZ}、轉換結果 ${ev}；正確率 ${acc.toFixed(3)}；測驗紀錄排程事件 ${evs.length}` };
+    && Math.abs(acc - 1 / 3) < 1e-9 && evs.length === 0 && EV.QUIZ_TYPES.length === 5 && st.streak === 2 && st.reviews === 2;
+  return { ok, detail: `合格 1 筆、不合格 ${bad.filter(b => b === null).length}/4 拒絕；SCHEDULE_FROM_QUIZ=${EV.SCHEDULE_FROM_QUIZ}、轉換結果 ${ev}；正確率 ${acc.toFixed(3)}；測驗紀錄排程事件 ${evs.length}；自評 2 次＋測驗答對 2 次 → 連續成功回想 ${st.streak}（測驗不計入）` };
 });
 
 const pass = results.filter(r => r.ok).length;
