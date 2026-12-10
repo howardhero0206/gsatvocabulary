@@ -282,6 +282,8 @@ export async function init() {
 }
 
 export function getStatus() { return { ...status }; }
+/* Phase 3：供作答紀錄（reviewLogs）與單字卡進度（meta）共用同一個 IndexedDB 連線；無法使用時回傳 null */
+export function getDB() { return db; }
 export async function listStores() {
   return db ? [...db.objectStoreNames] : [];
 }
@@ -307,7 +309,7 @@ function stamp() {
   ops = [{ kind:'sense', id, entryId, level?, fav? }, { kind:'entry', id, fav? }]
   會記錄修改前狀態供「復原」，並自動寫入 IndexedDB 與 localStorage。
 */
-export function change(ops, label, opts = {}) {
+function applyOps(ops) {
   const t = stamp();
   const before = [];
   const eOut = [], sOut = [];
@@ -333,11 +335,16 @@ export function change(ops, label, opts = {}) {
       }
       if (op.fav !== undefined && !!op.fav !== base.fav) { rec.fav = !!op.fav; rec.favAt = op.fav ? t : null; changed = true; }
       if (!changed) return;
-      before.push({ kind: 'sense', rec: { ...base } });
+      before.push({ kind: 'sense', rec: { ...base, entryId: rec.entryId } });
       rec.updatedAt = t;
       senses.set(op.id, rec); sOut.push(rec); touchedEntries.add(rec.entryId);
     }
   });
+  return { t, before, eOut, sOut, touchedEntries };
+}
+
+export function change(ops, label, opts = {}) {
+  const { t, before, eOut, sOut, touchedEntries } = applyOps(ops);
   if (!eOut.length && !sOut.length) return 0;
   queue(eOut, sOut);
   if (!opts.noUndo && label) {
@@ -345,6 +352,35 @@ export function change(ops, label, opts = {}) {
     if (undoStack.length > UNDO_MAX) undoStack.shift();
   }
   notify({ type: 'change', entryIds: [...touchedEntries], label });
+  return eOut.length + sOut.length;
+}
+
+/*
+  Phase 3：單字卡專用的修改入口。與 change() 相同地寫入紀錄並通知各頁面，
+  但不放進全站復原堆疊，而是把「修改前狀態」交給呼叫端（單字卡自己的復原紀錄，會一併復原作答紀錄與進度）。
+  回傳 { count, before, entryIds }；before 可原封不動交給 restore() 還原。
+*/
+export function applyChange(ops, label) {
+  const { before, eOut, sOut, touchedEntries } = applyOps(ops);
+  if (!eOut.length && !sOut.length) return { count: 0, before: [], entryIds: [] };
+  queue(eOut, sOut);
+  notify({ type: 'change', entryIds: [...touchedEntries], label, source: 'flashcards' });
+  return { count: eOut.length + sOut.length, before, entryIds: [...touchedEntries] };
+}
+
+/* 將 applyChange() 回傳的修改前狀態寫回（以新的時間戳寫入，確保合併匯入時以復原後為準） */
+export function restore(before, label) {
+  if (!Array.isArray(before) || !before.length) return 0;
+  const t = stamp();
+  const eOut = [], sOut = [];
+  const touched = new Set();
+  before.forEach(b => {
+    const rec = { ...b.rec, updatedAt: t };
+    if (b.kind === 'entry') { entries.set(rec.id, rec); eOut.push(rec); touched.add(rec.id); }
+    else { senses.set(rec.id, rec); sOut.push(rec); touched.add(rec.entryId); }
+  });
+  queue(eOut, sOut);
+  notify({ type: 'change', entryIds: [...touched], label: label || '復原', undo: true, source: 'flashcards' });
   return eOut.length + sOut.length;
 }
 
@@ -375,7 +411,7 @@ export function exportData(datasetInfo, settings) {
   return {
     format: EXPORT_FORMAT,
     formatVersion: EXPORT_FORMAT_VERSION,
-    app: { name: 'GSAT Vocabulary Lab', phase: 2 },
+    app: { name: 'GSAT Vocabulary Lab', phase: 3 },
     exportedAt: new Date().toISOString(),
     dataset: datasetInfo || null,
     idScheme: { entry: 'entryId（例：E00012）', sense: 'senseId（例：R111-0001-O）' },

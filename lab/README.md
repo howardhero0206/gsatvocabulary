@@ -7,7 +7,7 @@
 > Kaohsiung Girls' Senior High School
 > *Every word brings you one step closer.*
 
-目前網站版本：**v2.1.0**（Phase 2.1）。
+目前網站版本：**v3.0.0**（Phase 3）。
 
 ## 目前進度
 
@@ -15,8 +15,9 @@
 |---|---|---|
 | Phase 1 | 整合及正規化 111～115 學測字庫（JSON 字庫、索引、轉換程式、核對報告） | ✅ 完成 |
 | Phase 2 | 網站核心平台：九大區塊導覽、學習總覽、歷屆學測字庫（三種檢視、交叉篩選、個別字義熟悉度、收藏、批次標記、復原）、我的單字本、個人設定（字體、深色模式、備份） | ✅ 完成（已合併） |
-| Phase 2.1 | 介面文字與品牌識別：第二人稱統一為「妳」、開發者署名（首頁標語、側邊導覽列底部、全站頁尾）、個人設定「關於本站」、網站 Metadata（Author） | ✅ 完成（PR 審核中） |
-| Phase 3 起 | 單字卡、發音、智慧複習、自我測驗、學習計畫、學習分析等（導覽已預留位置） | 尚未開始 |
+| Phase 2.1 | 介面文字與品牌識別：第二人稱統一為「妳」、開發者署名（首頁標語、側邊導覽列底部、全站頁尾）、個人設定「關於本站」、網站 Metadata（Author） | ✅ 完成（已合併） |
+| Phase 3 | 互動單字卡：學習範圍設定、8 種學習模式、翻卡與滑動手勢、快捷鍵、英文發音、熟悉度連動、作答紀錄、進度保存、完成報告 | ✅ 完成（PR 審核中） |
+| Phase 4 起 | 智慧複習、自我測驗、學習計畫、學習分析等（導覽已預留位置；作答紀錄已開始保存） | 尚未開始 |
 
 網站入口：`lab/index.html`（部署到 GitHub Pages 後為 `https://howardhero0206.github.io/gsatvocabulary/lab/`）。
 
@@ -70,12 +71,15 @@ Every word brings you one step closer.
     ├── CHANGELOG.md               版本紀錄
     ├── .gitignore                 忽略 Python 暫存檔（__pycache__）
     ├── index.html                 網站入口（Phase 2）
-    ├── css/app.css                全部樣式（淺色／深色主題、響應式）
+    ├── css/app.css                全站樣式（淺色／深色主題、響應式）
+    ├── css/flashcards.css         單字卡樣式（Phase 3）
     ├── js/                        網站程式（ES Modules，詳見下方「Phase 2」；js/site.js 為署名與版本的唯一來源）
     ├── assets/favicon.svg         網站圖示
     ├── tests/e2e-phase2.js        Phase 2 網站端對端測試（開發用，需 Node.js＋Playwright）
     ├── tests/e2e-phase2-1.js      Phase 2.1 測試：介面用字、署名配置、關於本站、Metadata、升級保留紀錄
     ├── tests/check-ui-text.mjs    介面文字規範檢查（「妳」、署名、Author；只需 Node.js）
+    ├── tests/unit-phase3.mjs      Phase 3 單元測試：例句挖空、學習範圍、牌組、進度與作答紀錄驗證（只需 Node.js）
+    ├── tests/e2e-phase3.js        Phase 3 端對端測試：單字卡全部功能、手機版、深色模式、舊紀錄相容
     ├── data/                      字庫（由轉換程式產生，請勿手動修改）
     │   ├── lexicon.json           整合字庫：868 個整合詞條、941 個出處、2,616 個字義與例句
     │   ├── index.json             索引：依年度／大題／詞性／類型／字母分組，ID 對照表
@@ -95,12 +99,14 @@ Every word brings you one step closer.
         ├── phase1-notes.md        Phase 1 修改說明與待確認事項
         ├── phase2-notes.md        Phase 2 修改說明、上傳 GitHub 操作說明
         ├── phase2.1-notes.md      Phase 2.1 修改說明（介面文字與品牌識別）
+        ├── phase3-notes.md        Phase 3 修改說明與功能完成清單（互動單字卡）
         └── reports/
             ├── count-report.md    原始資料與轉換後資料的數量核對報告
             ├── quality-report.md  資料遺漏、重複及異常檢查報告
             ├── test-report.md     Phase 1 測試報告
             ├── phase2-test-report.md  Phase 2 網站測試報告
             ├── phase2.1-test-report.md  Phase 2.1 測試報告
+            ├── phase3-test-report.md  Phase 3 測試與驗證報告
             ├── verification.md    驗證程式輸出
             └── build-report.json  機器可讀的完整檢查結果
 ```
@@ -129,8 +135,8 @@ Every word brings you one step closer.
 |---|---|---|
 | 1 學習總覽 Dashboard | `lab/#/` | ✅ 真實統計、接續上次瀏覽、快速進入不熟悉清單、各年度進度、計算規則 |
 | 2 歷屆學測字庫 Vocabulary Library | `lab/#/library` | ✅ 搜尋、交叉篩選、排序、三種檢視模式、字義熟悉度、收藏、批次標記 |
-| 3 單字卡 Flashcards | `lab/#/flashcards` | 開發中（只有說明頁） |
-| 4 智慧複習 Smart Review | `lab/#/review` | 開發中（已預留資料結構） |
+| 3 單字卡 Flashcards | `lab/#/flashcards` | ✅ Phase 3：學習範圍、8 種模式、翻卡與手勢、發音、熟悉度連動、進度保存、完成報告（見下方「Phase 3」） |
+| 4 智慧複習 Smart Review | `lab/#/review` | 開發中（已預留資料結構；Phase 3 起保存作答紀錄） |
 | 5 自我測驗 Quiz | `lab/#/quiz` | 開發中（已預留資料結構） |
 | 6 學習計畫 Study Planner | `lab/#/planner` | 開發中（已預留資料結構） |
 | 7 我的單字本 My Vocabulary | `lab/#/my` | ✅ 我的收藏（舊網址 `#/favorites` 會自動轉到這裡） |
@@ -187,6 +193,15 @@ node lab/tests/e2e-phase2-1.js http://localhost:8000/lab/ lab/data/lexicon.json 
 `e2e-phase2-1.js` 可加第 4 個參數：同一個網域下的舊版網址（例如把上一版放在 `old/lab/`），用來驗證升級後學習紀錄完整保留。
 結果見 [`docs/reports/phase2.1-test-report.md`](docs/reports/phase2.1-test-report.md)。
 
+Phase 3 起另外執行：
+
+```bash
+node lab/tests/unit-phase3.mjs                                     # 例句挖空、學習範圍、牌組（不需瀏覽器）
+node lab/tests/e2e-phase3.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/phase3-test-output [舊版網址]
+```
+
+結果見 [`docs/reports/phase3-test-report.md`](docs/reports/phase3-test-report.md)。
+
 ### 程式結構
 
 ```
@@ -195,16 +210,19 @@ lab/
 ├── css/app.css           # 全部樣式（淺色／深色主題變數、字體縮放、響應式斷點）
 ├── js/
 │   ├── app.js            # 進入點：主題與字體、儲存初始化、載入字庫、九大區塊路由、全站快捷鍵、署名與頁尾
-│   ├── data.js           # 載入 lexicon.json，建立查找表、字義層搜尋索引、排序鍵
+│   ├── data.js           # 載入 lexicon.json，建立查找表、字義層搜尋索引、排序鍵（buildData 供單元測試使用）
 │   ├── search.js         # 兩層篩選（詞條層／字義層）、搜尋、排序（純函式）
 │   ├── progress.js       # 熟悉度計算規則與學習統計（詞條＝最低字義等級）
 │   ├── store.js          # 學習紀錄：IndexedDB＋localStorage、復原、跨分頁同步、匯出／匯入
+│   ├── reviewlog.js      # 作答紀錄 reviewLogs（Phase 3；Phase 4 智慧複習的原始資料）
 │   ├── settings.js       # 介面設定、頁面狀態、最近瀏覽位置（localStorage）
 │   ├── levels.js         # 熟悉度五級定義
 │   ├── nav.js            # 九大區塊路由表、原始網站連結、跨頁跳轉
 │   ├── site.js           # 網站名稱、版本、簡介、開發者署名（Phase 2.1，署名唯一來源）
 │   ├── ui.js             # 共用工具：跳脫、標示、提示、對話框、抽屜
-│   └── views/            # home.js（學習總覽）、library.js（字庫／我的單字本）、settings.js
+│   ├── flashcards/       # 單字卡（Phase 3）：deck.js 範圍與牌組、cloze.js 例句挖空、render.js 卡片內容、
+│   │                     #   session.js 練習進度、gesture.js 滑動手勢、speech.js 英文發音、fcsettings.js 顯示設定
+│   └── views/            # home.js（學習總覽）、library.js（字庫／我的單字本）、flashcards.js（單字卡）、settings.js
 ├── assets/favicon.svg
 ├── data/                 # Phase 1 字庫（網站只載入 lexicon.json；manifest.json 選用）
 ├── tools/                # Phase 1 轉換與驗證程式（網站不需要）
@@ -214,6 +232,70 @@ lab/
 
 純 HTML／CSS／原生 JavaScript（ES Modules），不需建置工具、不使用外部字型或 CDN、沒有後端、沒有任何 API 金鑰。
 所有使用者輸入與字庫文字都先經過 HTML 跳脫才顯示。
+
+## Phase 3：互動單字卡
+
+入口：側邊導覽「單字卡」（手機底部導覽第三格）、學習總覽「開始／繼續單字卡」、歷屆學測字庫與我的單字本工具列的「單字卡」按鈕
+（直接用目前的搜尋與篩選結果）。修改說明與功能完成清單見 [`docs/phase3-notes.md`](docs/phase3-notes.md)。
+
+### 學習範圍與模式
+
+- **範圍**：歷屆學測字庫（全部）、目前字庫篩選結果、我的收藏；年度、六大題（皆可多選）；原題／延伸／全部字義；
+  熟悉度（依個別字義）；收藏單字、多義字（3 個以上字義）、多詞性、歷屆重複。開始前即時顯示符合的詞條數、字義數與實際卡片數。
+- **卡片單位**：個別字義（一張卡一個字義）或全部詞條（一張卡一個詞條，可分別評價每個字義）。
+- **每輪張數**：10／20／30／50／100／全部；隨機、原始順序（年度・大題・題號）或字母順序。
+- **8 種模式**：英翻中、中翻英（題目中出現的英文答案會被遮住）、原題字義、多重字義、例句挖空、聽音辨義、聽音拼字、混合模式。
+  例句挖空會辨認詞形變化（例：arise → arose、break up → broke up、one's → her），無法可靠挖空的例句直接略過並在開始前顯示略過張數，
+  不會產生或修改任何例句。聽力模式在裝置不支援語音時停用並說明原因。
+  「原題字義」模式只評價學測考過的字義，其他字義展開後僅供查看（見下方「學習邏輯規範」）。
+
+### 操作
+
+| 操作 | 滑鼠／觸控 | 鍵盤 |
+|---|---|---|
+| 翻面 | 點一下卡片 | Space |
+| 不會（→ 不熟悉） | 向左滑、「不會」 | ← |
+| 會（→ 大致熟悉；已熟練維持已熟練） | 向右滑、「會」 | → |
+| 不確定（→ 模糊印象） | 向上滑、「不確定」 | ↑ |
+| 復原（熟悉度與作答紀錄一併復原） | 「復原」 | U、Ctrl／⌘＋Z |
+| 收藏／取消收藏 | 卡片右上角星號 | S |
+| 播放發音 | 喇叭按鈕 | P |
+| 離開專注模式或全螢幕 | 右上角按鈕 | Esc |
+| 快捷鍵說明 | 鍵盤圖示 | ? |
+
+另有上一張、跳過、標記已熟練、重新開始、專注模式、全螢幕。滑動只在卡片上作用，從卡片以外的地方可以正常上下捲動；
+正在輸入文字或操作其他控制項時快捷鍵不會觸發。
+
+### 熟悉度與紀錄
+
+- 評價直接更新該字義在字庫中的熟悉度（字庫、我的單字本、學習總覽即時同步），不會套用到同一個詞條的其他字義；
+  一次「會」只到「大致熟悉」，「已熟練」需要手動標記。
+- 每次正式評價另外寫入作答紀錄 `reviewLogs`（詞條 ID、字義 ID、模式、評價、前後熟悉度、時間），供 Phase 4 智慧複習使用；
+  翻卡、跳過、瀏覽不會寫入。主觀熟悉度、作答紀錄、未來複習排程三者分開保存。
+- 練習進度（範圍、順序、位置、各卡評價、學習時間）每次操作後自動儲存，重新整理或關閉瀏覽器後可繼續、重新開始或放棄本輪。
+- 完成後顯示報告：卡片數、會／不確定／不會／跳過、學習時間、熟悉度變化、本輪新增收藏，並可只練不會、只練不確定、混合練習、查看完整清單或建立下一輪。
+- 資料結構詳見 [`docs/STORAGE.md`](docs/STORAGE.md) 第 5 節。沒有升級資料庫版本，Phase 2／2.1 的紀錄與備份檔可直接沿用。
+
+### 學習邏輯規範（Howard 已確認；Phase 4 智慧間隔複習、Phase 5 測驗系統必須遵守）
+
+以下兩項是 Phase 3 的設計，Howard 已確認維持。之後任何會更新字義熟悉度的功能（智慧間隔複習、測驗、錯題練習等）都必須遵守；
+需要改變時，先經 Howard 同意，並同時更新本節與 [`docs/STORAGE.md`](docs/STORAGE.md) 第 5 節。
+
+1. **熟悉度升降級**
+   - 已熟練（4）的字義再次評價為「不會」或「不確定」時要適度降級（目前：不會 → 1 不熟悉、不確定 → 2 模糊印象），讓忘記的字回到練習清單。
+   - 已熟練的字義評價為「會」時維持已熟練，不降級。
+   - 尚未熟練的字義不會僅因一次「會」就升為已熟練（目前：「會」最高只到 3 大致熟悉；4 已熟練只能由學生按「標記已熟練」）。
+2. **只評價題目實際考的字義**
+   - 「原題字義」模式只評價學測原題字義。其他延伸字義可以自行展開查看，但只供查看：沒有評價按鈕，不會改變它們的熟悉度，也不會寫入作答紀錄。
+   - 一次評價只更新被評價的字義，不得連帶修改同一詞條其他字義的熟悉度（Phase 3 所有模式都如此）。
+
+程式位置：升降級規則在 `js/views/flashcards.js` 的 `levelFor()`；原題字義模式的字義範圍在 `js/flashcards/render.js` 的 `visibleSenses()` 與
+`js/flashcards/deck.js`。對應測試：`e2e-phase3.js` 的 F13、F30、F31，`unit-phase3.mjs` 的 U12、U16。
+
+### 發音
+
+只使用瀏覽器內建的 Web Speech API（免費、不連線到其他語音服務）：單字與例句、美式／英式（依裝置可用語音）、速度、
+重複次數、自動朗讀、切換卡片時自動停止。實際可用的語音與音質由各裝置與瀏覽器決定。
 
 ## 如何更新字庫
 

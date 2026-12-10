@@ -10,6 +10,10 @@ import { computeStats, RULES } from '../progress.js';
 import { esc, icon, fmtNum, fmtTime, toast, modal, downloadJSON } from '../ui.js';
 import { ORIGINAL_SITES } from '../nav.js';
 import { SITE, CREDIT } from '../site.js';
+import * as reviewlog from '../reviewlog.js';
+import * as fcSession from '../flashcards/session.js';
+import { exportFc, importFc } from '../flashcards/fcsettings.js';
+import { FC_SHORTCUTS } from './flashcards.js';
 
 const SHORTCUTS = [
   ['/', '跳到搜尋框'],
@@ -24,6 +28,18 @@ const SHORTCUTS = [
 
 export function createSettingsView(root) {
   const data = getData();
+  let logCount = null;
+  function fcText() {
+    const fs = fcSession.peek();
+    if (!fs) return '目前沒有進行中的練習';
+    const t = fcSession.tally(fs);
+    return fs.status === 'active' ? `進行中：已完成 ${fmtNum(t.handled)} / ${fmtNum(t.total)} 張（${fmtTime(fs.updatedAt)}）` : `上一輪已完成（${fmtTime(fs.finishedAt)}）`;
+  }
+  async function refreshLogCount() {
+    try { logCount = await reviewlog.count(); } catch (e) { logCount = 0; }
+    const dd = root.querySelector('[data-k="logs"]');
+    if (dd) dd.textContent = `${fmtNum(logCount)} 筆`;
+  }
 
   function render() {
     const st = getSettings();
@@ -80,9 +96,11 @@ export function createSettingsView(root) {
       </section>
 
       <section class="section" aria-labelledby="h-keys">
-        <div class="section-head"><h2 class="section-title" id="h-keys">鍵盤操作</h2><span class="section-note">在字庫頁以 Tab 移到詞條或字義後使用</span></div>
+        <div class="section-head"><h2 class="section-title" id="h-keys">鍵盤操作</h2><span class="section-note">字庫頁：以 Tab 移到詞條或字義後使用</span></div>
         <div class="card settings-group">
           <dl class="kv keys">${SHORTCUTS.map(([k, d]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>
+          <h3 class="about-subhead" id="h-fc-keys">單字卡</h3>
+          <dl class="kv keys" aria-labelledby="h-fc-keys" data-k="fc-keys">${FC_SHORTCUTS.map(([k, d]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>
         </div>
       </section>
 
@@ -97,10 +115,12 @@ export function createSettingsView(root) {
             <dt>收藏</dt><dd>${fmtNum(stats.favEntries)} 個詞條（個別收藏字義 ${fmtNum(stats.favSenses)} 個）</dd>
             <dt>首次學習</dt><dd>${fmtTime(stats.firstStudiedAt)}</dd>
             <dt>最近學習</dt><dd>${fmtTime(stats.lastStudiedAt)}</dd>
+            <dt>單字卡作答紀錄</dt><dd data-k="logs">${logCount == null ? '計算中…' : `${fmtNum(logCount)} 筆`}</dd>
+            <dt>單字卡進度</dt><dd data-k="fc-session">${fcText()}</dd>
           </dl>
           ${ss.error ? `<div class="setting"><div class="notice">${icon('info')}<span>${esc(ss.error)}</span></div></div>` : ''}
           <div class="setting">
-            <div class="setting-text"><div class="setting-title">匯出學習紀錄</div><div class="setting-desc">下載 JSON 備份檔，內含版本資訊、穩定的詞條與字義 ID、熟悉度、收藏、學習時間與顯示設定，可用來備份或換裝置。</div></div>
+            <div class="setting-text"><div class="setting-title">匯出學習紀錄</div><div class="setting-desc">下載 JSON 備份檔，內含版本資訊、穩定的詞條與字義 ID、熟悉度、收藏、學習時間、單字卡作答紀錄與顯示設定，可用來備份或換裝置。</div></div>
             <div class="setting-actions"><button type="button" class="btn" data-act="export">${icon('download')}匯出 JSON</button></div>
           </div>
           <div class="setting">
@@ -111,7 +131,7 @@ export function createSettingsView(root) {
             </div>
           </div>
           <div class="setting">
-            <div class="setting-text"><div class="setting-title">清除個人學習紀錄</div><div class="setting-desc">刪除此瀏覽器中所有熟悉度、收藏、學習時間與最近瀏覽位置；需要再次確認，無法復原。顯示設定會保留。</div></div>
+            <div class="setting-text"><div class="setting-title">清除個人學習紀錄</div><div class="setting-desc">刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、單字卡作答紀錄與練習進度；需要再次確認，無法復原。顯示設定會保留。</div></div>
             <div class="setting-actions"><button type="button" class="btn danger" data-act="clear">${icon('trash')}清除紀錄</button></div>
           </div>
         </div>
@@ -162,10 +182,16 @@ export function createSettingsView(root) {
     const p = x => String(x).padStart(2, '0');
     return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
   }
-  function doExport() {
+  async function doExport() {
     const obj = store.exportData(data.datasetInfo, getSettings());
+    // Phase 3：同一個檔案一併備份單字卡作答紀錄與單字卡設定（選用欄位，舊版檔案沒有也能匯入）
+    let logs = [];
+    try { logs = await reviewlog.all(); } catch (e) { logs = []; }
+    obj.reviewLogs = logs;
+    obj.counts.reviewLogs = logs.length;
+    obj.flashcardSettings = exportFc();
     downloadJSON(obj, `gsat-vocab-lab-backup-${stampName()}.json`);
-    toast(`已匯出 ${fmtNum(obj.entries.length)} 筆詞條紀錄、${fmtNum(obj.senses.length)} 筆字義紀錄`);
+    toast(`已匯出 ${fmtNum(obj.entries.length)} 筆詞條紀錄、${fmtNum(obj.senses.length)} 筆字義紀錄、${fmtNum(logs.length)} 筆作答紀錄`);
   }
 
   async function notice(title, msg) {
@@ -179,6 +205,8 @@ export function createSettingsView(root) {
     catch (e) { await notice('無法匯入', '檔案不是有效的 JSON 格式。'); return; }
     const parsed = store.parseImport(obj);
     if (!parsed.ok) { await notice('無法匯入', parsed.error); return; }
+    const logsParsed = reviewlog.parseLogs(obj.reviewLogs);
+    const fcSettings = obj.flashcardSettings && typeof obj.flashcardSettings === 'object' ? obj.flashcardSettings : null;
     const known = parsed.entries.filter(r => data.byId.has(r.id)).length;
     const knownS = parsed.senses.filter(r => data.senseToEntry.has(r.id)).length;
     const unknown = (parsed.entries.length - known) + (parsed.senses.length - knownS);
@@ -190,7 +218,8 @@ export function createSettingsView(root) {
         <dt>備份格式</dt><dd>v${esc(String(parsed.info.formatVersion))}${ds.dataVersion ? `（字庫 ${esc(String(ds.dataVersion))}）` : ''}</dd>
         <dt>詞條紀錄</dt><dd>${fmtNum(parsed.entries.length)} 筆（對應目前字庫 ${fmtNum(known)} 筆）</dd>
         <dt>字義紀錄</dt><dd>${fmtNum(parsed.senses.length)} 筆（對應目前字庫 ${fmtNum(knownS)} 筆）</dd>
-        ${parsed.invalid ? `<dt>略過</dt><dd>${fmtNum(parsed.invalid)} 筆格式不正確</dd>` : ''}
+        ${logsParsed.present ? `<dt>作答紀錄</dt><dd>${fmtNum(logsParsed.logs.length)} 筆（單字卡）</dd>` : ''}
+        ${parsed.invalid + logsParsed.invalid ? `<dt>略過</dt><dd>${fmtNum(parsed.invalid + logsParsed.invalid)} 筆格式不正確</dd>` : ''}
       </dl>
       ${unknown ? `<p class="section-note">有 ${fmtNum(unknown)} 筆紀錄的 ID 不在目前字庫中，仍會保留，待字庫更新後可再次對應。</p>` : ''}
       <div class="radio-list" role="radiogroup" aria-label="匯入方式">
@@ -211,22 +240,26 @@ export function createSettingsView(root) {
     if (!result) return;
     if (result.mode === 'replace') {
       const ok = await modal({
-        title: '確定要覆蓋目前紀錄？', html: '<p>目前的熟悉度、收藏與學習時間會先被清除，再匯入檔案內容。此動作無法復原。</p>',
+        title: '確定要覆蓋目前紀錄？', html: '<p>目前的熟悉度、收藏、學習時間與單字卡作答紀錄會先被清除，再匯入檔案內容。此動作無法復原。</p>',
         actions: [{ label: '先匯出目前紀錄', kind: '', value: 'export' }, { label: '取消', kind: 'ghost', value: null }, { label: '確定覆蓋', kind: 'danger-solid', value: 'ok' }],
       });
       if (ok === 'export') { doExport(); return; }
       if (ok !== 'ok') return;
     }
     const r = await store.applyImport(parsed, result.mode);
+    let nLogs = 0;
+    try { nLogs = await reviewlog.importLogs(logsParsed.logs, result.mode); } catch (e) { nLogs = 0; }
     if (result.settings && parsed.settings) importSettings(parsed.settings);
-    toast(result.mode === 'replace' ? '已覆蓋並匯入學習紀錄' : `已合併：更新 ${fmtNum(r.entries)} 筆詞條、${fmtNum(r.senses)} 筆字義紀錄`);
+    if (result.settings && fcSettings) importFc(fcSettings);
+    toast(result.mode === 'replace' ? '已覆蓋並匯入學習紀錄' : `已合併：更新 ${fmtNum(r.entries)} 筆詞條、${fmtNum(r.senses)} 筆字義紀錄${nLogs ? `、新增 ${fmtNum(nLogs)} 筆作答紀錄` : ''}`);
     render();
+    refreshLogCount();
   }
 
   async function doClear() {
     const first = await modal({
       title: '清除所有學習紀錄？',
-      html: `<p>將刪除此瀏覽器中所有熟悉度、收藏、學習時間與最近瀏覽位置，<strong>無法復原</strong>。建議先匯出備份。</p>`,
+      html: `<p>將刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、單字卡作答紀錄與練習進度，<strong>無法復原</strong>。建議先匯出備份。</p>`,
       actions: [{ label: '先匯出備份', kind: '', value: 'export' }, { label: '取消', kind: 'ghost', value: null }, { label: '繼續', kind: 'danger-solid', value: 'next' }],
     });
     if (first === 'export') { doExport(); return; }
@@ -248,9 +281,12 @@ export function createSettingsView(root) {
       ],
     });
     if (second !== 'ok') return;
+    await reviewlog.clearAll();
+    fcSession.clear();
     await store.clearAll();
     toast('已清除所有學習紀錄');
     render();
+    refreshLogCount();
   }
 
   function onClick(e) {
@@ -288,6 +324,8 @@ export function createSettingsView(root) {
     if (evt.type === 'saved') { const dd = root.querySelector('[data-k="saved"]'); if (dd) dd.textContent = fmtTime(store.getStatus().lastSavedAt); }
     else if (evt.type !== 'error') render();
   });
+  const unsubLogs = reviewlog.onLogs(() => refreshLogCount());
   render();
-  return { destroy() { unsubS(); unsubStore(); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); } };
+  refreshLogCount();
+  return { destroy() { unsubS(); unsubStore(); unsubLogs(); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); } };
 }

@@ -110,7 +110,7 @@ async function uiText(page) {
     const check = async label => { const t = await uiText(p); seen[label] = (t.match(/妳/g) || []).length; if (/[你您]/.test(t)) bad.push(label); };
     await check('學習總覽');
     for (const [h, l, sel] of [['#/library', '歷屆學測字庫', '#count-library'], ['#/my', '我的單字本', '#count-my'], ['#/settings', '個人設定', '.about-card'],
-      ['#/flashcards', '單字卡', '.placeholder'], ['#/review', '智慧複習', '.placeholder'], ['#/quiz', '自我測驗', '.placeholder'], ['#/planner', '學習計畫', '.placeholder'], ['#/analytics', '學習分析', '.placeholder']]) {
+      ['#/flashcards', '單字卡', '.fc-setup'], ['#/review', '智慧複習', '.placeholder'], ['#/quiz', '自我測驗', '.placeholder'], ['#/planner', '學習計畫', '.placeholder'], ['#/analytics', '學習分析', '.placeholder']]) {
       await p.goto(base + h); await p.waitForSelector(sel); await p.waitForTimeout(150); await check(l);
     }
     // 對話框：清除紀錄（兩段）、匯入錯誤

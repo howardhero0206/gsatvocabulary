@@ -211,3 +211,6 @@ function build(lex, manifest) {
     },
   };
 }
+
+/* 測試用（Phase 3）：讓 Node 單元測試以相同規則建立資料，不影響網站載入流程 */
+export { build as buildData };
