@@ -13,6 +13,9 @@ import { createHomeView } from './views/home.js';
 import { createLibraryView } from './views/library.js';
 import { createSettingsView } from './views/settings.js';
 import { createFlashcardsView } from './views/flashcards.js';
+import { createReviewView } from './views/review.js';
+import * as srs from './srs/engine.js';
+import * as srsSession from './srs/session.js';
 
 const main = document.getElementById('main');
 let current = null;
@@ -140,6 +143,7 @@ function mount() {
   else if (r.key === 'my') current = createLibraryView(main, { mode: 'my' });
   else if (r.key === 'settings') current = createSettingsView(main);
   else if (r.key === 'flashcards') current = createFlashcardsView(main);
+  else if (r.key === 'review') current = createReviewView(main);
   document.title = (r.key !== 'home' ? r.label + '｜' : '') + 'GSAT Vocabulary Lab｜學測英文字彙個人化學習平台';
   renderNav();
   window.scrollTo(0, 0);
@@ -220,8 +224,18 @@ async function boot() {
     showError(err);
     return;
   }
+  /* Phase 4：智慧複習排程引擎（讀取作答紀錄 → 重建／遷移每個字義的排程）。失敗時不影響其他功能，原始紀錄不會被修改。 */
+  try {
+    await srsSession.load();
+    await srs.init(getData());
+  } catch (err) {
+    console.error('[srs] init failed', err);
+  }
+  srs.subscribe(evt => { if (evt.type !== 'rate' && evt.type !== 'undo') renderNav(); else renderNavSoon(); });
   window.addEventListener('hashchange', mount);
   mount();
 }
+let navTimer = null;
+function renderNavSoon() { clearTimeout(navTimer); navTimer = setTimeout(renderNav, 400); }
 
 boot();

@@ -11,6 +11,11 @@ import { ORIGINAL_SITES, openLibraryWith, setPendingScroll } from '../nav.js';
 import { CREDIT } from '../site.js';
 import { peek as peekFlashcards, tally as fcTally } from '../flashcards/session.js';
 import { MODE_LABEL } from '../flashcards/deck.js';
+import * as srs from '../srs/engine.js';
+import * as M from '../srs/model.js';
+import { peek as peekReview, tally as rvTally } from '../srs/session.js';
+import { getSrsSettings, effectiveReviewLimit } from '../srs/settings.js';
+import { dayIndex, fmtDue } from '../srs/time.js';
 
 export function createHomeView(root) {
   const data = getData();
@@ -42,6 +47,41 @@ export function createHomeView(root) {
         ${active
           ? `<a class="btn primary" href="#/flashcards?resume=1">繼續練習${icon('arrow-right')}</a>`
           : `<a class="btn" href="#/flashcards">開始單字卡</a>`}
+      </section>`;
+  }
+
+  /* 智慧複習（Phase 4）：今日剩餘的複習與新字義、或繼續上一輪；數字都由個人排程即時計算 */
+  function reviewCard() {
+    if (!srs.isReady()) return '';
+    const now = Date.now();
+    const ps = peekReview();
+    const active = ps && ps.status === 'active';
+    const s = getSrsSettings();
+    const ts = M.todayStats(srs.getLogs(), now);
+    const plan = M.buildToday(srs.ctx(now), { ...s, reviewsPerDay: effectiveReviewLimit(s, dayIndex(now)) }, { newDone: ts.newDone, reviewDone: ts.reviewDone });
+    const due = plan.counts.review + plan.counts.relearning + plan.counts.learning;
+    const started = srs.allStates().length > 0;
+    let next = null;
+    if (!plan.order.length) srs.allStates().forEach(st => { if (st.due > now && (!next || st.due < next)) next = st.due; });
+    const t = active ? rvTally(ps) : null;
+    const desc = active
+      ? `上一輪已完成 <strong>${fmtNum(t.handled)}</strong> / ${fmtNum(t.total)} 張（${esc(relTime(ps.lastActionAt || ps.updatedAt))}），沒完成的字義不會消失。`
+      : !started
+        ? '依妳每個字義的記憶狀態自動安排複習時間（FSRS 演算法）。第一次使用會先介紹幾個新字義。'
+        : plan.order.length
+          ? `<span class="rv-home-nums"><span>今天待複習 <b>${fmtNum(due)}</b></span><span>新字義 <b>${fmtNum(plan.counts.fresh)}</b></span><span>已完成 <b>${fmtNum(ts.reviewed)}</b></span></span>`
+          : `今天的複習都完成了${next ? `，下一個複習：${esc(fmtDue(next, now))}` : ''}。`;
+    return `<section class="card resume rv-home" aria-labelledby="h-rv-home" data-rv-home="${active ? 'active' : plan.order.length ? 'todo' : 'done'}">
+        <div class="resume-icon">${icon('refresh')}</div>
+        <div class="resume-body">
+          <h2 class="resume-title" id="h-rv-home">${active ? '繼續智慧複習' : '今日智慧複習'}</h2>
+          <p class="resume-desc">${desc}</p>
+        </div>
+        ${active
+          ? `<a class="btn primary" href="#/review?resume=1">繼續上次複習${icon('arrow-right')}</a>`
+          : plan.order.length
+            ? `<a class="btn primary" href="#/review?start=1">開始今日複習${icon('arrow-right')}</a>`
+            : `<a class="btn" href="#/review">查看智慧複習</a>`}
       </section>`;
   }
 
@@ -85,6 +125,7 @@ export function createHomeView(root) {
           : `<a class="btn" href="#/library">從 A 開始</a>`}
       </section>
 
+      ${reviewCard()}
       ${flashcardCard()}
 
       <section class="section" aria-labelledby="h-stats">
@@ -198,6 +239,7 @@ export function createHomeView(root) {
   root.addEventListener('click', onClick);
 
   const unsub = store.subscribe(evt => { if (evt.type !== 'saved' && evt.type !== 'error') render(); });
+  const unsubSrs = srs.subscribe(evt => { if (evt.type !== 'rate' && evt.type !== 'undo') render(); });
   render();
-  return { destroy() { unsub(); root.removeEventListener('click', onClick); } };
+  return { destroy() { unsub(); unsubSrs(); root.removeEventListener('click', onClick); } };
 }

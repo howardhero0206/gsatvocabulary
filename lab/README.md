@@ -7,7 +7,7 @@
 > Kaohsiung Girls' Senior High School
 > *Every word brings you one step closer.*
 
-目前網站版本：**v3.0.0**（Phase 3）。
+目前網站版本：**v4.0.0**（Phase 4）。
 
 ## 目前進度
 
@@ -16,8 +16,9 @@
 | Phase 1 | 整合及正規化 111～115 學測字庫（JSON 字庫、索引、轉換程式、核對報告） | ✅ 完成 |
 | Phase 2 | 網站核心平台：九大區塊導覽、學習總覽、歷屆學測字庫（三種檢視、交叉篩選、個別字義熟悉度、收藏、批次標記、復原）、我的單字本、個人設定（字體、深色模式、備份） | ✅ 完成（已合併） |
 | Phase 2.1 | 介面文字與品牌識別：第二人稱統一為「妳」、開發者署名（首頁標語、側邊導覽列底部、全站頁尾）、個人設定「關於本站」、網站 Metadata（Author） | ✅ 完成（已合併） |
-| Phase 3 | 互動單字卡：學習範圍設定、8 種學習模式、翻卡與滑動手勢、快捷鍵、英文發音、熟悉度連動、作答紀錄、進度保存、完成報告 | ✅ 完成（PR 審核中） |
-| Phase 4 起 | 智慧複習、自我測驗、學習計畫、學習分析等（導覽已預留位置；作答紀錄已開始保存） | 尚未開始 |
+| Phase 3 | 互動單字卡：學習範圍設定、8 種學習模式、翻卡與滑動手勢、快捷鍵、英文發音、熟悉度連動、作答紀錄、進度保存、完成報告 | ✅ 完成（已合併） |
+| Phase 4 | 智慧間隔複習：FSRS-6（ts-fsrs 5.4.2）逐字義排程、四級評價、今日任務、14 個智慧清單、7／14／30 天預測、考前衝刺、每日學習設定、單字卡紀錄轉換、雙分頁防重複、備份 v2 | ✅ 完成（PR 審核中） |
+| Phase 5 起 | 自我測驗、錯題管理、學習計畫、學習分析等（導覽已預留位置；測驗結果格式已預留） | 尚未開始 |
 
 網站入口：`lab/index.html`（部署到 GitHub Pages 後為 `https://howardhero0206.github.io/gsatvocabulary/lab/`）。
 
@@ -73,13 +74,17 @@ Every word brings you one step closer.
     ├── index.html                 網站入口（Phase 2）
     ├── css/app.css                全站樣式（淺色／深色主題、響應式）
     ├── css/flashcards.css         單字卡樣式（Phase 3）
+    ├── css/review.css             智慧複習樣式（Phase 4，含圖表淺色／深色配色）
     ├── js/                        網站程式（ES Modules，詳見下方「Phase 2」；js/site.js 為署名與版本的唯一來源）
+    ├── vendor/ts-fsrs-5.4.2/      FSRS 排程套件本機副本（Phase 4，MIT，未修改；來源與雜湊見該資料夾 README.md）
     ├── assets/favicon.svg         網站圖示
     ├── tests/e2e-phase2.js        Phase 2 網站端對端測試（開發用，需 Node.js＋Playwright）
     ├── tests/e2e-phase2-1.js      Phase 2.1 測試：介面用字、署名配置、關於本站、Metadata、升級保留紀錄
     ├── tests/check-ui-text.mjs    介面文字規範檢查（「妳」、署名、Author；只需 Node.js）
     ├── tests/unit-phase3.mjs      Phase 3 單元測試：例句挖空、學習範圍、牌組、進度與作答紀錄驗證（只需 Node.js）
     ├── tests/e2e-phase3.js        Phase 3 端對端測試：單字卡全部功能、手機版、深色模式、舊紀錄相容
+    ├── tests/unit-phase4.mjs      Phase 4 單元測試：FSRS、熟悉度連動、遷移、時區、預測、清單、衝刺（只需 Node.js）
+    ├── tests/e2e-phase4.js        Phase 4 端對端測試：智慧複習全部功能、雙分頁、時間控制、從 Phase 3 升級、截圖
     ├── data/                      字庫（由轉換程式產生，請勿手動修改）
     │   ├── lexicon.json           整合字庫：868 個整合詞條、941 個出處、2,616 個字義與例句
     │   ├── index.json             索引：依年度／大題／詞性／類型／字母分組，ID 對照表
@@ -100,6 +105,8 @@ Every word brings you one step closer.
         ├── phase2-notes.md        Phase 2 修改說明、上傳 GitHub 操作說明
         ├── phase2.1-notes.md      Phase 2.1 修改說明（介面文字與品牌識別）
         ├── phase3-notes.md        Phase 3 修改說明與功能完成清單（互動單字卡）
+        ├── phase4-notes.md        Phase 4 修改說明、功能完成清單、待確認事項（智慧間隔複習）
+        ├── SRS-ALGORITHM.md       智慧複習演算法、評價與熟悉度規則、轉換規則、清單、預測、衝刺
         └── reports/
             ├── count-report.md    原始資料與轉換後資料的數量核對報告
             ├── quality-report.md  資料遺漏、重複及異常檢查報告
@@ -107,6 +114,7 @@ Every word brings you one step closer.
             ├── phase2-test-report.md  Phase 2 網站測試報告
             ├── phase2.1-test-report.md  Phase 2.1 測試報告
             ├── phase3-test-report.md  Phase 3 測試與驗證報告
+            ├── phase4-test-report.md  Phase 4 測試與驗證報告
             ├── verification.md    驗證程式輸出
             └── build-report.json  機器可讀的完整檢查結果
 ```
@@ -202,19 +210,32 @@ node lab/tests/e2e-phase3.js http://localhost:8000/lab/ lab/data/lexicon.json /t
 
 結果見 [`docs/reports/phase3-test-report.md`](docs/reports/phase3-test-report.md)。
 
+Phase 4 起另外執行：
+
+```bash
+node lab/tests/unit-phase4.mjs                                     # FSRS、規則、時區、遷移（不需瀏覽器）
+node lab/tests/e2e-phase4.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/phase4-test-output [舊版網址]
+```
+
+`e2e-phase4.js` 的第 4 個參數是同網域下的 Phase 3 網址（例如 `old/lab/`），用來驗證從單字卡實際升級；
+可用 `ONLY=R03,R08` 只跑部分項目。結果見 [`docs/reports/phase4-test-report.md`](docs/reports/phase4-test-report.md)。
+
 ### 程式結構
 
 ```
 lab/
 ├── index.html            # 單頁應用程式外框（導覽列、圖示、跳到主要內容）
-├── css/app.css           # 全部樣式（淺色／深色主題變數、字體縮放、響應式斷點）
+├── css/app.css           # 全站樣式（淺色／深色主題變數、字體縮放、響應式斷點）；flashcards.css、review.css 為各功能樣式
 ├── js/
 │   ├── app.js            # 進入點：主題與字體、儲存初始化、載入字庫、九大區塊路由、全站快捷鍵、署名與頁尾
 │   ├── data.js           # 載入 lexicon.json，建立查找表、字義層搜尋索引、排序鍵（buildData 供單元測試使用）
 │   ├── search.js         # 兩層篩選（詞條層／字義層）、搜尋、排序（純函式）
 │   ├── progress.js       # 熟悉度計算規則與學習統計（詞條＝最低字義等級）
 │   ├── store.js          # 學習紀錄：IndexedDB＋localStorage、復原、跨分頁同步、匯出／匯入
-│   ├── reviewlog.js      # 作答紀錄 reviewLogs（Phase 3；Phase 4 智慧複習的原始資料）
+│   ├── reviewlog.js      # 作答紀錄 reviewLogs（Phase 3 單字卡 v1；Phase 4 智慧複習 v2）
+│   ├── srs/              # 智慧複習（Phase 4）：fsrs.js 演算法包裝、model.js 規則／清單／預測／衝刺（純計算）、
+│   │                     #   engine.js 讀寫／遷移／評價／復原／同步／備份、session.js 進度與衝刺計畫、
+│   │                     #   settings.js 學習設定、time.js 臺灣時間、evidence.js Phase 5 測驗結果預留介面
 │   ├── settings.js       # 介面設定、頁面狀態、最近瀏覽位置（localStorage）
 │   ├── levels.js         # 熟悉度五級定義
 │   ├── nav.js            # 九大區塊路由表、原始網站連結、跨頁跳轉
@@ -222,7 +243,8 @@ lab/
 │   ├── ui.js             # 共用工具：跳脫、標示、提示、對話框、抽屜
 │   ├── flashcards/       # 單字卡（Phase 3）：deck.js 範圍與牌組、cloze.js 例句挖空、render.js 卡片內容、
 │   │                     #   session.js 練習進度、gesture.js 滑動手勢、speech.js 英文發音、fcsettings.js 顯示設定
-│   └── views/            # home.js（學習總覽）、library.js（字庫／我的單字本）、flashcards.js（單字卡）、settings.js
+│   └── views/            # home.js（學習總覽）、library.js（字庫／我的單字本）、flashcards.js（單字卡）、review.js（智慧複習）、settings.js
+├── vendor/ts-fsrs-5.4.2/ # FSRS 套件本機副本（Phase 4）
 ├── assets/favicon.svg
 ├── data/                 # Phase 1 字庫（網站只載入 lexicon.json；manifest.json 選用）
 ├── tools/                # Phase 1 轉換與驗證程式（網站不需要）
@@ -231,6 +253,7 @@ lab/
 ```
 
 純 HTML／CSS／原生 JavaScript（ES Modules），不需建置工具、不使用外部字型或 CDN、沒有後端、沒有任何 API 金鑰。
+唯一的第三方程式是 Phase 4 的 ts-fsrs（MIT），以本機檔案隨網站一起部署。
 所有使用者輸入與字庫文字都先經過 HTML 跳脫才顯示。
 
 ## Phase 3：互動單字卡
@@ -292,10 +315,43 @@ lab/
 程式位置：升降級規則在 `js/views/flashcards.js` 的 `levelFor()`；原題字義模式的字義範圍在 `js/flashcards/render.js` 的 `visibleSenses()` 與
 `js/flashcards/deck.js`。對應測試：`e2e-phase3.js` 的 F13、F30、F31，`unit-phase3.mjs` 的 U12、U16。
 
+Phase 4 智慧複習的對應規則在 `js/srs/model.js` 的 `levelAfter()`（Again → 1；Hard → 2，已熟練降為 3；Good／Easy → 3，已熟練維持 4；
+大致熟悉只有在連續成功回想 3 次以上、記憶穩定度達 21 天且進入長期複習時才自動升為已熟練）。每張複習卡只有一個字義，延伸字義各自排程。
+對應測試：`e2e-phase4.js` 的 R03、R04，`unit-phase4.mjs` 的 S05～S07。
+
 ### 發音
 
 只使用瀏覽器內建的 Web Speech API（免費、不連線到其他語音服務）：單字與例句、美式／英式（依裝置可用語音）、速度、
 重複次數、自動朗讀、切換卡片時自動停止。實際可用的語音與音質由各裝置與瀏覽器決定。
+
+## Phase 4：智慧間隔複習
+
+入口：側邊導覽「智慧複習」（手機底部導覽第四格「複習」）、學習總覽「今日智慧複習／繼續智慧複習」。
+修改說明與功能完成清單見 [`docs/phase4-notes.md`](docs/phase4-notes.md)；演算法與規則見 [`docs/SRS-ALGORITHM.md`](docs/SRS-ALGORITHM.md)。
+
+### 功能
+
+- **今日**：今天剩餘、預估時間、每日目標進度、新字義／今日到期／已逾期／學習中／已完成／下次複習等統計、7 天到期條、最近紀錄、評價說明；
+  沒有任何紀錄時顯示引導（不放假數據）。超過每日上限時可「今天再多複習 20 個」，逾期太多時可暫停新字義一天。
+- **清單**：14 個智慧清單（今日到期、已逾期、尚未學習、正在學習、不熟悉、模糊印象、反覆忘記、久未複習、曾經熟練但再次遺忘、收藏、原題字義、高頻、多義字及多詞性、自訂範圍）。
+- **預測**：7／14／30 天的複習量預測圖（已排定、逾期、額外（假設）、新字義（假設）、每日目標線），可切換表格，明確標示為預測。
+- **考前衝刺**：選範圍、天數、每日分鐘與優先條件，產生重點清單與每日建議量；不會清除或覆蓋長期排程。
+- **設定**：輕量／一般／加強／衝刺／自訂預設模式、每日新字義（含自訂）、每日複習上限、每輪張數、每日分鐘、優先條件、範圍、翻面與滑動選項，自動儲存。
+- **紀錄**：最近 100 筆智慧複習紀錄（時間、字義、評價、前後熟悉度、下次複習）。
+- **複習畫面**：沿用 Phase 3 單字卡版面；先翻面再評價（Again｜忘記了、Hard｜有點困難、Good｜記得、Easy｜很熟悉），每個按鈕顯示實際的下次複習時間；
+  快捷鍵 Space／Enter 翻面、1～4 評價、U 復原、N 跳過、S 收藏、P 發音、? 說明、Esc 離開；手機翻面後右滑 Good、左滑 Again；
+  復原、跳過、暫停、結束本輪；重新整理或關閉後可繼續。
+- **完成報告**：字義數、詞條數、新字義、複習字義、各評價次數、跳過、有效學習時間、熟悉度變化、自評回想率（與測驗正確率分開）、下一次複習；
+  可重新練習忘記的字義或繼續今天剩下的任務。
+
+### 熟悉度、紀錄與相容
+
+- 遵守〈學習邏輯規範〉：已熟練評為 Again 降為不熟悉、Good／Easy 維持已熟練；一次正確回想不會升為已熟練；只更新被評價的字義。完整轉換表見 `SRS-ALGORITHM.md` 第 3 節。
+- 第一次開啟時，依轉換規則把 Phase 3 單字卡紀錄轉為起始排程（看過答案的「不會」→ Again、「會」→ Good；「不確定」「已熟練」與未翻面的紀錄不轉換），
+  原始紀錄、熟悉度、收藏全部保留，可重複執行。
+- 一般單字卡仍是自由練習：字義開始智慧複習後，單字卡只更新熟悉度、不改排程。
+- 「學習日」以臺灣時間午夜分界；兩個分頁同時評價同一字義只會記錄一次。
+- 沒有升級資料庫版本；匯出檔升為 `formatVersion: 2`（含排程、演算法版本、設定與未完成的本輪），仍可匯入舊版備份。詳見 [`docs/STORAGE.md`](docs/STORAGE.md) 第 6 節。
 
 ## 如何更新字庫
 

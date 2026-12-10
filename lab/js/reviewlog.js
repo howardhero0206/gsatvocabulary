@@ -1,5 +1,7 @@
 /* ==========================================================================
    作答紀錄（Phase 3 起）：每一次「正式評價」一筆，供 Phase 4 智慧間隔複習使用。
+   - Phase 4：同一個資料表也存智慧複習的評價（source:'srs'，Again／Hard／Good／Easy），
+     每筆都有穩定的 logId，匯入合併時以 logId 去除重複；排程狀態由這些事件重建（見 js/srs/model.js）。
    - 主要儲存：IndexedDB `gsat-vocabulary-lab` 的 `reviewLogs`（Phase 2 預留的資料表，不需升級資料庫版本）。
    - 瀏覽器無法使用 IndexedDB 時，改存 localStorage `gsatVocabLab.reviewLogs.v1`（保留最近 3,000 筆）。
    - 只記錄正式評價（不會／不確定／會／手動標記已熟練）；翻卡、跳過、上一張、單純瀏覽都不寫入這裡。
@@ -10,11 +12,14 @@ import { getDB, getStatus, lsGet, lsSet, LS_PREFIX } from './store.js';
 
 export const LOG_STORE = 'reviewLogs';
 export const LS_LOGS = LS_PREFIX + 'reviewLogs.v1';
-export const LOG_VERSION = 1;
+export const LOG_VERSION = 1;        // 單字卡紀錄（source:'flashcards'）
+export const SRS_LOG_VERSION = 2;    // 智慧複習紀錄（source:'srs'，Phase 4）
 const LS_MAX = 3000;
 export const RATINGS = ['again', 'hard', 'good', 'mastered'];
+export const SRS_RATINGS = ['again', 'hard', 'good', 'easy'];
 export const RATING_LABELS = { again: '不會', hard: '不確定', good: '會', mastered: '已熟練', skip: '跳過' };
-export const SOURCES = ['flashcards'];
+export const SOURCES = ['flashcards', 'srs'];
+const SRS_QUEUES = ['new', 'learning', 'review', 'relearning'];
 const SENSE_ID_RE = /^R\d{3}-\d{4}-(O|X\d+)$/;
 const LOG_ID_RE = /^[A-Za-z0-9._:-]{3,80}$/;
 
@@ -45,20 +50,22 @@ export function cleanLog(r) {
   if (!r || typeof r !== 'object') return null;
   if (typeof r.logId !== 'string' || !LOG_ID_RE.test(r.logId)) return null;
   if (typeof r.senseId !== 'string' || !SENSE_ID_RE.test(r.senseId)) return null;
-  if (!RATINGS.includes(r.rating)) return null;
+  const srs = r.source === 'srs';
+  if (!(srs ? SRS_RATINGS : RATINGS).includes(r.rating)) return null;
   const at = Number(r.at);
   if (!Number.isFinite(at) || at <= 0) return null;
   const lv = v => (Number.isInteger(v) && v >= 0 && v <= 4 ? v : null);
   const str = (v, max = 40) => (typeof v === 'string' ? v.slice(0, max) : null);
+  const n = v => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
   const out = {
     logId: r.logId,
-    v: LOG_VERSION,
+    v: srs ? SRS_LOG_VERSION : LOG_VERSION,
     at,
-    source: SOURCES.includes(r.source) ? r.source : 'flashcards',
+    source: srs ? 'srs' : 'flashcards',
     senseId: r.senseId,
     entryId: typeof r.entryId === 'string' && /^E\d+$/.test(r.entryId) ? r.entryId : '',
     rating: r.rating,
-    grade: { again: 1, hard: 2, good: 3, mastered: 4 }[r.rating],
+    grade: { again: 1, hard: 2, good: 3, mastered: 4, easy: 4 }[r.rating],
     levelBefore: lv(r.levelBefore),
     levelAfter: lv(r.levelAfter),
     mode: str(r.mode, 24),
@@ -71,6 +78,21 @@ export function cleanLog(r) {
   };
   if (r.typed !== undefined && r.typed !== null) out.typed = String(r.typed).slice(0, 120);
   if (typeof r.correct === 'boolean') out.correct = r.correct;
+  if (srs) {
+    // Phase 4 智慧複習：評價前的佇列、是否為衝刺加練、排程前後（供稽核；排程本身由事件重播得到）
+    out.queue = SRS_QUEUES.includes(r.queue) ? r.queue : 'new';
+    out.practice = !!r.practice;
+    out.sprint = !!r.sprint;
+    out.scope = str(r.scope, 40);
+    out.dueBefore = n(r.dueBefore);
+    out.dueAfter = n(r.dueAfter);
+    out.ivl = n(r.ivl);
+    out.s = n(r.s);
+    out.d = n(r.d);
+    out.skew = !!r.skew;
+    out.deviceAt = n(r.deviceAt);
+    out.algo = str(r.algo, 60);
+  }
   return out;
 }
 

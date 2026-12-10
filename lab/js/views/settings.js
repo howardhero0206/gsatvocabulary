@@ -14,6 +14,10 @@ import * as reviewlog from '../reviewlog.js';
 import * as fcSession from '../flashcards/session.js';
 import { exportFc, importFc } from '../flashcards/fcsettings.js';
 import { FC_SHORTCUTS } from './flashcards.js';
+import { SRS_SHORTCUTS } from './review.js';
+import * as srs from '../srs/engine.js';
+import * as srsSession from '../srs/session.js';
+import { fmtDateTime as fmtTw } from '../srs/time.js';
 
 const SHORTCUTS = [
   ['/', '跳到搜尋框'],
@@ -29,6 +33,20 @@ const SHORTCUTS = [
 export function createSettingsView(root) {
   const data = getData();
   let logCount = null;
+  let logSplit = null;
+  function srsText() {
+    const ps = srsSession.peek();
+    if (!ps) return '目前沒有進行中的複習';
+    const t = srsSession.tally(ps);
+    return ps.status === 'active' ? `進行中：已完成 ${fmtNum(t.handled)} / ${fmtNum(t.total)} 張（${fmtTime(ps.updatedAt)}）` : `上一輪已完成（${fmtTime(ps.finishedAt)}）`;
+  }
+  function migrationText() {
+    const m = srs.getMigration();
+    if (!srs.isReady()) return srs.getInitError() ? '讀取失敗（原始紀錄未修改）' : '讀取中…';
+    if (!m) return '—';
+    const st = m.status === 'done' ? '已完成' : m.status === 'failed' ? '失敗，已保留原始紀錄' : m.status;
+    return `v${m.version}・${st}${m.finishedAt ? `（${fmtTw(m.finishedAt)}）` : ''}`;
+  }
   function fcText() {
     const fs = fcSession.peek();
     if (!fs) return '目前沒有進行中的練習';
@@ -36,10 +54,21 @@ export function createSettingsView(root) {
     return fs.status === 'active' ? `進行中：已完成 ${fmtNum(t.handled)} / ${fmtNum(t.total)} 張（${fmtTime(fs.updatedAt)}）` : `上一輪已完成（${fmtTime(fs.finishedAt)}）`;
   }
   async function refreshLogCount() {
-    try { logCount = await reviewlog.count(); } catch (e) { logCount = 0; }
+    try {
+      const all = await reviewlog.all();
+      logCount = all.length;
+      logSplit = { flash: all.filter(l => l.source === 'flashcards').length, srs: all.filter(l => l.source === 'srs').length };
+    } catch (e) { logCount = 0; logSplit = { flash: 0, srs: 0 }; }
     const dd = root.querySelector('[data-k="logs"]');
-    if (dd) dd.textContent = `${fmtNum(logCount)} 筆`;
+    if (dd) dd.textContent = logText();
+    const ds = root.querySelector('[data-k="srs-states"]');
+    if (ds) ds.textContent = srsStatesText();
   }
+  function logText() {
+    if (logCount == null) return '計算中…';
+    return `${fmtNum(logCount)} 筆（單字卡 ${fmtNum(logSplit.flash)}、智慧複習 ${fmtNum(logSplit.srs)}）`;
+  }
+  function srsStatesText() { return srs.isReady() ? `${fmtNum(srs.allStates().length)} 個字義已排程` : '讀取中…'; }
 
   function render() {
     const st = getSettings();
@@ -101,6 +130,8 @@ export function createSettingsView(root) {
           <dl class="kv keys">${SHORTCUTS.map(([k, d]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>
           <h3 class="about-subhead" id="h-fc-keys">單字卡</h3>
           <dl class="kv keys" aria-labelledby="h-fc-keys" data-k="fc-keys">${FC_SHORTCUTS.map(([k, d]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>
+          <h3 class="about-subhead" id="h-rv-keys">智慧複習</h3>
+          <dl class="kv keys" aria-labelledby="h-rv-keys" data-k="rv-keys">${SRS_SHORTCUTS.map(([k, d]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>
         </div>
       </section>
 
@@ -115,24 +146,31 @@ export function createSettingsView(root) {
             <dt>收藏</dt><dd>${fmtNum(stats.favEntries)} 個詞條（個別收藏字義 ${fmtNum(stats.favSenses)} 個）</dd>
             <dt>首次學習</dt><dd>${fmtTime(stats.firstStudiedAt)}</dd>
             <dt>最近學習</dt><dd>${fmtTime(stats.lastStudiedAt)}</dd>
-            <dt>單字卡作答紀錄</dt><dd data-k="logs">${logCount == null ? '計算中…' : `${fmtNum(logCount)} 筆`}</dd>
+            <dt>作答紀錄</dt><dd data-k="logs">${logText()}</dd>
             <dt>單字卡進度</dt><dd data-k="fc-session">${fcText()}</dd>
+            <dt>智慧複習排程</dt><dd data-k="srs-states">${srsStatesText()}</dd>
+            <dt>智慧複習進度</dt><dd data-k="srs-session">${srsText()}</dd>
+            <dt>排程資料遷移</dt><dd data-k="srs-migration">${esc(migrationText())}</dd>
           </dl>
           ${ss.error ? `<div class="setting"><div class="notice">${icon('info')}<span>${esc(ss.error)}</span></div></div>` : ''}
           <div class="setting">
-            <div class="setting-text"><div class="setting-title">匯出學習紀錄</div><div class="setting-desc">下載 JSON 備份檔，內含版本資訊、穩定的詞條與字義 ID、熟悉度、收藏、學習時間、單字卡作答紀錄與顯示設定，可用來備份或換裝置。</div></div>
+            <div class="setting-text"><div class="setting-title">匯出學習紀錄</div><div class="setting-desc">下載 JSON 備份檔，內含版本資訊、穩定的詞條與字義 ID、熟悉度、收藏、學習時間、全部作答紀錄（單字卡與智慧複習）、每個字義的複習排程、演算法版本、複習設定、未完成的複習進度與顯示設定，可用來備份或換裝置。</div></div>
             <div class="setting-actions"><button type="button" class="btn" data-act="export">${icon('download')}匯出 JSON</button></div>
           </div>
           <div class="setting">
-            <div class="setting-text"><div class="setting-title">匯入學習紀錄</div><div class="setting-desc">選擇先前匯出的 JSON 檔；會先驗證格式並顯示內容摘要，再選擇「合併」或「覆蓋」。</div></div>
+            <div class="setting-text"><div class="setting-title">匯入學習紀錄</div><div class="setting-desc">選擇先前匯出的 JSON 檔（也可匯入舊版備份）；會先驗證格式並顯示內容摘要，再選擇「合併」或「覆蓋」。合併時作答紀錄以唯一編號去除重複，複習排程由合併後的紀錄重新計算，不會重複累加次數。</div></div>
             <div class="setting-actions">
               <input type="file" accept="application/json,.json" id="import-file" class="sr-only" tabindex="-1">
               <button type="button" class="btn" data-act="import">${icon('upload')}匯入 JSON</button>
             </div>
           </div>
           <div class="setting">
-            <div class="setting-text"><div class="setting-title">清除個人學習紀錄</div><div class="setting-desc">刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、單字卡作答紀錄與練習進度；需要再次確認，無法復原。顯示設定會保留。</div></div>
+            <div class="setting-text"><div class="setting-title">清除個人學習紀錄</div><div class="setting-desc">刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、作答紀錄、複習排程與練習進度；需要再次確認，無法復原。顯示設定與複習設定會保留。</div></div>
             <div class="setting-actions"><button type="button" class="btn danger" data-act="clear">${icon('trash')}清除紀錄</button></div>
+          </div>
+          <div class="setting">
+            <div class="setting-text"><div class="setting-title">由作答紀錄重新建立複習排程</div><div class="setting-desc">依目前所有作答紀錄重新計算每個字義的排程（可重複執行，不會刪除任何紀錄）。一般情況不需要使用；若排程看起來不正確可以試試。</div></div>
+            <div class="setting-actions"><button type="button" class="btn" data-act="srs-rebuild" ${srs.isReady() ? '' : 'disabled'}>${icon('refresh')}重新建立</button></div>
           </div>
         </div>
         <p class="section-note note-block">學習紀錄只存在目前這個瀏覽器，不會上傳到任何伺服器。網站更新時會沿用原有紀錄（以永久不變的詞條與字義 ID 對應）；但清除瀏覽器網站資料或使用無痕模式時，紀錄可能會消失，請定期匯出備份。</p>
@@ -190,8 +228,11 @@ export function createSettingsView(root) {
     obj.reviewLogs = logs;
     obj.counts.reviewLogs = logs.length;
     obj.flashcardSettings = exportFc();
+    // Phase 4：智慧複習排程、演算法版本、複習設定、未完成的複習進度（formatVersion 2）
+    srsSession.flush();
+    if (srs.isReady()) { obj.srs = srs.exportSrs(); obj.counts.srsStates = obj.srs.states.length; }
     downloadJSON(obj, `gsat-vocab-lab-backup-${stampName()}.json`);
-    toast(`已匯出 ${fmtNum(obj.entries.length)} 筆詞條紀錄、${fmtNum(obj.senses.length)} 筆字義紀錄、${fmtNum(logs.length)} 筆作答紀錄`);
+    toast(`已匯出 ${fmtNum(obj.entries.length)} 筆詞條紀錄、${fmtNum(obj.senses.length)} 筆字義紀錄、${fmtNum(logs.length)} 筆作答紀錄${obj.srs ? `、${fmtNum(obj.srs.states.length)} 個字義的複習排程` : ''}`);
   }
 
   async function notice(title, msg) {
@@ -206,6 +247,8 @@ export function createSettingsView(root) {
     const parsed = store.parseImport(obj);
     if (!parsed.ok) { await notice('無法匯入', parsed.error); return; }
     const logsParsed = reviewlog.parseLogs(obj.reviewLogs);
+    const srsParsed = srs.parseSrs(obj.srs);
+    const nSrsLogs = logsParsed.logs.filter(l => l.source === 'srs').length;
     const fcSettings = obj.flashcardSettings && typeof obj.flashcardSettings === 'object' ? obj.flashcardSettings : null;
     const known = parsed.entries.filter(r => data.byId.has(r.id)).length;
     const knownS = parsed.senses.filter(r => data.senseToEntry.has(r.id)).length;
@@ -218,15 +261,16 @@ export function createSettingsView(root) {
         <dt>備份格式</dt><dd>v${esc(String(parsed.info.formatVersion))}${ds.dataVersion ? `（字庫 ${esc(String(ds.dataVersion))}）` : ''}</dd>
         <dt>詞條紀錄</dt><dd>${fmtNum(parsed.entries.length)} 筆（對應目前字庫 ${fmtNum(known)} 筆）</dd>
         <dt>字義紀錄</dt><dd>${fmtNum(parsed.senses.length)} 筆（對應目前字庫 ${fmtNum(knownS)} 筆）</dd>
-        ${logsParsed.present ? `<dt>作答紀錄</dt><dd>${fmtNum(logsParsed.logs.length)} 筆（單字卡）</dd>` : ''}
-        ${parsed.invalid + logsParsed.invalid ? `<dt>略過</dt><dd>${fmtNum(parsed.invalid + logsParsed.invalid)} 筆格式不正確</dd>` : ''}
+        ${logsParsed.present ? `<dt>作答紀錄</dt><dd>${fmtNum(logsParsed.logs.length)} 筆（單字卡 ${fmtNum(logsParsed.logs.length - nSrsLogs)}、智慧複習 ${fmtNum(nSrsLogs)}）</dd>` : ''}
+        ${srsParsed.present ? `<dt>複習排程</dt><dd>${fmtNum(srsParsed.states.length)} 個字義${srsParsed.algorithm ? `（${esc(String(srsParsed.algorithm.library || ''))} ${esc(String(srsParsed.algorithm.libraryVersion || ''))}）` : ''}</dd>` : (parsed.info.formatVersion < 2 ? `<dt>複習排程</dt><dd>舊版備份沒有排程，會依作答紀錄自動建立</dd>` : '')}
+        ${parsed.invalid + logsParsed.invalid + (srsParsed.invalid || 0) ? `<dt>略過</dt><dd>${fmtNum(parsed.invalid + logsParsed.invalid + (srsParsed.invalid || 0))} 筆格式不正確</dd>` : ''}
       </dl>
       ${unknown ? `<p class="section-note">有 ${fmtNum(unknown)} 筆紀錄的 ID 不在目前字庫中，仍會保留，待字庫更新後可再次對應。</p>` : ''}
       <div class="radio-list" role="radiogroup" aria-label="匯入方式">
         <label class="radio-item"><input type="radio" name="imode" value="merge" checked><span><span class="t">合併</span><br><span class="d">同一詞條或字義保留較新的紀錄，其他紀錄不受影響。</span></span></label>
         <label class="radio-item"><input type="radio" name="imode" value="replace"><span><span class="t">覆蓋</span><br><span class="d">先清除目前所有紀錄，再匯入檔案內容。</span></span></label>
       </div>
-      ${parsed.settings ? `<label class="opt check-line"><input type="checkbox" name="isettings">一併套用檔案中的顯示設定與主題</label>` : ''}`;
+      ${parsed.settings || (srsParsed.present && srsParsed.settings) ? `<label class="opt check-line"><input type="checkbox" name="isettings">一併套用檔案中的顯示設定、主題與複習設定</label>` : ''}`;
     const result = await modal({
       title: '匯入學習紀錄', html,
       actions: [
@@ -240,18 +284,21 @@ export function createSettingsView(root) {
     if (!result) return;
     if (result.mode === 'replace') {
       const ok = await modal({
-        title: '確定要覆蓋目前紀錄？', html: '<p>目前的熟悉度、收藏、學習時間與單字卡作答紀錄會先被清除，再匯入檔案內容。此動作無法復原。</p>',
+        title: '確定要覆蓋目前紀錄？', html: '<p>目前的熟悉度、收藏、學習時間、作答紀錄與複習排程會先被清除，再匯入檔案內容。此動作無法復原。</p>',
         actions: [{ label: '先匯出目前紀錄', kind: '', value: 'export' }, { label: '取消', kind: 'ghost', value: null }, { label: '確定覆蓋', kind: 'danger-solid', value: 'ok' }],
       });
       if (ok === 'export') { doExport(); return; }
       if (ok !== 'ok') return;
     }
+    if (result.mode === 'replace') { srsSession.clear(); srsSession.clearSprint(); }
     const r = await store.applyImport(parsed, result.mode);
     let nLogs = 0;
     try { nLogs = await reviewlog.importLogs(logsParsed.logs, result.mode); } catch (e) { nLogs = 0; }
     if (result.settings && parsed.settings) importSettings(parsed.settings);
     if (result.settings && fcSettings) importFc(fcSettings);
-    toast(result.mode === 'replace' ? '已覆蓋並匯入學習紀錄' : `已合併：更新 ${fmtNum(r.entries)} 筆詞條、${fmtNum(r.senses)} 筆字義紀錄${nLogs ? `、新增 ${fmtNum(nLogs)} 筆作答紀錄` : ''}`);
+    let rs = null;
+    try { if (srs.isReady()) rs = await srs.applySrsImport(srsParsed, result.mode, { settings: result.settings, session: true }); } catch (e) { console.error(e); }
+    toast(result.mode === 'replace' ? '已覆蓋並匯入學習紀錄' : `已合併：更新 ${fmtNum(r.entries)} 筆詞條、${fmtNum(r.senses)} 筆字義紀錄${nLogs ? `、新增 ${fmtNum(nLogs)} 筆作答紀錄` : ''}${rs && rs.changed ? `、重新計算 ${fmtNum(rs.changed)} 個字義的排程` : ''}`);
     render();
     refreshLogCount();
   }
@@ -259,7 +306,7 @@ export function createSettingsView(root) {
   async function doClear() {
     const first = await modal({
       title: '清除所有學習紀錄？',
-      html: `<p>將刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、單字卡作答紀錄與練習進度，<strong>無法復原</strong>。建議先匯出備份。</p>`,
+      html: `<p>將刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、作答紀錄、複習排程與練習進度，<strong>無法復原</strong>。建議先匯出備份。</p>`,
       actions: [{ label: '先匯出備份', kind: '', value: 'export' }, { label: '取消', kind: 'ghost', value: null }, { label: '繼續', kind: 'danger-solid', value: 'next' }],
     });
     if (first === 'export') { doExport(); return; }
@@ -283,6 +330,7 @@ export function createSettingsView(root) {
     if (second !== 'ok') return;
     await reviewlog.clearAll();
     fcSession.clear();
+    try { await srs.clearAll(); } catch (e) { console.error(e); }
     await store.clearAll();
     toast('已清除所有學習紀錄');
     render();
@@ -301,6 +349,16 @@ export function createSettingsView(root) {
     if (a.dataset.act === 'export') doExport();
     if (a.dataset.act === 'import') root.querySelector('#import-file').click();
     if (a.dataset.act === 'clear') doClear();
+    if (a.dataset.act === 'srs-rebuild') doRebuild(a);
+  }
+  async function doRebuild(btn) {
+    btn.disabled = true;
+    try {
+      const r = await srs.rebuildAll();
+      toast(`已依 ${fmtNum(r.logs)} 筆作答紀錄重新建立 ${fmtNum(r.senses)} 個字義的排程（變更 ${fmtNum(r.changed)} 個）`);
+    } catch (e) { toast('重新建立失敗，原有排程沒有變更'); }
+    btn.disabled = false;
+    render();
   }
   function onChange(e) {
     if (e.target.matches('[data-disp]')) setSetting(e.target.dataset.disp, e.target.checked);
@@ -325,7 +383,11 @@ export function createSettingsView(root) {
     else if (evt.type !== 'error') render();
   });
   const unsubLogs = reviewlog.onLogs(() => refreshLogCount());
+  const unsubSrs = srs.subscribe(evt => {
+    if (evt.type === 'rate' || evt.type === 'undo') { refreshLogCount(); return; }
+    render(); refreshLogCount();
+  });
   render();
   refreshLogCount();
-  return { destroy() { unsubS(); unsubStore(); unsubLogs(); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); } };
+  return { destroy() { unsubS(); unsubStore(); unsubLogs(); unsubSrs(); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); } };
 }
