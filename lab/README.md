@@ -8,9 +8,10 @@
 | 階段 | 內容 | 狀態 |
 |---|---|---|
 | Phase 1 | 整合及正規化 111～115 學測字庫（JSON 字庫、索引、轉換程式、核對報告） | ✅ 完成 |
-| Phase 2 起 | 網站介面與學習功能 | 尚未開始 |
+| Phase 2 | 網站核心平台：九大區塊導覽、學習總覽、歷屆學測字庫（三種檢視、交叉篩選、個別字義熟悉度、收藏、批次標記、復原）、我的單字本、個人設定（字體、深色模式、備份） | ✅ 完成（PR 審核中） |
+| Phase 3 起 | 單字卡、發音、智慧複習、自我測驗、學習計畫、學習分析等（導覽已預留位置） | 尚未開始 |
 
-> Phase 1 只有資料與工具，**尚無網站介面**。
+網站入口：`lab/index.html`（部署到 GitHub Pages 後為 `https://howardhero0206.github.io/gsatvocabulary/lab/`）。
 
 ## 資料夾結構
 
@@ -21,6 +22,11 @@
     ├── README.md                  本說明
     ├── CHANGELOG.md               版本紀錄
     ├── .gitignore                 忽略 Python 暫存檔（__pycache__）
+    ├── index.html                 網站入口（Phase 2）
+    ├── css/app.css                全部樣式（淺色／深色主題、響應式）
+    ├── js/                        網站程式（ES Modules，詳見下方「Phase 2」）
+    ├── assets/favicon.svg         網站圖示
+    ├── tests/e2e-phase2.js        Phase 2 網站端對端測試（開發用，需 Node.js＋Playwright）
     ├── data/                      字庫（由轉換程式產生，請勿手動修改）
     │   ├── lexicon.json           整合字庫：868 個整合詞條、941 個出處、2,616 個字義與例句
     │   ├── index.json             索引：依年度／大題／詞性／類型／字母分組，ID 對照表
@@ -35,12 +41,15 @@
     │   ├── crosscheck_node.mjs    Node.js 交叉核對（選用）
     │   └── test_build.py          單元測試
     └── docs/
-        ├── DATA-STRUCTURE.md      資料結構說明
+        ├── DATA-STRUCTURE.md      字庫資料結構說明
+        ├── STORAGE.md             學習紀錄資料結構（IndexedDB／localStorage／匯出格式）
         ├── phase1-notes.md        Phase 1 修改說明與待確認事項
+        ├── phase2-notes.md        Phase 2 修改說明、上傳 GitHub 操作說明
         └── reports/
             ├── count-report.md    原始資料與轉換後資料的數量核對報告
             ├── quality-report.md  資料遺漏、重複及異常檢查報告
-            ├── test-report.md     測試報告
+            ├── test-report.md     Phase 1 測試報告
+            ├── phase2-test-report.md  Phase 2 網站測試報告
             ├── verification.md    驗證程式輸出
             └── build-report.json  機器可讀的完整檢查結果
 ```
@@ -57,6 +66,92 @@
 | **合計** | **941** | **2,616（941＋1,675）** | **2,616** |
 
 整合後共 **868** 個詞條（單字 694、片語 174），其中 56 個跨年度出現。
+
+## Phase 2：網站核心介面與個人化字庫
+
+網址（部署到 GitHub Pages 後）：`https://howardhero0206.github.io/gsatvocabulary/lab/`
+免登入、沒有後端；學習紀錄只存在使用者自己的瀏覽器。修改說明與功能完成清單見 [`docs/phase2-notes.md`](docs/phase2-notes.md)。
+
+### 九大區塊
+
+| 區塊 | 網址 | 狀態 |
+|---|---|---|
+| 1 學習總覽 Dashboard | `lab/#/` | ✅ 真實統計、接續上次瀏覽、快速進入不熟悉清單、各年度進度、計算規則 |
+| 2 歷屆學測字庫 Vocabulary Library | `lab/#/library` | ✅ 搜尋、交叉篩選、排序、三種檢視模式、字義熟悉度、收藏、批次標記 |
+| 3 單字卡 Flashcards | `lab/#/flashcards` | 開發中（只有說明頁） |
+| 4 智慧複習 Smart Review | `lab/#/review` | 開發中（已預留資料結構） |
+| 5 自我測驗 Quiz | `lab/#/quiz` | 開發中（已預留資料結構） |
+| 6 學習計畫 Study Planner | `lab/#/planner` | 開發中（已預留資料結構） |
+| 7 我的單字本 My Vocabulary | `lab/#/my` | ✅ 我的收藏（舊網址 `#/favorites` 會自動轉到這裡） |
+| 8 學習分析 Analytics | `lab/#/analytics` | 開發中 |
+| 9 個人設定 Settings | `lab/#/settings` | ✅ 主題、字體大小、顯示選項、鍵盤操作、匯出／匯入／清除紀錄 |
+
+開發中的區塊在導覽中標示「開發中」，頁面只有說明，不提供任何操作或假數據。
+
+### 字庫功能
+
+- **資料**：直接載入 Phase 1 `lab/data/lexicon.json`（868 個詞條、2,616 個字義、941 個出處），字義與例句逐字顯示原文。
+- **每個詞條顯示**：英文單字或片語、詞性、原題字義、延伸字義、英文例句、中文翻譯、學測年度、大題及題號、個人熟悉度、收藏按鈕。
+- **檢視模式**：卡片（完整內容）、清單（一行一詞，點擊展開）、精簡（方格，點擊開啟詳細內容，可上一個／下一個）。
+- **搜尋**：英文單字、中文意思、詞性（`adj`、`vt.`、「形容詞」皆可）、例句（英文與中文翻譯）、學測來源（例：`113學測`、`綜合測驗`、`20C`）；即時搜尋、清除搜尋、A～Z 字母索引。
+- **交叉篩選**：年度（111～115）、六大題、出處類型、原題字義／延伸字義、詞性（名詞、動詞、形容詞、副詞、其他）、字詞類型（單字、片語／詞組、慣用語、句型）、多義字（3／4／5 個以上字義）、多詞性、歷屆重複出現、個人熟悉度、收藏／未收藏、已學習／尚未學習。
+  年度、大題、出處、字義類型、詞性與熟悉度是「字義層」條件（同一個字義必須同時符合）；即時顯示符合的**唯一詞條數**與**字義數**；一鍵清除全部篩選。
+  搭配詞篩選：Phase 1 字庫的 `collocations` 欄位目前全為空值，暫不提供；大考中心 Level 1～6：預留，待正式對照表。
+- **排序**：A–Z、Z–A、年度（新→舊、舊→新）、題號（依年度、大題、題號）、熟悉度（低→高、高→低）、出現頻率、隨機（可重新洗牌）。
+- **熟悉度**：每個字義獨立標記五級（尚未學習、不熟悉、模糊印象、大致熟悉、已熟練）；可一次標記整個單字、再按一次目前等級即取消標記、批次標記多個詞條（可只套用到符合篩選的字義）；所有變更都能「復原」（工具列按鈕或 Ctrl／⌘＋Z，最多 50 步）。
+- **詞條熟悉度計算規則**：詞條熟悉度＝所有字義中**最低**的等級；已學習詞條＝至少一個字義標記為「不熟悉」以上（單純瀏覽不算）；已熟練詞條＝所有字義皆已熟練；字義掌握率＝已熟練字義 ÷ 全部字義。
+- **收藏**：詞條與每個字義都能收藏，與熟悉度分開管理；我的單字本可搜尋、篩選、批次取消收藏；收藏狀態在所有頁面與同一瀏覽器的其他分頁即時同步。
+- **顯示選項**：顯示／隱藏英文單字、中文意思、詞性、英文例句、例句中文翻譯、延伸字義、學測來源；展開全部／收合全部；字體大小四段；淺色／深色／跟隨系統。隱藏的答案以遮罩呈現，可個別點擊（或按 Enter）顯示。
+- **鍵盤操作**：`/` 搜尋、`1`～`4` 標記、`0` 取消標記、`F` 收藏、`↑↓`／`J K` 移動、`Enter` 展開、`Ctrl／⌘＋Z` 復原、`Esc` 關閉；有「跳到主要內容」連結與完整的按鈕標籤。
+- **自動儲存**：IndexedDB `gsat-vocabulary-lab`＋localStorage `gsatVocabLab.*` 雙重保存，重新整理、關閉後重新開啟都會保留；也記住上次使用的篩選條件與最近瀏覽位置。詳見 [`docs/STORAGE.md`](docs/STORAGE.md)。
+- **備份**：匯出 JSON（含格式版本、字庫版本與永久 ID）、匯入前驗證並預覽、合併（保留較新）或覆蓋、清除紀錄需輸入「清除」再次確認。
+- **效能**：列表分批繪製（每批 30 個詞條，捲動時自動載入），不會一次繪製 2,616 個字義。
+
+### 本機預覽
+
+瀏覽器不允許以 `file://` 直接讀取 JSON，請用簡單的本機伺服器：
+
+```bash
+cd gsatvocabulary          # 專案根目錄（含 111gsat.html 與 lab/）
+python3 -m http.server 8000
+# 瀏覽器開啟 http://localhost:8000/lab/
+```
+
+### 自動化測試
+
+```bash
+python3 -m http.server 8000      # 在 repo 根目錄
+node lab/tests/e2e-phase2.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/phase2-test-output
+```
+
+需要 Node.js 18+ 與 Playwright（Chromium）。43 項檢查的預期值都直接由 `lexicon.json` 獨立計算；結果見 [`docs/reports/phase2-test-report.md`](docs/reports/phase2-test-report.md)。
+
+### 程式結構
+
+```
+lab/
+├── index.html            # 單頁應用程式外框（導覽列、圖示、跳到主要內容）
+├── css/app.css           # 全部樣式（淺色／深色主題變數、字體縮放、響應式斷點）
+├── js/
+│   ├── app.js            # 進入點：主題與字體、儲存初始化、載入字庫、九大區塊路由、全站快捷鍵
+│   ├── data.js           # 載入 lexicon.json，建立查找表、字義層搜尋索引、排序鍵
+│   ├── search.js         # 兩層篩選（詞條層／字義層）、搜尋、排序（純函式）
+│   ├── progress.js       # 熟悉度計算規則與學習統計（詞條＝最低字義等級）
+│   ├── store.js          # 學習紀錄：IndexedDB＋localStorage、復原、跨分頁同步、匯出／匯入
+│   ├── settings.js       # 介面設定、頁面狀態、最近瀏覽位置（localStorage）
+│   ├── levels.js         # 熟悉度五級定義
+│   ├── nav.js            # 九大區塊路由表、原始網站連結、跨頁跳轉
+│   ├── ui.js             # 共用工具：跳脫、標示、提示、對話框、抽屜
+│   └── views/            # home.js（學習總覽）、library.js（字庫／我的單字本）、settings.js
+├── assets/favicon.svg
+├── data/                 # Phase 1 字庫（網站只載入 lexicon.json；manifest.json 選用）
+├── tools/                # Phase 1 轉換與驗證程式（網站不需要）
+├── tests/                # Phase 2 端對端測試（開發用）
+└── docs/                 # 資料結構與學習紀錄說明、測試報告
+```
+
+純 HTML／CSS／原生 JavaScript（ES Modules），不需建置工具、不使用外部字型或 CDN、沒有後端、沒有任何 API 金鑰。
+所有使用者輸入與字庫文字都先經過 HTML 跳脫才顯示。
 
 ## 如何更新字庫
 
