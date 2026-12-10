@@ -61,7 +61,7 @@ export function createLibraryView(root, { mode }) {
     <header class="page-head">
       <h1 class="page-title">${isMy ? '我的單字本' : '歷屆學測字庫'}</h1>
       <p class="page-desc lib-desc">${isMy
-        ? '我的收藏：你收藏的詞條與字義都在這裡，可以搜尋、篩選、標記熟悉度與批次取消收藏。'
+        ? '我的收藏：妳收藏的詞條與字義都在這裡，可以搜尋、篩選、標記熟悉度與批次取消收藏。'
         : `111～115 學測英文 ${fmtNum(data.counts.entries)} 個詞條、${fmtNum(data.counts.senses)} 個字義，皆附中英文例句與學測來源。`}</p>
     </header>
     <div class="lib">

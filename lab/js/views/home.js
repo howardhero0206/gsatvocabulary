@@ -8,6 +8,7 @@ import { getLastView } from '../settings.js';
 import { computeStats, RULES } from '../progress.js';
 import { esc, icon, fmtNum, fmtPct, fmtTime } from '../ui.js';
 import { ORIGINAL_SITES, openLibraryWith, setPendingScroll } from '../nav.js';
+import { CREDIT } from '../site.js';
 
 export function createHomeView(root) {
   const data = getData();
@@ -40,8 +41,9 @@ export function createHomeView(root) {
         <div>
           <p class="hero-eyebrow">GSAT Vocabulary Lab</p>
           <h1 class="page-title">學習總覽</h1>
+          <p class="hero-motto" lang="en">${esc(CREDIT.motto)}</p>
           <p class="page-desc">${isNew
-            ? '歡迎使用！在字庫中為每個字義標記熟悉度，這裡會即時統計你的學習進度。'
+            ? '歡迎使用！在字庫中為每個字義標記熟悉度，這裡會即時統計妳的學習進度。'
             : `首次學習 ${esc(fmtTime(st.firstStudiedAt))}｜最近學習 ${esc(fmtTime(st.lastStudiedAt))}`}</p>
         </div>
         <div class="hero-actions">
@@ -55,7 +57,7 @@ export function createHomeView(root) {
           <h2 class="resume-title" id="h-resume">接續上次瀏覽</h2>
           ${lastEntry
             ? `<p class="resume-desc">上次看到 <strong class="resume-word">${esc(lastEntry.headword)}</strong>（${lv.view === 'my' ? '我的單字本' : '歷屆學測字庫'}・${esc(relTime(lv.at))}）</p>`
-            : `<p class="resume-desc">還沒有瀏覽紀錄。開始瀏覽字庫後，這裡會記住你看到的位置。</p>`}
+            : `<p class="resume-desc">還沒有瀏覽紀錄。開始瀏覽字庫後，這裡會記住妳看到的位置。</p>`}
         </div>
         ${lastEntry
           ? `<button type="button" class="btn primary" data-act="resume">繼續${icon('arrow-right')}</button>`

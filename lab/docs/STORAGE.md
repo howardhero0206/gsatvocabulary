@@ -6,6 +6,9 @@ GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽
 - IndexedDB 資料庫：`gsat-vocabulary-lab`
 - localStorage 鍵：一律以 `gsatVocabLab.` 開頭
 
+> **Phase 2.1（網站 v2.1.0）**：沒有新增或修改任何儲存空間、資料表、鍵名或匯出格式。
+> 網站版本與開發者署名放在程式碼 `lab/js/site.js`，不寫入學習紀錄；從 Phase 2 升級後既有紀錄完整沿用。
+
 紀錄一律以 Phase 1 字庫的永久 ID 為鍵，所以網站或字庫更新（例如加入 116 學測）時，既有紀錄仍能對應到原本的詞條與字義，不會被清除：
 
 | 紀錄 | 鍵 | 來源 |

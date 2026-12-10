@@ -2,6 +2,31 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
+## [Phase 2.1] — 2026-12-10　介面文字與品牌識別（feature/phase-2.1-branding）｜網站版本 v2.1.0
+
+### 變更
+- 介面第二人稱統一為「妳」：學習總覽歡迎訊息、接續上次瀏覽提示、我的單字本說明、開發中區塊說明，共 4 處
+  （`js/views/home.js`、`js/views/library.js`、`js/app.js`）。全站介面原始碼已無「你」「您」。
+  字庫、例句與翻譯完全未修改（`lexicon.json` 中原有的 169 處「你」原樣保留，8 個字庫檔雜湊與 manifest 相符）。
+- 個人設定：原「字庫資訊」區塊整併為新的「關於本站」，內容與原始年度網站連結全部保留。
+- 版面：主內容與新的全站頁尾改為上下排列，短頁面頁尾貼齊視窗底部；手機版底部導覽列的保留空間由主內容移到頁尾（畫面不被遮住）。
+
+### 新增
+- 開發者署名「Designed & Developed by Howard Chang／Kaohsiung Girls' Senior High School／Every word brings you one step closer.」：
+  - 首頁「學習總覽」標題下方的標語；
+  - 側邊導覽列底部（電腦版）、手機「更多」選單底部，點擊開啟「關於本站」；
+  - 全站頁尾（標語、署名、網站版本、「關於本站」連結），依頁面與螢幕寬度調整，同一畫面中每行只出現一次。
+- 個人設定「關於本站」（`#/settings?section=about`）：開發者姓名、學校名稱、網站簡介、目前版本、更新日期、字庫資訊、原始年度網站。
+- `lab/js/site.js`：網站名稱、版本、簡介與署名的唯一來源。
+- Metadata：`<meta name="author" content="Howard Chang">`、`application-name`、Open Graph（網站名稱、標題、說明、語系）。
+- `lab/tests/check-ui-text.mjs`（介面用字與署名檢查，只需 Node.js）、`lab/tests/e2e-phase2-1.js`（18 項，含 Phase 2 → 2.1 升級保留紀錄）。
+- 文件：README「介面文字與品牌識別規範」（未來所有階段延續）、`docs/phase2.1-notes.md`、`docs/reports/phase2.1-test-report.md`。
+
+### 未變更
+- 學習紀錄資料結構、IndexedDB `gsat-vocabulary-lab`（v1）、localStorage `gsatVocabLab.*`、匯出格式 `formatVersion 1` 皆未變更，
+  既有學習紀錄升級後完整保留（P17 測試）。
+- `lab/data/`、`lab/tools/`、`111gsat.html`～`115gsat.html`、GitHub Pages 設定皆未修改。Phase 1 驗證 12/12、Phase 2 測試 43/43 仍全部通過。
+
 ## [Phase 2] — 2026-12-10　網站核心平台（feature/phase-2-core-platform）
 
 ### 新增
