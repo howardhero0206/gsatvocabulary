@@ -9,12 +9,12 @@
    ========================================================================== */
 import { getData, splitPos, KIND_LABELS } from '../data.js';
 import * as store from '../store.js';
-import { LEVELS, levelLabel } from '../levels.js';
+import { levelLabel } from '../levels.js';
 import { entryLevel } from '../progress.js';
 import { esc, icon, fmtNum, toast, normalizeForMatch } from '../ui.js';
 import { openLibraryWith, setPendingScroll } from '../nav.js';
 import * as mine from '../mine/mstore.js';
-import { HIGH_FREQ_YEARS, MULTI_SENSE_MIN } from '../mine/smart.js';
+import { MULTI_SENSE_MIN } from '../mine/smart.js';
 import { launchList } from '../mine/launch.js';
 import { queueQuiz } from './quiz.js';
 import * as H from '../planner/handoff.js';
@@ -63,7 +63,7 @@ export function createGsatView(root) {
         ${yearsDist.map((n, i) => `<div class="gs-dist-cell" role="row"><span role="rowheader">${i + 1} 個年度</span><b role="cell">${fmtNum(n)}</b><span role="cell">個詞條</span></div>`).join('')}
       </div>
       <div class="gs-tools">
-        <div class="toggle-group sm" role="group" aria-label="最少出現年度數">${[2, 3, 4, 5].map(n => `<button type="button" data-gs="minYears" data-v="${n}" aria-pressed="${st.minYears === n}">${n} 個年度以上</button>`).join('')}</div>
+        <div class="toggle-group sm" role="group" aria-label="最少出現年度數">${[2, 3, 4, 5].map(n => `<button type="button" data-gs="minYears" data-v="${n}" aria-pressed="${st.minYears === n}">≥ ${n} 個年度</button>`).join('')}</div>
         <label class="opt"><input type="checkbox" data-gs="onlyWeak" ${st.onlyWeak ? 'checked' : ''}>只看尚未熟練</label>
         <label class="sr-only" for="gs-sort">排序</label>
         <select class="select sm" id="gs-sort" data-gs="sort">${[['years', '出現年度數 多 → 少'], ['count', '出現次數 多 → 少'], ['level', '熟悉度 低 → 高'], ['alpha', '字母 A → Z']].map(([k, l]) => `<option value="${k}" ${st.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>

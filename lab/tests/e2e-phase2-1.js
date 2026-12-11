@@ -205,7 +205,7 @@ async function uiText(page) {
     const closed = !(await p.isVisible('#more-sheet.open'));
     const hash = await p.evaluate(() => location.hash);
     await c.close();
-    const ok = r.ok && sheet === `${CREDIT.lead} ${CREDIT.author} ${CREDIT.school}` && navCount === 9 && closed && hash === '#/settings?section=about';
+    const ok = r.ok && sheet === `${CREDIT.lead} ${CREDIT.author} ${CREDIT.school}` && navCount === 11 && closed && hash === '#/settings?section=about';
     return { ok, detail: `${r.detail}；更多選單署名「${sheet}」、導覽 ${navCount} 項；點署名 → ${hash}、選單自動關閉 ${closed}` };
   });
   await step('P10', '署名', '頁尾位置：短頁面貼齊視窗底部；長頁面在內容最後；手機不被底部導覽列遮住', async () => {
@@ -351,7 +351,9 @@ async function uiText(page) {
     await c.close();
     const allowed = ['gsatVocabLab.progressBackup.v1', 'gsatVocabLab.settings.v1', 'gsatVocabLab.ui.v1', 'gsatVocabLab.lastView.v1',
       'gsatVocabLab.flashcards.v1', 'gsatVocabLab.flashcards.session.v1', 'gsatVocabLab.reviewLogs.v1',
-      'gsatVocabLab.srs.settings.v1', 'gsatVocabLab.srs.session.v1', 'gsatVocabLab.srs.sprint.v1', 'gsatVocabLab.srs.states.v1', 'gsatVocabLab.srs.migration.v1'];
+      'gsatVocabLab.srs.settings.v1', 'gsatVocabLab.srs.session.v1', 'gsatVocabLab.srs.sprint.v1', 'gsatVocabLab.srs.states.v1', 'gsatVocabLab.srs.migration.v1',
+      // Phase 8 新增（docs/STORAGE.md 第 10 節）
+      'gsatVocabLab.mine.v1', 'gsatVocabLab.voice.v1', 'gsatVocabLab.guide.v1', 'gsatVocabLab.backupMeta.v1', 'gsatVocabLab.tools.v1', 'gsatVocabLab.pwa.v1'];
     const ok = info.dbs.length === 1 && info.dbs[0] === 'gsat-vocabulary-lab' && info.keys.every(k => allowed.includes(k));
     return { ok, detail: `IndexedDB：${info.dbs.join('、')}；localStorage：${info.keys.join('、') || '（無）'}` };
   });
@@ -395,7 +397,7 @@ async function uiText(page) {
         && JSON.stringify(before.settings) === JSON.stringify(after.settings) && before.last && after.last && before.last.entryId === after.last.entryId;
       const expectS = picks[0].senses.length + 2;
       const ok = same && before.s.length === expectS && JSON.stringify(oldStats) === JSON.stringify(newStats) && resume === picks[1].headword
-        && ex.format === 'gsat-vocabulary-lab/progress' && ex.formatVersion === 5 && ex.senses.length === before.s.length;
+        && ex.format === 'gsat-vocabulary-lab/progress' && ex.formatVersion >= 6 && ex.senses.length === before.s.length;
       return { ok, detail: `接續上次瀏覽 預期 ${picks[1].headword}／實際 ${resume}；字義紀錄 ${before.s.length}（預期 ${expectS}）→ ${after.s.length}、詞條紀錄 ${before.e.length} → ${after.e.length}（逐欄相同 ${same}）；總覽數字 ${oldStats.join('/')} → ${newStats.join('/')}；匯出格式 v${ex.formatVersion}` };
     });
   } else {

@@ -348,3 +348,19 @@ Phase 7 **沒有新增或修改 `lab/data/` 下的任何檔案**；字庫、索�
 - **不提供大考中心字彙級別（Level 1～6）**：字庫沒有可靠的級別資料，不推測；日後匯入官方級別表後才能加入。
 - **熟字僻義**：只採用 `data/quiz/` 題庫中已通過教師審查（`review-overrides.json` 或本機審查決定為 approved）的熟字僻義題對應的字義；目前 140 題全部待審，因此只顯示待審數量。延伸字義不等於熟字僻義。
 - 每日熟悉度快照以字義 ID 的排序作為固定順序並記錄雜湊（`analyticsOrder:*`），字庫新增字義時舊快照仍可正確對應；格式見 [`STORAGE.md`](STORAGE.md) 第 9 節。
+
+## 13. Phase 8 使用的資料（我的單字本、學測專區、學習工具、PWA）
+
+- **字庫沒有任何修改**。Phase 8 的新功能全部以穩定 ID（`entryId`、`senseId`）參照字庫：
+  - 自訂單字本：`{ k: 'e' | 's', id }` 項目清單；智慧單字本由紀錄即時計算（`js/mine/smart.js`）。
+  - 筆記、標籤：鍵為 `e:<entryId>` 或 `s:<senseId>`。
+  - 儲存結構見 `docs/STORAGE.md` 第 10 節。
+- **學測專區**使用的字庫欄位：
+  - 出現年度數＝詞條 `sources[].year` 的不同年度數（`e._.years`）；出現次數＝`sources.length`（`e._.freq`）。高頻門檻為 2 個以上年度（56 個詞條、371 個字義）。
+  - 多義字＝3 個以上字義（535 個詞條）；多詞性＝同一字義標示兩種以上詞性（`s._.posGroups`）。
+  - 題目出處（年度、大題、題號）＝字義對應的 `sources[]` 紀錄。
+  - 熟字僻義與學測模擬題數量讀取 `data/quiz/manifest.json`，審查決定只來自 `data/quiz/review-overrides.json`。
+- **延伸資料**（衍生字、同義字、反義字、搭配詞、大考中心級別）：字庫目前沒有這些欄位的資料；預留格式見 `docs/EXTENSION-DATA.md`。
+- **列印與匯出**：只讀取字庫與紀錄，不寫入；CSV 欄位見 `js/tools/export.js`（`SENSE_HEADER` 等）。
+- **離線清單**：`lab/sw.js` 的 `CORE`／`EXTRA` 由 `tools/build_offline.mjs` 依實際檔案產生（路徑、SHA-256、位元組數），見 `docs/PWA.md`。
+- **版本與更新紀錄**：`js/site.js` 的 `SITE.version`（單一來源）、`data/changelog.json`（`{ versions: [{ version, date, title, items[] }] }`，最新在前）。

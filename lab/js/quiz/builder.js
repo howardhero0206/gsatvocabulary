@@ -28,7 +28,7 @@ export function defaultConfig() {
     v: CONFIG_VERSION, mode: 'custom', types: ['meaning-choice'], style: 'practice',
     size: 10, customSize: 25, timing: 'none', perSec: 20, wholeMin: 10, difficulty: 'mixed',
     source: 'all', years: [], parts: [], kinds: 'all', wordTypes: [], multiSense: false, multiPos: false, highFreq: false,
-    levels: [], personal: [], listId: null,
+    levels: [], personal: [], listId: null, wlistKey: null,
   };
 }
 export function sanitizeConfig(c) {
@@ -46,7 +46,7 @@ export function sanitizeConfig(c) {
     perSec: PER_QUESTION_SECONDS.includes(c.perSec) ? c.perSec : d.perSec,
     wholeMin: WHOLE_MINUTES.includes(c.wholeMin) ? c.wholeMin : d.wholeMin,
     difficulty: ['mixed', 'B1', 'B2', 'C1'].includes(c.difficulty) ? c.difficulty : d.difficulty,
-    source: ['all', 'library', 'my', 'list'].includes(c.source) ? c.source : d.source,
+    source: ['all', 'library', 'my', 'list', 'wlist'].includes(c.source) ? c.source : d.source,
     years: arr(c.years, y => Number.isInteger(y)),
     parts: arr(c.parts, p => typeof p === 'string' && p.length < 20),
     kinds: ['all', 'original', 'extended'].includes(c.kinds) ? c.kinds : d.kinds,
@@ -55,6 +55,8 @@ export function sanitizeConfig(c) {
     levels: arr(c.levels, l => Number.isInteger(l) && l >= 0 && l <= 4),
     personal: arr(c.personal, k => PERSONAL.some(p => p.key === k)),
     listId: typeof c.listId === 'string' ? c.listId : null,
+    /* Phase 8：我的單字本（自訂單字本 L…、智慧單字本 smart:…、標籤 tag:…） */
+    wlistKey: typeof c.wlistKey === 'string' && /^(L[A-Z0-9]{6,24}|smart:[a-z]{2,12}|tag:T(-[a-z]{2,12}|[A-Z0-9]{6,24}))$/.test(c.wlistKey) ? c.wlistKey : null,
   };
   if (!out.types.length) out.types = d.types.slice();
   return out;

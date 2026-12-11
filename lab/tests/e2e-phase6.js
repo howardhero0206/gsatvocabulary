@@ -865,7 +865,10 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
       }
       if (!(await noHScroll(p))) bad.push('detail');
       for (const tb of ['today', 'plans', 'calendar', 'weak']) { await goPlanner(p, tb === 'today' ? '' : '?tab=' + tb); if (!(await noHScroll(p))) bad.push(tb); }
-      await p.goto(base + '#/'); await p.waitForSelector('[data-pl-home]');
+      await p.goto(base + '#/'); await p.waitForSelector('[data-act="home-fold"]');
+      // Phase 8：手機首頁的學習功能卡片預設收合，先展開再檢查計畫卡片
+      if (await p.getAttribute('[data-act="home-fold"]', 'aria-expanded') === 'false') await p.click('[data-act="home-fold"]');
+      await p.waitForSelector('[data-pl-home]');
       if (!(await noHScroll(p))) bad.push('home');
       const navOk = await p.evaluate(() => [...document.querySelectorAll('a[href="#/planner"]')].some(a => /學習計畫/.test(a.textContent) && !/開發中/.test(a.textContent)));
       out1.push({ tag, bad, navOk });

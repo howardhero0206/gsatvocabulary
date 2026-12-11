@@ -99,9 +99,10 @@ export const PERSONAL = Object.freeze([
   { key: 'qlist', label: '測驗複習清單' },
   { key: 'library', label: '目前字庫篩選結果' },
   { key: 'weak', label: '弱點推薦清單' },
+  { key: 'wlist', label: '我的單字本' },   // Phase 8：自訂單字本、智慧單字本或標籤（criteria.wordListKey）
 ]);
 export function defaultCriteria() {
-  return { years: [], parts: [], kinds: 'all', wordTypes: [], highFreq: false, levels: [], personal: [], listId: null, weakKey: null, excludeMastered: true };
+  return { years: [], parts: [], kinds: 'all', wordTypes: [], highFreq: false, levels: [], personal: [], listId: null, weakKey: null, wordListKey: null, excludeMastered: true };
 }
 const arr = (v, ok) => (Array.isArray(v) ? [...new Set(v.filter(ok))] : []);
 export function sanitizeCriteria(c) {
@@ -117,13 +118,14 @@ export function sanitizeCriteria(c) {
     personal: arr(c.personal, k => PERSONAL.some(p => p.key === k)),
     listId: typeof c.listId === 'string' ? c.listId.slice(0, 80) : null,
     weakKey: typeof c.weakKey === 'string' && /^[a-z-]{2,24}$/.test(c.weakKey) ? c.weakKey : null,
+    wordListKey: typeof c.wordListKey === 'string' && /^(L[A-Z0-9]{6,24}|smart:[a-z]{2,12}|tag:T(-[a-z]{2,12}|[A-Z0-9]{6,24}))$/.test(c.wordListKey) ? c.wordListKey : null,
     excludeMastered: c.excludeMastered !== false,
   };
 }
 
 /*
   依條件挑出字義（字義為單位；各類條件之間為「且」，同一類的多個選項為「任一」）。
-  ctx：{ level(sid), senseFav(sid), entryFav(eid), wrong:Set, leech:Set, qlist:Set|null, library:Set|null, weak:Set|null }
+  ctx：{ level(sid), senseFav(sid), entryFav(eid), wrong:Set, leech:Set, qlist:Set|null, library:Set|null, weak:Set|null, wlist:Set|null }
   回傳 { senseIds（依字庫順序）, entries, senses, excludedMastered }
 */
 export function computeScope(data, criteria, ctx) {
@@ -151,7 +153,8 @@ export function computeScope(data, criteria, ctx) {
           || (k === 'leech' && ctx.leech && ctx.leech.has(s.senseId))
           || (k === 'qlist' && ctx.qlist && ctx.qlist.has(s.senseId))
           || (k === 'library' && ctx.library && ctx.library.has(s.senseId))
-          || (k === 'weak' && ctx.weak && ctx.weak.has(s.senseId)));
+          || (k === 'weak' && ctx.weak && ctx.weak.has(s.senseId))
+          || (k === 'wlist' && ctx.wlist && ctx.wlist.has(s.senseId)));
         if (!hit) continue;
       }
       if (c.excludeMastered && lv === 4) { excludedMastered++; continue; }

@@ -35,7 +35,7 @@ export function feedbackUrl() {
   const u = String(SITE.feedbackUrl || '').trim();
   return /^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)[^\s"'<>]+$/.test(u) ? u : '';
 }
-function fmtBytes(n) { if (n == null) return '—'; if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`; return `${(n / 1048576).toFixed(n < 10 * 1048576 ? 1 : 0)} MB`; }
+function fmtBytes(n) { if (n == null) return '—'; if (!n) return '0 MB'; if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`; return `${(n / 1048576).toFixed(n < 10 * 1048576 ? 1 : 0)} MB`; }
 
 const SHORTCUTS = [
   ['/', '跳到搜尋框'],
@@ -402,8 +402,8 @@ export function createSettingsView(root) {
           <div class="about-head">
             <span class="brand-mark" aria-hidden="true">G</span>
             <div class="about-title">
-              <div class="about-name" lang="en">${esc(SITE.name)}${SITE.beta ? ' <span class="beta-tag" title="公開測試中">Beta</span>' : ''}</div>
-              <div class="about-sub">${esc(SITE.nameZh)}</div>
+              <div class="about-name" lang="en">${esc(SITE.name)}</div>
+              <div class="about-sub">${esc(SITE.nameZh)}${SITE.beta ? ' <span class="beta-tag" lang="en" title="公開測試中">Beta</span>' : ''}</div>
             </div>
           </div>
           <p class="about-intro" data-k="intro">${esc(SITE.intro)}</p>
@@ -416,7 +416,7 @@ export function createSettingsView(root) {
           </dl>
           <h3 class="about-subhead" id="h-data">字庫資訊</h3>
           <dl class="kv about-kv" aria-labelledby="h-data">
-            <dt>收錄年度</dt><dd>${data.years.join('、')} 學年度學測英文</dd>
+            <dt>收錄年度</dt><dd>${data.years.join('、')}</dd>
             <dt>整合詞條</dt><dd>${fmtNum(data.counts.entries)}（單字 ${fmtNum(data.counts.words)}、片語 ${fmtNum(data.counts.phrases)}）</dd>
             <dt>原始詞卡（出處）</dt><dd>${fmtNum(data.counts.records)}</dd>
             <dt>字義／例句</dt><dd>${fmtNum(data.counts.senses)}／${fmtNum(data.counts.examples)}</dd>

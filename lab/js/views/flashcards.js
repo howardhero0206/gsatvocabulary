@@ -22,6 +22,9 @@ import { getFc, setFc, onFc, resetFcDisplay, prefersReducedMotion, FC_DISPLAY, C
 import { cardModel, visibleSenses, frontHTML, backHTML, RATING_UI } from '../flashcards/render.js';
 import { attachSwipe } from '../flashcards/gesture.js';
 import { take as takePlanHandoff } from '../planner/handoff.js';
+import * as mine from '../mine/mstore.js';
+import { noteBlockHTML } from '../mine/organize.js';
+import { SMART, smartCounts, resolve as resolveList, baseFor as wlBase } from '../mine/smart.js';
 
 export const FC_SHORTCUTS = [
   ['Space', '翻面'],
@@ -79,7 +82,9 @@ export function createFlashcardsView(root) {
   const markInteraction = () => { lastInteractionAt = Date.now(); };
   const voiceOpts = () => ({ accent: fc.accent, voiceURI: fc.voiceURI, rate: fc.rate, repeat: fc.repeat });
   const overlayOpen = () => !!document.querySelector('.modal-wrap') || !!(settingsDrawer && settingsDrawer.isOpen);
-  const ctxFor = () => ({ fc, state: cardState, speechOK, level: store.getSenseLevel, cloze: clozeFor });
+  /* Phase 8：卡片背面顯示個人筆記（依「顯示個人筆記」設定；與正式字庫分開標示） */
+  const noteFor = key => noteBlockHTML(key, { compact: true, editable: false });
+  const ctxFor = () => ({ fc, state: cardState, speechOK, level: store.getSenseLevel, cloze: clozeFor, note: noteFor });
   const curCard = () => (session && session.cards[session.pos]) || null;
 
   function save() {
@@ -90,8 +95,10 @@ export function createFlashcardsView(root) {
 
   /* ============================== 學習設定 ============================== */
   let baseCache = { key: '', map: null, count: 0 };
-  function baseFor(source) {
+  function baseFor(source, wkey) {
     if (source === 'all') return { map: null, count: data.entries.length };
+    /* Phase 8：我的單字本 */
+    if (source === 'wlist') { const map = wkey ? wlBase(wkey) : new Map(); return { map, count: map.size }; }
     const view = source === 'my' ? 'my' : 'library';
     const st = sanitizeState(getViewState(view) || defaultState());
     const key = source + JSON.stringify(st) + store.allEntryRecs().length + ':' + store.allSenseRecs().length;
@@ -104,7 +111,7 @@ export function createFlashcardsView(root) {
     return baseCache;
   }
   function preview(config) {
-    const base = baseFor(config.source);
+    const base = baseFor(config.source, config.wlistKey);
     const scope = selectScope(data, config, { level: store.getSenseLevel, entryFav: store.isEntryFav, senseFav: store.isSenseFav, base: base.map });
     const deck = buildDeck(data, config, scope, { speech: speechOK, seed: 1 });
     return { scope, deck };
@@ -127,6 +134,15 @@ export function createFlashcardsView(root) {
     return { years, parts, levels, fav, multi, multiPos, repeated };
   }
 
+  function wlistChips() {
+    const counts = smartCounts();
+    const smart = SMART.filter(x => counts[x.key] > 0);
+    const lists = mine.isReady() ? mine.allLists({ archived: false }) : [];
+    return `<div class="chips fc-wlist-chips" role="group" aria-label="選擇單字本">
+      ${smart.map(x => chip('wlistKey', 'smart:' + x.key, x.label, cfg.wlistKey === 'smart:' + x.key, counts[x.key])).join('')}
+      ${lists.map(l => chip('wlistKey', l.id, l.name, cfg.wlistKey === l.id, mine.senseIdsOf(l.id).length)).join('')}
+    </div>${!cfg.wlistKey ? '<p class="fc-hint">請選擇一個單字本。</p>' : ''}${!smart.length && !lists.length ? '<p class="fc-hint">目前沒有含字義的單字本。<a href="#/my?tab=lists">前往我的單字本</a></p>' : ''}`;
+  }
   function chip(group, value, label, on, n, extra = '', disabled = false) {
     return `<button type="button" class="chip" data-cfg="${group}" data-v="${esc(String(value))}" aria-pressed="${on}" ${disabled ? 'disabled' : ''}>${extra}${esc(label)}${n != null ? ` <span class="n">${fmtNum(n)}</span>` : ''}</button>`;
   }
@@ -210,8 +226,10 @@ export function createFlashcardsView(root) {
                 ${chip('source', 'all', '歷屆學測字庫（全部）', cfg.source === 'all', data.entries.length)}
                 ${chip('source', 'library', '目前字庫篩選結果', cfg.source === 'library', lib.count)}
                 ${chip('source', 'my', '我的收藏', cfg.source === 'my', my.count)}
+                ${chip('source', 'wlist', '我的單字本', cfg.source === 'wlist', null)}
               </div>
-              ${cfg.source !== 'all' ? `<p class="fc-hint">${cfg.source === 'library' ? '使用「歷屆學測字庫」頁目前的搜尋與篩選條件' : '使用「我的單字本」頁目前的搜尋與篩選條件'}，再套用下方條件。<a href="#/${cfg.source === 'my' ? 'my' : 'library'}">調整篩選</a></p>` : ''}
+              ${cfg.source === 'wlist' ? wlistChips() : ''}
+              ${cfg.source === 'library' || cfg.source === 'my' ? `<p class="fc-hint">${cfg.source === 'library' ? '使用「歷屆學測字庫」頁目前的搜尋與篩選條件' : '使用「我的單字本」頁目前的搜尋與篩選條件'}，再套用下方條件。<a href="#/${cfg.source === 'my' ? 'my' : 'library'}">調整篩選</a></p>` : ''}
             </div>
             <div class="fc-field">
               <div class="fc-label">學測年度 <span class="fc-label-note">可多選，不選＝全部</span></div>
@@ -322,6 +340,7 @@ export function createFlashcardsView(root) {
       else { toast('混合模式至少需要一種學習方式'); return true; }
     } else if (['fav', 'multiSense', 'multiPos', 'repeated'].includes(g)) next[g] = !next[g];
     else next[g] = v;
+    if (g === 'source' && v === 'wlist' && !next.wlistKey) { const ls = mine.isReady() ? mine.allLists({ archived: false }) : []; const c0 = smartCounts(); const f0 = SMART.find(x => c0[x.key] > 0); next.wlistKey = ls.length ? ls[0].id : (f0 ? 'smart:' + f0.key : null); }
     cfg = sanitizeConfig(next);
     setFc('lastConfig', cfg);
     const y = window.scrollY;
@@ -354,12 +373,12 @@ export function createFlashcardsView(root) {
         for (let i = cards.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [cards[i], cards[j]] = [cards[j], cards[i]]; }
       }
     } else {
-      const base = baseFor(config.source);
+      const base = baseFor(config.source, config.wlistKey);
       const scope = selectScope(data, config, { level: store.getSenseLevel, entryFav: store.isEntryFav, senseFav: store.isSenseFav, base: base.map });
       cards = buildDeck(data, config, scope, { speech: speechOK, seed }).cards;
     }
     if (!cards.length) { toast('沒有符合條件的卡片'); return; }
-    session = sess.create({ ...config }, cards, { label: extra.label || describeConfig(config, data), origin: extra.origin || null });
+    session = sess.create({ ...config }, cards, { label: extra.label || describeConfig({ ...config, wlistTitle: config.source === 'wlist' && config.wlistKey ? ((resolveList(config.wlistKey) || {}).title || '') : '' }, data), origin: extra.origin || null });
     session.config.seed = seed;
     sess.save(session);
     showList = false;

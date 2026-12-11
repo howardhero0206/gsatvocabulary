@@ -267,7 +267,7 @@ export async function importFlow(file, onDone) {
   if (!choice) return;
   if (choice.mode === 'replace') {
     const ok = await modal({
-      title: '確定要完整覆蓋目前紀錄？',
+      title: '確定要覆蓋目前紀錄？',
       html: `<p>影響範圍：目前的熟悉度、收藏、學習時間、作答紀錄與複習排程會先被清除，再以檔案內容取代。
         ${p.quiz.present ? '測驗紀錄與錯題本也會被取代。' : '檔案沒有測驗紀錄，目前的測驗紀錄與錯題本會保留。'}
         ${p.plan.present ? '學習計畫也會被取代。' : '檔案沒有學習計畫，目前的計畫會保留。'}

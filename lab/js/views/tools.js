@@ -10,7 +10,7 @@ import * as store from '../store.js';
 import { LEVELS, levelLabel } from '../levels.js';
 import { entryLevel } from '../progress.js';
 import { esc, icon, fmtNum, toast } from '../ui.js';
-import { getViewState, getSettings } from '../settings.js';
+import { getViewState } from '../settings.js';
 import { sanitizeState, filterAndSort } from '../search.js';
 import * as mine from '../mine/mstore.js';
 import { SMART, resolve, smartIds, MULTI_SENSE_MIN } from '../mine/smart.js';

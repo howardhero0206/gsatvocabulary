@@ -32,4 +32,8 @@ export function stampName(d = new Date()) {
   const p = x => String(x).padStart(2, '0');
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
 }
-export function safeFileName(s) { return String(s || 'list').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40) || 'list'; }
+/* 檔名只用英數字與 - _：部分瀏覽器（尤其系統語系不是 UTF-8 時）遇到中文檔名會改成「download」且沒有副檔名 */
+export function safeFileName(s, fallback = 'list') {
+  const ascii = t => String(t || '').normalize('NFKD').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  return ascii(s) || ascii(fallback) || 'list';
+}

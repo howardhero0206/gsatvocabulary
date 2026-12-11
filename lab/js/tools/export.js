@@ -58,7 +58,7 @@ export const ENTRY_HEADER = ['詞條ID', '單字', '詞性', '中文意思（所
 
 /* 單字本 → CSV／JSON */
 export function exportListCSV(info) {
-  downloadText(toCSV(SENSE_HEADER, senseRows(info.ids)), `gsat-vocab-${safeFileName(info.title)}-${stampName()}.csv`);
+  downloadText(toCSV(SENSE_HEADER, senseRows(info.ids)), `gsat-vocab-${safeFileName(info.title, info.key)}-${stampName()}.csv`);
   toast(`已匯出 ${fmtNum(info.ids.length)} 個字義（CSV）`);
 }
 export function exportListJSON(info) {
@@ -79,7 +79,7 @@ export function exportListJSON(info) {
     format: 'gsat-vocabulary-lab/word-list', formatVersion: 1, site: { name: SITE.name, version: SITE.version },
     exportedAt: new Date().toISOString(), dataset: data.datasetInfo,
     list: { key: info.key, kind: info.kind, title: info.title, desc: info.desc || '' }, count: items.length, items,
-  }, `gsat-vocab-${safeFileName(info.title)}-${stampName()}.json`);
+  }, `gsat-vocab-${safeFileName(info.title, info.key)}-${stampName()}.json`);
   toast(`已匯出 ${fmtNum(items.length)} 個字義（JSON）`);
 }
 
@@ -127,6 +127,6 @@ export function downloadDataset(key, ids, title) {
   const csv = datasetCSV(key, ids);
   if (!csv) return;
   const d = DATASETS.find(x => x.key === key);
-  downloadText(csv, `gsat-vocab-${key}-${safeFileName(title || '')}-${stampName()}.csv`.replace('--', '-'));
+  downloadText(csv, `gsat-vocab-${key}-${stampName()}.csv`);
   toast(`已匯出「${d ? d.label : key}」（CSV）`);
 }

@@ -719,3 +719,59 @@ Phase 3 的以下兩項設計經 Howard 確認維持，作為後續所有會寫�
 報告（JSON 格式 `gsat-vocabulary-lab/analytics-report` v1、CSV、列印版）只在學生按下按鈕時於本機產生並下載，**不儲存在網站中、不會自動傳送給任何人**；
 不包含姓名、班級等個人資料（標題為選填）。JSON 欄位：`format`、`version`、`title`、`generatedAt`、`range`、`scope`、`site{name,version}`、`sections`、
 `metrics:[{section, metric, value, denominator, unit, display}]`、`words:[{word,pos,gloss,kind,year,reason}]`、`privacy`。
+
+## 10. Phase 8：我的單字本、筆記、標籤、備份 v6、PWA
+
+### 10.1 原則
+- **IndexedDB 版本仍是 1**（`gsat-vocabulary-lab`）。`wordLists` 物件倉庫在 Phase 2 就已建立（保留給自訂單字本），Phase 8 才開始使用，不需要升級資料庫。
+- 單字本、筆記、標籤只保存「詞條 ID（`E00001`）／字義 ID（`R111-0001-O`）」的參照，不複製字庫文字；字庫 `lexicon.json` 從不寫入。
+- 單字本、標籤本身沒有任何熟悉度、排程或測驗紀錄；同一個字義可在多個單字本，全站統計（熟悉度、分析、計畫）不會重複計算。
+- 刪除單字本、標籤或筆記只刪除它本身，不影響熟悉度、收藏、作答、排程、測驗、計畫。刪除以「墓碑」（`deleted: true`＋`updatedAt`）記錄，讓備份合併時不會把已刪除的項目又合併回來。
+- 合併規則：同一個 ID 以 `updatedAt` 較新的為準，不累加（`js/mine/model.js` 的 `mergeMap`）。
+
+### 10.2 `wordLists`（keyPath `id`）
+```json
+{ "id": "LMXJBHMG86XRRNK", "name": "第 3 課補充單字", "desc": "", "archived": false, "deleted": false,
+  "items": [{ "k": "e", "id": "E00123", "at": 1797000000000 }, { "k": "s", "id": "R113-0042-X2", "at": 1797000000000 }],
+  "origin": { "from": "library", "note": "" }, "createdAt": 1797000000000, "updatedAt": 1797000000000 }
+```
+- `k: 'e'` 代表整個詞條（目前與未來的全部字義）；`k: 's'` 代表單一字義。加入詞條時會移除同詞條的個別字義項目；移除詞條中的一個字義時，會把詞條項目展開成其他字義。
+- 上限：200 個單字本、每本 3,000 項、名稱 40 字、說明 300 字（`model.js`）。
+- 智慧單字本（`smart:fav` 等 10 個）與標籤清單（`tag:T-exam`）不儲存，每次由紀錄即時計算（`js/mine/smart.js`）。
+
+### 10.3 `meta`
+| key | 內容 |
+|---|---|
+| `mineNotes` | `{ "e:E00123": { t, f: { note, mnemonic, meaning, teacher, confusable, collocation, reflection }, ex: [{ en, zh }], createdAt, updatedAt } }`；每欄最多 2,000 字、自訂例句最多 5 句。 |
+| `mineTags` | `{ v: 1, defs: { "T-exam": { id, name, color, preset, deleted, updatedAt }, "TABC123": {…} }, links: { "e:E00123": { t: ["T-exam"], u } } }`；預設標籤 10 個（`T-essay`、`T-rare`、`T-confuse`、`T-spell`、`T-poly`、`T-multipos`、`T-prep`、`T-teacher`、`T-exam`、`T-again`），自訂標籤最多 60 個、名稱 16 字、顏色 `#RRGGBB`。 |
+| `safetyBackup` | 匯入（合併或覆蓋）前自動保存的完整備份 `{ at, reason, siteVersion, data }`，只保留最近一份；可在「資料與隱私」還原或下載。清除紀錄時一併刪除。 |
+
+### 10.4 localStorage（全部以 `gsatVocabLab.` 開頭）
+| key | 內容 |
+|---|---|
+| `mine.v1` | 單字本、筆記、標籤的備援複本（IndexedDB 無法使用或資料遺失時還原）。新使用者在建立第一個單字本、筆記或標籤之前不會寫入。 |
+| `voice.v1` | 音高、音量、自動朗讀的內容與間隔、循環。口音、語音、速度、重複次數沿用 `flashcards.v1`。 |
+| `guide.v1` | 新手指南看到第幾步、是否完成／跳過（不含個人資料）。 |
+| `backupMeta.v1` | `{ lastExportAt, lastImportAt, snoozeUntil }`：備份提醒用。 |
+| `tools.v1` | 列印與朗讀頁的選項（範圍、版型、顯示欄位、字體、欄數等）。 |
+| `pwa.v1` | `{ installedAt, lastInstallError, lastCheck }`。 |
+| `settings.v1` 新欄位 | `showNotes`（預設 true）、`motion`（`system`／`reduce`／`full`，預設 `system`）、`homeTools`（`open`／`closed`／`null`＝依裝置：手機收合、電腦展開）。 |
+
+sessionStorage：`gsatVocabLab.pwa.updating`、`gsatVocabLab.pwa.reloadedAt`、`gsatVocabLab.pwa.snooze`（更新流程防重複重新載入、稍後更新），只在同一個分頁有效。
+
+### 10.5 跨分頁同步
+- BroadcastChannel `gsat-vocabulary-lab-mine`：一個分頁修改單字本、筆記或標籤，其他分頁重新讀取。
+- 寫入 `wordLists` 時若 IndexedDB 中的版本較新（其他分頁剛改過），以較新的為準，不覆蓋。
+
+### 10.6 匯出／匯入（`formatVersion: 6`）
+完整說明見 `docs/BACKUP-FORMAT.md`。新增區塊：
+- `app: { name, version: "8.0.0", phase: 8 }`
+- `mine: { version: 1, lists: [...], notes: [...], tagDefs: [...], tagLinks: [{ k, t, u }] }`
+- `prefs: { voice: {...} }`
+- `flashcardSession`：只有進行中的單字卡練習才會備份。
+- `integrity: { algorithm: "SHA-256", scope: "JSON.stringify(backup without integrity)", sha256 }`
+- 可匯入 v1～v6；v7 以上拒絕（請更新網站）。合併時作答、測驗、計畫、每日快照以唯一 ID 去除重複；單字本、筆記、標籤以 `updatedAt` 較新者為準。
+
+### 10.7 Service Worker 快取
+- Cache Storage 名稱 `gsat-vocab-lab-<版本>-<組建>`，只存放網站檔案（見 `docs/PWA.md`）。
+- 學習紀錄從不放進 Cache Storage；Service Worker 不讀寫 IndexedDB／localStorage；清理時只刪除 `gsat-vocab-lab-` 開頭的舊快取。

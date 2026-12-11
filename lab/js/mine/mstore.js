@@ -147,7 +147,7 @@ export async function init(d) {
   absorb(fromLS);
   /* 任一來源缺少或較舊 → 寫回，讓兩邊一致（例如清除 IndexedDB 後由 localStorage 還原） */
   if (db() && fromIDB && !sameAs(fromIDB)) { Object.keys(st.lists).forEach(id => dirtyLists.add(id)); dirtyMeta = true; await flush(); }
-  else if (!sameAs(fromLS)) saveLS();
+  else if (fromLS ? !sameAs(fromLS) : ['lists', 'notes', 'tagDefs', 'tagLinks'].some(k => Object.keys(st[k]).length)) saveLS(); /* 新使用者沒有內容時不寫入 */
   if (!channel) {
     try {
       if ('BroadcastChannel' in window) {

@@ -7,7 +7,7 @@ import { esc, icon, fmtNum, fmtTime, toast, modal } from '../ui.js';
 import * as mine from '../mine/mstore.js';
 import { SMART, smartCounts } from '../mine/smart.js';
 import { NOTE_FIELDS, TAG_COLORS, TAG_NAME_MAX, NAME_MAX, DESC_MAX } from '../mine/model.js';
-import { editNote, senseLine, organize } from '../mine/organize.js';
+import { editNote, senseLine } from '../mine/organize.js';
 import { myTabsHTML } from './errorbook.js';
 import { getSettings, setSetting, onSettings } from '../settings.js';
 import { normalizeForMatch } from '../ui.js';

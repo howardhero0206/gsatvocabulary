@@ -18,6 +18,7 @@ import {
 import * as speech from '../flashcards/speech.js';
 import { getFc, setFc, onFc, CARD_FONTS, FC_DISPLAY, prefersReducedMotion } from '../flashcards/fcsettings.js';
 import { cardModel, frontHTML, backHTML } from '../flashcards/render.js';
+import { noteBlockHTML } from '../mine/organize.js';
 import { clozeFor } from '../flashcards/deck.js';
 import { attachSwipe } from '../flashcards/gesture.js';
 import { getData, splitPos } from '../data.js';
@@ -769,7 +770,8 @@ export function createReviewView(root) {
     const s = data.senseById.get(c.sid);
     return { k: c.sid, u: 's', e: c.eid, s: [c.sid], m: s && s.kind === 'original' ? 'original' : 'en-zh' };
   }
-  function renderCtx() { return { fc, state: cardState, level: sid => store.getSenseLevel(sid), cloze: clozeFor, speechOK }; }
+  /* Phase 8：答案面顯示個人筆記（依設定；與正式字庫分開標示） */
+  function renderCtx() { return { fc, state: cardState, level: sid => store.getSenseLevel(sid), cloze: clozeFor, speechOK, note: key => noteBlockHTML(key, { compact: true, editable: false }) }; }
   function enterStudy() {
     if (!session) return;
     screen = 'study';

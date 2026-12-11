@@ -661,7 +661,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     const home1 = ws(await p.textContent('[data-an-home]'));
     await c.close();
     const d = ex1.analytics && ex1.analytics.days[0];
-    const ok = /0%/.test(home) && k0.length === 0 && ex0.formatVersion === 5 && ex0.analytics && ex0.analytics.days.length === 0
+    const ok = /0%/.test(home) && k0.length === 0 && ex0.formatVersion >= 6 && ex0.analytics && ex0.analytics.days.length === 0
       && k1.includes('analyticsDay:2026-12-14') && k1.some(k => k.startsWith('analyticsOrder:')) && d && d.counts[0] === ALL_SIDS.length - 1 && d.counts.slice(1).reduce((a, b) => a + b, 0) === 1;
     return { ok, detail: `首頁「${home.slice(0, 50)}…」；空白時快照 ${k0.length} 筆、匯出 days ${ex0.analytics && ex0.analytics.days.length}；評價 1 張後 ${k1.join(',')}，快照分布 ${d && d.counts.join('/')}；首頁「${home1.slice(0, 40)}…」` };
   });
@@ -702,12 +702,12 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     const keys = (await metaKeys(p)).filter(k => k.startsWith('analyticsDay:'));
     const exv = await exportBackup(p, 'upgrade-export.json');
     await c.close();
-    const ok = /v6\.0\.0/.test(oldVer) && before === after && num(sen.split('/')[0]) === ex.learned && keys.includes('analyticsDay:2026-12-14') && exv.formatVersion === 5 && exv.analytics.days.length === 1 && exv.planner.plans.length === 1 && lsBefore.length > 2;
+    const ok = /v6\.0\.0/.test(oldVer) && before === after && num(sen.split('/')[0]) === ex.learned && keys.includes('analyticsDay:2026-12-14') && exv.formatVersion >= 6 && exv.analytics.days.length === 1 && exv.planner.plans.length === 1 && lsBefore.length > 2;
     return { ok, detail: `舊版「${oldVer}」→ 新版：熟悉度、作答 ${FX.logs.length} 筆、排程、測驗、計畫完全相同 ${before === after}；分析頁已學習 ${sen}；建立今天的熟悉度快照；匯出 v${exv.formatVersion}（analytics ${exv.analytics.days.length} 天、計畫 ${exv.planner.plans.length}）` };
   });
 
   /* ============================================================ A23 */
-  await step('A23', '回歸', 'Phase 1～6 及 2.1 主要頁面仍可開啟；版本 v7.0.0；導覽九項全部啟用（完整回歸測試另行執行）', async () => {
+  await step('A23', '回歸', 'Phase 1～6 及 2.1 主要頁面仍可開啟；版本 v7.0.0 以上（Phase 8 起 v8.x）；導覽全部啟用（Phase 8 起 11 項）', async () => {
     const { c, p } = await withFixture();
     const seen = [];
     for (const [h, sel] of [['#/library', '#count-library'], ['#/flashcards', '[data-fc="start"]'], ['#/review', '.rv-view'], ['#/quiz', '.qz-setup'], ['#/planner', '.pl-view'], ['#/my', '#count-my'], ['#/my?tab=errors', '.eb-view'], ['#/settings', '[data-act="export"]'], ['#/analytics', '.an-view']]) {
@@ -718,7 +718,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     const ver = ws(await p.textContent('[data-k="site-version"]'));
     const nav = await p.$$eval('#side-nav .nav-item', a => a.map(x => [x.querySelector('.nav-label').textContent, !!x.querySelector('.soon')]));
     await c.close();
-    return { ok: seen.length === 9 && /v7\.0\.0/.test(ver) && nav.length === 9 && nav.every(x => !x[1]), detail: `開啟 ${seen.length} 個頁面；關於本站「${ver}」；導覽 ${nav.map(x => x[0]).join('、')}` };
+    return { ok: seen.length === 9 && /v(7|8)\.\d+\.\d+/.test(ver) && nav.length === 11 && nav.every(x => !x[1]), detail: `開啟 ${seen.length} 個頁面；關於本站「${ver}」；導覽 ${nav.map(x => x[0]).join('、')}` };
   });
 
   /* ============================================================ A24 */

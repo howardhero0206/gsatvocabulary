@@ -23,6 +23,8 @@ import {
   keyToIdx, idxToKey, validKey, WEEKDAY_LABEL, MAX_PLAN_DAYS, countDays, taskLabel,
 } from '../planner/model.js';
 import { WEAK_LISTS } from '../planner/insights.js';
+import * as mine from '../mine/mstore.js';
+import { SMART, smartCounts, resolve as resolveList } from '../mine/smart.js';
 import { fmtIdx, fmtKey, fmtMin, warningsHTML, loadChart, timesNote, modeText } from './planner-ui.js';
 
 const STEPS = [
@@ -66,6 +68,7 @@ export function createWizard(root, opts) {
     if (opts.preset && opts.preset.weakKey) { draft.criteria.personal = ['weak']; draft.criteria.weakKey = opts.preset.weakKey; draft.criteria.levels = []; draft.criteria.excludeMastered = false; const wl = WEAK_LISTS.find(l => l.key === opts.preset.weakKey); if (wl) draft.name = `加強：${wl.title}`.slice(0, 40); }
     /* Phase 7：由學習分析（弱點診斷、多義字練習清單）建立計畫：範圍＝指定的測驗複習清單 */
     if (opts.preset && opts.preset.listId) { const ql = qstore.getLists().find(l => l.id === opts.preset.listId); if (ql) { draft.criteria.personal = ['qlist']; draft.criteria.listId = ql.id; draft.criteria.weakKey = null; draft.criteria.levels = []; draft.criteria.excludeMastered = false; draft.name = `加強：${ql.title || '分析清單'}`.slice(0, 40); } }
+    if (opts.preset && opts.preset.wordListKey) { const r = resolveList(opts.preset.wordListKey); if (r) { draft.criteria.personal = ['wlist']; draft.criteria.wordListKey = r.key; draft.criteria.weakKey = null; draft.criteria.levels = []; draft.criteria.excludeMastered = false; draft.name = `單字本：${r.title}`.slice(0, 40); } }
     if (opts.preset && opts.preset.goal) maxStep = 1;
   }
   const original = editing ? JSON.stringify({ c: editing.criteria }) : null;
@@ -101,6 +104,7 @@ export function createWizard(root, opts) {
     return {
       level: store.getSenseLevel, senseFav: store.isSenseFav, entryFav: store.isEntryFav,
       wrong: E.activeErrors(), leech: E.leechSet(), qlist: ql ? new Set(ql.senseIds) : null,
+      wlist: draft.criteria.personal.includes('wlist') && draft.criteria.wordListKey ? new Set(((resolveList(draft.criteria.wordListKey) || {}).ids) || []) : null,
       library: draft.criteria.personal.includes('library') ? libraryIds().set : null, weak,
     };
   }
@@ -250,7 +254,8 @@ export function createWizard(root, opts) {
           <div class="chips">${LEVELS.map(l => chip('levels', l.value, l.label, c.levels.includes(l.value), counts.levels[l.value])).join('')}</div></div>
         <div class="fgroup"><div class="fgroup-head"><span class="fgroup-title">個人清單</span><span class="fgroup-hint">選多個時符合任一個即可</span></div>
           <div class="chips">${PERSONAL.map(p => chip('personal', p.key, p.label, c.personal.includes(p.key), null, p.key === 'qlist' && !lists.length)).join('')}
-            <button type="button" class="chip" disabled title="自訂單字本將在後續階段開放">自訂單字本（尚未開放）</button></div>
+</div>
+          ${c.personal.includes('wlist') ? (() => { const cnt = smartCounts(); const ls = mine.isReady() ? mine.allLists({ archived: false }) : []; return `<label class="pl-field pl-inline-field"><span class="pl-label">我的單字本</span><select class="select" data-wz-input="wordListKey"><option value="">請選擇</option><optgroup label="智慧單字本">${SMART.map(x => `<option value="smart:${x.key}" ${c.wordListKey === 'smart:' + x.key ? 'selected' : ''}>${esc(x.label)}（${fmtNum(cnt[x.key])}）</option>`).join('')}</optgroup>${ls.length ? `<optgroup label="自訂單字本">${ls.map(l => `<option value="${esc(l.id)}" ${c.wordListKey === l.id ? 'selected' : ''}>${esc(l.name)}（${fmtNum(mine.senseIdsOf(l.id).length)}）</option>`).join('')}</optgroup>` : ''}</select></label>`; })() : ''}
           ${c.personal.includes('qlist') && lists.length ? `<label class="pl-field pl-inline-field"><span class="pl-label">測驗複習清單</span><select class="select" data-wz-input="listId">${lists.map(l => `<option value="${esc(l.id)}" ${l.id === c.listId ? 'selected' : ''}>${esc(l.title || '未命名清單')}（${fmtNum(l.senseIds.length)}）</option>`).join('')}</select></label>` : ''}
           ${c.personal.includes('weak') ? `<label class="pl-field pl-inline-field"><span class="pl-label">弱點推薦清單</span><select class="select" data-wz-input="weakKey"><option value="">全部弱點清單</option>${WEAK_LISTS.map(l => `<option value="${l.key}" ${l.key === c.weakKey ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}</select></label>` : ''}
           ${c.personal.includes('library') ? `<p class="pl-note">使用「歷屆學測字庫」頁面目前的搜尋與篩選結果（${fmtNum(libraryIds().senses)} 個字義）。</p>` : ''}
@@ -536,6 +541,7 @@ export function createWizard(root, opts) {
     else if (g === 'personal') {
       c.personal = toggleArr(c.personal, v);
       if (v === 'qlist' && c.personal.includes('qlist') && !c.listId && qstore.getLists().length) c.listId = qstore.getLists()[0].id;
+      if (v === 'wlist' && c.personal.includes('wlist') && !c.wordListKey) { const ls = mine.isReady() ? mine.allLists({ archived: false }) : []; c.wordListKey = ls.length ? ls[0].id : 'smart:fav'; }
     }
     else if (g === 'endQuick') draft.dates.end = v;
     else if (g === 'finalDays') draft.dates.finalDays = Number(v);
@@ -560,6 +566,7 @@ export function createWizard(root, opts) {
       else if (k === 'via') draft.via = v;
       else if (k === 'listId') { draft.criteria.listId = v; if (editing) rescope = true; }
       else if (k === 'weakKey') { draft.criteria.weakKey = v || null; if (editing) rescope = true; }
+      else if (k === 'wordListKey') { draft.criteria.wordListKey = v || null; if (editing) rescope = true; }
       rerender();
       return;
     }

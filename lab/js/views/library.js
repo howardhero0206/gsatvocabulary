@@ -15,7 +15,7 @@ import * as srs from '../srs/engine.js';
 import { dayIndex, fmtDate as fmtTwDate } from '../srs/time.js';
 import { myTabsHTML } from './errorbook.js';
 import * as mine from '../mine/mstore.js';
-import { resolve as resolveList, smartCounts } from '../mine/smart.js';
+import { resolve as resolveList } from '../mine/smart.js';
 import { baseFromSenseIds } from '../mine/model.js';
 import { organize, editNote, noteBlockHTML, tagChipsHTML, batchAddToList, batchTag } from '../mine/organize.js';
 import { launchList, ACTIONS as LIST_ACTIONS } from '../mine/launch.js';
