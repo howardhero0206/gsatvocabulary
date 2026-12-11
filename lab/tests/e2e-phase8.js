@@ -147,6 +147,46 @@ function makeVariant(version, { breakFile = null } = {}) {
   }), store);
   const snapRecords = async p => JSON.stringify({ ss: (await idbAll(p, 'senseStates')).map(r => [r.id, r.level, r.fav]).sort(), es: (await idbAll(p, 'entryStates')).map(r => [r.id, r.fav]).sort() });
   const lsKeys = p => p.evaluate(() => Object.keys(localStorage).sort());
+  /* 完整傾印：IndexedDB 每個物件倉庫的每一筆（含 key）＋本專案全部 localStorage */
+  const dumpAll = p => p.evaluate(() => new Promise((res, rej) => {
+    const lsDump = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('gsatVocabLab.')) o[k] = localStorage.getItem(k); } return o; };
+    const r = indexedDB.open('gsat-vocabulary-lab');
+    r.onsuccess = () => {
+      const db = r.result, names = [...db.objectStoreNames], out = {}, ver = db.version;
+      if (!names.length) { db.close(); res({ idb: out, ls: lsDump(), ver }); return; }
+      const t = db.transaction(names, 'readonly'); let left = names.length;
+      names.forEach(n => { const st = t.objectStore(n), kq = st.getAllKeys(), vq = st.getAll(); vq.onsuccess = () => { out[n] = kq.result.map((k, i) => [JSON.stringify(k), vq.result[i]]); if (--left === 0) { db.close(); res({ idb: out, ls: lsDump(), ver }); } }; });
+    };
+    r.onerror = () => rej(r.error);
+  }));
+  /* a 的內容在 b 中完全保留（物件可以多出新欄位；陣列與數值必須相同） */
+  const kept = (a, b) => { if (a === b) return true; if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((x, i) => kept(x, b[i])); if (a && typeof a === 'object') return !!b && typeof b === 'object' && !Array.isArray(b) && Object.keys(a).every(k => kept(a[k], b[k])); return false; };
+  /* 「今天」的每日快照（學習分析 analyticsDay、學習計畫 planDay）在 v7 與 v8 每次開啟網站時都會依目前紀錄重新計算，
+     所以只確認仍然存在；過去的日子、所有學習紀錄與設定必須逐筆完全相同 */
+  function diffDumps(A, B) {
+    const diffs = [], per = {}, recomputed = []; let n = 0;
+    const today = (A.idb.meta || []).map(([k]) => (JSON.parse(k).match(/^analyticsDay:(\d{4}-\d{2}-\d{2})$/) || [])[1]).filter(Boolean).sort().pop() || '';
+    const isTodaySnap = k => today && (k === `analyticsDay:${today}` || (k.startsWith('planDay:') && k.endsWith(':' + today)));
+    for (const [st, rows] of Object.entries(A.idb)) {
+      const m = new Map(B.idb[st] || []); per[st] = rows.length;
+      for (const [k, v] of rows) {
+        n++;
+        if (!m.has(k)) { diffs.push(`${st} ${k} 遺失`); continue; }
+        if (st === 'meta' && isTodaySnap(JSON.parse(k))) { recomputed.push(JSON.parse(k)); continue; }
+        if (!kept(v, m.get(k))) diffs.push(`${st} ${k} 改變`);
+      }
+    }
+    const MIRROR = ['gsatVocabLab.analytics.v1', 'gsatVocabLab.planner.v1'];   // IndexedDB 的備援複本（含今天的快照與儲存時間）
+    const strip = o => { if (!o || typeof o !== 'object') return o; const c = { ...o }; delete c.savedAt; if (Array.isArray(c.days)) c.days = c.days.filter(d => !d || d.day !== today); return c; };
+    for (const [k, v] of Object.entries(A.ls)) {
+      n++; per.localStorage = (per.localStorage || 0) + 1;
+      if (!(k in B.ls)) { diffs.push(`${k} 遺失`); continue; }
+      let a = v, b = B.ls[k]; try { a = JSON.parse(v); b = JSON.parse(B.ls[k]); } catch (e) { /* 純文字 */ }
+      if (MIRROR.includes(k)) { a = strip(a); b = strip(b); }
+      if (!kept(a, b)) diffs.push(`${k} 改變`);
+    }
+    return { n, diffs, per, recomputed, today };
+  }
   /* 從單字本開始單字卡：選擇練習方式；若有進行中的練習，選「放棄並開始新的一輪」 */
   async function startFc(p, label = '英翻中') {
     await p.click('[data-wl="flashcards"]'); await p.waitForSelector('.modal-actions .btn');
@@ -888,19 +928,32 @@ function makeVariant(version, { breakFile = null } = {}) {
     v802 = makeVariant('8.0.2', { breakFile: 'js/site.js' });
   }
   let U = null;   // 升級測試共用的瀏覽器
-  if (runUpd) await step('V29', '升級', oldDir ? '從 v7.0.0（沒有 Service Worker）升級到 v8.0.0：同一個網址，熟悉度、收藏、作答、測驗、計畫全部保留；Service Worker 安裝後直接接管' : '（未提供 Phase 7 舊版資料夾：只驗證新使用者安裝 v8.0.0）', async () => {
+  if (runUpd) await step('V29', '升級', oldDir ? '從 v7.0.0（沒有 Service Worker）升級到 v8.0.0：舊版留下熟悉度、收藏、單字卡與複習紀錄、FSRS 排程、測驗、錯題筆記、學習計畫、未完成的單字卡；升級後 IndexedDB 每一筆與 localStorage 逐筆比對完全保留；Service Worker 安裝後直接接管' : '（未提供 Phase 7 舊版資料夾：只驗證新使用者安裝 v8.0.0）', async () => {
     const c = await browser.newContext({ ...DESK, acceptDownloads: true });
     await c.addInitScript(speechInit);
     const p = await c.newPage(); watch(p, 'upd', [new URL(srv.base).origin]);
     U = { c, p };
-    let before = null, oldVer = null;
+    let oldVer = null, dumpBefore = null;
     if (oldDir) {
       srv.root = path.resolve(oldDir);
       await p.goto(srv.base + '#/'); await p.waitForSelector('.stats');
       oldVer = ws(await p.textContent('.footer-ver'));
       const fx = makeFixture(lex, { T0: Date.now() - 86400000 });
+      fx.backup.entries = [{ id: B.entryId, fav: true, favAt: Date.now() - 86400000, updatedAt: Date.now() - 86400000 }];
       await importBackup(p, fx.backup, 'merge', { site: srv.base });
-      before = JSON.stringify({ ss: (await idbAll(p, 'senseStates')).map(r => [r.id, r.level, r.fav, r.firstStudiedAt]).sort(), logs: (await idbAll(p, 'reviewLogs')).length, qr: (await idbAll(p, 'quizResults')).length });
+      // 舊版：建立學習計畫（快速建立）
+      await p.goto(srv.base + '#/'); await p.waitForSelector('.stats');
+      await p.goto(srv.base + '#/planner?new=1&goal=gsat'); await p.waitForSelector('[data-wz-act="quick"]', { timeout: 15000 });
+      await p.click('[data-wz-act="quick"]'); await p.waitForSelector('[data-preview]');
+      await p.click('[data-wz-act="save"]'); await p.waitForSelector('[data-pl-detail]', { timeout: 15000 });
+      // 舊版：開始單字卡練習並評價一張（留下未完成的練習）
+      await p.goto(srv.base + '#/'); await p.waitForSelector('.stats');
+      await p.goto(srv.base + '#/flashcards'); await p.waitForSelector('[data-fc="start"]');
+      await p.click('[data-fc="start"]'); await p.waitForSelector('#fc-card', { timeout: 15000 });
+      await p.click('#fc-card .fc-front .fc-face-body'); await p.waitForTimeout(300);
+      await p.click('.fc-rate-btn[data-rate="good"]'); await p.waitForTimeout(600);
+      await p.goto(srv.base + '#/'); await p.waitForSelector('.stats'); await p.waitForTimeout(800);
+      dumpBefore = await dumpAll(p);
       const regs = await p.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length);
       if (regs) throw new Error('v7 should have no service worker');
     }
@@ -912,9 +965,12 @@ function makeVariant(version, { breakFile = null } = {}) {
     await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
     await p.waitForTimeout(1500);
     const ver = ws(await p.textContent('.footer-ver'));
-    const after = oldDir ? JSON.stringify({ ss: (await idbAll(p, 'senseStates')).map(r => [r.id, r.level, r.fav, r.firstStudiedAt]).sort(), logs: (await idbAll(p, 'reviewLogs')).length, qr: (await idbAll(p, 'quizResults')).length }) : null;
-    const ok = ver === 'v8.0.0' && navs === 0 && (!oldDir || (oldVer === 'v7.0.0' && before === after));
-    return { ok, detail: `${oldDir ? `舊版 ${oldVer} → ` : ''}新版 ${ver}；接管時重新載入 ${navs} 次${oldDir ? `；紀錄完全保留 ${before === after}` : ''}` };
+    let cmp = null, dumpAfter = null;
+    if (oldDir) { dumpAfter = await dumpAll(p); cmp = diffDumps(dumpBefore, dumpAfter); fs.writeFileSync(path.join(out, 'v29-dump-before.json'), JSON.stringify(dumpBefore)); fs.writeFileSync(path.join(out, 'v29-dump-after.json'), JSON.stringify(dumpAfter)); }
+    const kinds = cmp ? Object.entries(cmp.per).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join('、') : '';
+    const fcKept = cmp ? !!dumpAfter.ls['gsatVocabLab.flashcards.session.v1'] && /"status":"active"/.test(dumpAfter.ls['gsatVocabLab.flashcards.session.v1']) : true;
+    const ok = ver === 'v8.0.0' && navs === 0 && (!oldDir || (oldVer === 'v7.0.0' && cmp.diffs.length === 0 && cmp.n > 100 && dumpAfter.ver === dumpBefore.ver && fcKept));
+    return { ok, detail: `${oldDir ? `舊版 ${oldVer} → ` : ''}新版 ${ver}；接管時重新載入 ${navs} 次${oldDir ? `；逐筆比對 ${cmp.n} 筆（${kinds}）：遺失或改變 ${cmp.diffs.length} 筆${cmp.diffs.length ? '（' + cmp.diffs.slice(0, 8).join('；') + '）' : ''}（今天 ${cmp.today} 的每日快照 ${cmp.recomputed.length} 筆依目前紀錄重新計算，與 v7 相同）；IndexedDB 版本 ${dumpBefore.ver} → ${dumpAfter.ver}；未完成的單字卡 ${fcKept ? '保留' : '遺失'}` : ''}` };
   });
   if (runUpd) await step('V30', '更新', 'v8.0.0 → v8.0.1：背景下載完成後顯示「新版網站已準備完成，妳可以在完成目前的學習後更新。」；練習中縮成小標籤、不強制重新載入；稍後更新／立即更新；更新前儲存進度；只重新載入一次', async () => {
     const { p } = U;
