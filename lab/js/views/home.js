@@ -6,7 +6,7 @@ import { LEVELS } from '../levels.js';
 import { getData } from '../data.js';
 import { getLastView, getSettings, setSetting, reducedMotion } from '../settings.js';
 import { guideCardHTML, handleGuideClick } from '../guide.js';
-import { backupReminderHTML, handleReminderClick } from '../backup.js';
+import { backupReminderHTML, handleReminderClick, welcomeImportHTML, handleWelcomeClick } from '../backup.js';
 import { computeStats, RULES } from '../progress.js';
 import { esc, icon, fmtNum, fmtPct, fmtTime } from '../ui.js';
 import { ORIGINAL_SITES, openLibraryWith, setPendingScroll } from '../nav.js';
@@ -244,6 +244,7 @@ export function createHomeView(root) {
           ${foldHTML(open)}
         </div>
       </header>
+      ${welcomeImportHTML()}
       ${guideCardHTML()}
       ${backupReminderHTML()}
 
@@ -359,7 +360,7 @@ export function createHomeView(root) {
 
   function onClick(e) {
     if (e.target.closest('[data-act="home-fold"]')) { setFold(!toolsOpen(), true); return; }
-    if (handleGuideClick(e, render) || handleReminderClick(e, render)) return;
+    if (handleWelcomeClick(e, render) || handleGuideClick(e, render) || handleReminderClick(e, render)) return;
     const pc = e.target.closest('[data-act="plan-continue"]');
     if (pc) { const p = pstore.getPlan(pc.dataset.plan); if (p) launchTask(p, pc.dataset.task); return; }
     if (e.target.closest('[data-act="resume"]')) {

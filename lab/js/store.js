@@ -451,22 +451,32 @@ export function parseImport(obj) {
 
 /* mode: 'merge'（依 updatedAt 保留較新者）或 'replace'（先清除再匯入） */
 export async function applyImport(parsed, mode) {
+  /* Phase 8.1：先算出匯入後的結果並寫入 IndexedDB（單一交易），成功後才更新記憶體與 localStorage 快照。
+     寫入失敗時目前紀錄完全不變，並拋出錯誤讓匯入流程提示學生（舊版會吞掉錯誤、顯示匯入成功，記憶體與資料庫可能不一致）。 */
   const changedE = [], changedS = [];
+  const nextE = mode === 'replace' ? new Map() : new Map(entries);
+  const nextS = mode === 'replace' ? new Map() : new Map(senses);
   if (mode === 'replace') {
-    entries.clear(); senses.clear();
-    parsed.entries.forEach(r => { entries.set(r.id, r); changedE.push(r); });
-    parsed.senses.forEach(r => { senses.set(r.id, r); changedS.push(r); });
+    parsed.entries.forEach(r => { nextE.set(r.id, r); changedE.push(r); });
+    parsed.senses.forEach(r => { nextS.set(r.id, r); changedS.push(r); });
   } else {
-    parsed.entries.forEach(r => { const c = entries.get(r.id); if (!c || r.updatedAt > c.updatedAt) { entries.set(r.id, r); changedE.push(r); } });
-    parsed.senses.forEach(r => { const c = senses.get(r.id); if (!c || r.updatedAt > c.updatedAt) { senses.set(r.id, r); changedS.push(r); } });
+    parsed.entries.forEach(r => { const c = nextE.get(r.id); if (!c || r.updatedAt > c.updatedAt) { nextE.set(r.id, r); changedE.push(r); } });
+    parsed.senses.forEach(r => { const c = nextS.get(r.id); if (!c || r.updatedAt > c.updatedAt) { nextS.set(r.id, r); changedS.push(r); } });
   }
   if (status.idb) {
     try {
-      await idbWrite(mode === 'replace' ? [...entries.values()] : changedE, mode === 'replace' ? [...senses.values()] : changedS, mode === 'replace');
+      await idbWrite(mode === 'replace' ? [...nextE.values()] : changedE, mode === 'replace' ? [...nextS.values()] : changedS, mode === 'replace');
       status.lastSavedAt = Date.now();
-    } catch (e) { status.error = 'IndexedDB 寫入失敗，已改由 localStorage 備援保存。'; }
+    } catch (e) {
+      status.error = 'IndexedDB 寫入失敗（可能是儲存空間不足），這次匯入的熟悉度與收藏沒有寫入，目前紀錄維持不變。';
+      notify({ type: 'error', error: e });
+      throw e;
+    }
   }
-  writeSnapshotNow();
+  entries.clear(); senses.clear();
+  nextE.forEach((r, k) => entries.set(k, r));
+  nextS.forEach((r, k) => senses.set(k, r));
+  if (!writeSnapshotNow() && !status.idb) throw new Error('localStorage 寫入失敗');
   undoStack.length = 0;
   notify({ type: 'import' });
   broadcast();

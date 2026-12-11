@@ -6,6 +6,7 @@
    ========================================================================== */
 import { esc, fmtNum } from '../ui.js';
 import { LEVEL_NAMES, pctText } from './charts.js';
+import { cell as csvCell } from '../tools/csv.js';
 
 export const REPORT_FORMAT = 'gsat-vocabulary-lab/analytics-report';
 export const REPORT_VERSION = 1;
@@ -106,7 +107,8 @@ export function buildReport(input) {
 
 /* CSV（含 UTF-8 BOM，Excel 可直接開啟） */
 export function reportCSV(rep) {
-  const q = v => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  /* Phase 8.1：與其他 CSV 匯出共用 csv.js（RFC 4180 跳脫＋公式注入防護）；學習計畫名稱是學生自己輸入的文字，舊版沒有防公式注入 */
+  const q = csvCell;
   const SEC = Object.fromEntries(SECTIONS.map(s => [s.key, s.label]));
   const lines = [['區塊', '指標', '數值', '分母', '單位', '顯示', '期間'].map(q).join(',')];
   rep.metrics.forEach(m => lines.push([SEC[m.section] || m.section, m.metric, typeof m.value === 'number' && m.unit === '%' ? Math.round(m.value * 10000) / 100 : m.value, m.denominator, m.unit, m.display, rep.range].map(q).join(',')));

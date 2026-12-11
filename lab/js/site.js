@@ -7,11 +7,11 @@
 export const SITE = Object.freeze({
   name: 'GSAT Vocabulary Lab',
   nameZh: '學測英文字彙個人化學習平台',
-  /* 網站版本：主版號對應開發階段（Phase 2.1 → 2.1.x、Phase 3 → 3.0.x、Phase 4 → 4.0.x、Phase 5 → 5.0.x、Phase 6 → 6.0.x、Phase 7 → 7.0.x、Phase 8 → 8.0.x）；字庫資料版本另見 data/manifest.json。
+  /* 網站版本：主版號對應開發階段（Phase 2.1 → 2.1.x、Phase 3 → 3.0.x、Phase 4 → 4.0.x、Phase 5 → 5.0.x、Phase 6 → 6.0.x、Phase 7 → 7.0.x、Phase 8 → 8.0.x、Phase 8.1 → 8.1.x）；字庫資料版本另見 data/manifest.json。
      這是全站唯一的版本來源：sw.js 的快取版本由 tools/build_offline.mjs 從這裡讀取，data/changelog.json 最新版本必須相同。 */
-  version: '8.0.0',
-  phase: 'Phase 8',
-  releasedAt: '2026-12-11',
+  version: '8.1.0',
+  phase: 'Phase 8.1',
+  releasedAt: '2026-12-12',
   intro: '專為臺灣高中生準備學測英文設計的字彙學習平台。整合 111～115 學年度學測英文單字，'
     + '每個字義都附中英文例句與學測出處，並可個別標記熟悉度、收藏、以互動單字卡練習、'
     + '依 FSRS 演算法安排每個字義的智慧間隔複習、以多種題型自我測驗並自動整理錯題本、'

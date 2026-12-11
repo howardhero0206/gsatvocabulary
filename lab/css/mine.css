@@ -38,7 +38,17 @@
 /* ------------------------------ 備份提醒 ------------------------------ */
 .backup-reminder { margin-top: 12px; flex-wrap: wrap; align-items: center; }
 .backup-reminder > span:first-of-type { flex: 1 1 240px; }
-.backup-reminder-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.backup-reminder-acts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+/* ------------------------------ Phase 8.1：首次使用的匯入入口、安裝前備份提醒 ------------------------------ */
+.welcome-import { padding: 14px 16px 12px; margin-top: 4px; border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); }
+.welcome-import p { margin: 6px 0 0; font-size: calc(14px * var(--fs)); line-height: 1.65; overflow-wrap: anywhere; }
+.welcome-import .section-note { font-size: calc(12.5px * var(--fs)); }
+.welcome-import-title { display: flex; align-items: center; gap: 6px; margin: 0; font-size: calc(14px * var(--fs)); color: var(--accent-ink); font-weight: 650; }
+.welcome-import-title .icon { width: 16px; height: 16px; flex: none; }
+.welcome-import-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; }
+.install-backup { flex-wrap: wrap; align-items: center; margin: 4px 0 10px; }
+.install-backup > span { flex: 1 1 260px; }
 
 /* ------------------------------ 我的標籤（個人分類） ------------------------------ */
 .my-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
