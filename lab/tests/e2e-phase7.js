@@ -813,6 +813,19 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
       }
       await goAn(p, 'levels'); await p.click('.an-donut-wrap .an-legend-btn'); await p.waitForSelector('.modal'); await p.waitForTimeout(250); await shot(p, `${tag}-11-category-modal`); await p.click('.modal-actions .btn.ghost');
       await goAn(p, 'overview'); await p.click('[data-an-open="filters"]'); await p.waitForSelector('#an-filters', { state: 'visible' }); await p.waitForTimeout(350); await shot(p, `${tag}-12-filters`);
+      if (tag === 'desktop-light') {
+        // 學習報告範例（全部內容，含剛建立的學習計畫）：測試資料產生，不是學生紀錄
+        await p.keyboard.press('Escape').catch(() => {});
+        await goAn(p, 'report');
+        await p.fill('[data-an-rtitle]', '學習成果報告（範例）'); await p.waitForTimeout(300);
+        for (const k of await p.$$eval('[data-an-rsec]', a => a.filter(b => b.getAttribute('aria-pressed') !== 'true').map(b => b.dataset.anRsec))) { await p.click(`[data-an-rsec="${k}"]`); await p.waitForTimeout(150); }
+        const sample = path.join(out, 'sample-report'); fs.mkdirSync(sample, { recursive: true });
+        const [d1] = await Promise.all([p.waitForEvent('download'), p.click('[data-an-report="csv"]')]); await d1.saveAs(path.join(sample, 'sample-report.csv'));
+        const [d2] = await Promise.all([p.waitForEvent('download'), p.click('[data-an-report="json"]')]); await d2.saveAs(path.join(sample, 'sample-report.json'));
+        await p.emulateMedia({ media: 'print' }); await p.evaluate(() => document.body.classList.add('an-printing'));
+        await p.pdf({ path: path.join(sample, 'sample-report.pdf'), format: 'A4', printBackground: true });
+        await p.evaluate(() => document.body.classList.remove('an-printing')); await p.emulateMedia({ media: 'screen' });
+      }
       await c.close();
     }
     try {

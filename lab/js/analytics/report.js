@@ -30,7 +30,7 @@ const minText = ms => { const m = Math.round((ms || 0) / 60000); return m >= 60 
 export function buildReport(input) {
   const x = input;
   const S = x.state, A = x.act;
-  const metric = (section, metric, value, { denom = null, unit = '', display = null } = {}) => ({ section, metric, value, denominator: denom, unit, display: display != null ? display : (value == null ? '—' : String(value)) });
+  const metric = (section, metric, value, { denom = null, unit = '', display = null } = {}) => ({ section, metric, value, denominator: denom, unit, display: display != null ? display : (value == null ? '—' : Number.isInteger(value) ? fmtNum(value) : String(value)) });
   const rows = [];
   const want = k => x.sections.includes(k);
   if (want('time')) {
@@ -120,16 +120,18 @@ export function reportCSV(rep) {
 
 /* A4 列印用 HTML（放在分析頁內預覽，列印時只輸出報告本身） */
 export function reportHTML(rep) {
+  // 比率與平均值的分母是樣本數，以「（n=…）」標示，不寫成「/ 分母」
+  const SAMPLE_UNITS = new Set(['%', '秒']);
   const SEC = Object.fromEntries(SECTIONS.map(s => [s.key, s.label]));
   const by = k => rep.metrics.filter(m => m.section === k);
   const sec = k => {
     const ms = by(k);
     if (k === 'words') {
       if (!rep.sections.includes('words')) return '';
-      return `<section class="an-rp-sec"><h2>${esc(SEC.words)}</h2>${rep.words.length ? `<table class="an-rp-table"><thead><tr><th>字詞</th><th>字義</th><th>類型</th><th>原因</th></tr></thead><tbody>${rep.words.map(w => `<tr><td lang="en">${esc(w.word)}</td><td>${esc([w.pos, w.gloss].filter(Boolean).join(' '))}</td><td>${esc(w.kind || '')}${w.year ? `・${esc(String(w.year))}` : ''}</td><td>${esc(w.reason)}</td></tr>`).join('')}</tbody></table>` : '<p>目前沒有符合條件的建議加強字彙。</p>'}</section>`;
+      return `<section class="an-rp-sec"><h2>${esc(SEC.words)}</h2>${rep.words.length ? `<table class="an-rp-table an-rp-words"><thead><tr><th>字詞</th><th>字義</th><th>類型</th><th>原因</th></tr></thead><tbody>${rep.words.map(w => `<tr><td lang="en">${esc(w.word)}</td><td>${esc([w.pos, w.gloss].filter(Boolean).join(' '))}</td><td>${esc(w.kind || '')}${w.year ? `・${esc(String(w.year))}` : ''}</td><td>${esc(w.reason)}</td></tr>`).join('')}</tbody></table>` : '<p>目前沒有符合條件的建議加強字彙。</p>'}</section>`;
     }
     if (!ms.length) return rep.sections.includes(k) ? `<section class="an-rp-sec"><h2>${esc(SEC[k])}</h2><p>這個範圍沒有相關紀錄。</p></section>` : '';
-    return `<section class="an-rp-sec"><h2>${esc(SEC[k])}</h2><table class="an-rp-table"><tbody>${ms.map(m => `<tr><th scope="row">${esc(m.metric)}</th><td>${esc(m.display)}${m.denominator != null && m.unit !== '%' && !/\//.test(m.display) ? `<span class="an-rp-d"> / ${fmtNum(m.denominator)}</span>` : ''}${m.denominator != null && m.unit === '%' ? `<span class="an-rp-d">（n=${fmtNum(m.denominator)}）</span>` : ''}</td></tr>`).join('')}</tbody></table></section>`;
+    return `<section class="an-rp-sec"><h2>${esc(SEC[k])}</h2><table class="an-rp-table"><tbody>${ms.map(m => `<tr><th scope="row">${esc(m.metric)}</th><td>${esc(m.display)}${m.denominator != null && !SAMPLE_UNITS.has(m.unit) && !/\//.test(m.display) ? `<span class="an-rp-d"> / ${fmtNum(m.denominator)}</span>` : ''}${m.denominator != null && SAMPLE_UNITS.has(m.unit) ? `<span class="an-rp-d">（n=${fmtNum(m.denominator)}）</span>` : ''}</td></tr>`).join('')}</tbody></table></section>`;
   };
   const gen = new Date(rep.generatedAt);
   const p = v => String(v).padStart(2, '0');

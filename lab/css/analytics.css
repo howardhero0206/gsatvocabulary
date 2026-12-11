@@ -234,6 +234,7 @@
 .an-rp-table th, .an-rp-table td { text-align: left; padding: 3px 6px; border-bottom: 1px solid #e3dfd5; vertical-align: top; }
 .an-rp-table thead th { background: #f2f0ea; font-weight: 600; }
 .an-rp-table tbody th { font-weight: 500; width: 46%; color: #333; }
+.an-rp-words td:nth-child(3) { white-space: nowrap; }
 .an-rp-d { color: #6b7275; }
 .an-rp-foot { margin-top: 16px; padding-top: 8px; border-top: 1px solid #cfcac0; color: #5A6164; font-size: 11px; }
 .an-rp-foot p { margin: 2px 0; }
