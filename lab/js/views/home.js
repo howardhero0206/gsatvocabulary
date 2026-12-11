@@ -15,9 +15,13 @@ import * as srs from '../srs/engine.js';
 import * as M from '../srs/model.js';
 import { peek as peekReview, tally as rvTally } from '../srs/session.js';
 import { getSrsSettings, effectiveReviewLimit } from '../srs/settings.js';
-import { dayIndex, fmtDue } from '../srs/time.js';
+import { dayIndex, fmtDue, dayKeyOfIndex } from '../srs/time.js';
 import * as qstore from '../quiz/qstore.js';
 import { bySense, notebookItems } from '../quiz/notebook.js';
+import * as planner from '../planner/engine.js';
+import * as pstore from '../planner/pstore.js';
+import { launchTask } from '../planner/launch.js';
+import { taskLabel } from '../planner/model.js';
 
 export function createHomeView(root) {
   const data = getData();
@@ -73,6 +77,51 @@ export function createHomeView(root) {
           : `<span class="qz-home-acts">${open ? `<a class="btn" href="#/my?tab=errors">錯題本</a>` : ''}<a class="btn primary" href="#/quiz">開始測驗${icon('arrow-right')}</a></span>`}
       </section>`;
   }
+
+  /* Phase 6：「妳的學習計畫」；沒有計畫時只顯示簡潔的建立入口（不顯示任何假數據） */
+  function planHomeCard() {
+    if (!planner.isReady()) return '';
+    const plan = pstore.primaryPlan();
+    if (!plan) {
+      return `<section class="card resume rv-home pl-home" aria-labelledby="h-pl-home" data-pl-home="none">
+        <div class="resume-icon">${icon('calendar')}</div>
+        <div class="resume-body"><h2 class="resume-title" id="h-pl-home">妳的學習計畫</h2>
+          <p class="resume-desc">設定目標與完成日期，網站會依妳每天的時間安排新字義、複習與測驗。</p></div>
+        <a class="btn" href="#/planner?new=1">建立學習計畫</a>
+      </section>`;
+    }
+    const st = planner.statusOf(plan);
+    const c = st.counts, d = st.dates;
+    const T = k => st.tasks.find(t => t.key === k);
+    const tn = T('new'), tr = T('review'), tq = T('quiz'), te = T('errors');
+    const nxt = planner.nextTask(st);
+    const pct = c.total ? Math.round(c.roundDone / c.total * 100) : 0;
+    const todayPct = st.totals.target ? Math.round(st.totals.done / st.totals.target * 100) : null;
+    const k = st.projection.projectedFinish;
+    const fin = c.remaining === 0 ? '第一輪已完成' : k != null ? `預估 ${Number(dayKeyOf(k).slice(5, 7))}/${Number(dayKeyOf(k).slice(8, 10))} 完成第一輪` : '';
+    const bits = [];
+    if (tn && tn.target) bits.push(`<span>${esc(taskLabel('new', plan.basis, true))} <b>${fmtNum(Math.min(tn.done, tn.target))}/${fmtNum(tn.target)}</b></span>`);
+    if (tr && tr.target) bits.push(`<span>待複習 <b>${fmtNum(tr.remaining)}</b></span>`);
+    if (tq && tq.target) bits.push(`<span>測驗 <b>${fmtNum(Math.min(tq.done, tq.target))}/${fmtNum(tq.target)}</b></span>`);
+    if (te && te.target) bits.push(`<span>錯題 <b>${fmtNum(Math.min(te.done, te.target))}/${fmtNum(te.target)}</b></span>`);
+    const typeNote = { rest: '今天是休息日', paused: '計畫暫停中', before: '計畫尚未開始', after: '計畫期間已結束', final: '考前總複習期間' }[st.type];
+    return `<section class="card resume rv-home pl-home" aria-labelledby="h-pl-home" data-pl-home="${plan.id}">
+        <div class="resume-icon">${icon('calendar')}</div>
+        <div class="resume-body">
+          <h2 class="resume-title" id="h-pl-home">妳的學習計畫<span class="pl-home-name">${esc(plan.name)}</span></h2>
+          <p class="resume-desc"><span class="rv-home-nums">
+            <span>${d.daysToExam != null ? `學測倒數 <b>${fmtNum(d.daysToExam)}</b> 天` : d.ended ? '已過完成日' : `距目標 <b>${fmtNum(d.daysToEnd)}</b> 天`}</span>
+            <span>整體 <b>${pct}%</b></span>
+            <span>今日 <b>${todayPct == null ? '—' : todayPct + '%'}</b></span>
+            ${bits.join('')}
+          </span>${typeNote ? `<span class="pl-home-note">${esc(typeNote)}</span>` : ''}${fin ? `<span class="pl-home-note">${esc(fin)}</span>` : ''}</p>
+          <div class="pl-bar sm" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="計畫整體進度"><span style="width:${pct}%"></span></div>
+        </div>
+        ${nxt && plan.status === 'active' ? `<button type="button" class="btn primary" data-act="plan-continue" data-plan="${plan.id}" data-task="${nxt.key}">繼續今日學習${icon('arrow-right')}</button>`
+          : `<a class="btn" href="#/planner">查看計畫</a>`}
+      </section>`;
+  }
+  const dayKeyOf = i => dayKeyOfIndex(i);
 
   function reviewCard() {
     if (!srs.isReady()) return '';
@@ -148,6 +197,7 @@ export function createHomeView(root) {
           : `<a class="btn" href="#/library">從 A 開始</a>`}
       </section>
 
+      ${planHomeCard()}
       ${reviewCard()}
       ${quizCard()}
       ${flashcardCard()}
@@ -242,6 +292,8 @@ export function createHomeView(root) {
   }
 
   function onClick(e) {
+    const pc = e.target.closest('[data-act="plan-continue"]');
+    if (pc) { const p = pstore.getPlan(pc.dataset.plan); if (p) launchTask(p, pc.dataset.task); return; }
     if (e.target.closest('[data-act="resume"]')) {
       const lv = getLastView();
       if (!lv) return;
@@ -265,6 +317,8 @@ export function createHomeView(root) {
   const unsub = store.subscribe(evt => { if (evt.type !== 'saved' && evt.type !== 'error') render(); });
   const unsubSrs = srs.subscribe(evt => { if (evt.type !== 'rate' && evt.type !== 'undo') render(); });
   const unsubQz = qstore.subscribe(evt => { if (evt.type !== 'notes' && evt.type !== 'reports') render(); });
+  let plTimer = null;
+  const unsubPl = planner.subscribe(() => { clearTimeout(plTimer); plTimer = setTimeout(() => { const y = window.scrollY; render(); window.scrollTo(0, y); }, 150); });
   render();
-  return { destroy() { unsub(); unsubSrs(); unsubQz(); root.removeEventListener('click', onClick); } };
+  return { destroy() { unsub(); unsubSrs(); unsubQz(); unsubPl(); clearTimeout(plTimer); root.removeEventListener('click', onClick); } };
 }

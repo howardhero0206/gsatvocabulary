@@ -16,6 +16,8 @@ import { createFlashcardsView } from './views/flashcards.js';
 import { createReviewView } from './views/review.js';
 import { createQuizView } from './views/quiz.js';
 import { createErrorbookView } from './views/errorbook.js';
+import { createPlannerView } from './views/planner.js';
+import * as planner from './planner/engine.js';
 import * as qstore from './quiz/qstore.js';
 import * as srs from './srs/engine.js';
 import * as srsSession from './srs/session.js';
@@ -154,6 +156,7 @@ function mount() {
   else if (r.key === 'flashcards') current = createFlashcardsView(main);
   else if (r.key === 'review') current = createReviewView(main);
   else if (r.key === 'quiz') current = createQuizView(main);
+  else if (r.key === 'planner') current = createPlannerView(main);
   document.title = (r.key !== 'home' ? r.label + '｜' : '') + 'GSAT Vocabulary Lab｜學測英文字彙個人化學習平台';
   renderNav();
   window.scrollTo(0, 0);
@@ -244,6 +247,8 @@ async function boot() {
   srs.subscribe(evt => { if (evt.type !== 'rate' && evt.type !== 'undo') renderNav(); else renderNavSoon(); });
   /* Phase 5：自我測驗紀錄（測驗歷史、作答結果、錯題本）；失敗時不影響其他功能 */
   try { await qstore.init(); } catch (err) { console.error('[quiz] init failed', err); }
+  /* Phase 6：學習計畫（只讀取既有紀錄計算進度；計畫資料存在 studyPlans 與 meta planDay:*）；失敗時不影響其他功能 */
+  try { await planner.init(getData()); } catch (err) { console.error('[planner] init failed', err); }
   window.addEventListener('hashchange', mount);
   mount();
 }

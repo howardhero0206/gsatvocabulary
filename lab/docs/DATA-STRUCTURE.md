@@ -3,6 +3,7 @@
 > **版本紀錄**：Phase 1 建立（schemaVersion 1.0.0／dataVersion 1.0.0）。Phase 2、Phase 2.1、Phase 3 都沒有修改字庫資料或資料結構；
 > 網站版本（例如 v3.0.0）與字庫資料版本分開管理：網站版本見 `lab/js/site.js`，字庫版本見 `lab/data/manifest.json`。
 > 學習紀錄的資料結構（含 Phase 3 單字卡的作答紀錄與練習進度）另見 [`STORAGE.md`](STORAGE.md)。
+> Phase 4～6 也沒有修改字庫資料；Phase 5 的題庫在 `lab/data/quiz/`（第 10 節），Phase 6 學習計畫使用的欄位見第 11 節。
 > Phase 3 的例句挖空在瀏覽器中即時計算（`lab/js/flashcards/cloze.js`），不寫回字庫；無法可靠挖空的例句直接略過，不會產生或修改任何例句。
 
 GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/build_lexicon.py` 從 repo 根目錄的
@@ -324,3 +325,15 @@ GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/bui
 另有題型專用的輔助欄位，例如 `hint`（拼字提示）、`audio`（聽力題要念的字）、`context`（提示例句）、`highlight`／`spans`（詞性與多義字題標示的位置）、`form`／`lemma`／`group`（詞形與詞性分類）、`phrase`（介系詞片語）。
 
 學生作答資料（`quizResults` 與 `meta` 的 `quizAttempt:*` 等）只存在瀏覽器，格式見 [STORAGE.md](STORAGE.md) 第 7 節。
+
+## 11. 學習計畫使用的資料（Phase 6 起）
+
+Phase 6 **沒有新增或修改 `lab/data/` 下的任何檔案**；字庫、索引、題庫與所有 ID 維持 Phase 5 的內容（e2e S25、unit U25 逐位元組比對 main）。
+
+- 學習範圍直接讀取 `lexicon.json` 的欄位：`senses[].kind`（原題／延伸）、`senses[].source.year`、`source.part`（六大題）、`entries[].type`（單字／片語）、
+  詞條字義數（多義字＝2 個以上字義）、詞條出現的年度數（歷屆高頻＝2 個以上年度）。
+- 計畫只保存字義 ID（`senseId`）清單，不複製字庫內容；字庫日後新增年度時，既有計畫的範圍不會改變，新的字義要重新套用條件才會加入。
+  若某個字義 ID 不在目前的字庫中（理論上不會發生，因為 ID 永久穩定），計畫會略過並顯示數量。
+- 官方考試日期不是字庫資料，寫在程式 `lab/js/planner/exam.js`（每筆含考試名稱、日期、來源、來源網址、公告日期與本站查核日期）；
+  更新時需附大考中心的公告來源。目前只有 116 學測（2027-01-22～2027-01-24，大考中心《116學年度考試簡章》，查核日期 2026-12-11）。
+- 學生的計畫與每日紀錄只存在瀏覽器（IndexedDB `studyPlans`、`meta`），格式見 [`STORAGE.md`](STORAGE.md) 第 8 節。

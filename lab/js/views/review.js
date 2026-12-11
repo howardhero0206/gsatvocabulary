@@ -11,6 +11,7 @@ import * as M from '../srs/model.js';
 import * as F from '../srs/fsrs.js';
 import * as T from '../srs/time.js';
 import * as SS from '../srs/session.js';
+import { take as takePlanHandoff } from '../planner/handoff.js';
 import {
   getSrsSettings, setSrs, applyPreset, onSrsSettings, PRESETS, NEW_OPTIONS, REVIEW_OPTIONS, ROUND_OPTIONS, MINUTE_OPTIONS, effectiveReviewLimit,
 } from '../srs/settings.js';
@@ -44,7 +45,7 @@ export const SRS_SHORTCUTS = [
   ['Esc', '離開專注模式或全螢幕'],
   ['?', '開啟這個說明'],
 ];
-const KIND_LABEL = { today: '今日複習', list: '智慧清單', custom: '自訂範圍', sprint: '考前衝刺', retry: '重新練習' };
+const KIND_LABEL = { today: '今日複習', list: '智慧清單', custom: '自訂範圍', sprint: '考前衝刺', retry: '重新練習', plan: '學習計畫' };
 const Q_LABEL = { new: '新字義', learning: '學習中', review: '複習', relearning: '重新學習' };
 const REINSERT_MAX = 2;
 
@@ -98,6 +99,7 @@ export function createReviewView(root) {
   if (TABS.some(t => t.key === qp.get('tab'))) tab = qp.get('tab');
   const wantResume = qp.get('resume') === '1';
   const wantStart = qp.get('start') === '1';
+  const wantPlan = qp.get('start') === 'plan'; // Phase 6：由學習計畫的任務開始（範圍經 sessionStorage 交接）
 
   function freshCard() { return { flipped: false, flippedOnce: false, ps: {}, extOpen: false, typed: '', checked: false, correct: null, hint: false, preview: null }; }
   function markInteraction() { lastInteractionAt = Date.now(); }
@@ -729,12 +731,22 @@ export function createReviewView(root) {
     begin('sprint', cardsFor(ids), { label: `考前衝刺・剩 ${info.daysLeft} 天`, sprintId: plan.id });
     if (left <= 0) toast('今天的衝刺目標已完成，這一輪是額外練習');
   }
+  /* Phase 6：學習計畫的任務（到期複習、新字義、考前重點）；範圍由學習計畫頁面交接 */
+  async function startPlan() {
+    const h = takePlanHandoff('review');
+    if (!h) { toast('沒有收到學習計畫的範圍，請從「學習計畫」重新開始任務'); renderHome(); return; }
+    if (!(await confirmReplace())) return;
+    const cards = cardsFor(h.ids.filter(sid => data.senseById.has(sid)));
+    if (!cards.length) { toast('這個任務目前沒有可複習的字義'); renderHome(); return; }
+    begin('plan', cards, { label: String(h.label || '學習計畫').slice(0, 60), planId: h.planId || null, planTask: h.task || null, practiceNotDue: !!h.practiceNotDue });
+    if (h.practiceNotDue) toast('尚未到期的字義評為 Hard／Good／Easy 只算考前加練，不會改變長期排程');
+  }
   async function retryForgotten(fromSession) {
     const src = fromSession || session;
     if (!src) return;
     const ids = [...new Set(src.cards.filter(c => src.results[c.u] && src.results[c.u].r === 'again').map(c => c.sid))];
     if (!ids.length) { toast('這一輪沒有忘記的字義'); return; }
-    begin('retry', cardsFor(ids), { label: '重新練習忘記的字義', sprintId: src.sprintId || null });
+    begin('retry', cardsFor(ids), { label: '重新練習忘記的字義', sprintId: src.sprintId || null, planId: src.planId || null, practiceNotDue: !!src.practiceNotDue });
   }
   function begin(kind, cards, extra) {
     session = SS.create(kind, cards, extra);
@@ -976,9 +988,11 @@ export function createReviewView(root) {
     speech.speak(wordOf(c.sid), voiceOpts());
   }
 
-  /* 衝刺中尚未到期的字義選 Hard／Good／Easy＝考前加練（不改排程） */
+  /* 衝刺中（Phase 6：學習計畫的考前總複習）尚未到期的字義選 Hard／Good／Easy＝考前加練（不改排程） */
   function practiceFor(c, rating) {
-    if (!session || session.kind !== 'sprint' && !(session.kind === 'retry' && session.sprintId)) return false;
+    if (!session) return false;
+    const sprintLike = session.kind === 'sprint' || (session.kind === 'retry' && session.sprintId) || ((session.kind === 'plan' || session.kind === 'retry') && session.practiceNotDue);
+    if (!sprintLike) return false;
     if (rating === 'again') return false;
     const st = srs.getState(c.sid);
     return !!st && !M.isAvailable(st, Date.now());
@@ -1530,8 +1544,9 @@ export function createReviewView(root) {
   /* ============================== 啟動 ============================== */
   if (wantResume && SS.peek() && SS.peek().status === 'active') resume();
   else if (wantStart && srs.isReady()) { renderHome(); startToday(); }
+  else if (wantPlan && srs.isReady()) { renderHome(); startPlan(); }
   else renderHome();
-  if (wantResume || wantStart) setTabHash(tab);
+  if (wantResume || wantStart || wantPlan) setTabHash(tab);
 
   return {
     handleUndoShortcut() { if (screen === 'study' || screen === 'report') { undo(); return true; } return false; },

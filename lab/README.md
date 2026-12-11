@@ -7,7 +7,7 @@
 > Kaohsiung Girls' Senior High School
 > *Every word brings you one step closer.*
 
-目前網站版本：**v5.0.0**（Phase 5）。
+目前網站版本：**v6.0.0**（Phase 6）。
 
 ## 目前進度
 
@@ -18,8 +18,9 @@
 | Phase 2.1 | 介面文字與品牌識別：第二人稱統一為「妳」、開發者署名（首頁標語、側邊導覽列底部、全站頁尾）、個人設定「關於本站」、網站 Metadata（Author） | ✅ 完成（已合併） |
 | Phase 3 | 互動單字卡：學習範圍設定、8 種學習模式、翻卡與滑動手勢、快捷鍵、英文發音、熟悉度連動、作答紀錄、進度保存、完成報告 | ✅ 完成（已合併） |
 | Phase 4 | 智慧間隔複習：FSRS-6（ts-fsrs 5.4.2）逐字義排程、四級評價、今日任務、14 個智慧清單、7／14／30 天預測、考前衝刺、每日學習設定、單字卡紀錄轉換、雙分頁防重複、備份 v2 | ✅ 完成（已合併） |
-| Phase 5 | 自我測驗與錯題本：13 種題型＋混合／錯題重測／弱點測驗（共 16 種模式）、練習與考試模式、限時與暫停、自動題庫（16,023 題）與待審學測模擬題、錯題本、弱點分析、測驗紀錄、教師題庫工具、備份 v3 | ✅ 完成（PR 審核中） |
-| Phase 6 起 | 個人化學習計畫、學習分析等（導覽已預留位置；每日統計介面已預留） | 尚未開始 |
+| Phase 5 | 自我測驗與錯題本：13 種題型＋混合／錯題重測／弱點測驗（共 16 種模式）、練習與考試模式、限時與暫停、自動題庫（16,023 題）與待審學測模擬題、錯題本、弱點分析、測驗紀錄、教師題庫工具、備份 v3 | ✅ 完成（已合併） |
+| Phase 6 | 個人化學習計畫：5 步驟建立精靈（8 種目標、交叉範圍、官方學測日期、5 種模式）、依剩餘量與 FSRS 複習負擔自動安排每日任務、自動重新分配、落後提示與調整選項、學習日曆（週／月、休息日、暫停）、考前總複習、多重計畫、弱點推薦、完成報告、首頁「妳的學習計畫」、網站內提醒、備份 v4 | ✅ 完成（PR 審核中） |
+| Phase 7 起 | 學習分析等（導覽已預留位置；計畫的每日紀錄已可供分析使用） | 尚未開始 |
 
 網站入口：`lab/index.html`（部署到 GitHub Pages 後為 `https://howardhero0206.github.io/gsatvocabulary/lab/`）。
 
@@ -77,6 +78,7 @@ Every word brings you one step closer.
     ├── css/flashcards.css         單字卡樣式（Phase 3）
     ├── css/review.css             智慧複習樣式（Phase 4，含圖表淺色／深色配色）
     ├── css/quiz.css               自我測驗與錯題本樣式（Phase 5）
+    ├── css/planner.css            學習計畫樣式（Phase 6，含圖表淺色／深色配色）
     ├── js/                        網站程式（ES Modules，詳見下方「Phase 2」；js/site.js 為署名與版本的唯一來源）
     ├── vendor/ts-fsrs-5.4.2/      FSRS 排程套件本機副本（Phase 4，MIT，未修改；來源與雜湊見該資料夾 README.md）
     ├── assets/favicon.svg         網站圖示
@@ -89,6 +91,8 @@ Every word brings you one step closer.
     ├── tests/e2e-phase4.js        Phase 4 端對端測試：智慧複習全部功能、雙分頁、時間控制、從 Phase 3 升級、截圖
     ├── tests/unit-phase5.mjs      Phase 5 單元測試：題庫可重現、題目品質、篩選、判定、計分、錯題本、弱點、備份、SRS 隔離（只需 Node.js）
     ├── tests/e2e-phase5.js        Phase 5 端對端測試：自我測驗全部功能、限時、接續、防重複計分、多分頁、錯題本、教師工具、截圖
+    ├── tests/unit-phase6.mjs      Phase 6 單元測試：範圍、有效學習日、每日量、複習負擔、重新分配、去重、日期邊界、報告、備份（只需 Node.js）
+    ├── tests/e2e-phase6.js        Phase 6 端對端測試：學習計畫全部功能、單字卡／複習／測驗同步、時間控制、資料隔離、從 Phase 5 升級、截圖
     ├── data/                      字庫（由轉換程式產生，請勿手動修改）
     │   ├── lexicon.json           整合字庫：868 個整合詞條、941 個出處、2,616 個字義與例句
     │   ├── index.json             索引：依年度／大題／詞性／類型／字母分組，ID 對照表
@@ -123,6 +127,8 @@ Every word brings you one step closer.
         ├── phase5-notes.md        Phase 5 修改說明、功能完成清單、待確認事項（自我測驗與錯題本）
         ├── QUIZ-GENERATION.md     題目自動產生與驗證規則、略過條件、答案判定、計分
         ├── QUESTION-BANK.md       教師題庫：欄位、匯入範本、審查清單、發布流程
+        ├── phase6-notes.md        Phase 6 修改說明、功能完成清單、修改檔案、待確認事項（個人化學習計畫）
+        ├── PLANNER-RULES.md       學習計畫計算規則（範圍、有效學習日、每日量、複習負擔、重新分配、考前總複習、弱點、時間）
         └── reports/
             ├── count-report.md    原始資料與轉換後資料的數量核對報告
             ├── quality-report.md  資料遺漏、重複及異常檢查報告
@@ -133,6 +139,7 @@ Every word brings you one step closer.
             ├── phase4-test-report.md  Phase 4 測試與驗證報告
             ├── phase5-test-report.md  Phase 5 測試與驗證報告
             ├── phase5-question-samples.md  Phase 5 各題型題目樣本（供英文教師審查）
+            ├── phase6-test-report.md  Phase 6 測試與驗證報告
             ├── quiz-bank-report.md    題庫產生報告（各題型題數、略過原因、自動檢查提醒）
             ├── verification.md    驗證程式輸出
             └── build-report.json  機器可讀的完整檢查結果
@@ -163,9 +170,9 @@ Every word brings you one step closer.
 | 1 學習總覽 Dashboard | `lab/#/` | ✅ 真實統計、接續上次瀏覽、快速進入不熟悉清單、各年度進度、計算規則 |
 | 2 歷屆學測字庫 Vocabulary Library | `lab/#/library` | ✅ 搜尋、交叉篩選、排序、三種檢視模式、字義熟悉度、收藏、批次標記 |
 | 3 單字卡 Flashcards | `lab/#/flashcards` | ✅ Phase 3：學習範圍、8 種模式、翻卡與手勢、發音、熟悉度連動、進度保存、完成報告（見下方「Phase 3」） |
-| 4 智慧複習 Smart Review | `lab/#/review` | 開發中（已預留資料結構；Phase 3 起保存作答紀錄） |
-| 5 自我測驗 Quiz | `lab/#/quiz` | 開發中（已預留資料結構） |
-| 6 學習計畫 Study Planner | `lab/#/planner` | 開發中（已預留資料結構） |
+| 4 智慧複習 Smart Review | `lab/#/review` | ✅ Phase 4（見下方「Phase 4」） |
+| 5 自我測驗 Quiz | `lab/#/quiz` | ✅ Phase 5（見下方「Phase 5」） |
+| 6 學習計畫 Study Planner | `lab/#/planner` | ✅ Phase 6：建立精靈、今日任務、我的計畫、學習日曆、弱點推薦、完成報告（見下方「Phase 6」） |
 | 7 我的單字本 My Vocabulary | `lab/#/my` | ✅ 我的收藏（舊網址 `#/favorites` 會自動轉到這裡） |
 | 8 學習分析 Analytics | `lab/#/analytics` | 開發中 |
 | 9 個人設定 Settings | `lab/#/settings` | ✅ 主題、字體大小、顯示選項、鍵盤操作、匯出／匯入／清除紀錄、關於本站（`#/settings?section=about`） |
@@ -251,12 +258,23 @@ node lab/tools/quiz_samples.mjs 8                                  # 重新產�
 `e2e-phase5.js` 的第 4 個參數（選填）是同網域下的 Phase 4 網址（例如把 `git archive f269517 lab` 解壓到 `_old-main/`，網址為 `_old-main/lab/`），
 用來驗證從 Phase 4 實際升級（Z25）；可用 `ONLY=Z03,Z05` 只跑部分項目、`ONLY=shots` 只產生截圖。結果見 [`docs/reports/phase5-test-report.md`](docs/reports/phase5-test-report.md)。
 
+Phase 6 起另外執行：
+
+```bash
+node lab/tests/unit-phase6.mjs                                     # 學習計畫計算規則（不需瀏覽器）
+node lab/tests/e2e-phase6.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/phase6-test-output [Phase 5 舊版網址]
+```
+
+`e2e-phase6.js` 以 Playwright clock 把裝置時間固定在 2026-12-14（臺灣時間），結果不受執行日期影響；第 4 個參數（選填）是同網域下的 Phase 5 網址
+（例如把 `git archive 5b78bcc lab` 解壓到 `_old-main/`），用來驗證從 Phase 5 實際升級（S28）；`ONLY=S05,S10` 只跑部分項目、`ONLY=shots` 只產生截圖。
+結果見 [`docs/reports/phase6-test-report.md`](docs/reports/phase6-test-report.md)。
+
 ### 程式結構
 
 ```
 lab/
 ├── index.html            # 單頁應用程式外框（導覽列、圖示、跳到主要內容）
-├── css/app.css           # 全站樣式（淺色／深色主題變數、字體縮放、響應式斷點）；flashcards.css、review.css、quiz.css 為各功能樣式
+├── css/app.css           # 全站樣式（淺色／深色主題變數、字體縮放、響應式斷點）；flashcards.css、review.css、quiz.css、planner.css 為各功能樣式
 ├── js/
 │   ├── app.js            # 進入點：主題與字體、儲存初始化、載入字庫、九大區塊路由、全站快捷鍵、署名與頁尾
 │   ├── data.js           # 載入 lexicon.json，建立查找表、字義層搜尋索引、排序鍵（buildData 供單元測試使用）
@@ -272,6 +290,9 @@ lab/
 │   │                     #   builder.js 範圍篩選與出題、scoring.js 判定與計分、notebook.js 錯題本與弱點分析、
 │   │                     #   qstore.js 測驗紀錄儲存與防重複、runner.js 作答畫面與計時、render.js／qview.js 題目呈現、
 │   │                     #   results.js 成績與檢討、teacher.js 教師題庫、qsettings.js 作答與發音設定
+│   ├── planner/          # 學習計畫（Phase 6）：model.js 目標／範圍／日期／預設值、calc.js 每日任務與預估（純計算）、
+│   │                     #   activity.js 整理學習紀錄、insights.js 弱點清單與完成報告、exam.js 官方考試日期（附來源）、
+│   │                     #   pstore.js 計畫與每日紀錄儲存、engine.js 串接與快取、launch.js／handoff.js 開始任務
 │   ├── settings.js       # 介面設定、頁面狀態、最近瀏覽位置（localStorage）
 │   ├── levels.js         # 熟悉度五級定義
 │   ├── nav.js            # 九大區塊路由表、原始網站連結、跨頁跳轉
@@ -280,7 +301,7 @@ lab/
 │   ├── flashcards/       # 單字卡（Phase 3）：deck.js 範圍與牌組、cloze.js 例句挖空、render.js 卡片內容、
 │   │                     #   session.js 練習進度、gesture.js 滑動手勢、speech.js 英文發音、fcsettings.js 顯示設定
 │   └── views/            # home.js（學習總覽）、library.js（字庫／我的單字本）、flashcards.js（單字卡）、review.js（智慧複習）、
-│                         #   quiz.js（自我測驗）、errorbook.js（錯題本）、settings.js
+│                         #   quiz.js（自我測驗）、errorbook.js（錯題本）、planner.js／planner-wizard.js／planner-ui.js（學習計畫）、settings.js
 ├── vendor/ts-fsrs-5.4.2/ # FSRS 套件本機副本（Phase 4）
 ├── assets/favicon.svg
 ├── data/                 # Phase 1 字庫（網站只載入 lexicon.json；manifest.json 選用）
@@ -435,6 +456,35 @@ node lab/tools/build_quiz_bank.mjs --check   # 只檢查題庫是否與目前字
 ```
 
 題庫只讀取字庫，不會修改字庫；學測模擬題與審查決定（`mock-gsat.json`、`review-overrides.json`）由教師審查後以 PR 更新。
+
+## Phase 6：個人化學習計畫
+
+入口：側邊導覽「學習計畫」（手機在「更多」）、學習總覽「妳的學習計畫」區塊。
+修改說明與功能完成清單見 [`docs/phase6-notes.md`](docs/phase6-notes.md)；每個數字的計算方式見 [`docs/PLANNER-RULES.md`](docs/PLANNER-RULES.md)；
+儲存格式見 [`docs/STORAGE.md`](docs/STORAGE.md) 第 8 節。
+
+### 功能
+
+- **建立精靈（5 步驟）**：① 目標（準備學測、完成特定年度、全部歷屆字庫、加強不熟悉的字義、加強多義字、加強個人錯題、複習收藏、自訂）；
+  ② 範圍（年度、六大題、原題／延伸、單字／片語／多義字、高頻、熟悉度、收藏、錯題、反覆遺忘、測驗複習清單、目前字庫篩選結果、弱點推薦清單；
+  即時顯示唯一詞條數、字義數、實際待學習數，可排除已熟練）；③ 日期（開始、完成、官方學測日期附來源、考前總複習 3～14 天或自訂）；
+  ④ 每日學習量（輕量／一般／加強／學測衝刺／完全自訂，每天 5～60 分鐘或自訂、新字義上限、複習上限、測驗題數、錯題數、每週學習日、休息日、暫停日期）；
+  ⑤ 預覽（範圍、剩餘、有效學習日、每日建議量、預估複習量與時間、預計完成日、未來 4 週圖表、落後時的調整選項）後確認建立。也可「使用建議設定」快速建立。
+- **今日任務**：智慧複習、新字義、錯題、自我測驗（進階：原題、多義字、收藏；考前期間：總複習重點），每項有預計量、已完成、剩餘、預估時間、進度條與開始／繼續；
+  直接開啟單字卡、智慧複習或自我測驗並帶入正確範圍；完成量只算實際作答。
+- **自動安排**：每日新字義＝⌈剩餘÷剩餘有效學習日⌉，不超過上限，並先保留到期複習的時間、避免單日暴增；複習負擔用與智慧複習相同的 FSRS 參數模擬（只讀不改）。
+  落後時清楚標示預計完成日，提供提高上限、延後日期、縮短考前總複習、只學原題等選項，確認後才儲存；不會自己縮小目標或把字義標成已熟練。
+- **學習日曆**：週／月檢視；過去顯示實際完成（不可修改）、今天即時進度、未來顯示預估；未來的日子可設為休息日或暫停日；休息日不算缺席。
+- **多重計畫**：建立、編輯、複製、暫停、恢復、封存、刪除、標記完成、設定主要計畫；同一字義在多個計畫中同步，全站統計不重複。
+- **弱點推薦**：8 個清單附規則，可直接練習或建立加強計畫；自評熟悉度與測驗正確率分開。
+- **完成報告**：期間、學習天數、有效時間、完成一輪、熟悉度變化、測驗正確率（與自評分開）、錯題改善、仍需加強的字義與建議；匯出 Markdown／JSON。
+- **網站內提醒**：今日任務、進度提醒與學測倒數，只在開啟網站時顯示；靜態網站無法在關閉網頁後推播，所以不提供推播通知。
+
+### 資料安全
+
+- 資料庫仍為 v1；計畫存在 Phase 2 預留的 `studyPlans` 與 `meta`，**只讀取**熟悉度、作答紀錄、測驗結果與排程，不寫入、不重設。
+- 刪除計畫只刪除計畫與它的每日紀錄，所有學習紀錄保留。匯出檔升為 `formatVersion: 4`（新增 `planner`），仍可匯入 v1～v3；舊版備份不會影響目前的計畫。
+- 所有日期以臺灣時間計算；學測日期只使用大考中心公告並附來源（116 學測：2027-01-22～24）。
 
 ## 如何更新字庫
 

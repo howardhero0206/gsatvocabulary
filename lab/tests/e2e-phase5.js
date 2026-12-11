@@ -532,7 +532,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
   });
 
   /* ============================================================ Z14 */
-  await step('Z14', '備份', '備份 v3：匯出含測驗紀錄；匯入合併兩次不重複累加；舊版 v2 備份匯入不影響測驗紀錄；清除後以備份完整還原', async () => {
+  await step('Z14', '備份', '備份 v3 以上（Phase 6 起為 v4）：匯出含測驗紀錄；匯入合併兩次不重複累加；舊版 v2 備份匯入不影響測驗紀錄；清除後以備份完整還原', async () => {
     const { c, p } = await fresh();
     await goQuiz(p);
     await setup(p, { size: 5 });
@@ -557,7 +557,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await p.goto(base + '#/'); await p.goto(base + '#/my?tab=errors'); await p.waitForSelector('.eb-view');
     const active = num(await p.textContent('.eb-summary .stat:nth-child(1) .stat-value'));
     await c.close();
-    return { ok: obj.formatVersion === 3 && obj.quiz && obj.quiz.attempts.length === 1 && obj.quiz.results.length === 5 && n0 === 5 && n1 === 5 && n2 === 5 && n3 === 0 && n4 === 5 && att === 1 && active === 2,
+    return { ok: obj.formatVersion === 4 && obj.quiz && obj.quiz.attempts.length === 1 && obj.quiz.results.length === 5 && n0 === 5 && n1 === 5 && n2 === 5 && n3 === 0 && n4 === 5 && att === 1 && active === 2,
       detail: `匯出 formatVersion ${obj.formatVersion}（測驗 ${obj.quiz && obj.quiz.attempts.length}、紀錄 ${obj.quiz && obj.quiz.results.length}）；合併兩次 ${n0}→${n1}；匯入 v2 後 ${n2}；清除 ${n3} → 還原 ${n4}；錯題本待加強 ${active}` };
   });
 
@@ -843,7 +843,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await c.close();
     const same = k => before[k] === afterOpen[k] && before[k] === afterQuiz[k];
     const ok = /v4\.0\.0/.test(oldVer) && ['ss', 'es', 'logs', 'rs', 'ls'].every(same) && nLogs === 24 && nRs === 12 && theme === 'dark'
-      && ex.formatVersion === 3 && ex.quiz && ex.quiz.attempts.length === 1 && ex.reviewLogs.length === nLogs && ex.senses.length === JSON.parse(before.ss).length;
+      && ex.formatVersion === 4 && ex.quiz && ex.quiz.attempts.length === 1 && ex.reviewLogs.length === nLogs && ex.senses.length === JSON.parse(before.ss).length;
     return { ok, detail: `舊版「${oldVer}」→ 新版；熟悉度與收藏 ${same('ss')}、詞條收藏 ${same('es')}、作答紀錄 ${nLogs} 筆 ${same('logs')}、智慧複習排程 ${nRs} 筆 ${same('rs')}、個人設定 ${same('ls')}（深色 ${theme}）；測驗後匯出 v${ex.formatVersion}：測驗 ${ex.quiz && ex.quiz.attempts.length} 份、作答紀錄 ${ex.reviewLogs.length}、字義紀錄 ${ex.senses.length}` };
   });
 

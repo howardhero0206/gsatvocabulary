@@ -750,6 +750,14 @@ export function createQuizView(root) {
     if (q.start === 'queued') {
       setHash('#/quiz');
       const h = takeHandoff();
+      /* Phase 6：學習計畫的「自我測驗」任務與弱點推薦：依計畫指定的字義與題數出題（混合題型） */
+      if (h && h.mode === 'plan' && Array.isArray(h.senseIds) && h.senseIds.length) {
+        const ids = h.senseIds.filter(sid => data.senseById.has(sid));
+        const size = Math.max(1, Math.min(CUSTOM_SIZE_MAX, Number(h.size) || ids.length, ids.length));
+        const c = sanitizeConfig({ ...defaultConfig(), mode: 'mixed', size: 'custom', customSize: size, style: 'practice' });
+        startFrom(c, { senseOrder: ids, onlyOrdered: true, label: h.label || '學習計畫測驗' });
+        return;
+      }
       if (h && Array.isArray(h.senseIds) && h.senseIds.length) {
         const c = sanitizeConfig({ ...defaultConfig(), mode: h.mode === 'weakness' ? 'weakness' : 'retest', size: 'custom', customSize: Math.min(CUSTOM_SIZE_MAX, h.senseIds.length), style: h.style || 'practice' });
         const plan = h.mode === 'weakness' ? weaknessPlan(null) : retestPlan(c, h.senseIds);
