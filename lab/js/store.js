@@ -98,12 +98,20 @@ function idbGetAll(storeName) {
 }
 function idbWrite(entryRecs, senseRecs, clearFirst) {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction([STORE_ENTRY, STORE_SENSE], 'readwrite');
-    const es = tx.objectStore(STORE_ENTRY);
-    const ss = tx.objectStore(STORE_SENSE);
-    if (clearFirst) { es.clear(); ss.clear(); }
-    entryRecs.forEach(r => es.put(r));
-    senseRecs.forEach(r => ss.put(r));
+    let tx;
+    try { tx = db.transaction([STORE_ENTRY, STORE_SENSE], 'readwrite'); } catch (e) { reject(e); return; }
+    try {
+      const es = tx.objectStore(STORE_ENTRY);
+      const ss = tx.objectStore(STORE_SENSE);
+      if (clearFirst) { es.clear(); ss.clear(); }
+      entryRecs.forEach(r => es.put(r));
+      senseRecs.forEach(r => ss.put(r));
+    } catch (e) {
+      /* Phase 8.1：同步錯誤（例如資料無法複製）時中止整筆交易，避免「已清除、未寫入」只完成一半 */
+      try { tx.abort(); } catch (e2) { /* noop */ }
+      reject(e);
+      return;
+    }
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error || new Error('transaction aborted'));

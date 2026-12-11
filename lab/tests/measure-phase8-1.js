@@ -157,13 +157,11 @@ function makeVariant(version, touch = []) {
   let m0 = srv.log.length; let t0 = Date.now();
   await page.goto(srv.base + '#/'); await page.waitForSelector('.stats');
   const tHome = Date.now() - t0;
-  await idle(srv, 800);
-  const mBoot = srv.log.length;
-  const tReady = await swReady(page);
+  await swReady(page);
   await idle(srv, 1500);
   const firstList = srv.log.slice(m0).map(e => ({ p: e.path.replace('/lab/', ''), s: e.status, b: e.bytes, inm: e.inm, sw: e.sw }));
   const dupPaths = (() => { const c = new Map(); srv.log.slice(m0).filter(e => e.status === 200).forEach(e => c.set(e.path, (c.get(e.path) || 0) + 1)); return [...c].filter(([, n]) => n > 1).map(([p, n]) => ({ p: p.replace('/lab/', ''), n })); })();
-  S('first-visit', { bytes: sum(srv.log, m0), requests: reqs(srv.log, m0), bootBytes: sum(srv.log.slice(0, mBoot), m0), swBytes: sum(srv.log, mBoot), msHome: tHome, msOfflineReady: tReady + (Date.now() - t0 - tReady > 0 ? 0 : 0), dupDownloads: dupPaths, list: firstList });
+  S('first-visit', { bytes: sum(srv.log, m0), requests: reqs(srv.log, m0), status200: srv.log.slice(m0).filter(e => e.status === 200).length, status304: srv.log.slice(m0).filter(e => e.status === 304).length, msHome: tHome, dupDownloads: dupPaths.length, dupList: dupPaths, list: firstList });
 
   /* 2. 再次開啟（同一裝置，已有離線快取）：關閉分頁後重新開啟 */
   await page.close();
@@ -270,13 +268,15 @@ function makeVariant(version, touch = []) {
       await pg2.goto(srv.base + '#/'); await pg2.waitForSelector('.stats', { timeout: 180000 });
       const second = Date.now() - t;
       // 字庫搜尋與篩選回應時間
-      await pg2.goto(srv.base + '#/library'); await pg2.waitForSelector('.lib-results, .entry-card, [data-entry]', { timeout: 60000 }).catch(() => {});
       t = Date.now();
-      await pg2.fill('input[type="search"]', 'ab').catch(() => {});
-      await pg2.waitForTimeout(50);
-      await pg2.waitForFunction(() => document.querySelectorAll('[data-entry], .entry-card, .lib-row').length > 0, null, { timeout: 30000 }).catch(() => {});
+      await pg2.goto(srv.base + '#/library'); await pg2.waitForSelector('.entry-word', { timeout: 120000 });
+      const libOpen = Date.now() - t;
+      const before = await pg2.textContent('.result-count');
+      t = Date.now();
+      await pg2.fill('input[type="search"]', 'take');
+      await pg2.waitForFunction(b => { const el = document.querySelector('.result-count'); return el && el.textContent !== b; }, before, { timeout: 60000 });
       const search = Date.now() - t;
-      timing[pr.k] = { firstHomeMs: first, offlineReadyMs: ready, repeatHomeMs: second, searchMs: search, cpu: pr.cpu, net: pr.net ? `${Math.round(pr.net.downloadThroughput * 8 / 1e5) / 10} Mbps／RTT ${pr.net.latency} ms` : '不限速' };
+      timing[pr.k] = { firstHomeMs: first, offlineReadyMs: ready, repeatHomeMs: second, libraryOpenMs: libOpen, searchMs: search, cpu: pr.cpu, net: pr.net ? `${Math.round(pr.net.downloadThroughput * 8 / 1e5) / 10} Mbps／RTT ${pr.net.latency} ms` : '不限速' };
       console.log('timing', pr.k, JSON.stringify(timing[pr.k]));
       await c.close();
     }

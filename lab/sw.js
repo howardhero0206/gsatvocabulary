@@ -13,7 +13,7 @@
 const PREFIX = 'gsat-vocab-lab-';
 /* ---- BEGIN GENERATED（node lab/tools/build_offline.mjs；請勿手動修改） ---- */
 const VERSION = '8.1.0';
-const BUILD = 'fb918a9d1236';
+const BUILD = '093f3f52544e';
 const CORE = [
   ["assets/favicon.svg","edc7a418a0a7fa3e1cf66d60eb81fe46584b919a50596696cb5674a44ead7d5a",265],
   ["assets/icons/apple-touch-icon-180.png","461e7a08fe5ddb0410ee8fb51ae481cecf2b2f33371c1770b1f8dc36746d2670",3431],
@@ -106,7 +106,7 @@ const CORE = [
   ["js/srs/session.js","f5a4be3cc71580c1a2ece47821531e03e4ff87ba4527b6b73c159fb48ea2e9df",7778],
   ["js/srs/settings.js","d23905212555a9037aa8bca4816366f46d96ccbf85457e9db3ed2a3a52d4d3fe",5571],
   ["js/srs/time.js","bf526f9827f522be693b021320862071ff0bde58e9dafce3f063e8cf3f329253",3838],
-  ["js/store.js","361da32a10f252f1c2cc4e12a2f8d55a7cdc34b09b9ef751ab29a1e944c31493",23470],
+  ["js/store.js","9840e87fffeff7a960a16f6c57c4f638ffc61266ec2611d4305aeb19e826a916",23783],
   ["js/tools/csv.js","cfaa6c55bb5abebbb2447a9fb871fd4984be30a36a540a008fd4373f27303b9b",2091],
   ["js/tools/export.js","fa6deca297a107308855a0d9f1284f609a5fcefa13d3ecfb9b4ce5dce267a4b8",8645],
   ["js/ui.js","7c4b9133dbbb8376f3426538a39d2c6d2340622c977985d60191011f8f94ceea",7851],
