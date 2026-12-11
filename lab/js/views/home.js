@@ -16,6 +16,8 @@ import * as M from '../srs/model.js';
 import { peek as peekReview, tally as rvTally } from '../srs/session.js';
 import { getSrsSettings, effectiveReviewLimit } from '../srs/settings.js';
 import { dayIndex, fmtDue } from '../srs/time.js';
+import * as qstore from '../quiz/qstore.js';
+import { bySense, notebookItems } from '../quiz/notebook.js';
 
 export function createHomeView(root) {
   const data = getData();
@@ -51,6 +53,27 @@ export function createHomeView(root) {
   }
 
   /* 智慧複習（Phase 4）：今日剩餘的複習與新字義、或繼續上一輪；數字都由個人排程即時計算 */
+  /* Phase 5：自我測驗卡片（未交卷的測驗、最近成績、錯題本） */
+  function quizCard() {
+    const d = qstore.peekDraft();
+    const last = qstore.allAttempts().find(a => a.status === 'submitted');
+    const open = notebookItems(bySense(qstore.allResults()), qstore.getNotes()).filter(x => !x.hidden && x.status !== 'improved').length;
+    const desc = d
+      ? `還有一份未交卷的測驗（${d.style === 'exam' ? '考試' : '練習'}模式，${fmtNum(d.questions.length)} 題），進度已自動儲存。`
+      : last
+        ? `<span class="rv-home-nums"><span>最近一次 <b>${last.score.pct}</b> 分</span><span>錯題本待加強 <b>${fmtNum(open)}</b></span></span>`
+        : '用英翻中、中翻英、拼字、克漏字、聽力等多種題型檢查自己是否真的記得；答錯的字義會自動整理成錯題本。';
+    return `<section class="card resume rv-home qz-home" aria-labelledby="h-qz-home" data-qz-home="${d ? 'draft' : last ? 'done' : 'new'}">
+        <div class="resume-icon">${icon('target')}</div>
+        <div class="resume-body">
+          <h2 class="resume-title" id="h-qz-home">${d ? '繼續未完成的測驗' : '自我測驗'}</h2>
+          <p class="resume-desc">${desc}</p>
+        </div>
+        ${d ? `<a class="btn primary" href="#/quiz?run=${encodeURIComponent(d.attemptId)}">繼續作答${icon('arrow-right')}</a>`
+          : `<span class="qz-home-acts">${open ? `<a class="btn" href="#/my?tab=errors">錯題本</a>` : ''}<a class="btn primary" href="#/quiz">開始測驗${icon('arrow-right')}</a></span>`}
+      </section>`;
+  }
+
   function reviewCard() {
     if (!srs.isReady()) return '';
     const now = Date.now();
@@ -126,6 +149,7 @@ export function createHomeView(root) {
       </section>
 
       ${reviewCard()}
+      ${quizCard()}
       ${flashcardCard()}
 
       <section class="section" aria-labelledby="h-stats">
@@ -240,6 +264,7 @@ export function createHomeView(root) {
 
   const unsub = store.subscribe(evt => { if (evt.type !== 'saved' && evt.type !== 'error') render(); });
   const unsubSrs = srs.subscribe(evt => { if (evt.type !== 'rate' && evt.type !== 'undo') render(); });
+  const unsubQz = qstore.subscribe(evt => { if (evt.type !== 'notes' && evt.type !== 'reports') render(); });
   render();
-  return { destroy() { unsub(); unsubSrs(); root.removeEventListener('click', onClick); } };
+  return { destroy() { unsub(); unsubSrs(); unsubQz(); root.removeEventListener('click', onClick); } };
 }

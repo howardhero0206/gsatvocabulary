@@ -1,5 +1,7 @@
 /* ==========================================================================
-   Phase 5 預留：測驗結果與智慧複習的介面（Phase 4 只定義，不啟用）
+   測驗結果與智慧複習的介面（Phase 4 定義；Phase 5 自我測驗已實作，但仍「不啟用」排程連動）
+   - Phase 5：測驗作答結果由 js/quiz/qstore.js 寫入 quizResults（resultId＝測驗 ID-題號），題型定義在 js/quiz/types.js。
+     依 Howard 確認的規則，SCHEDULE_FROM_QUIZ 維持 false：測驗正確與否不會改變熟悉度或 FSRS 排程。
    - Phase 5 的自我測驗成績存在 IndexedDB `quizResults`（Phase 2 已預留，keyPath resultId 自動遞增、索引 at）。
    - Phase 4 規定：測驗結果「不會」自動寫入熟悉度（senseStates.level）或複習排程（reviewStates），
      三者分開保存：主觀熟悉度、智慧複習的自評回想（reviewLogs source:'srs'）、客觀測驗正確率（quizResults）。
@@ -9,17 +11,13 @@
      屆時把 SCHEDULE_FROM_QUIZ 改為 true，並在 model.scheduleEvents 加入 quizToEvent 的結果即可，不需要升級資料庫版本。
    ========================================================================== */
 
-export const SCHEDULE_FROM_QUIZ = false;   // Phase 4：測驗結果不影響排程
+import { QUIZ_TYPES as QT } from '../quiz/types.js';
+
+export const SCHEDULE_FROM_QUIZ = false;   // Phase 4／5：測驗結果不影響排程
 export const QUIZ_RESULT_VERSION = 1;
 
-/* 預留的題型（Phase 5 實作時可增減；ID 一經使用不可更改） */
-export const QUIZ_TYPES = Object.freeze([
-  { key: 'meaning-choice', label: '看英文選中文字義' },
-  { key: 'word-choice', label: '看中文選英文單字' },
-  { key: 'cloze-choice', label: '例句挖空選擇' },
-  { key: 'spelling', label: '拼寫' },
-  { key: 'listening', label: '聽音辨義' },
-]);
+/* 題型（Phase 4 預留前 5 種；Phase 5 擴充為 13 種，定義在 js/quiz/types.js；ID 一經使用不可更改） */
+export const QUIZ_TYPES = Object.freeze(QT.map(t => ({ key: t.key, label: t.label })));
 const TYPE_KEYS = new Set(QUIZ_TYPES.map(t => t.key));
 const SENSE_ID_RE = /^R\d{3}-\d{4}-(O|X\d+)$/;
 const ENTRY_ID_RE = /^E\d{5}$/;

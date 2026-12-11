@@ -734,7 +734,7 @@ function speechInit(on) {
     const back = await idbAll(p, 'reviewLogs');
     const lv = await levels(p);
     await c.close();
-    const ok = l0 === 0 && logs.length === 2 && fieldsOk && reviewStates === expectRS && /2/.test(cnt) && ex.formatVersion === 2 && ex.reviewLogs.length === 2 && ex.counts.reviewLogs === 2
+    const ok = l0 === 0 && logs.length === 2 && fieldsOk && reviewStates === expectRS && /2/.test(cnt) && ex.formatVersion >= 2 && ex.reviewLogs.length === 2 && ex.counts.reviewLogs === 2
       && afterClear === 0 && sessGone && /作答紀錄/.test(preview) && back.length === 2 && lv[logs[0].senseId] === 3;
     return { ok, detail: `翻卡兩次、跳過、上一張後紀錄 ${l0} 筆；評價兩張後 ${logs.length} 筆（欄位 ${Object.keys(L || {}).join(',')}）；智慧複習起始排程 ${reviewStates} 筆（依轉換規則預期 ${expectRS}）；設定頁顯示「${cnt}」；匯出 v${ex.formatVersion} 含 ${ex.reviewLogs.length} 筆；清除後 ${afterClear} 筆且練習進度清除；匯入後 ${back.length} 筆、熟悉度還原` };
   });

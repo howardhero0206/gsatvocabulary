@@ -454,3 +454,106 @@ Phase 3 的以下兩項設計經 Howard 確認維持，作為後續所有會寫�
 5. 每筆狀態都會驗證（字義 ID、記憶狀態數值），不合格的略過並顯示筆數。
 
 清除紀錄：一併清除 `reviewStates`、作答紀錄、`srsMigrationBackup`、排程備援、複習進度與衝刺計畫；學習設定保留（與顯示設定相同）。
+
+## 7. Phase 5：自我測驗與錯題本
+
+題目產生與判定規則見 `QUIZ-GENERATION.md`，教師題庫格式見 `QUESTION-BANK.md`。本節只說明儲存格式。
+
+### 7.1 原則
+
+- **不升級資料庫版本**（仍為 v1），只使用 Phase 2 預留的 `quizResults` 資料表與 `meta`。
+- **不讀寫** `senseStates`（熟悉度）、`reviewStates`（排程）、`reviewLogs`（單字卡／智慧複習紀錄）。唯一的例外是學生自己按的按鈕：
+  作答回饋中的「收藏這個字義」與成績頁的「改為模糊印象／維持已熟練」，經 `store.change` 寫入，與在字庫頁操作相同（不改排程）。
+- 錯題本、弱點分析、每日統計一律由 `quizResults` **重新計算**，不另存累計數字，所以備份合併、重複匯入都不會重複累加。
+- 測驗（attempt）存的是**題目快照**：題目、選項順序、正確答案、當時的審查狀態。題庫日後更新，舊成績與「重做同份測驗」都不受影響。
+
+### 7.2 IndexedDB `quizResults`（keyPath `resultId`）
+
+每題、每個受測字義一筆；配對題每組一筆。
+
+| 欄位 | 說明 |
+|---|---|
+| `resultId` | `<attemptId>-<題號>`；配對題 `<attemptId>-<題號>-<組>`（穩定、可去重） |
+| `v` | 1 |
+| `at` | 交卷時間（ms） |
+| `attemptId`、`qIndex`、`pair` | 所屬測驗、題號（0 起）、配對組（非配對題為 null） |
+| `questionId`、`type`、`source` | 題目 ID（例 `meaning-choice:R111-0030-O`）、題型、來源（`lexicon-auto`／`example-auto`／`mock-authored`／`teacher-import`） |
+| `senseId`、`entryId` | 受測字義與詞條 |
+| `outcome`、`correct` | `correct`／`wrong`／`unanswered`；未作答計為答錯 |
+| `answer`、`correctAnswer`、`chosenSenseId` | 學生答案文字、正確答案、選到的選項所代表的字義（若有） |
+| `verdict` | 判定細節（`correct`、`variant`、`wrong`、`spelling`、`wrong-form`、`hyphen`、`case`、`variant-off`、`empty`、`partial`） |
+| `autoReason` | 系統可可靠判斷的錯誤原因：`pos`（詞性題）、`polysemy`（選了同一個字的其他字義）、`spelling`、`form`；其他為 null |
+| `mode`、`quizMode` | `practice`／`exam`；`custom`／`mixed`／`retest`／`weakness` |
+| `elapsedMs` | 這題的作答時間（只計算題目顯示且未暫停的時間） |
+
+### 7.3 `meta`
+
+| key | 內容 |
+|---|---|
+| `quizAttempt:<attemptId>` | 一份已交卷的測驗：`status:"submitted"`、`submitReason`（manual／finish／early／time）、`createdAt`、`startedAt`、`submittedAt`、`style`、`config`（範圍與題型）、`label`、`timing`、`opts`（大小寫、英美拼法）、`questions`（題目快照）、`answers`（答案、時間、標記、是否逾時、播放次數）、`graded`、`score`、`levelBefore`／`levelAfter`（只供顯示）、`favAdded`、`generator`、`seed`、`retakeOf` |
+| `quizDraft` | 未交卷測驗的備份（與 localStorage 相同內容，供重新開啟時接續） |
+| `quizNotes` | 錯題本筆記：`{ senseId: { reasons:[原因], note, improvedAt, hidden, hiddenAt, updatedAt } }` |
+| `quizLists` | 測驗複習清單：`[{ id, title, senseIds, createdAt, updatedAt, from }]` |
+| `quizBanks` | 本機教師題庫：`[{ bankId, title, fileName, importedAt, format, formatVersion, questions }]` |
+| `quizReviews` | 本機審查決定：`{ questionId: { reviewStatus, note, reviewer:"local", reviewedAt } }` |
+| `quizReports` | 題目問題回報（預留，目前介面未使用） |
+
+### 7.4 localStorage
+
+| 鍵 | 內容 |
+|---|---|
+| `gsatVocabLab.quiz.draft.v1` | 未交卷測驗的即時備份（每 3 秒與每次作答時寫入），含 `owner`（分頁 ID）、`ownerAt`（心跳時間）、`rev`（版本） |
+| `gsatVocabLab.quiz.settings.v1` | 作答與發音設定（區分大小寫、英美拼法、口音、語音、語速、播放次數、自動播放、選答即送出、卡片字級、專注模式、減少動態）與上次的測驗條件 `lastConfig` |
+| `gsatVocabLab.quiz.data.v1` | 無法使用 IndexedDB 時的備援（最近 40 份測驗、6,000 筆作答紀錄）；恢復 IndexedDB 後自動搬回並刪除 |
+| sessionStorage `gsatVocabLab.quiz.tab.v1` | 分頁 ID（同一分頁重新整理後沿用） |
+| sessionStorage `gsatVocabLab.quiz.handoff.v1` | 從錯題本／弱點清單開始測驗時，暫存要出題的字義（一次性） |
+
+### 7.5 防重複計分與多分頁
+
+- 交卷時在**同一個 IndexedDB 交易**內先讀取 `quizAttempt:<id>`，已交卷就中止交易，所以重複點擊、重新整理後重送、兩個分頁同時交卷都只會有一份成績。
+- 未交卷測驗以 `owner`＋`ownerAt` 標示正在作答的分頁（每 5 秒心跳，30 秒內有效）；另一個分頁開啟時顯示「在這個分頁接手」，接手後原分頁立即停止作答
+  （`storage` 事件＋`BroadcastChannel gsat-vocabulary-lab-quiz`）。關閉或重新整理分頁時釋放擁有權。
+
+### 7.6 匯出／匯入（`formatVersion: 3`）
+
+匯出檔新增兩個可省略的區塊（v1／v2 備份沒有這兩個區塊，匯入時測驗資料不受影響）：
+
+```json
+{
+  "formatVersion": 3,
+  "quiz": { "version": 1, "attempts": [], "results": [], "notes": {}, "lists": [], "banks": [], "reviews": {}, "reports": [], "draft": null },
+  "quizSettings": { "caseSensitive": false, "allowVariants": true, "accent": "us", "lastConfig": {} }
+}
+```
+
+- **合併**：測驗與作答紀錄以 ID 去重（已交卷的不會被覆蓋）；筆記、清單、題庫、審查決定以較新的為準；未交卷測驗只在目前沒有進行中的測驗時匯入。
+- **取代**：清除目前的測驗、作答紀錄、筆記、清單與未交卷測驗後匯入；本機題庫與審查決定以合併方式保留。
+- 格式錯誤的紀錄會略過並在匯入摘要中顯示筆數。
+- 「清除學習紀錄」會一併清除測驗、作答紀錄、筆記、清單與未交卷測驗；本機題庫與審查決定（教師資料）保留。
+
+### 7.7 錯題本欄位的來源
+
+錯題本不另存一份「錯題資料表」，每次開啟時由 `quizResults`（依 `senseId` 分組，`js/quiz/notebook.js` 的 `bySense()`、`notebookItems()`）與 `quizNotes` 計算，所以合併備份或重複匯入不會讓次數加倍。
+
+| 需求欄位 | 來源 |
+|---|---|
+| 詞條及字義 | `senseId`、`entryId` → 字庫 |
+| 首次／最近答錯時間 | 該字義第一筆、最後一筆 `outcome ≠ correct` 的 `at` |
+| 累計答錯／答對次數 | 該字義所有作答紀錄的 `outcome` 計數（未作答算答錯） |
+| 原始題目、學生作答、正確答案、題型 | 最近一次答錯紀錄的 `attemptId`＋`qIndex` → `quizAttempt` 的題目快照；`answer`、`correctAnswer`、`type` |
+| 錯誤原因 | 系統判斷的 `autoReason`（詞性、多重字義、拼字、詞形）＋學生在 `quizNotes.reasons` 選的原因（11 類） |
+| 最近一次重測結果 | 最近一次答錯**之後**的最後一筆作答 |
+| 是否已改善 | `quizNotes.improvedAt` 晚於最近一次答錯 → 已改善；之後若再答錯，自動回到「待加強」，歷史紀錄保留 |
+| 個人筆記 | `quizNotes.note` |
+
+狀態：`active` 待加強、`retested` 重測已答對（可標記已改善）、`improved` 已改善。「移出錯題本」只設 `hidden`，之後再答錯會重新出現。
+
+### 7.8 給 Phase 6 學習計畫的介面
+
+- `notebook.dailyStats(results, attempts)`：每個臺北學習日的題數、答對數、正確率、作答時間、完成測驗數、錯題重測題數、答錯字義。
+- `notebook.retestDue(stats, notes)`：今天應重測的錯題數（今天以前答錯、尚未改善、今天還沒重測）。
+- `notebook.weakLists(...)`：8 個弱點清單，規則（`WEAK_RULE`，介面上逐一顯示）：
+  最常答錯＝累計答錯 2 次以上；最近答錯＝7 天內；反覆遺忘＝沿用智慧複習的「反覆忘記」；熟悉度高但測驗差＝大致熟悉／已熟練且正確率 < 60%（至少 2 次）或最近一次答錯；
+  詞性混淆＝詞性題答錯或標記「混淆詞性」；多重字義混淆＝選到同字其他字義、多義字／僻義題答錯或標記「混淆多重字義」；曾對再錯＝答對過且 14 天內又答錯；
+  高頻未掌握＝出現在 2 個以上年度，熟悉度為不熟悉／模糊印象或最近一次答錯。已標記改善的字義不列入（反覆遺忘、熟悉度不符除外）。
+- 作答紀錄含年度、大題可由 `senseId` 對回字庫，用來計算各年度字庫的掌握程度。

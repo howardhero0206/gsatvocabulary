@@ -288,3 +288,39 @@ GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/bui
 - 顯示字義請用 `text`；`meaning` 適合用於選擇題選項等需要短字義的場合。
 - 年度篩選用 `sources[].year`；大題篩選用 `sources[].part.code`；選項字詞／文章字詞用 `sources[].origin`。
 - 以 `manifest.json` 的 `dataVersion` 與檔案 `sha256` 判斷離線快取是否需要更新。
+
+---
+
+## 10. 測驗題庫 `lab/data/quiz/`（Phase 5 起）
+
+題庫與字庫分開存放，**不會寫回** `lexicon.json`。自動題由 `node lab/tools/build_quiz_bank.mjs` 從字庫重新產生（固定種子，可重現；`--check` 驗證提交的檔案與重新產生的結果逐位元組相同）。產生規則見 [QUIZ-GENERATION.md](QUIZ-GENERATION.md)，題庫格式與審查流程見 [QUESTION-BANK.md](QUESTION-BANK.md)。
+
+| 檔案 | 用途 | 網站是否需要載入 |
+|---|---|---|
+| `quiz/index.json` | 每個字義可出哪些自動題型（位元遮罩）、待審題清單、產生器版本、字庫雜湊 | ✅ 開啟自我測驗時 |
+| `quiz/manifest.json` | 各題型題數、可用／待審、驗證結果、略過原因統計、檔案 SHA-256 | ✅ 開啟自我測驗時 |
+| `quiz/auto/<題型>.json` | 12 種自動題型的題目（共 16,023 題） | 依選擇的題型載入 |
+| `quiz/mock-gsat.json` | 學測詞彙模擬題（獨立撰寫，40 題，待審） | ✅ |
+| `quiz/review-overrides.json` | 已發布的教師審查決定（經 PR 更新） | ✅ |
+| `quiz/templates/question-bank-template.{json,csv}` | 教師題庫匯入範本 | ❌ 下載用 |
+
+每題欄位（需求指定的 15 個欄位）：
+
+| 欄位 | 說明 |
+|---|---|
+| `questionId` | 自動題為 `<題型>:<senseId>`（例 `cloze-choice:R112-0030-O`），因為 senseId 永久不變，題目 ID 也穩定；模擬題 `MOCK-001`… |
+| `entryId`、`senseId` | 對應字庫的詞條與受測字義 |
+| `questionType` | 13 種題型 key（見 `js/quiz/types.js`） |
+| `questionText` | 題幹（例句挖空處為 `_____`） |
+| `options` | `[{ text, senseId? }]`；自動題的正確答案在檔案中放第一個，出題時才依種子平衡洗牌（A～D 平均） |
+| `correctAnswer`、`acceptedAnswers` | 正確答案；拼字題可接受的答案（含經確認的英美拼法） |
+| `explanation`、`translation` | 解析（只寫可由字庫資料支持的內容）；例句中文翻譯（直接取自字庫） |
+| `partOfSpeech` | 字庫標示的詞性 |
+| `difficulty` | 自動題一律 `null`（字庫沒有可靠 CEFR 資料）；模擬題為命題者預估的 B1／B2／C1 |
+| `source` | `lexicon-auto`（依字義產生）、`example-auto`（依字庫例句產生）、`mock-authored`（另行撰寫的模擬題）、`teacher-import`（教師匯入） |
+| `validationStatus` | `passed`／`warning`／`failed`（failed 的題目不會出題；目前自動題庫 failed 為 0） |
+| `reviewStatus` | `auto`／`pending`／`approved`／`rejected` |
+
+另有題型專用的輔助欄位，例如 `hint`（拼字提示）、`audio`（聽力題要念的字）、`context`（提示例句）、`highlight`／`spans`（詞性與多義字題標示的位置）、`form`／`lemma`／`group`（詞形與詞性分類）、`phrase`（介系詞片語）。
+
+學生作答資料（`quizResults` 與 `meta` 的 `quizAttempt:*` 等）只存在瀏覽器，格式見 [STORAGE.md](STORAGE.md) 第 7 節。

@@ -1,0 +1,1411 @@
+{
+ "format": "gsat-vocabulary-lab/question-bank",
+ "formatVersion": 1,
+ "bankId": "mock-gsat",
+ "title": "學測詞彙模擬題（另行撰寫）",
+ "description": "另行撰寫的學測詞彙模擬題，不是學測原題。reviewStatus 為 pending 的題目不會出現在學生測驗中；教師在「教師題庫工具」審查通過後，匯出 JSON 並以 GitHub PR 更新本檔。",
+ "updatedAt": "2026-12-10",
+ "count": 40,
+ "questions": [
+  {
+   "questionId": "MOCK-001",
+   "entryId": "E00007",
+   "senseId": "R112-0030-O",
+   "questionType": "gsat-mock",
+   "questionText": "To ___ the recovery of the injured athlete, the medical team designed a daily training program that gradually increased her strength.",
+   "options": [
+    {
+     "text": "abandon"
+    },
+    {
+     "text": "accelerate"
+    },
+    {
+     "text": "postpone"
+    },
+    {
+     "text": "imitate"
+    }
+   ],
+   "correctAnswer": "accelerate",
+   "acceptedAnswers": [
+    "accelerate"
+   ],
+   "explanation": "「設計逐步增強體力的訓練」是為了讓復原變快，故選 accelerate（加速）。abandon 放棄、postpone 延後、imitate 模仿，都與「幫助復原」的目的不合。",
+   "translation": "為了加速受傷運動員的復原，醫療團隊設計了每日訓練計畫，逐步增強她的體力。",
+   "partOfSpeech": "v.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-002",
+   "entryId": "E00244",
+   "senseId": "R115-0003-O",
+   "questionType": "gsat-mock",
+   "questionText": "Mary is such a ___ student that she reviews her notes every evening and never leaves her assignments until the last minute.",
+   "options": [
+    {
+     "text": "reluctant"
+    },
+    {
+     "text": "clumsy"
+    },
+    {
+     "text": "diligent"
+    },
+    {
+     "text": "generous"
+    }
+   ],
+   "correctAnswer": "diligent",
+   "acceptedAnswers": [
+    "diligent"
+   ],
+   "explanation": "後句「每晚複習、從不拖延作業」說明她很勤奮，故選 diligent（勤勉的）。reluctant 不情願的、clumsy 笨拙的、generous 慷慨的，都無法解釋後面的行為。",
+   "translation": "瑪莉是非常勤奮的學生，每天晚上都複習筆記，從不把作業拖到最後一刻。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-003",
+   "entryId": "E00298",
+   "senseId": "R111-0021-O",
+   "questionType": "gsat-mock",
+   "questionText": "The new stadium is so ___ that it can hold more than eighty thousand fans, and it is the largest sports venue in the country.",
+   "options": [
+    {
+     "text": "fragile"
+    },
+    {
+     "text": "casual"
+    },
+    {
+     "text": "hollow"
+    },
+    {
+     "text": "enormous"
+    }
+   ],
+   "correctAnswer": "enormous",
+   "acceptedAnswers": [
+    "enormous"
+   ],
+   "explanation": "「可容納八萬人」「全國最大」都說明體育場很大，故選 enormous（巨大的）。fragile 易碎的、casual 隨意的、hollow 中空的，皆不符。",
+   "translation": "新體育場非常巨大，可容納超過八萬名球迷，是全國最大的運動場館。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-004",
+   "entryId": "E00175",
+   "senseId": "R113-0032-O",
+   "questionType": "gsat-mock",
+   "questionText": "Before booking the hotel room, please call the front desk to ___ that the room has two beds and a view of the ocean.",
+   "options": [
+    {
+     "text": "confirm"
+    },
+    {
+     "text": "condemn"
+    },
+    {
+     "text": "disturb"
+    },
+    {
+     "text": "inject"
+    }
+   ],
+   "correctAnswer": "confirm",
+   "acceptedAnswers": [
+    "confirm"
+   ],
+   "explanation": "訂房前打電話給櫃檯是為了「確認」房間條件，且後接 that 子句，故選 confirm（證實、確認）。condemn 譴責、disturb 打擾、inject 注射，皆不合語意。",
+   "translation": "訂房之前，請先打電話給櫃檯，確認房間有兩張床而且看得到海景。",
+   "partOfSpeech": "v.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-005",
+   "entryId": "E00181",
+   "senseId": "R113-0040-O",
+   "questionType": "gsat-mock",
+   "questionText": "Heavy rain fell throughout the night and flooded several roads near the river; ___, many students arrived late for their morning exams.",
+   "options": [
+    {
+     "text": "initially"
+    },
+    {
+     "text": "consequently"
+    },
+    {
+     "text": "genuinely"
+    },
+    {
+     "text": "delicately"
+    }
+   ],
+   "correctAnswer": "consequently",
+   "acceptedAnswers": [
+    "consequently"
+   ],
+   "explanation": "前半句是原因（大雨淹路），後半句是結果（學生遲到），需要表示「因此」的副詞，故選 consequently。initially 起初、genuinely 真誠地、delicately 輕柔地，都不能連接因果。",
+   "translation": "大雨下了一整夜，淹沒了河邊好幾條道路；因此，許多學生早上考試都遲到了。",
+   "partOfSpeech": "adv.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-006",
+   "entryId": "E00349",
+   "senseId": "R114-0022-O",
+   "questionType": "gsat-mock",
+   "questionText": "Please handle the box carefully because it contains ___ glass vases that could easily break if they are dropped or shaken.",
+   "options": [
+    {
+     "text": "greasy"
+    },
+    {
+     "text": "furious"
+    },
+    {
+     "text": "fragile"
+    },
+    {
+     "text": "mighty"
+    }
+   ],
+   "correctAnswer": "fragile",
+   "acceptedAnswers": [
+    "fragile"
+   ],
+   "explanation": "「容易破掉」說明花瓶易碎，故選 fragile（易碎的）。greasy 油膩的、furious 暴怒的、mighty 強大的，都與「容易破」無關。",
+   "translation": "請小心搬運這個箱子，因為裡面裝著易碎的玻璃花瓶，掉落或搖晃時很容易破掉。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-007",
+   "entryId": "E00388",
+   "senseId": "R114-0029-O",
+   "questionType": "gsat-mock",
+   "questionText": "The factory was forced to ___ production for two weeks after inspectors discovered that several machines did not meet safety standards.",
+   "options": [
+    {
+     "text": "enclose"
+    },
+    {
+     "text": "halt"
+    },
+    {
+     "text": "expose"
+    },
+    {
+     "text": "deliver"
+    }
+   ],
+   "correctAnswer": "halt",
+   "acceptedAnswers": [
+    "halt"
+   ],
+   "explanation": "機器不符安全標準，工廠被迫「停止」生產兩週，故選 halt（停止）。enclose 圍住、expose 揭露、deliver 運送，都不合語意。",
+   "translation": "檢查人員發現好幾台機器不符合安全標準後，這家工廠被迫停工兩週。",
+   "partOfSpeech": "v.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-008",
+   "entryId": "E00310",
+   "senseId": "R114-0013-O",
+   "questionType": "gsat-mock",
+   "questionText": "Doctors warn that ___ use of smartphones before bedtime can make it harder for teenagers to fall asleep and stay focused in class.",
+   "options": [
+    {
+     "text": "elegant"
+    },
+    {
+     "text": "elementary"
+    },
+    {
+     "text": "identical"
+    },
+    {
+     "text": "excessive"
+    }
+   ],
+   "correctAnswer": "excessive",
+   "acceptedAnswers": [
+    "excessive"
+   ],
+   "explanation": "「會讓人更難入睡、難以專心」是使用「過度」的後果，故選 excessive（過度的）。elegant 優雅的、elementary 基本的、identical 完全相同的，皆不符。",
+   "translation": "醫生警告，睡前過度使用智慧型手機，會讓青少年更難入睡，上課也更難專心。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-009",
+   "entryId": "E00288",
+   "senseId": "R113-0005-O",
+   "questionType": "gsat-mock",
+   "questionText": "After weeks of heavy snow, the first green leaves began to ___ from the ground, and everyone knew that spring had finally arrived.",
+   "options": [
+    {
+     "text": "emerge"
+    },
+    {
+     "text": "float"
+    },
+    {
+     "text": "bounce"
+    },
+    {
+     "text": "blush"
+    }
+   ],
+   "correctAnswer": "emerge",
+   "acceptedAnswers": [
+    "emerge"
+   ],
+   "explanation": "葉子「從地面冒出」表示出現，故選 emerge（出現、浮現）。float 漂浮、bounce 彈跳、blush 臉紅，都不能描述新葉長出。",
+   "translation": "連續好幾週的大雪過後，第一批綠葉開始從地面冒出來，大家知道春天終於來了。",
+   "partOfSpeech": "v.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-010",
+   "entryId": "E00360",
+   "senseId": "R115-0014-O",
+   "questionType": "gsat-mock",
+   "questionText": "The volunteer was ___ interested in the children's stories, so she listened patiently and asked thoughtful questions about their daily lives.",
+   "options": [
+    {
+     "text": "ambiguously"
+    },
+    {
+     "text": "roughly"
+    },
+    {
+     "text": "genuinely"
+    },
+    {
+     "text": "barely"
+    }
+   ],
+   "correctAnswer": "genuinely",
+   "acceptedAnswers": [
+    "genuinely"
+   ],
+   "explanation": "「耐心傾聽、提出體貼的問題」表示她是真心感興趣，故選 genuinely（真誠地）。ambiguously 含糊地、roughly 大約、barely 幾乎不，與後句不合（barely 與耐心傾聽相矛盾）。",
+   "translation": "這位志工真心對孩子們的故事感興趣，因此她耐心傾聽，並針對他們的日常生活提出體貼的問題。",
+   "partOfSpeech": "adv.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-011",
+   "entryId": "E00435",
+   "senseId": "R115-0012-O",
+   "questionType": "gsat-mock",
+   "questionText": "Many young artists see the famous painter as a source of ___ because her colorful works encourage them to create their own style.",
+   "options": [
+    {
+     "text": "liability"
+    },
+    {
+     "text": "inspiration"
+    },
+    {
+     "text": "humidity"
+    },
+    {
+     "text": "density"
+    }
+   ],
+   "correctAnswer": "inspiration",
+   "acceptedAnswers": [
+    "inspiration"
+   ],
+   "explanation": "作品「鼓勵他們創造自己的風格」，畫家是「靈感」的來源，故選 inspiration。liability 責任、humidity 濕度、density 密度，皆不合語意。",
+   "translation": "許多年輕藝術家把這位知名畫家視為靈感來源，因為她色彩豐富的作品鼓勵他們創造自己的風格。",
+   "partOfSpeech": "n.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-012",
+   "entryId": "E00409",
+   "senseId": "R111-0025-O",
+   "questionType": "gsat-mock",
+   "questionText": "The twins look almost ___, so even their teachers sometimes need to check their name tags before calling on them in class.",
+   "options": [
+    {
+     "text": "hollow"
+    },
+    {
+     "text": "brutal"
+    },
+    {
+     "text": "casual"
+    },
+    {
+     "text": "identical"
+    }
+   ],
+   "correctAnswer": "identical",
+   "acceptedAnswers": [
+    "identical"
+   ],
+   "explanation": "老師需要看名牌才能分辨，表示兩人長得一模一樣，故選 identical（完全相同的）。hollow 中空的、brutal 殘暴的、casual 隨意的，皆不符。",
+   "translation": "這對雙胞胎看起來幾乎一模一樣，所以連老師有時在課堂上點名前，都要先看他們的名牌。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-013",
+   "entryId": "E00274",
+   "senseId": "R115-0021-O",
+   "questionType": "gsat-mock",
+   "questionText": "Many students ___ the thought of speaking in front of the whole school, so the teacher helped them practice in small groups first.",
+   "options": [
+    {
+     "text": "deliver"
+    },
+    {
+     "text": "dread"
+    },
+    {
+     "text": "inject"
+    },
+    {
+     "text": "enclose"
+    }
+   ],
+   "correctAnswer": "dread",
+   "acceptedAnswers": [
+    "dread"
+   ],
+   "explanation": "老師先讓學生小組練習，說明學生「害怕」在全校面前說話；dread the thought of 為常見用法，故選 dread（害怕）。deliver 運送、inject 注射、enclose 圍住，皆不合語意。",
+   "translation": "許多學生一想到要在全校面前說話就很害怕，所以老師先幫助他們在小組中練習。",
+   "partOfSpeech": "v.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-014",
+   "entryId": "E00074",
+   "senseId": "R111-0027-O",
+   "questionType": "gsat-mock",
+   "questionText": "I'm sorry, but the manager is not ___ right now because she is meeting with clients; could you call back this afternoon?",
+   "options": [
+    {
+     "text": "available"
+    },
+    {
+     "text": "agreeable"
+    },
+    {
+     "text": "compulsory"
+    },
+    {
+     "text": "distinctive"
+    }
+   ],
+   "correctAnswer": "available",
+   "acceptedAnswers": [
+    "available"
+   ],
+   "explanation": "經理正在開會，所以現在「沒空」，故選 available（有空的）。agreeable 討人喜歡的、compulsory 強制的、distinctive 獨特的，皆不符。",
+   "translation": "很抱歉，經理現在沒空，因為她正在和客戶開會；麻煩今天下午再打來好嗎？",
+   "partOfSpeech": "adj.",
+   "difficulty": "B1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-015",
+   "entryId": "E00094",
+   "senseId": "R114-0001-O",
+   "questionType": "gsat-mock",
+   "questionText": "Travelers must show their passports when they cross the ___ between the two countries, and officers may check their luggage carefully.",
+   "options": [
+    {
+     "text": "brand"
+    },
+    {
+     "text": "border"
+    },
+    {
+     "text": "draft"
+    },
+    {
+     "text": "marker"
+    }
+   ],
+   "correctAnswer": "border",
+   "acceptedAnswers": [
+    "border"
+   ],
+   "explanation": "跨越兩國之間、需要出示護照的是「邊界」，故選 border。brand 品牌、draft 草稿、marker 標記物，皆不合語意。",
+   "translation": "旅客跨越兩國之間的邊界時必須出示護照，官員也可能仔細檢查他們的行李。",
+   "partOfSpeech": "n.",
+   "difficulty": "B1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-016",
+   "entryId": "E00157",
+   "senseId": "R112-0010-O",
+   "questionType": "gsat-mock",
+   "questionText": "Since he lives in the suburbs and works in the city center, he is a daily ___ who spends two hours on the train.",
+   "options": [
+    {
+     "text": "spectator"
+    },
+    {
+     "text": "landlord"
+    },
+    {
+     "text": "ancestor"
+    },
+    {
+     "text": "commuter"
+    }
+   ],
+   "correctAnswer": "commuter",
+   "acceptedAnswers": [
+    "commuter"
+   ],
+   "explanation": "住郊區、在市區上班，每天搭火車往返，是「通勤者」，故選 commuter。spectator 觀眾、landlord 房東、ancestor 祖先，皆不符。",
+   "translation": "因為他住在郊區、在市中心上班，所以他每天通勤，要在火車上花兩個小時。",
+   "partOfSpeech": "n.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-017",
+   "entryId": "E00164",
+   "senseId": "R113-0023-O",
+   "questionType": "gsat-mock",
+   "questionText": "In many countries, education is ___ for children between six and fifteen, so parents must send their kids to school.",
+   "options": [
+    {
+     "text": "compulsory"
+    },
+    {
+     "text": "greasy"
+    },
+    {
+     "text": "furious"
+    },
+    {
+     "text": "hasty"
+    }
+   ],
+   "correctAnswer": "compulsory",
+   "acceptedAnswers": [
+    "compulsory"
+   ],
+   "explanation": "「父母一定要送孩子上學」表示教育是「強制的」，故選 compulsory。greasy 油膩的、furious 暴怒的、hasty 匆促的，皆不合語意。",
+   "translation": "在許多國家，六到十五歲的兒童必須接受教育，所以父母一定要送孩子上學。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-018",
+   "entryId": "E00301",
+   "senseId": "R115-0024-O",
+   "questionType": "gsat-mock",
+   "questionText": "The zookeeper forgot to lock the cage last night, and two monkeys managed to ___ before anyone noticed that the door was open.",
+   "options": [
+    {
+     "text": "blush"
+    },
+    {
+     "text": "dock"
+    },
+    {
+     "text": "escape"
+    },
+    {
+     "text": "glare"
+    }
+   ],
+   "correctAnswer": "escape",
+   "acceptedAnswers": [
+    "escape"
+   ],
+   "explanation": "籠子沒鎖、門開著，猴子「逃走」了，故選 escape。blush 臉紅、dock 停靠碼頭、glare 怒視，皆不符。",
+   "translation": "動物園管理員昨晚忘了鎖籠子，兩隻猴子在有人發現門開著之前就逃走了。",
+   "partOfSpeech": "v.",
+   "difficulty": "B1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-019",
+   "entryId": "E00413",
+   "senseId": "R115-0026-O",
+   "questionType": "gsat-mock",
+   "questionText": "Scientists are studying the long-term ___ of plastic pollution on sea turtles, which often mistake plastic bags for jellyfish and eat them.",
+   "options": [
+    {
+     "text": "integrity"
+    },
+    {
+     "text": "fraction"
+    },
+    {
+     "text": "impact"
+    },
+    {
+     "text": "emphasis"
+    }
+   ],
+   "correctAnswer": "impact",
+   "acceptedAnswers": [
+    "impact"
+   ],
+   "explanation": "the impact of A on B 表示「A 對 B 的影響」，故選 impact。integrity 正直、fraction 少量、emphasis 強調，皆不合語意。",
+   "translation": "科學家正在研究塑膠汙染對海龜的長期影響，海龜常把塑膠袋誤認為水母而吃下肚。",
+   "partOfSpeech": "n.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-020",
+   "entryId": "E00428",
+   "senseId": "R115-0013-O",
+   "questionType": "gsat-mock",
+   "questionText": "The project was ___ planned to take three months, but it lasted almost a year because of unexpected problems with the equipment.",
+   "options": [
+    {
+     "text": "fundamentally"
+    },
+    {
+     "text": "legitimately"
+    },
+    {
+     "text": "ambiguously"
+    },
+    {
+     "text": "initially"
+    }
+   ],
+   "correctAnswer": "initially",
+   "acceptedAnswers": [
+    "initially"
+   ],
+   "explanation": "but 前後對比「原本預計三個月」與「實際將近一年」，故選 initially（起初）。fundamentally 根本上、legitimately 合法地、ambiguously 含糊地，皆不能表達「原本」。",
+   "translation": "這項計畫原本預計三個月完成，但因為設備出現意料之外的問題，持續了將近一年。",
+   "partOfSpeech": "adv.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-021",
+   "entryId": "E00444",
+   "senseId": "R111-0022-O",
+   "questionType": "gsat-mock",
+   "questionText": "Only a few ___ friends were invited to the small wedding, which was held in the garden of the couple's family home.",
+   "options": [
+    {
+     "text": "intimate"
+    },
+    {
+     "text": "offensive"
+    },
+    {
+     "text": "excessive"
+    },
+    {
+     "text": "hollow"
+    }
+   ],
+   "correctAnswer": "intimate",
+   "acceptedAnswers": [
+    "intimate"
+   ],
+   "explanation": "小型婚禮只邀請少數「親密的」朋友，故選 intimate。offensive 冒犯的、excessive 過度的、hollow 中空的，皆不符。",
+   "translation": "這場小型婚禮只邀請了幾位親密的朋友，在這對新人家中的花園舉行。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-022",
+   "entryId": "E00503",
+   "senseId": "R114-0027-O",
+   "questionType": "gsat-mock",
+   "questionText": "The test includes ___ sections, such as listening, reading, and writing, so students should spend time preparing for each of them.",
+   "options": [
+    {
+     "text": "mighty"
+    },
+    {
+     "text": "multiple"
+    },
+    {
+     "text": "moderate"
+    },
+    {
+     "text": "brutal"
+    }
+   ],
+   "correctAnswer": "multiple",
+   "acceptedAnswers": [
+    "multiple"
+   ],
+   "explanation": "such as 後列出聽、讀、寫三個部分，表示有「多個」部分，故選 multiple。mighty 強大的、moderate 適度的、brutal 殘暴的，皆不合語意。",
+   "translation": "這項測驗包含多個部分，例如聽力、閱讀和寫作，所以學生應該花時間準備每一個部分。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-023",
+   "entryId": "E00513",
+   "senseId": "R113-0036-O",
+   "questionType": "gsat-mock",
+   "questionText": "Through careful ___ of the birds' behavior over several months, the researchers learned how the parents shared the work of feeding their young.",
+   "options": [
+    {
+     "text": "generosity"
+    },
+    {
+     "text": "consumption"
+    },
+    {
+     "text": "observation"
+    },
+    {
+     "text": "circulation"
+    }
+   ],
+   "correctAnswer": "observation",
+   "acceptedAnswers": [
+    "observation"
+   ],
+   "explanation": "研究人員透過仔細「觀察」行為而得知分工方式，故選 observation。generosity 慷慨、consumption 消耗、circulation 循環，皆不符。",
+   "translation": "經過好幾個月仔細觀察這些鳥的行為，研究人員了解親鳥如何分工餵養幼鳥。",
+   "partOfSpeech": "n.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-024",
+   "entryId": "E00632",
+   "senseId": "R114-0023-O",
+   "questionType": "gsat-mock",
+   "questionText": "The doctor traveled for two days to reach a ___ village in the mountains, where there was no hospital and only one small road.",
+   "options": [
+    {
+     "text": "spicy"
+    },
+    {
+     "text": "sticky"
+    },
+    {
+     "text": "slender"
+    },
+    {
+     "text": "remote"
+    }
+   ],
+   "correctAnswer": "remote",
+   "acceptedAnswers": [
+    "remote"
+   ],
+   "explanation": "花兩天才到、沒有醫院、只有一條小路，說明村莊「偏遠」，故選 remote。spicy 辛辣的、sticky 黏的、slender 苗條的，皆不合語意。",
+   "translation": "這位醫生花了兩天才抵達山中一個偏遠的村莊，那裡沒有醫院，只有一條小路。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-025",
+   "entryId": "E00715",
+   "senseId": "R113-0004-O",
+   "questionType": "gsat-mock",
+   "questionText": "Be careful when you walk on the bathroom floor after a shower, because the wet tiles can be very ___ and dangerous.",
+   "options": [
+    {
+     "text": "slippery"
+    },
+    {
+     "text": "stubborn"
+    },
+    {
+     "text": "vacant"
+    },
+    {
+     "text": "realistic"
+    }
+   ],
+   "correctAnswer": "slippery",
+   "acceptedAnswers": [
+    "slippery"
+   ],
+   "explanation": "濕的磁磚「很滑」所以危險，故選 slippery。stubborn 固執的、vacant 空置的、realistic 實際的，皆不符。",
+   "translation": "洗完澡走在浴室地板上要小心，因為濕的磁磚可能非常滑，也很危險。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-026",
+   "entryId": "E00836",
+   "senseId": "R115-0010-O",
+   "questionType": "gsat-mock",
+   "questionText": "After the manager retired, the company announced a ___ for the position and invited experienced applicants to send their résumés.",
+   "options": [
+    {
+     "text": "remedy"
+    },
+    {
+     "text": "vacancy"
+    },
+    {
+     "text": "privilege"
+    },
+    {
+     "text": "revenge"
+    }
+   ],
+   "correctAnswer": "vacancy",
+   "acceptedAnswers": [
+    "vacancy"
+   ],
+   "explanation": "經理退休後職位空出來，公司公布「職缺」並徵求應徵者，故選 vacancy。remedy 補救方法、privilege 特權、revenge 報復，皆不合語意。",
+   "translation": "經理退休後，公司公布了這個職位的職缺，並邀請有經驗的應徵者寄送履歷。",
+   "partOfSpeech": "n.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-027",
+   "entryId": "E00575",
+   "senseId": "R114-0033-O",
+   "questionType": "gsat-mock",
+   "questionText": "The coach ___ the players for their teamwork after they won the championship, and she thanked their parents for their support.",
+   "options": [
+    {
+     "text": "polished"
+    },
+    {
+     "text": "trimmed"
+    },
+    {
+     "text": "praised"
+    },
+    {
+     "text": "tagged"
+    }
+   ],
+   "correctAnswer": "praised",
+   "acceptedAnswers": [
+    "praised"
+   ],
+   "explanation": "praise sb for sth 表示「因某事稱讚某人」，贏得冠軍後教練稱讚團隊合作，故選 praised。polished 擦亮、trimmed 修剪、tagged 加標籤，皆不合語意。",
+   "translation": "球隊贏得冠軍後，教練稱讚球員們的團隊合作，也感謝家長們的支持。",
+   "partOfSpeech": "v.",
+   "difficulty": "B1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-028",
+   "entryId": "E00567",
+   "senseId": "R114-0031-O",
+   "questionType": "gsat-mock",
+   "questionText": "Good leaders ___ the ability to listen to others, make fair decisions, and stay calm when their teams face serious problems.",
+   "options": [
+    {
+     "text": "provoke"
+    },
+    {
+     "text": "overturn"
+    },
+    {
+     "text": "shatter"
+    },
+    {
+     "text": "possess"
+    }
+   ],
+   "correctAnswer": "possess",
+   "acceptedAnswers": [
+    "possess"
+   ],
+   "explanation": "possess the ability 表示「擁有能力」，故選 possess。provoke 激怒、overturn 推翻、shatter 粉碎，皆不能與 ability 搭配表達正面特質。",
+   "translation": "好的領導者擁有傾聽他人、做出公平決定，以及在團隊遇到嚴重問題時保持冷靜的能力。",
+   "partOfSpeech": "v.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-029",
+   "entryId": "E00630",
+   "senseId": "R111-0028-O",
+   "questionType": "gsat-mock",
+   "questionText": "The young pianist made ___ progress this year; she can now play pieces that she could not even read twelve months ago.",
+   "options": [
+    {
+     "text": "remarkable"
+    },
+    {
+     "text": "vacant"
+    },
+    {
+     "text": "greasy"
+    },
+    {
+     "text": "stubborn"
+    }
+   ],
+   "correctAnswer": "remarkable",
+   "acceptedAnswers": [
+    "remarkable"
+   ],
+   "explanation": "後句說明一年前看不懂、現在能彈奏，表示進步「顯著」，故選 remarkable。vacant 空置的、greasy 油膩的、stubborn 固執的，皆不能修飾 progress。",
+   "translation": "這位年輕鋼琴家今年進步非常顯著；她現在能彈奏一年前連看都看不懂的曲子。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-030",
+   "entryId": "E00669",
+   "senseId": "R115-0004-O",
+   "questionType": "gsat-mock",
+   "questionText": "The nurse said that the blood test was just a ___ check, so there was no need for the patient to worry about the results.",
+   "options": [
+    {
+     "text": "brutal"
+    },
+    {
+     "text": "routine"
+    },
+    {
+     "text": "furious"
+    },
+    {
+     "text": "slippery"
+    }
+   ],
+   "correctAnswer": "routine",
+   "acceptedAnswers": [
+    "routine"
+   ],
+   "explanation": "「只是…檢查，不必擔心」表示是「例行的」檢查，故選 routine。brutal 殘暴的、furious 暴怒的、slippery 滑的，皆不符。",
+   "translation": "護理師說驗血只是例行檢查，所以病人不必擔心結果。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-031",
+   "entryId": "E00703",
+   "senseId": "R112-0009-O",
+   "questionType": "gsat-mock",
+   "questionText": "Tom often argues with his younger brother, but like most ___, they still help each other when one of them is in trouble.",
+   "options": [
+    {
+     "text": "commuters"
+    },
+    {
+     "text": "ancestors"
+    },
+    {
+     "text": "siblings"
+    },
+    {
+     "text": "puppets"
+    }
+   ],
+   "correctAnswer": "siblings",
+   "acceptedAnswers": [
+    "siblings"
+   ],
+   "explanation": "湯姆和弟弟是「兄弟姊妹」，like most siblings 表示「像大多數手足一樣」，故選 siblings。commuters 通勤者、ancestors 祖先、puppets 木偶，皆不合語意。",
+   "translation": "湯姆常和弟弟吵架，但就像大多數的兄弟姊妹一樣，當其中一人遇到麻煩時，他們還是會互相幫忙。",
+   "partOfSpeech": "n.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-032",
+   "entryId": "E00761",
+   "senseId": "R114-0016-O",
+   "questionType": "gsat-mock",
+   "questionText": "My grandfather is so ___ that he refuses to see a doctor, even though everyone in the family keeps telling him that he should.",
+   "options": [
+    {
+     "text": "slender"
+    },
+    {
+     "text": "spicy"
+    },
+    {
+     "text": "visible"
+    },
+    {
+     "text": "stubborn"
+    }
+   ],
+   "correctAnswer": "stubborn",
+   "acceptedAnswers": [
+    "stubborn"
+   ],
+   "explanation": "家人一直勸、他仍拒絕，表示他很「固執」，故選 stubborn。slender 苗條的、spicy 辛辣的、visible 看得見的，皆不符。",
+   "translation": "我爺爺非常固執，即使全家人一直勸他去看醫生，他還是拒絕。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-033",
+   "entryId": "E00828",
+   "senseId": "R112-0037-O",
+   "questionType": "gsat-mock",
+   "questionText": "With years of experience and a strong record of success, she is ___ the best candidate for the position of school principal.",
+   "options": [
+    {
+     "text": "undoubtedly"
+    },
+    {
+     "text": "delicately"
+    },
+    {
+     "text": "randomly"
+    },
+    {
+     "text": "verbally"
+    }
+   ],
+   "correctAnswer": "undoubtedly",
+   "acceptedAnswers": [
+    "undoubtedly"
+   ],
+   "explanation": "多年經驗與亮眼紀錄支持「無疑是最佳人選」的判斷，故選 undoubtedly。delicately 輕柔地、randomly 隨機地、verbally 口頭上，皆不能修飾此判斷。",
+   "translation": "她有多年經驗，成功紀錄也很亮眼，無疑是校長職位的最佳人選。",
+   "partOfSpeech": "adv.",
+   "difficulty": "C1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-034",
+   "entryId": "E00841",
+   "senseId": "R111-0012-O",
+   "questionType": "gsat-mock",
+   "questionText": "The night market offers a wide ___ of snacks, from stinky tofu to bubble tea, so visitors can always find something they like.",
+   "options": [
+    {
+     "text": "vacancy"
+    },
+    {
+     "text": "density"
+    },
+    {
+     "text": "variety"
+    },
+    {
+     "text": "sincerity"
+    }
+   ],
+   "correctAnswer": "variety",
+   "acceptedAnswers": [
+    "variety"
+   ],
+   "explanation": "a wide variety of 表示「各式各樣的」，後面列舉多種小吃，故選 variety。vacancy 職缺、density 密度、sincerity 真誠，皆不合語意。",
+   "translation": "夜市提供各式各樣的小吃，從臭豆腐到珍珠奶茶都有，遊客總能找到喜歡的東西。",
+   "partOfSpeech": "n.",
+   "difficulty": "B1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-035",
+   "entryId": "E00850",
+   "senseId": "R115-0023-O",
+   "questionType": "gsat-mock",
+   "questionText": "On Sunday afternoons, we like to ___ around the old streets of the town without any plan and stop at small shops and cafés.",
+   "options": [
+    {
+     "text": "blush"
+    },
+    {
+     "text": "glare"
+    },
+    {
+     "text": "halt"
+    },
+    {
+     "text": "wander"
+    }
+   ],
+   "correctAnswer": "wander",
+   "acceptedAnswers": [
+    "wander"
+   ],
+   "explanation": "「沒有計畫地在老街…並在小店停留」是「閒逛」，故選 wander（漫遊）。blush 臉紅、glare 怒視、halt 停止，皆不合語意。",
+   "translation": "星期天下午，我們喜歡毫無計畫地在鎮上的老街閒逛，在小店和咖啡館停留。",
+   "partOfSpeech": "v.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-036",
+   "entryId": "E00848",
+   "senseId": "R111-0026-O",
+   "questionType": "gsat-mock",
+   "questionText": "On a clear day, the mountain is ___ from the top floor of the library, and many students stop to take photos of it.",
+   "options": [
+    {
+     "text": "visible"
+    },
+    {
+     "text": "vacant"
+    },
+    {
+     "text": "greasy"
+    },
+    {
+     "text": "clumsy"
+    }
+   ],
+   "correctAnswer": "visible",
+   "acceptedAnswers": [
+    "visible"
+   ],
+   "explanation": "天氣晴朗時、學生停下來拍照，表示山「看得見」，故選 visible。vacant 空置的、greasy 油膩的、clumsy 笨拙的，皆不符。",
+   "translation": "天氣晴朗時，從圖書館頂樓可以看見那座山，許多學生會停下來拍照。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-037",
+   "entryId": "E00697",
+   "senseId": "R115-0029-O",
+   "questionType": "gsat-mock",
+   "questionText": "The baseball flew over the fence and hit the kitchen window so hard that the glass ___ into hundreds of tiny pieces.",
+   "options": [
+    {
+     "text": "stretched"
+    },
+    {
+     "text": "shattered"
+    },
+    {
+     "text": "polished"
+    },
+    {
+     "text": "transferred"
+    }
+   ],
+   "correctAnswer": "shattered",
+   "acceptedAnswers": [
+    "shattered"
+   ],
+   "explanation": "玻璃被球重擊後「碎成」許多小片，shatter into pieces 為常見用法，故選 shattered。stretched 伸展、polished 擦亮、transferred 轉移，皆不合語意。",
+   "translation": "棒球飛過圍籬，重重打中廚房的窗戶，玻璃碎成好幾百片小碎片。",
+   "partOfSpeech": "v.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-038",
+   "entryId": "E00593",
+   "senseId": "R112-0025-O",
+   "questionType": "gsat-mock",
+   "questionText": "The politician's rude comments about the poor ___ anger among many citizens, and thousands of people joined a protest the next day.",
+   "options": [
+    {
+     "text": "possessed"
+    },
+    {
+     "text": "provoked"
+    },
+    {
+     "text": "trimmed"
+    },
+    {
+     "text": "tagged"
+    }
+   ],
+   "correctAnswer": "provoked",
+   "acceptedAnswers": [
+    "provoked"
+   ],
+   "explanation": "無禮言論「引起」民眾憤怒，provoke anger 為常見搭配，故選 provoked。possessed 擁有、trimmed 修剪、tagged 加標籤，皆不合語意。",
+   "translation": "這位政治人物對窮人的無禮言論引起許多民眾憤怒，隔天有數千人參加抗議。",
+   "partOfSpeech": "v.",
+   "difficulty": "C1",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-039",
+   "entryId": "E00590",
+   "senseId": "R111-0031-O",
+   "questionType": "gsat-mock",
+   "questionText": "The young scientist's research on cheap solar panels looks very ___, and several companies have already offered to support her work.",
+   "options": [
+    {
+     "text": "offensive"
+    },
+    {
+     "text": "furious"
+    },
+    {
+     "text": "slippery"
+    },
+    {
+     "text": "promising"
+    }
+   ],
+   "correctAnswer": "promising",
+   "acceptedAnswers": [
+    "promising"
+   ],
+   "explanation": "好幾家公司願意支持，表示研究「有希望、有前景」，故選 promising。offensive 冒犯的、furious 暴怒的、slippery 滑的，皆不符。",
+   "translation": "這位年輕科學家對平價太陽能板的研究看起來很有前景，已經有好幾家公司表示願意支持她的研究。",
+   "partOfSpeech": "adj.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  },
+  {
+   "questionId": "MOCK-040",
+   "entryId": "E00645",
+   "senseId": "R115-0025-O",
+   "questionType": "gsat-mock",
+   "questionText": "Water is a precious natural ___, so the city encourages residents to take shorter showers and fix leaking pipes as soon as possible.",
+   "options": [
+    {
+     "text": "revenge"
+    },
+    {
+     "text": "quest"
+    },
+    {
+     "text": "resource"
+    },
+    {
+     "text": "route"
+    }
+   ],
+   "correctAnswer": "resource",
+   "acceptedAnswers": [
+    "resource"
+   ],
+   "explanation": "鼓勵節約用水，因為水是珍貴的自然「資源」，故選 resource。revenge 報復、quest 探尋、route 路線，皆不合語意。",
+   "translation": "水是珍貴的自然資源，所以市政府鼓勵居民縮短淋浴時間，並盡快修理漏水的水管。",
+   "partOfSpeech": "n.",
+   "difficulty": "B2",
+   "source": "mock-authored",
+   "validationStatus": "passed",
+   "reviewStatus": "pending",
+   "author": "Claude（AI 草稿，待 Howard 審查）",
+   "createdAt": "2026-12-10",
+   "reviewNote": "難度為命題者預估的目標難度（非官方 CEFR 分級），請教師確認。"
+  }
+ ]
+}

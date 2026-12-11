@@ -573,7 +573,8 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     const idbStates = (await idbAll(p, 'reviewStates')).length;
     await c.close();
     const srs = obj.srs || {};
-    const fileOk = obj.formatVersion === 2 && obj.app.phase === 4 && srs.algorithm && srs.algorithm.libraryVersion === '5.4.2' && srs.algorithm.paramsId && srs.states.length === before.length
+    const fileOk = obj.formatVersion >= 2 && obj.app.phase >= 4 && // Phase 5 起備份為 v3（新增測驗區塊），智慧複習欄位不變
+      srs.algorithm && srs.algorithm.libraryVersion === '5.4.2' && srs.algorithm.paramsId && srs.states.length === before.length
       && srs.settings && srs.session && srs.session.status === 'active' && obj.reviewLogs.filter(l => l.source === 'srs').length === 4 && obj.counts.srsStates === before.length;
     const ok = fileOk && cleared.states === 0 && cleared.logs === 0 && cleared.rs === 0 && !cleared.sess && JSON.stringify(after) === JSON.stringify(before) && sess && sess.id === srs.session.id
       && JSON.stringify(again) === JSON.stringify(before) && logs2 === 4 && Object.keys(lv0).every(k => lv[k] === lv0[k]) && idbStates === before.length;
@@ -707,7 +708,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
   });
 
   /* ============================ 17. 用字、署名、原始檔 ============================ */
-  await step('R23', '用字與署名', '智慧複習所有畫面使用「妳」（無「你」「您」）；署名三行與版本 v4.0.0；原始五個 HTML 與字庫未修改', async () => {
+  await step('R23', '用字與署名', '智慧複習所有畫面使用「妳」（無「你」「您」）；署名三行與版本（v4.0.0 起）；原始五個 HTML 與字庫未修改', async () => {
     const { c, p } = await fresh();
     const texts = [];
     for (const t of ['today', 'lists', 'forecast', 'sprint', 'settings', 'history']) { await goReview(p, '?tab=' + t); texts.push(await pageText(p)); }
@@ -731,7 +732,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     let lexSame = null;
     try { lexSame = execSync('git show origin/main:lab/data/lexicon.json', { cwd: repoRoot, maxBuffer: 64 * 1024 * 1024 }).equals(fs.readFileSync(lexPath)); } catch (e) { lexSame = null; }
     const ok = bad === 0 && she >= 10 && /Designed & Developed by Howard Chang/.test(footer) && /Kaohsiung Girls' Senior High School/.test(footer)
-      && /v4\.0\.0（Phase 4）/.test(ver) && orig.every(Boolean) && lexSame !== false;
+      && /v[4-9]\.\d+\.\d+（Phase [4-9]）/.test(ver) && orig.every(Boolean) && lexSame !== false;
     return { ok, detail: `檢查 ${texts.length} 個畫面＋屬性：「你／您」${bad} 次、「妳」${she} 次；頁尾署名正確；版本「${ver}」；原始 HTML ${orig.filter(Boolean).length}/5 雜湊相符；字庫與 main 相同 ${lexSame}` };
   });
 

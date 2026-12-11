@@ -1,0 +1,7 @@
+{
+  "format": "gsat-vocabulary-lab/review-decisions",
+  "formatVersion": 1,
+  "description": "教師人工審查決定（已發布）。由「自我測驗 → 教師題庫 → 匯出審查決定」產生，經 GitHub Pull Request 審查後更新；只決定題目是否可用，不改寫題目內容。",
+  "updatedAt": null,
+  "decisions": {}
+}

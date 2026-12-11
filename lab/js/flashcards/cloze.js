@@ -233,3 +233,6 @@ export function makeCloze(sentence, target, pos) {
   if (i < text.length) parts.push({ t: 'text', s: text.slice(i) });
   return { ok: true, parts, answer: f.surface, count: f.spans.length };
 }
+
+/* Phase 5：自我測驗的詞形變化模組（js/quiz/inflect.js）沿用同一份不規則動詞與複數表 */
+export { IRREGULAR_VERBS as IRREGULAR_VERB_SOURCE, IRREGULAR_PLURALS as IRREGULAR_PLURAL_SOURCE };
