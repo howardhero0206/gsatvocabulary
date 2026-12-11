@@ -18,6 +18,9 @@ import { SRS_SHORTCUTS } from './review.js';
 import * as srs from '../srs/engine.js';
 import * as srsSession from '../srs/session.js';
 import { fmtDateTime as fmtTw } from '../srs/time.js';
+import * as qstore from '../quiz/qstore.js';
+import { exportQz, importQz } from '../quiz/qsettings.js';
+import { QUIZ_SHORTCUTS } from '../quiz/runner.js';
 
 const SHORTCUTS = [
   ['/', '跳到搜尋框'],
@@ -67,6 +70,11 @@ export function createSettingsView(root) {
   function logText() {
     if (logCount == null) return '計算中…';
     return `${fmtNum(logCount)} 筆（單字卡 ${fmtNum(logSplit.flash)}、智慧複習 ${fmtNum(logSplit.srs)}）`;
+  }
+  function quizText() {
+    const c = qstore.counts();
+    const d = qstore.peekDraft();
+    return `${fmtNum(c.attempts)} 份測驗、${fmtNum(c.results)} 筆作答結果${d ? '、1 份未交卷' : ''}`;
   }
   function srsStatesText() { return srs.isReady() ? `${fmtNum(srs.allStates().length)} 個字義已排程` : '讀取中…'; }
 
@@ -132,6 +140,8 @@ export function createSettingsView(root) {
           <dl class="kv keys" aria-labelledby="h-fc-keys" data-k="fc-keys">${FC_SHORTCUTS.map(([k, d]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>
           <h3 class="about-subhead" id="h-rv-keys">智慧複習</h3>
           <dl class="kv keys" aria-labelledby="h-rv-keys" data-k="rv-keys">${SRS_SHORTCUTS.map(([k, d]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>
+          <h3 class="about-subhead" id="h-qz-keys">自我測驗</h3>
+          <dl class="kv keys" aria-labelledby="h-qz-keys" data-k="qz-keys">${QUIZ_SHORTCUTS.map(([k, d]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>
         </div>
       </section>
 
@@ -151,21 +161,22 @@ export function createSettingsView(root) {
             <dt>智慧複習排程</dt><dd data-k="srs-states">${srsStatesText()}</dd>
             <dt>智慧複習進度</dt><dd data-k="srs-session">${srsText()}</dd>
             <dt>排程資料遷移</dt><dd data-k="srs-migration">${esc(migrationText())}</dd>
+            <dt>自我測驗</dt><dd data-k="quiz">${esc(quizText())}</dd>
           </dl>
           ${ss.error ? `<div class="setting"><div class="notice">${icon('info')}<span>${esc(ss.error)}</span></div></div>` : ''}
           <div class="setting">
-            <div class="setting-text"><div class="setting-title">匯出學習紀錄</div><div class="setting-desc">下載 JSON 備份檔，內含版本資訊、穩定的詞條與字義 ID、熟悉度、收藏、學習時間、全部作答紀錄（單字卡與智慧複習）、每個字義的複習排程、演算法版本、複習設定、未完成的複習進度與顯示設定，可用來備份或換裝置。</div></div>
+            <div class="setting-text"><div class="setting-title">匯出學習紀錄</div><div class="setting-desc">下載 JSON 備份檔，內含版本資訊、穩定的詞條與字義 ID、熟悉度、收藏、學習時間、全部作答紀錄（單字卡與智慧複習）、每個字義的複習排程、演算法版本、複習設定、未完成的複習進度、自我測驗紀錄（題目快照、作答、錯題本、筆記、複習清單、未交卷的測驗、本機教師題庫）與顯示設定，可用來備份或換裝置。</div></div>
             <div class="setting-actions"><button type="button" class="btn" data-act="export">${icon('download')}匯出 JSON</button></div>
           </div>
           <div class="setting">
-            <div class="setting-text"><div class="setting-title">匯入學習紀錄</div><div class="setting-desc">選擇先前匯出的 JSON 檔（也可匯入舊版備份）；會先驗證格式並顯示內容摘要，再選擇「合併」或「覆蓋」。合併時作答紀錄以唯一編號去除重複，複習排程由合併後的紀錄重新計算，不會重複累加次數。</div></div>
+            <div class="setting-text"><div class="setting-title">匯入學習紀錄</div><div class="setting-desc">選擇先前匯出的 JSON 檔（也可匯入舊版備份）；會先驗證格式並顯示內容摘要，再選擇「合併」或「覆蓋」。合併時作答紀錄、測驗與每題結果都以唯一編號去除重複，複習排程與錯題統計由合併後的紀錄重新計算，不會重複累加次數。</div></div>
             <div class="setting-actions">
               <input type="file" accept="application/json,.json" id="import-file" class="sr-only" tabindex="-1">
               <button type="button" class="btn" data-act="import">${icon('upload')}匯入 JSON</button>
             </div>
           </div>
           <div class="setting">
-            <div class="setting-text"><div class="setting-title">清除個人學習紀錄</div><div class="setting-desc">刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、作答紀錄、複習排程與練習進度；需要再次確認，無法復原。顯示設定與複習設定會保留。</div></div>
+            <div class="setting-text"><div class="setting-title">清除個人學習紀錄</div><div class="setting-desc">刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、作答紀錄、複習排程、練習進度、測驗紀錄與錯題本；需要再次確認，無法復原。顯示設定、複習設定、測驗設定與本機教師題庫會保留。</div></div>
             <div class="setting-actions"><button type="button" class="btn danger" data-act="clear">${icon('trash')}清除紀錄</button></div>
           </div>
           <div class="setting">
@@ -231,8 +242,14 @@ export function createSettingsView(root) {
     // Phase 4：智慧複習排程、演算法版本、複習設定、未完成的複習進度（formatVersion 2）
     srsSession.flush();
     if (srs.isReady()) { obj.srs = srs.exportSrs(); obj.counts.srsStates = obj.srs.states.length; }
+    // Phase 5：自我測驗（formatVersion 3）：測驗歷史與題目快照、每題作答結果、錯題本附註、複習清單、本機題庫、未交卷的測驗、測驗設定
+    qstore.flushDraft();
+    obj.quiz = qstore.exportQuiz();
+    obj.quizSettings = exportQz();
+    obj.counts.quizAttempts = obj.quiz.attempts.length;
+    obj.counts.quizResults = obj.quiz.results.length;
     downloadJSON(obj, `gsat-vocab-lab-backup-${stampName()}.json`);
-    toast(`已匯出 ${fmtNum(obj.entries.length)} 筆詞條紀錄、${fmtNum(obj.senses.length)} 筆字義紀錄、${fmtNum(logs.length)} 筆作答紀錄${obj.srs ? `、${fmtNum(obj.srs.states.length)} 個字義的複習排程` : ''}`);
+    toast(`已匯出 ${fmtNum(obj.entries.length)} 筆詞條紀錄、${fmtNum(obj.senses.length)} 筆字義紀錄、${fmtNum(logs.length)} 筆作答紀錄${obj.srs ? `、${fmtNum(obj.srs.states.length)} 個字義的複習排程` : ''}、${fmtNum(obj.quiz.attempts.length)} 份測驗`);
   }
 
   async function notice(title, msg) {
@@ -248,6 +265,7 @@ export function createSettingsView(root) {
     if (!parsed.ok) { await notice('無法匯入', parsed.error); return; }
     const logsParsed = reviewlog.parseLogs(obj.reviewLogs);
     const srsParsed = srs.parseSrs(obj.srs);
+    const quizParsed = qstore.parseQuiz(obj.quiz);
     const nSrsLogs = logsParsed.logs.filter(l => l.source === 'srs').length;
     const fcSettings = obj.flashcardSettings && typeof obj.flashcardSettings === 'object' ? obj.flashcardSettings : null;
     const known = parsed.entries.filter(r => data.byId.has(r.id)).length;
@@ -263,7 +281,8 @@ export function createSettingsView(root) {
         <dt>字義紀錄</dt><dd>${fmtNum(parsed.senses.length)} 筆（對應目前字庫 ${fmtNum(knownS)} 筆）</dd>
         ${logsParsed.present ? `<dt>作答紀錄</dt><dd>${fmtNum(logsParsed.logs.length)} 筆（單字卡 ${fmtNum(logsParsed.logs.length - nSrsLogs)}、智慧複習 ${fmtNum(nSrsLogs)}）</dd>` : ''}
         ${srsParsed.present ? `<dt>複習排程</dt><dd>${fmtNum(srsParsed.states.length)} 個字義${srsParsed.algorithm ? `（${esc(String(srsParsed.algorithm.library || ''))} ${esc(String(srsParsed.algorithm.libraryVersion || ''))}）` : ''}</dd>` : (parsed.info.formatVersion < 2 ? `<dt>複習排程</dt><dd>舊版備份沒有排程，會依作答紀錄自動建立</dd>` : '')}
-        ${parsed.invalid + logsParsed.invalid + (srsParsed.invalid || 0) ? `<dt>略過</dt><dd>${fmtNum(parsed.invalid + logsParsed.invalid + (srsParsed.invalid || 0))} 筆格式不正確</dd>` : ''}
+        ${quizParsed.present ? `<dt>自我測驗</dt><dd>${fmtNum(quizParsed.attempts.length)} 份測驗、${fmtNum(quizParsed.results.length)} 筆作答結果、${fmtNum(Object.keys(quizParsed.notes).length)} 筆錯題附註${quizParsed.draft ? '、1 份未交卷的測驗' : ''}</dd>` : (parsed.info.formatVersion < 3 ? `<dt>自我測驗</dt><dd>舊版備份沒有測驗紀錄，目前的測驗紀錄會保留</dd>` : '')}
+        ${parsed.invalid + logsParsed.invalid + (srsParsed.invalid || 0) + (quizParsed.invalid || 0) ? `<dt>略過</dt><dd>${fmtNum(parsed.invalid + logsParsed.invalid + (srsParsed.invalid || 0) + (quizParsed.invalid || 0))} 筆格式不正確</dd>` : ''}
       </dl>
       ${unknown ? `<p class="section-note">有 ${fmtNum(unknown)} 筆紀錄的 ID 不在目前字庫中，仍會保留，待字庫更新後可再次對應。</p>` : ''}
       <div class="radio-list" role="radiogroup" aria-label="匯入方式">
@@ -284,7 +303,7 @@ export function createSettingsView(root) {
     if (!result) return;
     if (result.mode === 'replace') {
       const ok = await modal({
-        title: '確定要覆蓋目前紀錄？', html: '<p>目前的熟悉度、收藏、學習時間、作答紀錄與複習排程會先被清除，再匯入檔案內容。此動作無法復原。</p>',
+        title: '確定要覆蓋目前紀錄？', html: `<p>目前的熟悉度、收藏、學習時間、作答紀錄與複習排程會先被清除，再匯入檔案內容。${quizParsed.present ? '測驗紀錄與錯題本也會被檔案內容取代。' : '檔案沒有測驗紀錄，目前的測驗紀錄與錯題本會保留。'}此動作無法復原。</p>`,
         actions: [{ label: '先匯出目前紀錄', kind: '', value: 'export' }, { label: '取消', kind: 'ghost', value: null }, { label: '確定覆蓋', kind: 'danger-solid', value: 'ok' }],
       });
       if (ok === 'export') { doExport(); return; }
@@ -298,7 +317,10 @@ export function createSettingsView(root) {
     if (result.settings && fcSettings) importFc(fcSettings);
     let rs = null;
     try { if (srs.isReady()) rs = await srs.applySrsImport(srsParsed, result.mode, { settings: result.settings, session: true }); } catch (e) { console.error(e); }
-    toast(result.mode === 'replace' ? '已覆蓋並匯入學習紀錄' : `已合併：更新 ${fmtNum(r.entries)} 筆詞條、${fmtNum(r.senses)} 筆字義紀錄${nLogs ? `、新增 ${fmtNum(nLogs)} 筆作答紀錄` : ''}${rs && rs.changed ? `、重新計算 ${fmtNum(rs.changed)} 個字義的排程` : ''}`);
+    let qr = null;
+    try { if (quizParsed.present) qr = await qstore.applyQuizImport(quizParsed, result.mode); } catch (e) { console.error(e); }
+    if (result.settings && obj.quizSettings && typeof obj.quizSettings === 'object') importQz(obj.quizSettings);
+    toast(result.mode === 'replace' ? '已覆蓋並匯入學習紀錄' : `已合併：更新 ${fmtNum(r.entries)} 筆詞條、${fmtNum(r.senses)} 筆字義紀錄${nLogs ? `、新增 ${fmtNum(nLogs)} 筆作答紀錄` : ''}${rs && rs.changed ? `、重新計算 ${fmtNum(rs.changed)} 個字義的排程` : ''}${qr && (qr.attempts || qr.results) ? `、新增 ${fmtNum(qr.attempts)} 份測驗` : ''}`);
     render();
     refreshLogCount();
   }
@@ -306,7 +328,7 @@ export function createSettingsView(root) {
   async function doClear() {
     const first = await modal({
       title: '清除所有學習紀錄？',
-      html: `<p>將刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、作答紀錄、複習排程與練習進度，<strong>無法復原</strong>。建議先匯出備份。</p>`,
+      html: `<p>將刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、作答紀錄、複習排程、練習進度、測驗紀錄與錯題本，<strong>無法復原</strong>。建議先匯出備份。</p>`,
       actions: [{ label: '先匯出備份', kind: '', value: 'export' }, { label: '取消', kind: 'ghost', value: null }, { label: '繼續', kind: 'danger-solid', value: 'next' }],
     });
     if (first === 'export') { doExport(); return; }
@@ -331,6 +353,7 @@ export function createSettingsView(root) {
     await reviewlog.clearAll();
     fcSession.clear();
     try { await srs.clearAll(); } catch (e) { console.error(e); }
+    try { await qstore.clearAll(); } catch (e) { console.error(e); }
     await store.clearAll();
     toast('已清除所有學習紀錄');
     render();

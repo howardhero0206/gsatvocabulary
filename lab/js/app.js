@@ -14,6 +14,9 @@ import { createLibraryView } from './views/library.js';
 import { createSettingsView } from './views/settings.js';
 import { createFlashcardsView } from './views/flashcards.js';
 import { createReviewView } from './views/review.js';
+import { createQuizView } from './views/quiz.js';
+import { createErrorbookView } from './views/errorbook.js';
+import * as qstore from './quiz/qstore.js';
 import * as srs from './srs/engine.js';
 import * as srsSession from './srs/session.js';
 
@@ -30,6 +33,12 @@ function currentPath() {
 function currentSection() {
   const q = (location.hash || '').split('?')[1] || '';
   const m = /(?:^|&)section=([\w-]+)/.exec(q);
+  return m ? m[1] : null;
+}
+/* 網址中的分頁，例如 #/my?tab=errors（錯題本） */
+function currentTab() {
+  const q = (location.hash || '').split('?')[1] || '';
+  const m = /(?:^|&)tab=([\w-]+)/.exec(q);
   return m ? m[1] : null;
 }
 function routeFor(path) { return ROUTES.find(x => x.path === path) || ROUTES[0]; }
@@ -140,10 +149,11 @@ function mount() {
   if (!r.ready) current = createPlaceholderView(main, r);
   else if (r.key === 'home') current = createHomeView(main);
   else if (r.key === 'library') current = createLibraryView(main, { mode: 'library' });
-  else if (r.key === 'my') current = createLibraryView(main, { mode: 'my' });
+  else if (r.key === 'my') current = currentTab() === 'errors' ? createErrorbookView(main) : createLibraryView(main, { mode: 'my' });
   else if (r.key === 'settings') current = createSettingsView(main);
   else if (r.key === 'flashcards') current = createFlashcardsView(main);
   else if (r.key === 'review') current = createReviewView(main);
+  else if (r.key === 'quiz') current = createQuizView(main);
   document.title = (r.key !== 'home' ? r.label + '｜' : '') + 'GSAT Vocabulary Lab｜學測英文字彙個人化學習平台';
   renderNav();
   window.scrollTo(0, 0);
@@ -232,6 +242,8 @@ async function boot() {
     console.error('[srs] init failed', err);
   }
   srs.subscribe(evt => { if (evt.type !== 'rate' && evt.type !== 'undo') renderNav(); else renderNavSoon(); });
+  /* Phase 5：自我測驗紀錄（測驗歷史、作答結果、錯題本）；失敗時不影響其他功能 */
+  try { await qstore.init(); } catch (err) { console.error('[quiz] init failed', err); }
   window.addEventListener('hashchange', mount);
   mount();
 }

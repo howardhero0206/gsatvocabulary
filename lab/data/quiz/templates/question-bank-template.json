@@ -1,0 +1,33 @@
+{
+  "format": "gsat-vocabulary-lab/question-bank",
+  "formatVersion": 1,
+  "bankId": "teacher-sample",
+  "title": "教師題庫範本",
+  "description": "這是格式範本：questionType 建議使用 gsat-mock（學測詞彙模擬）。匯入後只存在這台裝置；要放進網站正式題庫，請教師審查後透過 GitHub Pull Request 更新。",
+  "questions": [
+    {
+      "questionId": "T-SAMPLE-001",
+      "entryId": "E00007",
+      "senseId": "R112-0030-O",
+      "questionType": "gsat-mock",
+      "questionText": "The city government plans to ___ the construction of two new subway lines so that residents can enjoy faster transportation within three years.",
+      "options": [
+        "abandon",
+        "accelerate",
+        "postpone",
+        "imitate"
+      ],
+      "correctAnswer": "accelerate",
+      "acceptedAnswers": [
+        "accelerate"
+      ],
+      "explanation": "「讓居民在三年內享有更快速的交通」表示要加快工程進度，故選 accelerate（加速）。abandon 放棄、postpone 延後與目的相反；imitate 模仿語意不合。",
+      "translation": "市政府計畫加快兩條新捷運線的興建，讓居民在三年內享有更快速的交通。",
+      "partOfSpeech": "v.",
+      "difficulty": "B2",
+      "source": "teacher-import",
+      "validationStatus": "passed",
+      "reviewStatus": "pending"
+    }
+  ]
+}

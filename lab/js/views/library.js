@@ -13,6 +13,7 @@ import { takePendingScroll } from '../nav.js';
 import { esc, icon, highlight, normalizeForMatch, fmtNum, toast, createDrawer } from '../ui.js';
 import * as srs from '../srs/engine.js';
 import { dayIndex, fmtDate as fmtTwDate } from '../srs/time.js';
+import { myTabsHTML } from './errorbook.js';
 
 const BATCH = 30;
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -66,6 +67,7 @@ export function createLibraryView(root, { mode }) {
         ? '我的收藏：妳收藏的詞條與字義都在這裡，可以搜尋、篩選、標記熟悉度與批次取消收藏。'
         : `111～115 學測英文 ${fmtNum(data.counts.entries)} 個詞條、${fmtNum(data.counts.senses)} 個字義，皆附中英文例句與學測來源。`}</p>
     </header>
+    ${isMy ? myTabsHTML('fav') : ''}
     <div class="lib">
       <div class="lib-main">
         <div class="toolbar" id="toolbar-${mode}">

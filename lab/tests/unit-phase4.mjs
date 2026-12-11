@@ -426,7 +426,7 @@ check('S24', 'Phase 5 預留：測驗結果格式驗證；測驗結果不影響�
   ];
   const st = M.replay(sid, 'E00012', M.scheduleEvents(mixed));
   const ok = good && good.v === 1 && good.entryId === 'E00012' && bad.every(b => b === null) && EV.SCHEDULE_FROM_QUIZ === false && ev === null
-    && Math.abs(acc - 1 / 3) < 1e-9 && evs.length === 0 && EV.QUIZ_TYPES.length === 5 && st.streak === 2 && st.reviews === 2;
+    && Math.abs(acc - 1 / 3) < 1e-9 && evs.length === 0 && EV.QUIZ_TYPES.length === 13 /* Phase 5 擴充為 13 種題型 */ && st.streak === 2 && st.reviews === 2;
   return { ok, detail: `合格 1 筆、不合格 ${bad.filter(b => b === null).length}/4 拒絕；SCHEDULE_FROM_QUIZ=${EV.SCHEDULE_FROM_QUIZ}、轉換結果 ${ev}；正確率 ${acc.toFixed(3)}；測驗紀錄排程事件 ${evs.length}；自評 2 次＋測驗答對 2 次 → 連續成功回想 ${st.streak}（測驗不計入）` };
 });
 

@@ -9,13 +9,14 @@ export const ORIGINAL_SITES = [111, 112, 113, 114, 115].map(year => ({ year, hre
   平台九大區塊。ready:false 的區塊在導覽中標示「開發中」，
   只顯示說明頁，不提供任何操作或數據。Phase 3 起「單字卡」正式開放，並加入手機底部導覽。
   Phase 4 起「智慧複習」正式開放；手機底部導覽以「複習」取代「設定」（個人設定仍在側邊欄與「更多」選單），維持 6 個按鈕。
+  Phase 5 起「自我測驗」正式開放（手機在「更多」選單與總覽卡片；底部導覽維持 6 個按鈕）；錯題本整合在「我的單字本」（#/my?tab=errors）。
 */
 export const ROUTES = [
   { path: '/',           key: 'home',       label: '學習總覽',     en: 'Dashboard',          icon: 'home',    ready: true,  tab: '總覽' },
   { path: '/library',    key: 'library',    label: '歷屆學測字庫', en: 'Vocabulary Library', icon: 'book',    ready: true,  tab: '字庫' },
   { path: '/flashcards', key: 'flashcards', label: '單字卡',       en: 'Flashcards',         icon: 'cards',   ready: true,  tab: '單字卡' },
   { path: '/review',     key: 'review',     label: '智慧複習',     en: 'Smart Review',       icon: 'refresh', ready: true,  tab: '複習', desc: '依每個字義的記憶狀態（FSRS）安排間隔複習。' },
-  { path: '/quiz',       key: 'quiz',       label: '自我測驗',     en: 'Quiz',               icon: 'target',  ready: false, desc: '多種題型的自我測驗，並自動整理錯題。' },
+  { path: '/quiz',       key: 'quiz',       label: '自我測驗',     en: 'Quiz',               icon: 'target',  ready: true,  desc: '多種題型的自我測驗，並自動整理錯題。' },
   { path: '/planner',    key: 'planner',    label: '學習計畫',     en: 'Study Planner',      icon: 'calendar',ready: false, desc: '依考試日期與每日時間安排個人化學習計畫。' },
   { path: '/my',         key: 'my',         label: '我的單字本',   en: 'My Vocabulary',      icon: 'star',    ready: true,  tab: '單字本' },
   { path: '/analytics',  key: 'analytics',  label: '學習分析',     en: 'Analytics',          icon: 'chart',   ready: false, desc: '學習進度、熟悉度變化與高頻字、多義字分析。' },
