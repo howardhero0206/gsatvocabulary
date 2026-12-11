@@ -1,4 +1,4 @@
-# 學習紀錄資料結構（Phase 2 起；Phase 3、Phase 4 更新）
+# 學習紀錄資料結構（Phase 2 起；Phase 3～6 更新）
 
 GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽器中，不會上傳到任何伺服器。
 所有儲存名稱都使用本專案專屬名稱，避免與同一網域（例如同一個 GitHub Pages 帳號下的其他網站）衝突：
@@ -19,6 +19,10 @@ GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽
 > 新增 5 個 localStorage 鍵與 3 個 `meta` 鍵（第 6 節）。第一次開啟時執行**資料遷移 v1**：只讀取單字卡紀錄建立起始排程，
 > 不修改、不刪除任何原始紀錄，可重複執行（第 6.4 節）。匯出檔升為 `formatVersion: 2`（新增 `srs` 區塊），
 > 新版網站仍可匯入 Phase 2／3 的 v1 備份；**舊版網站無法匯入 v2 備份**（會提示先更新網站）。
+>
+> **Phase 6（網站 v6.0.0，個人化學習計畫）**：**仍然沒有升級資料庫版本（v1），沒有改動、重設或搬移任何既有紀錄**。
+> 學習計畫寫入 Phase 2 預留的 `studyPlans`，每日任務紀錄寫入 `meta`（`planDay:*`），另有 1 個 localStorage 備援鍵與 1 個 sessionStorage 交接鍵（第 8 節）。
+> 計畫只**讀取**熟悉度、作答紀錄、測驗結果與排程來計算進度，從不寫入。匯出檔升為 `formatVersion: 4`（新增 `planner` 區塊），仍可匯入 v1～v3。
 >
 > **學習邏輯規範**（Howard 已確認；Phase 4 智慧間隔複習、Phase 5 測驗系統必須遵守）：已熟練答「不會」／「不確定」要降級、答「會」維持，
 > 一次「會」不會升為已熟練；「原題字義」模式只評價原題字義，其他字義只供查看、不得修改。詳見第 5 節〈學習邏輯規範〉。
@@ -557,3 +561,91 @@ Phase 3 的以下兩項設計經 Howard 確認維持，作為後續所有會寫�
   詞性混淆＝詞性題答錯或標記「混淆詞性」；多重字義混淆＝選到同字其他字義、多義字／僻義題答錯或標記「混淆多重字義」；曾對再錯＝答對過且 14 天內又答錯；
   高頻未掌握＝出現在 2 個以上年度，熟悉度為不熟悉／模糊印象或最近一次答錯。已標記改善的字義不列入（反覆遺忘、熟悉度不符除外）。
 - 作答紀錄含年度、大題可由 `senseId` 對回字庫，用來計算各年度字庫的掌握程度。
+
+## 8. Phase 6：個人化學習計畫
+
+計算規則見 [`PLANNER-RULES.md`](PLANNER-RULES.md)。程式：`js/planner/pstore.js`（唯一讀寫計畫資料的模組）。
+
+### 8.1 原則
+
+- 資料庫仍為 `gsat-vocabulary-lab` **v1**；只使用 Phase 2 已預留的 `studyPlans` 與既有的 `meta`，不新增資料表、不升級、不重設。
+- 計畫**不寫入**任何學習紀錄：`entryStates`、`senseStates`、`reviewLogs`、`reviewStates`、`quizResults` 只被讀取。
+  任務完成量由這些紀錄即時推算（只算實際作答；同一字義同一天只算一次）。
+- 刪除計畫只刪除該計畫與它的 `planDay:*`；清除全部紀錄（個人設定）時一併清除計畫資料。
+- 第一次開啟 Phase 6 時只新增 `meta` 的 `plannerMigration`（記錄版本與時間），不修改任何既有資料（e2e S28 以 Phase 5 網站實際升級驗證）。
+
+### 8.2 `studyPlans`（keyPath `id`）
+
+| 欄位 | 說明 |
+|---|---|
+| `id` | `P` ＋大寫英數 6～24 碼（例：`PMJ3K2A9X1QZ`），建立時產生、永不變更 |
+| `v`／`rev` | 資料版本（1）／修訂號：每次儲存 +1；儲存時若資料庫中的修訂號與編輯開始時不同（其他分頁已修改），拒絕覆蓋並請學生重新載入 |
+| `name`、`goal`、`goalNote` | 名稱（≤40 字）、目標（`gsat`／`year`／`all`／`weak`／`polysemy`／`errors`／`fav`／`custom`）、自訂目標說明 |
+| `basis` | `ever`（新字義型：曾經完成第一輪即可）／`plan`（加強型：計畫開始後再練習一次） |
+| `mode` | `light`／`normal`／`intense`／`sprint`／`custom` |
+| `criteria` | 建立時的範圍條件（年度、大題、字義種類、詞條類型、高頻、熟悉度、個人清單、`listId`、`weakKey`、`excludeMastered`） |
+| `senseIds` | 範圍字義 ID（建立或重新套用條件時固定） |
+| `baseline` | 建立時的熟悉度：`levels` 為與 `senseIds` 同順序的 0～4 數字字串，`counts` 為各級數量（完成報告比較用） |
+| `dates` | `start`、`end`（`YYYY-MM-DD`，臺灣時間）、`examDate`、`examId`（官方日期 ID，例 `gsat-116`；自訂為 `null`）、`finalDays` |
+| `load` | `minutes`、`newPerDay`、`reviewCap`（0＝不限）、`quizPerDay`、`errorsPerDay`、`focusPerDay`、`finalPerDay`、`weekdays`（0＝星期日）、`restDays`、`pauses`（`{from,to,auto}`，`to:null` 表示暫停中） |
+| `tasks` | 每日任務開關：`review`、`new`、`quiz`、`errors`、`original`、`polysemy`、`fav` |
+| `via`、`priority`、`rebalance`、`finalAllowNew`、`reminders` | 新字義學習方式、優先順序、`auto`／`fixed`、考前是否學新字義、是否顯示提醒 |
+| `status` | `active`／`paused`／`completed`／`archived`（`statusBefore` 記錄封存前的狀態） |
+| `pausedAt`、`completedAt`、`archivedAt`、`createdAt`、`updatedAt` | 時間戳記（毫秒） |
+| `history` | 修改紀錄 `{at, type, note}`（最多 200 筆；建立、編輯、暫停、恢復、日曆調整、完成、封存…） |
+| `completion` | 標記完成時的摘要（完成一輪數、熟練數、學習天數、有效時間、測驗正確率） |
+
+計畫數量上限 30 個（含已封存）。
+
+### 8.3 `meta`
+
+| 鍵 | 內容 |
+|---|---|
+| `planDay:<計畫ID>:<YYYY-MM-DD>` | 每日任務紀錄：`type`（study／final／rest／paused／before／after）、`tasks:[{id,key,target,done}]`（`id`＝`計畫ID:日期:任務`）、`minutesPlanned`、`activeMs`、`quiz`、`progress`（範圍、完成一輪、熟悉度分布）、`review`、`errors`、`pace`、`projectedFinish`、`onTrack`、`finalized` |
+| `plannerSettings` | `primaryId`（主要計畫）、`reminders`（網站內提醒開關）、`dismissedDay`、`calendarMode`（week／month） |
+| `plannerMigration` | `{version:1, at, note, plans}`：Phase 6 首次啟動紀錄 |
+
+每日紀錄的寫入規則：今天的紀錄隨學習即時更新；**過去的日子以最早定下的目標為準**，完成量取較大值（同一來源推算，不會重複累加）；
+沒有開啟網站的日子不會補寫紀錄。
+
+### 8.4 localStorage／sessionStorage
+
+| 鍵 | 內容 |
+|---|---|
+| `gsatVocabLab.planner.v1` | 備援：進行中／暫停中的計畫、計畫設定、最近 60 天的每日紀錄。IndexedDB 無法使用時改為主要儲存（全部計畫＋最近 400 筆每日紀錄）；IndexedDB 被清除時，啟動時以此寫回 |
+| `gsatVocabLab.planner.migration.v1` | 只有在沒有 IndexedDB 時使用，內容同 `plannerMigration` |
+| sessionStorage `gsatVocabLab.planner.handoff.v1` | 從計畫開始任務時，把字義清單交給單字卡／智慧複習（同一分頁、60 秒內有效、讀取一次即刪除；不是學習紀錄） |
+
+自我測驗沿用 Phase 5 的 `gsatVocabLab.quiz.handoff.v1`（新增 `mode:"plan"`：依指定字義與題數出混合題型練習）。
+智慧複習的進度（`gsatVocabLab.srs.session.v1`）新增可省略欄位 `kind:"plan"`、`planId`、`planTask`、`practiceNotDue`；
+單字卡進度的 `origin` 新增可省略的 `{planId, task}`。舊版進度檔沒有這些欄位時照常讀取。
+
+### 8.5 跨分頁同步
+
+- `BroadcastChannel('gsat-vocabulary-lab-planner')`（不支援時改用 `storage` 事件）：一個分頁修改計畫後，其他分頁重新讀取。
+- 儲存計畫時比對修訂號（`rev`），避免兩個分頁互相覆蓋；每日紀錄以合併方式寫入。
+
+### 8.6 匯出／匯入（`formatVersion: 4`）
+
+```json
+{
+  "format": "gsat-vocabulary-lab/progress",
+  "formatVersion": 4,
+  "app": { "name": "GSAT Vocabulary Lab", "phase": 6 },
+  "counts": { "…": "…", "studyPlans": 2, "planDays": 14 },
+  "…": "（v3 的全部欄位）",
+  "planner": {
+    "version": 1,
+    "plans": [ { "id": "PMJ3K2A9X1QZ", "rev": 3, "name": "準備學測", "goal": "gsat", "senseIds": ["R111-0001-O", "…"], "…": "…" } ],
+    "days": [ { "key": "planDay:PMJ3K2A9X1QZ:2026-12-14", "planId": "PMJ3K2A9X1QZ", "day": "2026-12-14", "tasks": [ { "key": "new", "target": 20, "done": 12 } ], "…": "…" } ],
+    "settings": { "primaryId": "PMJ3K2A9X1QZ", "reminders": true, "calendarMode": "week" },
+    "migration": { "version": 1, "at": 1765684800000 }
+  }
+}
+```
+
+- **合併**：同一計畫保留修訂號較新的版本；同一天的每日紀錄合併（目標以較早定下的為準、完成量取較大值）；重複匯入同一份檔案不會增加任何紀錄。
+- **覆蓋**：檔案有 `planner` 區塊時，先清除目前的計畫再匯入；**檔案沒有 `planner`（v1～v3 舊版備份）時，目前的計畫保留**，匯入對話框會說明。
+- 格式不正確的計畫或每日紀錄逐筆略過並顯示筆數；`formatVersion` 大於 4 時拒絕匯入並請先更新網站。
+- 舊版網站（v5.0.0 以前）無法匯入 v4 備份（會提示先更新網站），不會遺失資料。
+

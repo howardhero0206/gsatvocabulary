@@ -494,19 +494,23 @@ export function createPlannerView(root) {
   /* ============================== 弱點推薦 ============================== */
   function weakHTML() {
     const lists = E.weakness();
-    const any = lists.some(l => l.senseIds.length);
-    return `<p class="pl-lead">依妳真實的作答、複習與測驗紀錄找出需要加強的字義。每個清單都附上判斷規則；可以直接練習，或建立一個加強計畫。</p>
-      <div class="notice">${icon('info', 'icon-sm')}<span>自評熟悉度（字庫、單字卡、智慧複習）與測驗正確率分開計算、分開保存；一次四選一答對不代表已經熟練，測驗結果也不會自動改變熟悉度。</span></div>
-      ${!any ? `<section class="card rv-empty"><div class="rv-empty-icon">${icon('target')}</div><h2>還沒有足夠的紀錄</h2><p>完成一些單字卡、智慧複習或自我測驗後，這裡會依實際紀錄推薦需要加強的字義。</p>
-        <div class="rv-empty-actions"><a class="btn primary" href="#/flashcards">開始單字卡</a><a class="btn" href="#/quiz">自我測驗</a></div></section>`
-        : `<div class="pl-weak-grid">${lists.map(l => `<article class="card pl-weak" data-weak="${l.key}">
+    /* 依個人作答紀錄判斷的清單；「學測高頻字彙」只看字庫出現年度與熟悉度，新使用者也會有內容，所以分開判斷 */
+    const personal = lists.filter(l => l.key !== 'highfreq');
+    const any = personal.some(l => l.senseIds.length);
+    const shown = any ? lists : lists.filter(l => l.key === 'highfreq' && l.senseIds.length);
+    const card = l => `<article class="card pl-weak" data-weak="${l.key}">
           <div class="pl-weak-top"><h3>${esc(l.title)}</h3><b class="pl-weak-n">${fmtNum(l.senseIds.length)}</b></div>
           <p class="pl-weak-rule">${esc(l.rule)}</p>
           ${l.senseIds.length ? `<p class="pl-words">${l.senseIds.slice(0, 8).map(sid => `<span lang="en">${esc(wordOf(sid))}</span>`).join('、')}${l.senseIds.length > 8 ? '…' : ''}</p>
             <div class="pl-acts"><a class="btn sm primary" href="#/planner?new=1&goal=weak&weak=${l.key}">${icon('calendar')}建立加強計畫</a>
               <button type="button" class="btn sm" data-pl-act="weak-fc" data-key="${l.key}">${icon('cards')}單字卡</button>
               <button type="button" class="btn sm" data-pl-act="weak-quiz" data-key="${l.key}">${icon('target')}測驗</button></div>` : '<p class="muted">目前沒有符合的字義。</p>'}
-        </article>`).join('')}</div>`}`;
+        </article>`;
+    return `<p class="pl-lead">依妳真實的作答、複習與測驗紀錄找出需要加強的字義。每個清單都附上判斷規則；可以直接練習，或建立一個加強計畫。</p>
+      <div class="notice">${icon('info', 'icon-sm')}<span>自評熟悉度（字庫、單字卡、智慧複習）與測驗正確率分開計算、分開保存；一次四選一答對不代表已經熟練，測驗結果也不會自動改變熟悉度。</span></div>
+      ${!any ? `<section class="card rv-empty" data-weak-empty><div class="rv-empty-icon">${icon('target')}</div><h2>還沒有足夠的作答紀錄</h2><p>完成一些單字卡、智慧複習或自我測驗後，這裡會依實際紀錄推薦需要加強的字義（最近答錯、反覆遺忘、熟悉度與測驗不一致…）。</p>
+        <div class="rv-empty-actions"><a class="btn primary" href="#/flashcards">開始單字卡</a><a class="btn" href="#/quiz">自我測驗</a></div></section>` : ''}
+      ${shown.length ? `${!any ? '<p class="pl-note">以下清單只依字庫的出現年度與妳目前的熟悉度判斷：</p>' : ''}<div class="pl-weak-grid">${shown.map(card).join('')}</div>` : ''}`;
   }
 
   /* ============================== 繪製 ============================== */

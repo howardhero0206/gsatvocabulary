@@ -575,12 +575,12 @@ await check('Q22', '字庫與原始 111～115 HTML 未修改（與 main 分支�
 });
 
 /* ---------------------------------------------------------------- Q23 */
-await check('Q23', '儲存版本：IndexedDB 仍為 v1（不升級）、匯出格式 v3、可讀 v1～v3；quizResults 為 Phase 2 預留的資料表', () => {
+await check('Q23', '儲存版本：IndexedDB 仍為 v1（不升級）、匯出格式 v3 以上（Phase 6 起為 v4）、可讀 v1～v3；quizResults 為 Phase 2 預留的資料表', () => {
   const src = readFileSync(resolve(lab, 'js/store.js'), 'utf8');
   const dbv = (src.match(/DB_VERSION\s*=\s*(\d+)/) || [])[1];
   const hasStore = /quizResults/.test(src);
   const settings = readFileSync(resolve(lab, 'js/views/settings.js'), 'utf8');
-  return { ok: dbv === '1' && store.EXPORT_FORMAT_VERSION === 3 && hasStore && /parseQuiz/.test(settings) && qstore.RESULT_STORE === 'quizResults',
+  return { ok: dbv === '1' && store.EXPORT_FORMAT_VERSION >= 3 && [1, 2, 3].every(n => store.parseImport({ format: store.EXPORT_FORMAT, formatVersion: n, entries: [], senses: [] }).ok) && hasStore && /parseQuiz/.test(settings) && qstore.RESULT_STORE === 'quizResults',
     detail: `DB_VERSION=${dbv}、EXPORT_FORMAT_VERSION=${store.EXPORT_FORMAT_VERSION}` };
 });
 
