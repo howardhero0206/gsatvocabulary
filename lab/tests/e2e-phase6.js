@@ -784,7 +784,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     await goPlanner(p);
     const nw = await taskCount(p, 'new');
     await c.close();
-    const ok = ex.formatVersion === 4 && ex.app.phase === 6 && ex.planner && ex.planner.plans.length === 2 && ex.planner.days.length >= 1 && emptyAfterClear && /學習計畫/.test(txt)
+    const ok = ex.formatVersion >= 4 && ex.app.phase >= 6 && ex.planner && ex.planner.plans.length === 2 && ex.planner.days.length >= 1 && emptyAfterClear && /學習計畫/.test(txt)
       && plansBefore === plansAfter && daysBefore === daysAfter && prim === a && nw.done === 2;
     return { ok, detail: `匯出 v${ex.formatVersion}：計畫 ${ex.planner && ex.planner.plans.length}、每日紀錄 ${ex.planner && ex.planner.days.length}；清除後空白 ${emptyAfterClear}；還原（合併＋取代）後計畫相同 ${plansBefore === plansAfter}、每日紀錄相同 ${daysBefore === daysAfter}、主要計畫 ${prim === a}、新字義 ${nw.text}` };
   });
@@ -800,14 +800,14 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const plans = await allPlans(p);
     const ss = await idbAll(p, 'senseStates');
     await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="import"]');
-    await p.setInputFiles('#import-file', { name: 'future.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup({ formatVersion: 5 }))) });
+    await p.setInputFiles('#import-file', { name: 'future.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup({ formatVersion: 99 }))) }); // Phase 7 起 v5 為正式格式，改用更新的未知版本
     await p.waitForTimeout(600);
     const rejected = !(await p.$('.modal input[name="imode"]'));
     const toastTxt = ws(await p.evaluate(() => [...document.querySelectorAll('.toast, .modal')].map(e => e.textContent).join(' ')));
     await c.close();
     const keepTxt = s => /舊版備份沒有學習計畫，目前的計畫會保留/.test(s);
     const ok = keepTxt(txt3) && keepTxt(txt2) && keepTxt(txt1) && plans.length === 1 && plans[0].id === id && ss.length === 1 && ss[0].id === MC[12] && rejected;
-    return { ok, detail: `v3／v2／v1 匯入對話框都說明「目前的計畫會保留」；v1 以取代模式匯入後計畫 ${plans.length} 個、字義紀錄 ${ss.length} 筆；v5 拒絕 ${rejected}（${toastTxt.slice(0, 40)}）` };
+    return { ok, detail: `v3／v2／v1 匯入對話框都說明「目前的計畫會保留」；v1 以取代模式匯入後計畫 ${plans.length} 個、字義紀錄 ${ss.length} 筆；未知新版（v99）拒絕 ${rejected}（${toastTxt.slice(0, 40)}）` };
   });
 
   /* ============================================================ S20 */
@@ -898,17 +898,17 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
   });
 
   /* ============================================================ S24 */
-  await step('S24', 'Phase 1～5 回歸', '既有功能仍正常：字庫、單字卡、智慧複習、自我測驗、錯題本、我的單字本、設定都能開啟；版本 v6.0.0；學習分析仍標示開發中', async () => {
+  await step('S24', 'Phase 1～5 回歸', '既有功能仍正常：字庫、單字卡、智慧複習、自我測驗、錯題本、我的單字本、設定都能開啟；版本 v6.0.0 以上；學習分析可開啟（Phase 7 起已完成）', async () => {
     const { c, p } = await fresh();
     const seen = [];
-    for (const [h, sel] of [['#/library', '.lib-results, .library, .entry-list, .results'], ['#/flashcards', '[data-fc="start"]'], ['#/review', '.rv-view'], ['#/quiz', '.qz-setup'], ['#/my', '.view'], ['#/my?tab=errors', '.eb-view'], ['#/settings', '[data-act="export"]'], ['#/analytics', '.soon-badge']]) {
+    for (const [h, sel] of [['#/library', '.lib-results, .library, .entry-list, .results'], ['#/flashcards', '[data-fc="start"]'], ['#/review', '.rv-view'], ['#/quiz', '.qz-setup'], ['#/my', '.view'], ['#/my?tab=errors', '.eb-view'], ['#/settings', '[data-act="export"]'], ['#/analytics', '.an-view']]) {
       await p.goto(base + '#/'); await p.waitForSelector('.stats');
       await p.goto(base + h); await p.waitForSelector(sel, { timeout: 15000 }); seen.push(h);
     }
     await p.goto(base + '#/settings?section=about'); await p.waitForSelector('.about-card');
     const ver = ws(await p.textContent('[data-k="site-version"]'));
     await c.close();
-    const ok = seen.length === 8 && /v6\.0\.0/.test(ver);
+    const ok = seen.length === 8 && /v[6-9]\.\d+\.\d+/.test(ver);
     return { ok, detail: `開啟 ${seen.join('、')}；關於本站「${ver}」（Phase 1～5 與 2.1 的完整回歸測試另行執行，見測試報告）` };
   });
 
@@ -1000,7 +1000,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const keys = ['ss', 'es', 'logs', 'rs', 'qr'];
     const same = keys.filter(k => before[k] === afterOpen[k] && before[k] === afterPlan[k]);
     const ok = /v5\.0\.0/.test(oldVer) && same.length === keys.length && JSON.parse(before.logs).length === 24 && JSON.parse(before.rs).length === 12 && lsBefore === lsAfter && theme === 'dark'
-      && st.counts.roundDone === sids.filter((_, i) => 1 + (i % 4) !== 4).length && st.counts.total === ORIG.length - sids.filter((_, i) => 1 + (i % 4) === 4).length && ex.formatVersion === 4 && ex.planner.plans.length === 1 && ex.reviewLogs.length === 24 && ex.quiz.results.length === 2;
+      && st.counts.roundDone === sids.filter((_, i) => 1 + (i % 4) !== 4).length && st.counts.total === ORIG.length - sids.filter((_, i) => 1 + (i % 4) === 4).length && ex.formatVersion >= 4 && ex.planner.plans.length === 1 && ex.reviewLogs.length === 24 && ex.quiz.results.length === 2;
     return { ok, detail: `舊版「${oldVer}」→ 新版：保留 ${same.join('、')}（作答 ${JSON.parse(before.logs).length}、排程 ${JSON.parse(before.rs).length}、測驗 ${JSON.parse(before.qr).length}）、設定鍵相同 ${lsBefore === lsAfter}、深色 ${theme}；計畫自動認得已學過 ${st.counts.roundDone} 個（已熟練 3 個依預設排除在範圍外）；匯出 v${ex.formatVersion}（計畫 ${ex.planner.plans.length}）` };
   });
 

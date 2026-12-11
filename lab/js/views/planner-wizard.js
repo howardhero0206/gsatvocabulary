@@ -64,6 +64,8 @@ export function createWizard(root, opts) {
     const g = (opts.preset && opts.preset.goal) || 'gsat';
     draft = goalDefaults(g, today, exam);
     if (opts.preset && opts.preset.weakKey) { draft.criteria.personal = ['weak']; draft.criteria.weakKey = opts.preset.weakKey; draft.criteria.levels = []; draft.criteria.excludeMastered = false; const wl = WEAK_LISTS.find(l => l.key === opts.preset.weakKey); if (wl) draft.name = `加強：${wl.title}`.slice(0, 40); }
+    /* Phase 7：由學習分析（弱點診斷、多義字練習清單）建立計畫：範圍＝指定的測驗複習清單 */
+    if (opts.preset && opts.preset.listId) { const ql = qstore.getLists().find(l => l.id === opts.preset.listId); if (ql) { draft.criteria.personal = ['qlist']; draft.criteria.listId = ql.id; draft.criteria.weakKey = null; draft.criteria.levels = []; draft.criteria.excludeMastered = false; draft.name = `加強：${ql.title || '分析清單'}`.slice(0, 40); } }
     if (opts.preset && opts.preset.goal) maxStep = 1;
   }
   const original = editing ? JSON.stringify({ c: editing.criteria }) : null;

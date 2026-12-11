@@ -28,7 +28,7 @@ export const LS_SETTINGS = LS_PREFIX + 'settings.v1';
 export const LS_UI = LS_PREFIX + 'ui.v1';
 export const LS_LASTVIEW = LS_PREFIX + 'lastView.v1';
 export const EXPORT_FORMAT = 'gsat-vocabulary-lab/progress';
-export const EXPORT_FORMAT_VERSION = 4; // Phase 4：新增 srs（智慧複習排程）欄位；Phase 5：新增 quiz（自我測驗、錯題本）欄位；Phase 6：新增 planner（學習計畫）欄位；可匯入 1～4 版
+export const EXPORT_FORMAT_VERSION = 5; // Phase 4：新增 srs（智慧複習排程）欄位；Phase 5：新增 quiz（自我測驗、錯題本）欄位；Phase 6：新增 planner（學習計畫）欄位；Phase 7：新增 analytics（每日熟悉度紀錄）欄位；可匯入 1～5 版
 const SENSE_ID_RE = /^R\d{3}-\d{4}-(O|X\d+)$/; // Phase 1 字義 ID，例：R111-0001-O、R111-0001-X2
 const SNAPSHOT_VERSION = 2;
 const CHANNEL = 'gsat-vocabulary-lab';
@@ -411,7 +411,7 @@ export function exportData(datasetInfo, settings) {
   return {
     format: EXPORT_FORMAT,
     formatVersion: EXPORT_FORMAT_VERSION,
-    app: { name: 'GSAT Vocabulary Lab', phase: 6 },
+    app: { name: 'GSAT Vocabulary Lab', phase: 7 },
     exportedAt: new Date().toISOString(),
     dataset: datasetInfo || null,
     idScheme: { entry: 'entryId（例：E00012）', sense: 'senseId（例：R111-0001-O）' },

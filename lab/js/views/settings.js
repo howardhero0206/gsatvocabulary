@@ -22,6 +22,7 @@ import * as qstore from '../quiz/qstore.js';
 import { exportQz, importQz } from '../quiz/qsettings.js';
 import { QUIZ_SHORTCUTS } from '../quiz/runner.js';
 import * as planner from '../planner/pstore.js';
+import * as analytics from '../analytics/engine.js';
 
 const SHORTCUTS = [
   ['/', '跳到搜尋框'],
@@ -251,6 +252,9 @@ export function createSettingsView(root) {
     obj.counts.quizResults = obj.quiz.results.length;
     // Phase 6：學習計畫（formatVersion 4）：計畫設定、每日任務快照（目標與實際完成）、計畫偏好
     if (planner.isReady()) { obj.planner = planner.exportPlanner(); obj.counts.studyPlans = obj.planner.plans.length; obj.counts.planDays = obj.planner.days.length; }
+    // Phase 7：學習分析（formatVersion 5）：每日熟悉度紀錄（其他分析數字都由上面的紀錄重新計算，不另外備份）
+    try { await analytics.snapNow(); } catch (e) { /* noop */ }
+    if (analytics.astore.isReady()) { obj.analytics = analytics.astore.exportAnalytics(); obj.counts.analyticsDays = obj.analytics.days.length; }
     downloadJSON(obj, `gsat-vocab-lab-backup-${stampName()}.json`);
     toast(`已匯出 ${fmtNum(obj.entries.length)} 筆詞條紀錄、${fmtNum(obj.senses.length)} 筆字義紀錄、${fmtNum(logs.length)} 筆作答紀錄${obj.srs ? `、${fmtNum(obj.srs.states.length)} 個字義的複習排程` : ''}、${fmtNum(obj.quiz.attempts.length)} 份測驗${obj.planner ? `、${fmtNum(obj.planner.plans.length)} 個學習計畫` : ''}`);
   }
@@ -270,6 +274,7 @@ export function createSettingsView(root) {
     const srsParsed = srs.parseSrs(obj.srs);
     const quizParsed = qstore.parseQuiz(obj.quiz);
     const planParsed = planner.parsePlanner(obj.planner);
+    const anParsed = analytics.astore.parseAnalytics(obj.analytics);
     const nSrsLogs = logsParsed.logs.filter(l => l.source === 'srs').length;
     const fcSettings = obj.flashcardSettings && typeof obj.flashcardSettings === 'object' ? obj.flashcardSettings : null;
     const known = parsed.entries.filter(r => data.byId.has(r.id)).length;
@@ -286,8 +291,9 @@ export function createSettingsView(root) {
         ${logsParsed.present ? `<dt>作答紀錄</dt><dd>${fmtNum(logsParsed.logs.length)} 筆（單字卡 ${fmtNum(logsParsed.logs.length - nSrsLogs)}、智慧複習 ${fmtNum(nSrsLogs)}）</dd>` : ''}
         ${srsParsed.present ? `<dt>複習排程</dt><dd>${fmtNum(srsParsed.states.length)} 個字義${srsParsed.algorithm ? `（${esc(String(srsParsed.algorithm.library || ''))} ${esc(String(srsParsed.algorithm.libraryVersion || ''))}）` : ''}</dd>` : (parsed.info.formatVersion < 2 ? `<dt>複習排程</dt><dd>舊版備份沒有排程，會依作答紀錄自動建立</dd>` : '')}
         ${quizParsed.present ? `<dt>自我測驗</dt><dd>${fmtNum(quizParsed.attempts.length)} 份測驗、${fmtNum(quizParsed.results.length)} 筆作答結果、${fmtNum(Object.keys(quizParsed.notes).length)} 筆錯題附註${quizParsed.draft ? '、1 份未交卷的測驗' : ''}</dd>` : (parsed.info.formatVersion < 3 ? `<dt>自我測驗</dt><dd>舊版備份沒有測驗紀錄，目前的測驗紀錄會保留</dd>` : '')}
+        ${anParsed.present ? `<dt>每日熟悉度</dt><dd>${fmtNum(anParsed.days.length)} 天的紀錄（學習分析用）</dd>` : (parsed.info.formatVersion < 5 ? `<dt>每日熟悉度</dt><dd>舊版備份沒有每日熟悉度紀錄，目前的紀錄會保留</dd>` : '')}
         ${planParsed.present ? `<dt>學習計畫</dt><dd>${fmtNum(planParsed.plans.length)} 個計畫、${fmtNum(planParsed.days.length)} 天的每日任務紀錄</dd>` : (parsed.info.formatVersion < 4 ? `<dt>學習計畫</dt><dd>舊版備份沒有學習計畫，目前的計畫會保留</dd>` : '')}
-        ${parsed.invalid + logsParsed.invalid + (srsParsed.invalid || 0) + (quizParsed.invalid || 0) + (planParsed.invalid || 0) ? `<dt>略過</dt><dd>${fmtNum(parsed.invalid + logsParsed.invalid + (srsParsed.invalid || 0) + (quizParsed.invalid || 0) + (planParsed.invalid || 0))} 筆格式不正確</dd>` : ''}
+        ${parsed.invalid + logsParsed.invalid + (srsParsed.invalid || 0) + (quizParsed.invalid || 0) + (planParsed.invalid || 0) + (anParsed.invalid || 0) ? `<dt>略過</dt><dd>${fmtNum(parsed.invalid + logsParsed.invalid + (srsParsed.invalid || 0) + (quizParsed.invalid || 0) + (planParsed.invalid || 0) + (anParsed.invalid || 0))} 筆格式不正確</dd>` : ''}
       </dl>
       ${unknown ? `<p class="section-note">有 ${fmtNum(unknown)} 筆紀錄的 ID 不在目前字庫中，仍會保留，待字庫更新後可再次對應。</p>` : ''}
       <div class="radio-list" role="radiogroup" aria-label="匯入方式">
@@ -308,7 +314,7 @@ export function createSettingsView(root) {
     if (!result) return;
     if (result.mode === 'replace') {
       const ok = await modal({
-        title: '確定要覆蓋目前紀錄？', html: `<p>目前的熟悉度、收藏、學習時間、作答紀錄與複習排程會先被清除，再匯入檔案內容。${quizParsed.present ? '測驗紀錄與錯題本也會被檔案內容取代。' : '檔案沒有測驗紀錄，目前的測驗紀錄與錯題本會保留。'}${planParsed.present ? '學習計畫也會被檔案內容取代。' : '檔案沒有學習計畫，目前的學習計畫會保留。'}此動作無法復原。</p>`,
+        title: '確定要覆蓋目前紀錄？', html: `<p>目前的熟悉度、收藏、學習時間、作答紀錄與複習排程會先被清除，再匯入檔案內容。${quizParsed.present ? '測驗紀錄與錯題本也會被檔案內容取代。' : '檔案沒有測驗紀錄，目前的測驗紀錄與錯題本會保留。'}${planParsed.present ? '學習計畫也會被檔案內容取代。' : '檔案沒有學習計畫，目前的學習計畫會保留。'}${anParsed.present ? '每日熟悉度紀錄也會被檔案內容取代。' : ''}此動作無法復原。</p>`,
         actions: [{ label: '先匯出目前紀錄', kind: '', value: 'export' }, { label: '取消', kind: 'ghost', value: null }, { label: '確定覆蓋', kind: 'danger-solid', value: 'ok' }],
       });
       if (ok === 'export') { doExport(); return; }
@@ -327,6 +333,7 @@ export function createSettingsView(root) {
     if (result.settings && obj.quizSettings && typeof obj.quizSettings === 'object') importQz(obj.quizSettings);
     let pr = null;
     try { if (planParsed.present && planner.isReady()) pr = await planner.applyPlannerImport(planParsed, result.mode); } catch (e) { console.error(e); }
+    try { if (anParsed.present && analytics.astore.isReady()) await analytics.astore.applyAnalyticsImport(anParsed, result.mode); await analytics.snapNow(); } catch (e) { console.error(e); }
     toast(result.mode === 'replace' ? '已覆蓋並匯入學習紀錄' : `已合併：更新 ${fmtNum(r.entries)} 筆詞條、${fmtNum(r.senses)} 筆字義紀錄${nLogs ? `、新增 ${fmtNum(nLogs)} 筆作答紀錄` : ''}${rs && rs.changed ? `、重新計算 ${fmtNum(rs.changed)} 個字義的排程` : ''}${qr && (qr.attempts || qr.results) ? `、新增 ${fmtNum(qr.attempts)} 份測驗` : ''}${pr && pr.plans ? `、更新 ${fmtNum(pr.plans)} 個學習計畫` : ''}`);
     render();
     refreshLogCount();
@@ -335,7 +342,7 @@ export function createSettingsView(root) {
   async function doClear() {
     const first = await modal({
       title: '清除所有學習紀錄？',
-      html: `<p>將刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、作答紀錄、複習排程、練習進度、測驗紀錄、錯題本與學習計畫，<strong>無法復原</strong>。建議先匯出備份。</p>`,
+      html: `<p>將刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、作答紀錄、複習排程、練習進度、測驗紀錄、錯題本、學習計畫與每日熟悉度紀錄，<strong>無法復原</strong>。建議先匯出備份。</p>`,
       actions: [{ label: '先匯出備份', kind: '', value: 'export' }, { label: '取消', kind: 'ghost', value: null }, { label: '繼續', kind: 'danger-solid', value: 'next' }],
     });
     if (first === 'export') { doExport(); return; }
@@ -362,6 +369,7 @@ export function createSettingsView(root) {
     try { await srs.clearAll(); } catch (e) { console.error(e); }
     try { await qstore.clearAll(); } catch (e) { console.error(e); }
     try { await planner.clearAll(); } catch (e) { console.error(e); }
+    try { await analytics.astore.clearAll(); } catch (e) { console.error(e); }
     await store.clearAll();
     toast('已清除所有學習紀錄');
     render();
