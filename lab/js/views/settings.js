@@ -1,28 +1,41 @@
 /* ==========================================================================
-   個人設定：外觀（主題、字體大小）、字庫顯示、鍵盤操作、
-   學習紀錄（儲存狀態、匯出、匯入驗證、合併／覆蓋、清除＋再次確認）、計算規則、
-   關於本站（Phase 2.1：開發者、學校、網站簡介、目前版本、字庫資訊、原始年度網站）
+   個人設定：外觀與動態效果、字庫顯示、語音、鍵盤操作、
+   資料與隱私（Phase 8：本機資料概況、最近備份、完整備份與還原、匯入前安全備份、持久儲存、清除紀錄、恢復顯示設定）、
+   離線與 App（Phase 8：離線準備狀態、題庫下載、檢查與套用更新、安裝方式、修復離線檔案）、
+   使用指南、意見回饋、熟悉度計算規則、關於本站與版本更新紀錄
    ========================================================================== */
 import * as store from '../store.js';
 import { getData } from '../data.js';
-import { getSettings, setSetting, onSettings, importSettings, FONT_SCALES, VIEW_MODES, DISPLAY_OPTIONS } from '../settings.js';
+import { getSettings, setSetting, onSettings, resetDisplaySettings, FONT_SCALES, VIEW_MODES, DISPLAY_OPTIONS } from '../settings.js';
 import { computeStats, RULES } from '../progress.js';
-import { esc, icon, fmtNum, fmtTime, toast, modal, downloadJSON } from '../ui.js';
+import { esc, icon, fmtNum, fmtTime, toast, modal } from '../ui.js';
 import { ORIGINAL_SITES } from '../nav.js';
 import { SITE, CREDIT } from '../site.js';
 import * as reviewlog from '../reviewlog.js';
 import * as fcSession from '../flashcards/session.js';
-import { exportFc, importFc } from '../flashcards/fcsettings.js';
+import { getFc, setFc, onFc, RATES, REPEATS } from '../flashcards/fcsettings.js';
+import * as speech from '../flashcards/speech.js';
+import { getVoice, setVoice, onVoice, PITCHES, VOLUMES } from '../voice.js';
 import { FC_SHORTCUTS } from './flashcards.js';
 import { SRS_SHORTCUTS } from './review.js';
 import * as srs from '../srs/engine.js';
 import * as srsSession from '../srs/session.js';
 import { fmtDateTime as fmtTw } from '../srs/time.js';
 import * as qstore from '../quiz/qstore.js';
-import { exportQz, importQz } from '../quiz/qsettings.js';
 import { QUIZ_SHORTCUTS } from '../quiz/runner.js';
 import * as planner from '../planner/pstore.js';
 import * as analytics from '../analytics/engine.js';
+import * as mine from '../mine/mstore.js';
+import * as backup from '../backup.js';
+import * as pwa from '../pwa.js';
+import { resetGuide, GUIDE_STEPS, guideState } from '../guide.js';
+
+/* Phase 8：意見回饋網址只接受 Google 表單（未設定時不顯示任何連結） */
+export function feedbackUrl() {
+  const u = String(SITE.feedbackUrl || '').trim();
+  return /^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)[^\s"'<>]+$/.test(u) ? u : '';
+}
+function fmtBytes(n) { if (n == null) return '—'; if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`; return `${(n / 1048576).toFixed(n < 10 * 1048576 ? 1 : 0)} MB`; }
 
 const SHORTCUTS = [
   ['/', '跳到搜尋框'],
@@ -35,10 +48,35 @@ const SHORTCUTS = [
   ['Esc', '關閉面板或對話框；在搜尋框中清除關鍵字'],
 ];
 
+const SECTIONS = [
+  ['appearance', '外觀'], ['display', '字庫顯示'], ['voice', '語音'], ['privacy', '資料與隱私'], ['offline', '離線與 App'],
+  ['guide', '使用指南'], ['feedback', '意見回饋'], ['keys', '鍵盤操作'], ['rules', '熟悉度規則'], ['about', '關於本站'], ['changelog', '版本更新紀錄'],
+];
+const PRIVACY_POINTS = [
+  '本站不需要登入，也不會要求妳提供姓名、班級、Email 或任何個人資料。',
+  '學習紀錄儲存在妳目前使用的瀏覽器（IndexedDB 與 localStorage），不會上傳到任何伺服器。',
+  '不同手機、電腦或瀏覽器之間的紀錄不會自動同步。',
+  '分享網站網址不會分享妳的學習紀錄。',
+  '更換裝置或瀏覽器時，請先匯出備份檔，再到新裝置匯入。',
+  '清除瀏覽器的網站資料（Cookie 與網站資料）可能使紀錄消失。',
+  '無痕（私密）模式關閉後，紀錄通常不會保留。',
+  '加入主畫面後，主畫面 App 和瀏覽器是否共用同一份紀錄依裝置而定（iPhone／iPad 通常是分開的），請以備份檔搬移，並在自己的裝置上確認。',
+  '本站沒有廣告、沒有第三方追蹤或分析工具；所有匯出、列印與分享都只在妳按下按鈕時於本機進行。',
+  '建議定期匯出備份，並把備份檔存在自己的雲端硬碟或電腦。',
+];
+const OFFLINE_OK = ['瀏覽歷屆學測字庫、搜尋與篩選', '標記熟悉度、收藏、單字本、筆記與標籤', '單字卡與智慧複習（含 FSRS 排程）', '使用已下載題庫的自我測驗、錯題重測', '學習計畫、學習分析與學習報告', '列印講義、CSV／JSON 匯出與完整備份'];
+const ONLINE_ONLY = ['第一次開啟網站與下載新版', '尚未下載的測驗題型（第一次使用時自動下載）', '原始 111～115 年度網頁', '意見回饋表單（若已開放）', '語音朗讀：依裝置而定，部分裝置的語音需要網路'];
+
 export function createSettingsView(root) {
   const data = getData();
   let logCount = null;
   let logSplit = null;
+  let ov = null;          // 本機資料概況
+  let safety = null;      // 匯入前安全備份資訊
+  let off = null;         // 離線檔案狀態
+  let log = null;         // 版本更新紀錄
+  let busyOffline = '';
+  let destroyed = false;
   function srsText() {
     const ps = srsSession.peek();
     if (!ps) return '目前沒有進行中的複習';
@@ -64,6 +102,7 @@ export function createSettingsView(root) {
       logCount = all.length;
       logSplit = { flash: all.filter(l => l.source === 'flashcards').length, srs: all.filter(l => l.source === 'srs').length };
     } catch (e) { logCount = 0; logSplit = { flash: 0, srs: 0 }; }
+    if (destroyed) return;
     const dd = root.querySelector('[data-k="logs"]');
     if (dd) dd.textContent = logText();
     const ds = root.querySelector('[data-k="srs-states"]');
@@ -79,6 +118,105 @@ export function createSettingsView(root) {
     return `${fmtNum(c.attempts)} 份測驗、${fmtNum(c.results)} 筆作答結果${d ? '、1 份未交卷' : ''}`;
   }
   function srsStatesText() { return srs.isReady() ? `${fmtNum(srs.allStates().length)} 個字義已排程` : '讀取中…'; }
+  async function refreshAsync() {
+    try { ov = await backup.localOverview(); } catch (e) { ov = null; }
+    try { safety = await backup.safetyInfo(); } catch (e) { safety = null; }
+    try { off = await pwa.offlineStatus(); } catch (e) { off = null; }
+    if (!log) { try { const r = await fetch('data/changelog.json', { cache: 'no-cache' }); if (r.ok) log = await r.json(); } catch (e) { log = null; } }
+    if (!destroyed) paintAsync();
+  }
+  function paintAsync() {
+    const set = (k, html) => { const el = root.querySelector(`[data-async="${k}"]`); if (el) el.innerHTML = html; };
+    set('overview', overviewHTML());
+    set('safety', safetyHTML());
+    set('offline', offlineHTML());
+    set('changelog', changelogHTML());
+  }
+
+  /* ------------------------------ 資料與隱私 ------------------------------ */
+  function overviewHTML() {
+    if (!ov) return '<p class="section-note">讀取中…</p>';
+    const bm = backup.backupMeta();
+    return `<dl class="kv">
+      <dt>已學習字義</dt><dd>${fmtNum(ov.senses)}</dd>
+      <dt>收藏</dt><dd>${fmtNum(ov.favs)} 項</dd>
+      <dt>作答紀錄</dt><dd>${fmtNum(ov.logs)} 筆</dd>
+      <dt>複習排程</dt><dd>${fmtNum(ov.srsStates)} 個字義</dd>
+      <dt>自我測驗</dt><dd>${fmtNum(ov.attempts)} 份、${fmtNum(ov.results)} 筆作答結果</dd>
+      <dt>學習計畫</dt><dd>${fmtNum(ov.plans)} 個</dd>
+      <dt>單字本／筆記／標籤</dt><dd>${fmtNum(ov.lists)} 個自訂單字本、${fmtNum(ov.notes)} 則筆記、${fmtNum(ov.tagged)} 個加上標籤的項目</dd>
+      <dt>瀏覽器儲存空間</dt><dd>${ov.usage != null ? `本站約使用 ${fmtBytes(ov.usage)}（含離線檔案）` : '此瀏覽器不提供'}</dd>
+      <dt>持久儲存</dt><dd data-k="persist">${ov.persisted === true ? '已啟用（瀏覽器較不會自動清除，但仍不保證）' : ov.persisted === false ? '未啟用' : '此瀏覽器不支援'}</dd>
+      <dt>最近一次匯出備份</dt><dd data-k="last-export">${bm.lastExportAt ? fmtTime(bm.lastExportAt) : '尚未備份'}</dd>
+      <dt>最近一次匯入</dt><dd>${bm.lastImportAt ? fmtTime(bm.lastImportAt) : '—'}</dd>
+    </dl>`;
+  }
+  function safetyHTML() {
+    if (!safety) return '<p class="section-note">目前沒有匯入前安全備份（匯入學習紀錄時會自動建立）。</p>';
+    return `<p>匯入前安全備份：<strong>${esc(fmtTime(safety.at))}</strong>（${esc(safety.reason || '')}，網站 v${esc(safety.siteVersion || '')}）</p>
+      <div class="setting-actions wrap"><button type="button" class="btn sm" data-act="safety-restore">${icon('undo')}還原到匯入前</button><button type="button" class="btn sm" data-act="safety-download">${icon('download')}下載這份安全備份</button></div>`;
+  }
+
+  /* ------------------------------ 離線與 App ------------------------------ */
+  function offlineHTML() {
+    const st = pwa.state();
+    if (!st.supported) return `<div class="notice">${icon('info')}<span>${location.protocol === 'file:' ? '以檔案方式開啟時無法使用離線功能。' : '這個瀏覽器不支援離線功能（Service Worker），網站仍可正常連線使用。'}</span></div>`;
+    const ready = off && off.ready;
+    const extra = off ? off.extra : null;
+    const statusText = !off ? (st.controlled ? '讀取中…' : '正在準備離線檔案（第一次開啟需要一點時間）…')
+      : ready ? `已完成：v${esc(off.version)}，核心檔案 ${fmtNum(off.core.cached)} 個（約 ${fmtBytes(off.core.bytes)}）`
+      : `未完成：缺少 ${fmtNum(off.missing.length)} 個檔案，請連上網路後按「重新驗證離線檔案」`;
+    return `<dl class="kv">
+        <dt>網路</dt><dd data-k="net">${st.online ? '已連線' : '離線中'}</dd>
+        <dt>離線準備</dt><dd data-k="offline-ready">${statusText}</dd>
+        <dt>測驗題庫</dt><dd data-k="offline-extra">${extra ? `已下載 ${fmtNum(extra.cached)} / ${fmtNum(extra.total)} 種題型（${fmtBytes(extra.bytes)}）` : '—'}</dd>
+        <dt>目前版本</dt><dd>v${esc(SITE.version)}${off && off.build ? `（build ${esc(off.build)}）` : ''}</dd>
+        ${st.lastInstallError ? `<dt>上次更新</dt><dd>${esc(fmtTime(st.lastInstallError))} 下載新版時沒有完成，已繼續使用目前版本，稍後會自動再試。</dd>` : ''}
+      </dl>
+      ${off && !off.missing.length && extra && extra.cached < extra.total ? `<div class="setting"><div class="setting-text"><div class="setting-title">下載全部測驗題庫</div><div class="setting-desc">讓所有題型都能離線測驗（約 ${fmtBytes(extra.items.filter(x => !x.cached).reduce((n, x) => n + x.n, 0))}，建議使用 Wi-Fi）。沒有下載的題型會在第一次使用時自動下載。</div></div>
+        <div class="setting-actions"><button type="button" class="btn sm" data-act="dl-extra" ${busyOffline || !st.online ? 'disabled' : ''}>${icon('download')}${busyOffline === 'extra' ? '下載中…' : '下載題庫'}</button></div></div>` : ''}
+      <div class="setting"><div class="setting-text"><div class="setting-title">網站更新</div><div class="setting-desc">${st.waiting ? `新版${st.waitingInfo && st.waitingInfo.version ? ` v${esc(st.waitingInfo.version)}` : ''}已準備完成。更新前會先儲存目前的學習進度。` : '網站會在背景檢查新版；下載完成後才會詢問妳是否更新，不會在練習中強制重新整理。'}</div></div>
+        <div class="setting-actions wrap">${st.waiting ? `<button type="button" class="btn sm primary" data-act="apply-update">立即更新</button><button type="button" class="btn sm ghost" data-act="whats-new">查看更新內容</button>` : `<button type="button" class="btn sm" data-act="check-update" ${busyOffline || !st.online || !st.registered ? 'disabled' : ''}>${icon('refresh')}${busyOffline === 'check' ? '檢查中…' : '檢查更新'}</button>`}</div></div>
+      <div class="offline-cols">
+        <div><h3 class="about-subhead">離線時可以使用</h3><ul class="plain-list">${OFFLINE_OK.map(x => `<li>${icon('check', 'icon-sm')}${esc(x)}</li>`).join('')}</ul></div>
+        <div><h3 class="about-subhead">需要網路</h3><ul class="plain-list">${ONLINE_ONLY.map(x => `<li>${icon('wifi-off', 'icon-sm')}${esc(x)}</li>`).join('')}</ul></div>
+      </div>
+      <h3 class="about-subhead">加入主畫面（安裝 App）</h3>
+      ${st.standalone ? '<p>妳目前是從主畫面開啟本站。</p>' : st.canInstall ? `<p><button type="button" class="btn sm primary" data-act="install">${icon('phone')}安裝 GSAT Lab</button></p>` : ''}
+      <div class="install-guide">
+        <details ${st.platform === 'ios' || st.platform === 'ios-other' ? 'open' : ''}><summary>iPhone／iPad</summary><ol><li>用 Safari 開啟本站（iOS 16.4 以上的 Chrome、Edge 也可以）。</li><li>點「分享」按鈕（方框加向上箭頭）。</li><li>選「加入主畫面」，再點「新增」。</li></ol><p class="section-note">主畫面 App 可能使用和 Safari 分開的儲存空間：請先在 Safari 匯出備份，再到主畫面 App 匯入。</p></details>
+        <details ${st.platform === 'android' ? 'open' : ''}><summary>Android</summary><ol><li>用 Chrome 開啟本站。</li><li>點右上角「⋮」選單。</li><li>選「安裝應用程式」或「加到主畫面」。</li></ol></details>
+        <details ${st.platform === 'desktop' ? 'open' : ''}><summary>電腦（Chrome／Edge）</summary><ol><li>點網址列右側的「安裝」圖示，或瀏覽器選單中的「安裝 GSAT Vocabulary Lab」。</li><li>安裝後可以從桌面或開始選單開啟。</li></ol><p class="section-note">Firefox 與 macOS Safari 的安裝方式依版本而定；不安裝也能正常使用。</p></details>
+      </div>
+      <h3 class="about-subhead">遇到問題時</h3>
+      <div class="setting"><div class="setting-text"><div class="setting-title">重新驗證離線檔案</div><div class="setting-desc">檢查每個離線檔案是否完整，損壞或缺少的會重新下載（需要網路）。</div></div>
+        <div class="setting-actions"><button type="button" class="btn sm" data-act="repair" ${busyOffline || !st.online || !(off) ? 'disabled' : ''}>${icon('refresh')}${busyOffline === 'repair' ? '驗證中…' : '重新驗證'}</button></div></div>
+      <div class="setting"><div class="setting-text"><div class="setting-title">重設離線功能</div><div class="setting-desc">移除本站的離線檔案與背景程式後重新載入（需要網路）。只影響離線快取，<strong>不會刪除任何學習紀錄</strong>。</div></div>
+        <div class="setting-actions"><button type="button" class="btn sm" data-act="reset-offline" ${st.online ? '' : 'disabled'}>${icon('trash')}重設離線功能</button></div></div>`;
+  }
+
+  /* ------------------------------ 版本更新紀錄 ------------------------------ */
+  function changelogHTML() {
+    const list = log && Array.isArray(log.versions) ? log.versions : null;
+    if (!list) return '<p class="section-note">讀取中…（完整內容見專案中的 CHANGELOG.md）</p>';
+    return `<ol class="changelog">${list.map(v => `<li><h3 class="about-subhead">${v.version ? `v${esc(v.version)}・` : ''}${esc(v.title || '')}<span class="section-note">　${esc(v.date || '')}</span></h3><ul>${(v.items || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></li>`).join('')}</ol>`;
+  }
+
+  function voiceHTML() {
+    const fc = getFc(), v = getVoice();
+    const voices = speech.supported() ? speech.voicesFor(fc.accent) : [];
+    const tg = (label, key, list, cur, attr) => `<div class="setting"><div class="setting-text"><div class="setting-title">${label}</div></div><div class="setting-actions"><div class="toggle-group sm" role="group" aria-label="${label}">${list.map(([val, l]) => `<button type="button" ${attr}="${key}" data-v="${val}" aria-pressed="${String(cur) === String(val)}">${esc(l)}</button>`).join('')}</div></div></div>`;
+    return `${speech.supported() ? '' : `<div class="notice">${icon('info')}<span>這個瀏覽器不支援語音朗讀（Web Speech API）。</span></div>`}
+      ${tg('口音', 'accent', [['us', '美式'], ['uk', '英式']], fc.accent, 'data-fcv')}
+      <div class="setting"><div class="setting-text"><div class="setting-title" id="lbl-voiceuri">語音</div><div class="setting-desc">裝置上可用的${fc.accent === 'uk' ? '英式' : '美式'}英文語音 ${fmtNum(voices.length)} 種；沒有時會改用其他英文語音。</div></div>
+        <div class="setting-actions"><select class="select sm" data-fcv-sel="voiceURI" aria-labelledby="lbl-voiceuri"><option value="">自動選擇</option>${voices.map(x => `<option value="${esc(x.voiceURI)}" ${fc.voiceURI === x.voiceURI ? 'selected' : ''}>${esc(x.name)}（${esc(x.lang)}）</option>`).join('')}</select></div></div>
+      ${tg('速度', 'rate', RATES.map(r => [r.value, r.label]), fc.rate, 'data-fcv')}
+      ${tg('音高', 'pitch', PITCHES.map(r => [r.value, r.label]), v.pitch, 'data-vv')}
+      ${tg('音量', 'volume', VOLUMES.map(r => [r.value, r.label]), v.volume, 'data-vv')}
+      ${tg('單字重複次數', 'repeat', REPEATS.map(r => [r, `${r} 次`]), fc.repeat, 'data-fcv')}
+      <div class="setting"><div class="setting-text"><div class="setting-desc">單字卡、智慧複習與自動朗讀共用這些設定（自我測驗另有自己的語音設定）。實際可用的語音、離線時能否朗讀、關閉螢幕後是否繼續播放，都由裝置與瀏覽器決定。</div></div>
+        <div class="setting-actions"><button type="button" class="btn sm" data-act="voice-test" ${speech.supported() ? '' : 'disabled'}>${icon('sound')}試聽</button></div></div>`;
+  }
 
   function render() {
     const st = getSettings();
@@ -93,16 +231,20 @@ export function createSettingsView(root) {
         <div class="setting-text"><div class="setting-title" id="lbl-${key}">${title}</div><div class="setting-desc">${desc}</div></div>
         <div class="setting-actions"><label class="switch"><input type="checkbox" data-disp="${key}" aria-labelledby="lbl-${key}" ${st[key] ? 'checked' : ''}><span class="track"></span></label></div>
       </div>`;
+    const fb = feedbackUrl();
+    const g = guideState();
+    const quizM = { rare: 140, mock: 40 };
 
     root.innerHTML = `
-    <div class="view">
+    <div class="view settings-view">
       <header class="page-head">
         <h1 class="page-title">個人設定</h1>
-        <p class="page-desc">調整外觀與顯示方式，並管理儲存在此瀏覽器中的學習紀錄。</p>
+        <p class="page-desc">調整外觀、顯示與語音，管理儲存在這個瀏覽器中的學習紀錄與離線功能。</p>
       </header>
+      <nav class="set-toc" aria-label="設定項目"><ul>${SECTIONS.map(([k, l]) => `<li><a href="#/settings?section=${k}">${esc(l)}</a></li>`).join('')}</ul></nav>
 
-      <section class="section" aria-labelledby="h-appearance">
-        <div class="section-head"><h2 class="section-title" id="h-appearance">外觀</h2></div>
+      <section class="section" data-section="appearance" aria-labelledby="h-appearance">
+        <div class="section-head"><h2 class="section-title" id="h-appearance" tabindex="-1">外觀</h2></div>
         <div class="card settings-group">
           <div class="setting">
             <div class="setting-text"><div class="setting-title">主題</div><div class="setting-desc">「跟隨系統」會依裝置的淺色／深色設定自動切換。</div></div>
@@ -118,11 +260,23 @@ export function createSettingsView(root) {
               ${FONT_SCALES.map(f => `<button type="button" data-font="${f.key}" aria-pressed="${st.fontScale === f.key}">${f.label}</button>`).join('')}
             </div></div>
           </div>
+          <div class="setting">
+            <div class="setting-text"><div class="setting-title">動態效果</div><div class="setting-desc">「減少」會關閉卡片翻轉、滑動與展開收合等動畫；「跟隨系統」依裝置的「減少動態效果」設定。</div></div>
+            <div class="setting-actions"><div class="toggle-group" role="group" aria-label="動態效果">
+              ${[['system', '跟隨系統'], ['reduce', '減少'], ['full', '一般']].map(([v, l]) => `<button type="button" data-motion-set="${v}" aria-pressed="${st.motion === v}">${l}</button>`).join('')}
+            </div></div>
+          </div>
+          <div class="setting">
+            <div class="setting-text"><div class="setting-title">首頁學習功能卡片</div><div class="setting-desc">學習總覽上「接續上次瀏覽、學習計畫、智慧複習、測驗、單字卡」等卡片要展開或收合（也可以在首頁直接切換）。</div></div>
+            <div class="setting-actions"><div class="toggle-group" role="group" aria-label="首頁學習功能卡片">
+              ${[[null, '依裝置'], ['open', '展開'], ['closed', '收合']].map(([v, l]) => `<button type="button" data-home-tools="${v || ''}" aria-pressed="${st.homeTools === v}">${l}</button>`).join('')}
+            </div></div>
+          </div>
         </div>
       </section>
 
-      <section class="section" aria-labelledby="h-display">
-        <div class="section-head"><h2 class="section-title" id="h-display">字庫顯示</h2><span class="section-note">也可在字庫頁工具列的「顯示」快速切換</span></div>
+      <section class="section" data-section="display" aria-labelledby="h-display">
+        <div class="section-head"><h2 class="section-title" id="h-display" tabindex="-1">字庫顯示</h2><span class="section-note">也可在字庫頁工具列的「顯示」快速切換</span></div>
         <div class="card settings-group">
           <div class="setting">
             <div class="setting-text"><div class="setting-title">檢視模式</div><div class="setting-desc">卡片：完整內容；清單：一行一詞、點擊展開；精簡：方格瀏覽、點擊開啟詳細內容。</div></div>
@@ -134,8 +288,98 @@ export function createSettingsView(root) {
         </div>
       </section>
 
-      <section class="section" aria-labelledby="h-keys">
-        <div class="section-head"><h2 class="section-title" id="h-keys">鍵盤操作</h2><span class="section-note">字庫頁：以 Tab 移到詞條或字義後使用</span></div>
+      <section class="section" data-section="voice" aria-labelledby="h-voice">
+        <div class="section-head"><h2 class="section-title" id="h-voice" tabindex="-1">語音</h2><span class="section-note">使用瀏覽器內建語音，不需要網路服務</span></div>
+        <div class="card settings-group" data-voice>${voiceHTML()}</div>
+      </section>
+
+      <section class="section" data-section="privacy" aria-labelledby="h-privacy">
+        <div class="section-head"><h2 class="section-title" id="h-privacy" tabindex="-1">資料與隱私</h2><span class="section-note">每次標記都會自動儲存在這個瀏覽器</span></div>
+        <div class="card settings-group">
+          <ul class="privacy-list">${PRIVACY_POINTS.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        </div>
+        <h3 class="my-sub">本機資料概況</h3>
+        <div class="card settings-group">
+          <dl class="kv">
+            <dt>儲存位置</dt><dd>${esc(storageText)}</dd>
+            <dt>最後儲存</dt><dd data-k="saved">${fmtTime(ss.lastSavedAt)}</dd>
+            <dt>首次學習</dt><dd>${fmtTime(stats.firstStudiedAt)}</dd>
+            <dt>最近學習</dt><dd>${fmtTime(stats.lastStudiedAt)}</dd>
+            <dt>作答紀錄</dt><dd data-k="logs">${logText()}</dd>
+            <dt>單字卡進度</dt><dd data-k="fc-session">${fcText()}</dd>
+            <dt>智慧複習排程</dt><dd data-k="srs-states">${srsStatesText()}</dd>
+            <dt>智慧複習進度</dt><dd data-k="srs-session">${srsText()}</dd>
+            <dt>排程資料遷移</dt><dd data-k="srs-migration">${esc(migrationText())}</dd>
+            <dt>自我測驗</dt><dd data-k="quiz">${esc(quizText())}</dd>
+          </dl>
+          <div data-async="overview">${overviewHTML()}</div>
+          ${ss.error ? `<div class="setting"><div class="notice">${icon('info')}<span>${esc(ss.error)}</span></div></div>` : ''}
+        </div>
+        <h3 class="my-sub">備份與還原</h3>
+        <div class="card settings-group">
+          <div class="setting">
+            <div class="setting-text"><div class="setting-title">匯出完整備份</div><div class="setting-desc">下載一個 JSON 檔，包含熟悉度、收藏、作答紀錄與未完成的練習、複習排程、測驗紀錄與錯題本、學習計畫、每日熟悉度、自訂單字本、筆記、標籤，以及顯示與語音偏好。不含字庫本身，檔案很小。</div></div>
+            <div class="setting-actions"><button type="button" class="btn primary" data-act="export">${icon('download')}匯出備份</button></div>
+          </div>
+          <div class="setting">
+            <div class="setting-text"><div class="setting-title">匯入還原</div><div class="setting-desc">選擇先前匯出的備份檔（也可匯入 Phase 2～7 的舊版備份）。會先檢查格式、版本與完整性並顯示預覽，再選擇「合併」或「完整覆蓋」；也可以直接取消。</div></div>
+            <div class="setting-actions">
+              <input type="file" accept="application/json,.json" id="import-file" class="sr-only" tabindex="-1">
+              <button type="button" class="btn" data-act="import">${icon('upload')}匯入備份</button>
+            </div>
+          </div>
+          <div class="setting"><div class="setting-text" data-async="safety">${safetyHTML()}</div></div>
+          <div class="setting">
+            <div class="setting-text"><div class="setting-title">申請持久儲存</div><div class="setting-desc">請瀏覽器盡量不要在空間不足時自動清除本站資料。是否同意由瀏覽器決定，即使同意也不能取代備份。</div></div>
+            <div class="setting-actions"><button type="button" class="btn sm" data-act="persist">${icon('shield')}申請</button></div>
+          </div>
+        </div>
+        <h3 class="my-sub">重設</h3>
+        <div class="card settings-group">
+          <div class="setting">
+            <div class="setting-text"><div class="setting-title">恢復預設顯示設定</div><div class="setting-desc">主題、字體、字庫顯示選項、動態效果與首頁卡片收合恢復預設；<strong>不會</strong>影響任何學習紀錄。</div></div>
+            <div class="setting-actions"><button type="button" class="btn sm" data-act="reset-display">${icon('refresh')}恢復預設</button></div>
+          </div>
+          <div class="setting">
+            <div class="setting-text"><div class="setting-title">由作答紀錄重新建立複習排程</div><div class="setting-desc">依目前所有作答紀錄重新計算每個字義的排程（可重複執行，不會刪除任何紀錄）。一般情況不需要使用。</div></div>
+            <div class="setting-actions"><button type="button" class="btn sm" data-act="srs-rebuild" ${srs.isReady() ? '' : 'disabled'}>${icon('refresh')}重新建立</button></div>
+          </div>
+          <div class="setting">
+            <div class="setting-text"><div class="setting-title">清除全部學習紀錄</div><div class="setting-desc">刪除這個瀏覽器中所有熟悉度、收藏、學習時間、作答紀錄、複習排程、練習進度、測驗紀錄、錯題本、學習計畫、每日熟悉度、自訂單字本、筆記、標籤與匯入前安全備份；需要兩次確認，無法復原。顯示與語音設定會保留。</div></div>
+            <div class="setting-actions"><button type="button" class="btn danger" data-act="clear">${icon('trash')}清除紀錄</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" data-section="offline" aria-labelledby="h-offline">
+        <div class="section-head"><h2 class="section-title" id="h-offline" tabindex="-1">離線與 App</h2><span class="section-note">第一次完整載入後，大部分功能不需要網路</span></div>
+        <div class="card settings-group" data-async="offline">${offlineHTML()}</div>
+      </section>
+
+      <section class="section" data-section="guide" aria-labelledby="h-guide-set">
+        <div class="section-head"><h2 class="section-title" id="h-guide-set" tabindex="-1">使用指南</h2></div>
+        <div class="card settings-group">
+          <ol class="guide-list">${GUIDE_STEPS.map(s => `<li><a href="${esc(s.href)}"><strong>${esc(s.title)}</strong></a><br><span class="section-note">${esc(s.text)}</span></li>`).join('')}</ol>
+          <div class="setting"><div class="setting-text"><div class="setting-desc">${g.done ? '新手指南已關閉。' : `新手指南顯示在學習總覽（目前第 ${g.step + 1} 步）。`}</div></div>
+            <div class="setting-actions"><button type="button" class="btn sm" data-act="guide-reset">${icon('refresh')}在首頁重新顯示新手指南</button></div></div>
+        </div>
+      </section>
+
+      <section class="section" data-section="feedback" aria-labelledby="h-feedback">
+        <div class="section-head"><h2 class="section-title" id="h-feedback" tabindex="-1">意見回饋</h2></div>
+        <div class="card settings-group">
+          ${fb ? `<div class="setting"><div class="setting-text"><div class="setting-title">填寫意見回饋</div><div class="setting-desc">表單由 Google 表單提供，會在新視窗開啟。網站不會自動附上妳的任何學習紀錄。</div></div>
+            <div class="setting-actions"><a class="btn sm primary" href="${esc(fb)}" target="_blank" rel="noopener noreferrer">${icon('external')}開啟表單</a></div></div>`
+            : '<p class="section-note">意見回饋表單尚未開放。開放後會在這裡出現連結。</p>'}
+          <div class="setting"><div class="setting-text"><div class="setting-title">問題回報資訊</div><div class="setting-desc">產生一段文字，方便回報問題時貼上。預設只有網站版本與目前功能；勾選後才會加入其他資訊，內容只會複製到剪貼簿，不會自動傳送。</div>
+              <label class="opt"><input type="checkbox" data-diag="device">加入瀏覽器與裝置類型</label>
+              <label class="opt"><input type="checkbox" data-diag="counts">加入學習紀錄的數量摘要（不含內容）</label></div>
+            <div class="setting-actions"><button type="button" class="btn sm" data-act="diag">${icon('copy')}產生並複製</button></div></div>
+        </div>
+      </section>
+
+      <section class="section" data-section="keys" aria-labelledby="h-keys">
+        <div class="section-head"><h2 class="section-title" id="h-keys" tabindex="-1">鍵盤操作</h2><span class="section-note">字庫頁：以 Tab 移到詞條或字義後使用</span></div>
         <div class="card settings-group">
           <dl class="kv keys">${SHORTCUTS.map(([k, d]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>
           <h3 class="about-subhead" id="h-fc-keys">單字卡</h3>
@@ -147,50 +391,8 @@ export function createSettingsView(root) {
         </div>
       </section>
 
-      <section class="section" aria-labelledby="h-records">
-        <div class="section-head"><h2 class="section-title" id="h-records">學習紀錄</h2><span class="section-note">每次標記都會自動儲存</span></div>
-        <div class="card settings-group">
-          <dl class="kv">
-            <dt>儲存位置</dt><dd>${esc(storageText)}</dd>
-            <dt>最後儲存</dt><dd data-k="saved">${fmtTime(ss.lastSavedAt)}</dd>
-            <dt>已學習字義</dt><dd>${fmtNum(stats.learnedSenses)} / ${fmtNum(stats.senses)}</dd>
-            <dt>已學習詞條</dt><dd>${fmtNum(stats.learnedEntries)} / ${fmtNum(stats.entries)}</dd>
-            <dt>收藏</dt><dd>${fmtNum(stats.favEntries)} 個詞條（個別收藏字義 ${fmtNum(stats.favSenses)} 個）</dd>
-            <dt>首次學習</dt><dd>${fmtTime(stats.firstStudiedAt)}</dd>
-            <dt>最近學習</dt><dd>${fmtTime(stats.lastStudiedAt)}</dd>
-            <dt>作答紀錄</dt><dd data-k="logs">${logText()}</dd>
-            <dt>單字卡進度</dt><dd data-k="fc-session">${fcText()}</dd>
-            <dt>智慧複習排程</dt><dd data-k="srs-states">${srsStatesText()}</dd>
-            <dt>智慧複習進度</dt><dd data-k="srs-session">${srsText()}</dd>
-            <dt>排程資料遷移</dt><dd data-k="srs-migration">${esc(migrationText())}</dd>
-            <dt>自我測驗</dt><dd data-k="quiz">${esc(quizText())}</dd>
-          </dl>
-          ${ss.error ? `<div class="setting"><div class="notice">${icon('info')}<span>${esc(ss.error)}</span></div></div>` : ''}
-          <div class="setting">
-            <div class="setting-text"><div class="setting-title">匯出學習紀錄</div><div class="setting-desc">下載 JSON 備份檔，內含版本資訊、穩定的詞條與字義 ID、熟悉度、收藏、學習時間、全部作答紀錄（單字卡與智慧複習）、每個字義的複習排程、演算法版本、複習設定、未完成的複習進度、自我測驗紀錄（題目快照、作答、錯題本、筆記、複習清單、未交卷的測驗、本機教師題庫）、學習計畫（計畫設定與每日任務紀錄）與顯示設定，可用來備份或換裝置。</div></div>
-            <div class="setting-actions"><button type="button" class="btn" data-act="export">${icon('download')}匯出 JSON</button></div>
-          </div>
-          <div class="setting">
-            <div class="setting-text"><div class="setting-title">匯入學習紀錄</div><div class="setting-desc">選擇先前匯出的 JSON 檔（也可匯入舊版備份）；會先驗證格式並顯示內容摘要，再選擇「合併」或「覆蓋」。合併時作答紀錄、測驗與每題結果都以唯一編號去除重複，複習排程與錯題統計由合併後的紀錄重新計算，不會重複累加次數。</div></div>
-            <div class="setting-actions">
-              <input type="file" accept="application/json,.json" id="import-file" class="sr-only" tabindex="-1">
-              <button type="button" class="btn" data-act="import">${icon('upload')}匯入 JSON</button>
-            </div>
-          </div>
-          <div class="setting">
-            <div class="setting-text"><div class="setting-title">清除個人學習紀錄</div><div class="setting-desc">刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、作答紀錄、複習排程、練習進度、測驗紀錄、錯題本與學習計畫；需要再次確認，無法復原。顯示設定、複習設定、測驗設定與本機教師題庫會保留。</div></div>
-            <div class="setting-actions"><button type="button" class="btn danger" data-act="clear">${icon('trash')}清除紀錄</button></div>
-          </div>
-          <div class="setting">
-            <div class="setting-text"><div class="setting-title">由作答紀錄重新建立複習排程</div><div class="setting-desc">依目前所有作答紀錄重新計算每個字義的排程（可重複執行，不會刪除任何紀錄）。一般情況不需要使用；若排程看起來不正確可以試試。</div></div>
-            <div class="setting-actions"><button type="button" class="btn" data-act="srs-rebuild" ${srs.isReady() ? '' : 'disabled'}>${icon('refresh')}重新建立</button></div>
-          </div>
-        </div>
-        <p class="section-note note-block">學習紀錄只存在目前這個瀏覽器，不會上傳到任何伺服器。網站更新時會沿用原有紀錄（以永久不變的詞條與字義 ID 對應）；但清除瀏覽器網站資料或使用無痕模式時，紀錄可能會消失，請定期匯出備份。</p>
-      </section>
-
-      <section class="section" aria-labelledby="h-rules">
-        <div class="section-head"><h2 class="section-title" id="h-rules">熟悉度計算規則</h2></div>
+      <section class="section" data-section="rules" aria-labelledby="h-rules">
+        <div class="section-head"><h2 class="section-title" id="h-rules" tabindex="-1">熟悉度計算規則</h2></div>
         <div class="card rules"><ol>${RULES.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>
       </section>
 
@@ -200,11 +402,12 @@ export function createSettingsView(root) {
           <div class="about-head">
             <span class="brand-mark" aria-hidden="true">G</span>
             <div class="about-title">
-              <div class="about-name" lang="en">${esc(SITE.name)}</div>
+              <div class="about-name" lang="en">${esc(SITE.name)}${SITE.beta ? ' <span class="beta-tag" title="公開測試中">Beta</span>' : ''}</div>
               <div class="about-sub">${esc(SITE.nameZh)}</div>
             </div>
           </div>
           <p class="about-intro" data-k="intro">${esc(SITE.intro)}</p>
+          <p class="about-motto" lang="en">${esc(CREDIT.motto)}</p>
           <dl class="kv about-kv">
             <dt>開發者</dt><dd lang="en" data-k="author">${esc(CREDIT.author)}</dd>
             <dt>學校</dt><dd lang="en" data-k="school">${esc(CREDIT.school)}</dd>
@@ -213,139 +416,38 @@ export function createSettingsView(root) {
           </dl>
           <h3 class="about-subhead" id="h-data">字庫資訊</h3>
           <dl class="kv about-kv" aria-labelledby="h-data">
+            <dt>收錄年度</dt><dd>${data.years.join('、')} 學年度學測英文</dd>
             <dt>整合詞條</dt><dd>${fmtNum(data.counts.entries)}（單字 ${fmtNum(data.counts.words)}、片語 ${fmtNum(data.counts.phrases)}）</dd>
             <dt>原始詞卡（出處）</dt><dd>${fmtNum(data.counts.records)}</dd>
             <dt>字義／例句</dt><dd>${fmtNum(data.counts.senses)}／${fmtNum(data.counts.examples)}</dd>
-            <dt>收錄年度</dt><dd>${data.years.join('、')}</dd>
             <dt>字庫資料版本</dt><dd>${esc(data.dataVersion || '—')}（資料結構 ${esc(data.schemaVersion || '—')}）</dd>
+            <dt>待審題庫</dt><dd>熟字僻義 ${quizM.rare} 題、學測詞彙模擬題 ${quizM.mock} 題，等待教師審查，尚未開放出題</dd>
           </dl>
+          <h3 class="about-subhead">主要功能</h3>
+          <p class="section-note">歷屆學測字庫搜尋與篩選、字義熟悉度與收藏、單字卡、智慧間隔複習（FSRS）、自我測驗與錯題本、學習計畫、學習分析、我的單字本（智慧單字本、筆記、標籤）、學測專區、列印講義、自動朗讀、完整備份還原、加入主畫面與離線使用。</p>
+          <p class="section-note">相關說明：<a href="#/settings?section=guide">使用指南</a>・<a href="#/settings?section=privacy">資料與隱私</a>・<a href="#/settings?section=changelog">版本更新紀錄</a>${fb ? `・<a href="${esc(fb)}" target="_blank" rel="noopener noreferrer">意見回饋</a>` : ''}</p>
+          <p class="section-note">目前以 Chromium 瀏覽器完成自動化測試；Safari、Firefox 與各款手機仍在實際使用中確認，若發現問題歡迎回饋。</p>
           <div class="setting">
-            <div class="setting-text"><div class="setting-title">原始年度網站</div><div class="setting-desc">開啟原本依大題整理的單字總整理頁面（原檔未修改）。</div></div>
+            <div class="setting-text"><div class="setting-title">原始年度網站</div><div class="setting-desc">開啟原本依大題整理的單字總整理頁面（原檔未修改，需要網路）。</div></div>
             <div class="setting-actions">${ORIGINAL_SITES.map(o => `<a class="btn sm" href="${esc(o.href)}" target="_blank" rel="noopener">${o.year}${icon('external', 'icon-sm')}</a>`).join('')}</div>
           </div>
         </div>
       </section>
+
+      <section class="section" data-section="changelog" aria-labelledby="h-changelog">
+        <div class="section-head"><h2 class="section-title" id="h-changelog" tabindex="-1">版本更新紀錄</h2></div>
+        <div class="card settings-group" data-async="changelog">${changelogHTML()}</div>
+      </section>
     </div>`;
-  }
-
-  function stampName() {
-    const d = new Date();
-    const p = x => String(x).padStart(2, '0');
-    return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
-  }
-  async function doExport() {
-    const obj = store.exportData(data.datasetInfo, getSettings());
-    // Phase 3：同一個檔案一併備份單字卡作答紀錄與單字卡設定（選用欄位，舊版檔案沒有也能匯入）
-    let logs = [];
-    try { logs = await reviewlog.all(); } catch (e) { logs = []; }
-    obj.reviewLogs = logs;
-    obj.counts.reviewLogs = logs.length;
-    obj.flashcardSettings = exportFc();
-    // Phase 4：智慧複習排程、演算法版本、複習設定、未完成的複習進度（formatVersion 2）
-    srsSession.flush();
-    if (srs.isReady()) { obj.srs = srs.exportSrs(); obj.counts.srsStates = obj.srs.states.length; }
-    // Phase 5：自我測驗（formatVersion 3）：測驗歷史與題目快照、每題作答結果、錯題本附註、複習清單、本機題庫、未交卷的測驗、測驗設定
-    qstore.flushDraft();
-    obj.quiz = qstore.exportQuiz();
-    obj.quizSettings = exportQz();
-    obj.counts.quizAttempts = obj.quiz.attempts.length;
-    obj.counts.quizResults = obj.quiz.results.length;
-    // Phase 6：學習計畫（formatVersion 4）：計畫設定、每日任務快照（目標與實際完成）、計畫偏好
-    if (planner.isReady()) { obj.planner = planner.exportPlanner(); obj.counts.studyPlans = obj.planner.plans.length; obj.counts.planDays = obj.planner.days.length; }
-    // Phase 7：學習分析（formatVersion 5）：每日熟悉度紀錄（其他分析數字都由上面的紀錄重新計算，不另外備份）
-    try { await analytics.snapNow(); } catch (e) { /* noop */ }
-    if (analytics.astore.isReady()) { obj.analytics = analytics.astore.exportAnalytics(); obj.counts.analyticsDays = obj.analytics.days.length; }
-    downloadJSON(obj, `gsat-vocab-lab-backup-${stampName()}.json`);
-    toast(`已匯出 ${fmtNum(obj.entries.length)} 筆詞條紀錄、${fmtNum(obj.senses.length)} 筆字義紀錄、${fmtNum(logs.length)} 筆作答紀錄${obj.srs ? `、${fmtNum(obj.srs.states.length)} 個字義的複習排程` : ''}、${fmtNum(obj.quiz.attempts.length)} 份測驗${obj.planner ? `、${fmtNum(obj.planner.plans.length)} 個學習計畫` : ''}`);
-  }
-
-  async function notice(title, msg) {
-    await modal({ title, html: `<p>${esc(msg)}</p>`, actions: [{ label: '知道了', kind: 'primary', value: true }] });
-  }
-
-  async function doImport(file) {
-    let obj;
-    if (file.size > 20 * 1024 * 1024) { await notice('無法匯入', '檔案太大（超過 20 MB），不是本網站的學習紀錄檔。'); return; }
-    try { obj = JSON.parse(await file.text()); }
-    catch (e) { await notice('無法匯入', '檔案不是有效的 JSON 格式。'); return; }
-    const parsed = store.parseImport(obj);
-    if (!parsed.ok) { await notice('無法匯入', parsed.error); return; }
-    const logsParsed = reviewlog.parseLogs(obj.reviewLogs);
-    const srsParsed = srs.parseSrs(obj.srs);
-    const quizParsed = qstore.parseQuiz(obj.quiz);
-    const planParsed = planner.parsePlanner(obj.planner);
-    const anParsed = analytics.astore.parseAnalytics(obj.analytics);
-    const nSrsLogs = logsParsed.logs.filter(l => l.source === 'srs').length;
-    const fcSettings = obj.flashcardSettings && typeof obj.flashcardSettings === 'object' ? obj.flashcardSettings : null;
-    const known = parsed.entries.filter(r => data.byId.has(r.id)).length;
-    const knownS = parsed.senses.filter(r => data.senseToEntry.has(r.id)).length;
-    const unknown = (parsed.entries.length - known) + (parsed.senses.length - knownS);
-    const ds = parsed.info.dataset || {};
-    const html = `
-      <p>檔案「${esc(file.name)}」驗證通過。</p>
-      <dl class="kv">
-        <dt>匯出時間</dt><dd>${esc(parsed.info.exportedAt ? fmtTime(Date.parse(parsed.info.exportedAt)) : '—')}</dd>
-        <dt>備份格式</dt><dd>v${esc(String(parsed.info.formatVersion))}${ds.dataVersion ? `（字庫 ${esc(String(ds.dataVersion))}）` : ''}</dd>
-        <dt>詞條紀錄</dt><dd>${fmtNum(parsed.entries.length)} 筆（對應目前字庫 ${fmtNum(known)} 筆）</dd>
-        <dt>字義紀錄</dt><dd>${fmtNum(parsed.senses.length)} 筆（對應目前字庫 ${fmtNum(knownS)} 筆）</dd>
-        ${logsParsed.present ? `<dt>作答紀錄</dt><dd>${fmtNum(logsParsed.logs.length)} 筆（單字卡 ${fmtNum(logsParsed.logs.length - nSrsLogs)}、智慧複習 ${fmtNum(nSrsLogs)}）</dd>` : ''}
-        ${srsParsed.present ? `<dt>複習排程</dt><dd>${fmtNum(srsParsed.states.length)} 個字義${srsParsed.algorithm ? `（${esc(String(srsParsed.algorithm.library || ''))} ${esc(String(srsParsed.algorithm.libraryVersion || ''))}）` : ''}</dd>` : (parsed.info.formatVersion < 2 ? `<dt>複習排程</dt><dd>舊版備份沒有排程，會依作答紀錄自動建立</dd>` : '')}
-        ${quizParsed.present ? `<dt>自我測驗</dt><dd>${fmtNum(quizParsed.attempts.length)} 份測驗、${fmtNum(quizParsed.results.length)} 筆作答結果、${fmtNum(Object.keys(quizParsed.notes).length)} 筆錯題附註${quizParsed.draft ? '、1 份未交卷的測驗' : ''}</dd>` : (parsed.info.formatVersion < 3 ? `<dt>自我測驗</dt><dd>舊版備份沒有測驗紀錄，目前的測驗紀錄會保留</dd>` : '')}
-        ${anParsed.present ? `<dt>每日熟悉度</dt><dd>${fmtNum(anParsed.days.length)} 天的紀錄（學習分析用）</dd>` : (parsed.info.formatVersion < 5 ? `<dt>每日熟悉度</dt><dd>舊版備份沒有每日熟悉度紀錄，目前的紀錄會保留</dd>` : '')}
-        ${planParsed.present ? `<dt>學習計畫</dt><dd>${fmtNum(planParsed.plans.length)} 個計畫、${fmtNum(planParsed.days.length)} 天的每日任務紀錄</dd>` : (parsed.info.formatVersion < 4 ? `<dt>學習計畫</dt><dd>舊版備份沒有學習計畫，目前的計畫會保留</dd>` : '')}
-        ${parsed.invalid + logsParsed.invalid + (srsParsed.invalid || 0) + (quizParsed.invalid || 0) + (planParsed.invalid || 0) + (anParsed.invalid || 0) ? `<dt>略過</dt><dd>${fmtNum(parsed.invalid + logsParsed.invalid + (srsParsed.invalid || 0) + (quizParsed.invalid || 0) + (planParsed.invalid || 0) + (anParsed.invalid || 0))} 筆格式不正確</dd>` : ''}
-      </dl>
-      ${unknown ? `<p class="section-note">有 ${fmtNum(unknown)} 筆紀錄的 ID 不在目前字庫中，仍會保留，待字庫更新後可再次對應。</p>` : ''}
-      <div class="radio-list" role="radiogroup" aria-label="匯入方式">
-        <label class="radio-item"><input type="radio" name="imode" value="merge" checked><span><span class="t">合併</span><br><span class="d">同一詞條或字義保留較新的紀錄，其他紀錄不受影響。</span></span></label>
-        <label class="radio-item"><input type="radio" name="imode" value="replace"><span><span class="t">覆蓋</span><br><span class="d">先清除目前所有紀錄，再匯入檔案內容。</span></span></label>
-      </div>
-      ${parsed.settings || (srsParsed.present && srsParsed.settings) ? `<label class="opt check-line"><input type="checkbox" name="isettings">一併套用檔案中的顯示設定、主題與複習設定</label>` : ''}`;
-    const result = await modal({
-      title: '匯入學習紀錄', html,
-      actions: [
-        { label: '取消', kind: 'ghost', value: null },
-        { label: '匯入', kind: 'primary', value: w => ({
-          mode: w.querySelector('input[name="imode"]:checked').value,
-          settings: !!(w.querySelector('input[name="isettings"]') || {}).checked,
-        }) },
-      ],
-    });
-    if (!result) return;
-    if (result.mode === 'replace') {
-      const ok = await modal({
-        title: '確定要覆蓋目前紀錄？', html: `<p>目前的熟悉度、收藏、學習時間、作答紀錄與複習排程會先被清除，再匯入檔案內容。${quizParsed.present ? '測驗紀錄與錯題本也會被檔案內容取代。' : '檔案沒有測驗紀錄，目前的測驗紀錄與錯題本會保留。'}${planParsed.present ? '學習計畫也會被檔案內容取代。' : '檔案沒有學習計畫，目前的學習計畫會保留。'}${anParsed.present ? '每日熟悉度紀錄也會被檔案內容取代。' : ''}此動作無法復原。</p>`,
-        actions: [{ label: '先匯出目前紀錄', kind: '', value: 'export' }, { label: '取消', kind: 'ghost', value: null }, { label: '確定覆蓋', kind: 'danger-solid', value: 'ok' }],
-      });
-      if (ok === 'export') { doExport(); return; }
-      if (ok !== 'ok') return;
-    }
-    if (result.mode === 'replace') { srsSession.clear(); srsSession.clearSprint(); }
-    const r = await store.applyImport(parsed, result.mode);
-    let nLogs = 0;
-    try { nLogs = await reviewlog.importLogs(logsParsed.logs, result.mode); } catch (e) { nLogs = 0; }
-    if (result.settings && parsed.settings) importSettings(parsed.settings);
-    if (result.settings && fcSettings) importFc(fcSettings);
-    let rs = null;
-    try { if (srs.isReady()) rs = await srs.applySrsImport(srsParsed, result.mode, { settings: result.settings, session: true }); } catch (e) { console.error(e); }
-    let qr = null;
-    try { if (quizParsed.present) qr = await qstore.applyQuizImport(quizParsed, result.mode); } catch (e) { console.error(e); }
-    if (result.settings && obj.quizSettings && typeof obj.quizSettings === 'object') importQz(obj.quizSettings);
-    let pr = null;
-    try { if (planParsed.present && planner.isReady()) pr = await planner.applyPlannerImport(planParsed, result.mode); } catch (e) { console.error(e); }
-    try { if (anParsed.present && analytics.astore.isReady()) await analytics.astore.applyAnalyticsImport(anParsed, result.mode); await analytics.snapNow(); } catch (e) { console.error(e); }
-    toast(result.mode === 'replace' ? '已覆蓋並匯入學習紀錄' : `已合併：更新 ${fmtNum(r.entries)} 筆詞條、${fmtNum(r.senses)} 筆字義紀錄${nLogs ? `、新增 ${fmtNum(nLogs)} 筆作答紀錄` : ''}${rs && rs.changed ? `、重新計算 ${fmtNum(rs.changed)} 個字義的排程` : ''}${qr && (qr.attempts || qr.results) ? `、新增 ${fmtNum(qr.attempts)} 份測驗` : ''}${pr && pr.plans ? `、更新 ${fmtNum(pr.plans)} 個學習計畫` : ''}`);
-    render();
-    refreshLogCount();
   }
 
   async function doClear() {
     const first = await modal({
       title: '清除所有學習紀錄？',
-      html: `<p>將刪除此瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、作答紀錄、複習排程、練習進度、測驗紀錄、錯題本、學習計畫與每日熟悉度紀錄，<strong>無法復原</strong>。建議先匯出備份。</p>`,
+      html: `<p>將刪除這個瀏覽器中所有熟悉度、收藏、學習時間、最近瀏覽位置、作答紀錄、複習排程、練習進度、測驗紀錄、錯題本、學習計畫、每日熟悉度、自訂單字本、筆記、標籤與匯入前安全備份，<strong>無法復原</strong>。建議先匯出備份。</p>`,
       actions: [{ label: '先匯出備份', kind: '', value: 'export' }, { label: '取消', kind: 'ghost', value: null }, { label: '繼續', kind: 'danger-solid', value: 'next' }],
     });
-    if (first === 'export') { doExport(); return; }
+    if (first === 'export') { await backup.doExport(); return; }
     if (first !== 'next') return;
     const second = await modal({
       title: '再次確認',
@@ -370,25 +472,13 @@ export function createSettingsView(root) {
     try { await qstore.clearAll(); } catch (e) { console.error(e); }
     try { await planner.clearAll(); } catch (e) { console.error(e); }
     try { await analytics.astore.clearAll(); } catch (e) { console.error(e); }
+    try { await mine.clearAll(); } catch (e) { console.error(e); }
+    try { await backup.clearSafety(); } catch (e) { console.error(e); }
     await store.clearAll();
     toast('已清除所有學習紀錄');
     render();
     refreshLogCount();
-  }
-
-  function onClick(e) {
-    const t = e.target.closest('[data-theme-set]');
-    if (t) return; // 由全站監聽處理
-    const f = e.target.closest('button[data-font]');
-    if (f) { setSetting('fontScale', f.dataset.font); return; }
-    const v = e.target.closest('button[data-view]');
-    if (v) { setSetting('viewMode', v.dataset.view); return; }
-    const a = e.target.closest('[data-act]');
-    if (!a) return;
-    if (a.dataset.act === 'export') doExport();
-    if (a.dataset.act === 'import') root.querySelector('#import-file').click();
-    if (a.dataset.act === 'clear') doClear();
-    if (a.dataset.act === 'srs-rebuild') doRebuild(a);
+    refreshAsync();
   }
   async function doRebuild(btn) {
     btn.disabled = true;
@@ -398,35 +488,130 @@ export function createSettingsView(root) {
     } catch (e) { toast('重新建立失敗，原有排程沒有變更'); }
     btn.disabled = false;
     render();
+    refreshAsync();
+  }
+  async function diagText(opts) {
+    const st = pwa.state();
+    const lines = [`GSAT Vocabulary Lab 問題回報資訊`, `網站版本：v${SITE.version}（${SITE.phase}）`, `字庫資料版本：${data.dataVersion || '—'}`, `離線功能：${st.supported ? (off && off.ready ? `已完成（build ${off.build}）` : '未完成') : '不支援'}`, `從主畫面開啟：${st.standalone ? '是' : '否'}`, `目前頁面：${(location.hash || '#/').split('?')[0]}`];
+    if (opts.device) lines.push(`瀏覽器：${navigator.userAgent}`, `螢幕寬度：${window.innerWidth}px`);
+    if (opts.counts && ov) lines.push(`已學習字義：${ov.senses}、作答紀錄：${ov.logs}、測驗：${ov.attempts}、單字本：${ov.lists}、筆記：${ov.notes}`);
+    lines.push('（以上內容只在妳貼上時才會分享）');
+    return lines.join('\n');
+  }
+  async function runOffline(kind, fn, okMsg) {
+    busyOffline = kind; paintAsync();
+    try { const r = await fn(); toast(r && r.ok === false ? `有 ${fmtNum(r.failed || 0)} 個檔案沒有完成，請確認網路後再試` : okMsg); }
+    catch (e) { toast('目前無法完成，請確認網路連線後再試'); }
+    busyOffline = ''; await refreshAsync();
+  }
+
+  async function onClick(e) {
+    const t = e.target.closest('[data-theme-set]');
+    if (t) return; // 由全站監聽處理
+    const f = e.target.closest('button[data-font]');
+    if (f) { setSetting('fontScale', f.dataset.font); return; }
+    const v = e.target.closest('button[data-view]');
+    if (v) { setSetting('viewMode', v.dataset.view); return; }
+    const mo = e.target.closest('button[data-motion-set]');
+    if (mo) { setSetting('motion', mo.dataset.motionSet); return; }
+    const ht = e.target.closest('button[data-home-tools]');
+    if (ht) { setSetting('homeTools', ht.dataset.homeTools || null); return; }
+    const fv = e.target.closest('button[data-fcv]');
+    if (fv) { const k = fv.dataset.fcv; const val = k === 'accent' ? fv.dataset.v : Number(fv.dataset.v); setFc(k, val); if (k === 'accent') setFc('voiceURI', ''); return; }
+    const vv = e.target.closest('button[data-vv]');
+    if (vv) { setVoice(vv.dataset.vv, Number(vv.dataset.v)); return; }
+    const a = e.target.closest('[data-act]');
+    if (!a || a.disabled) return;
+    const act = a.dataset.act;
+    if (act === 'export') { await backup.doExport(); refreshAsync(); }
+    if (act === 'import') root.querySelector('#import-file').click();
+    if (act === 'clear') doClear();
+    if (act === 'srs-rebuild') doRebuild(a);
+    if (act === 'safety-restore') {
+      const ok = await modal({ title: '還原到匯入前？', html: `<p>目前的學習紀錄會被「匯入前安全備份」（${esc(safety ? fmtTime(safety.at) : '')}）取代。建議先匯出目前的紀錄。</p>`, actions: [{ label: '先匯出目前紀錄', value: 'export' }, { label: '取消', kind: 'ghost', value: null }, { label: '確定還原', kind: 'danger-solid', value: 'ok' }] });
+      if (ok === 'export') { await backup.doExport(); return; }
+      if (ok !== 'ok') return;
+      const r = await backup.restoreSafety();
+      toast(r.ok ? '已還原到匯入前的狀態' : `還原沒有完全成功：${(r.errors || [r.error]).join('、')}`);
+      render(); refreshLogCount(); refreshAsync();
+    }
+    if (act === 'safety-download') { const ok = await backup.downloadSafety(); toast(ok ? '已下載匯入前安全備份' : '沒有可下載的安全備份'); }
+    if (act === 'persist') {
+      let r = null;
+      try { if (navigator.storage && navigator.storage.persist) r = await navigator.storage.persist(); } catch (err) { r = null; }
+      toast(r === true ? '瀏覽器已同意持久儲存（仍建議定期備份）' : r === false ? '瀏覽器目前沒有同意；常用或加入主畫面後可能較容易通過。請定期備份。' : '這個瀏覽器不支援持久儲存申請');
+      refreshAsync();
+    }
+    if (act === 'reset-display') {
+      const ok = await modal({ title: '恢復預設顯示設定？', html: '<p>主題、字體、字庫顯示選項、動態效果與首頁卡片收合會恢復預設。學習紀錄、單字本、筆記與標籤都不受影響。</p>', actions: [{ label: '取消', kind: 'ghost', value: null }, { label: '恢復預設', kind: 'primary', value: true }] });
+      if (ok) { resetDisplaySettings(); toast('已恢復預設顯示設定'); }
+    }
+    if (act === 'guide-reset') { resetGuide(); toast('新手指南已重新顯示在學習總覽'); render(); }
+    if (act === 'voice-test') { const fc = getFc(); speech.speak('Every word brings you one step closer.', { accent: fc.accent, voiceURI: fc.voiceURI, rate: fc.rate }); }
+    if (act === 'diag') {
+      const txt = await diagText({ device: !!(root.querySelector('[data-diag="device"]') || {}).checked, counts: !!(root.querySelector('[data-diag="counts"]') || {}).checked });
+      let copied = false;
+      try { await navigator.clipboard.writeText(txt); copied = true; } catch (err) { copied = false; }
+      await modal({ title: '問題回報資訊', html: `<p>${copied ? '已複製到剪貼簿。' : '請手動選取並複製以下文字。'}內容不會自動傳送。</p><textarea class="input diag-text" rows="8" readonly aria-label="問題回報資訊">${esc(txt)}</textarea>`, actions: [{ label: '關閉', kind: 'primary', value: true }] });
+    }
+    if (act === 'dl-extra') runOffline('extra', () => pwa.downloadExtras(), '已下載全部測驗題庫，可以離線測驗');
+    if (act === 'repair') runOffline('repair', () => pwa.repairFiles(), '離線檔案檢查完成');
+    if (act === 'check-update') {
+      busyOffline = 'check'; paintAsync();
+      const r = await pwa.checkUpdate();
+      busyOffline = '';
+      toast({ ready: '新版已準備完成，可以更新', installing: '正在下載新版，完成後會提示妳', none: '目前已是最新版本', offline: '目前離線，無法檢查更新', error: '暫時無法檢查更新，請稍後再試', unsupported: '這個瀏覽器不支援自動更新檢查' }[r] || '已檢查');
+      refreshAsync();
+    }
+    if (act === 'apply-update') pwa.applyUpdate();
+    if (act === 'whats-new') {
+      const list = await pwa.whatsNew();
+      await modal({ title: '更新內容', html: list.length ? list.map(x => `<h3 class="my-sub">v${esc(x.version)}・${esc(x.date || '')}</h3><p>${esc(x.title || '')}</p><ul>${(x.items || []).map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('') : '<p>目前無法讀取更新內容。</p>', actions: [{ label: '關閉', value: true }] });
+    }
+    if (act === 'install') { const r = await pwa.promptInstall(); if (r === 'accepted') toast('已開始安裝'); refreshAsync(); }
+    if (act === 'reset-offline') {
+      const ok = await modal({ title: '重設離線功能？', html: '<p>會移除本站的離線檔案與背景程式，然後重新載入網站（需要網路）。<strong>學習紀錄不會被刪除。</strong></p>', actions: [{ label: '取消', kind: 'ghost', value: null }, { label: '重設並重新載入', kind: 'primary', value: true }] });
+      if (ok) pwa.resetOffline();
+    }
   }
   function onChange(e) {
     if (e.target.matches('[data-disp]')) setSetting(e.target.dataset.disp, e.target.checked);
+    if (e.target.matches('[data-fcv-sel]')) setFc('voiceURI', e.target.value);
     if (e.target.id === 'import-file' && e.target.files && e.target.files[0]) {
       const f = e.target.files[0];
       e.target.value = '';
-      doImport(f);
+      backup.importFlow(f, () => { render(); refreshLogCount(); refreshAsync(); });
     }
   }
   root.addEventListener('click', onClick);
   root.addEventListener('change', onChange);
-  const unsubS = onSettings(() => {
-    const focusKey = document.activeElement && (document.activeElement.dataset.font || document.activeElement.dataset.view || document.activeElement.dataset.themeSet || document.activeElement.dataset.disp);
-    render();
-    if (focusKey) {
-      const el = root.querySelector(`[data-font="${focusKey}"], [data-view="${focusKey}"], [data-theme-set="${focusKey}"], [data-disp="${focusKey}"]`);
-      if (el) el.focus({ preventScroll: true });
-    }
-  });
+  const keepFocus = fn => {
+    const a = document.activeElement;
+    const attrs = ['data-font', 'data-view', 'data-theme-set', 'data-disp', 'data-motion-set', 'data-home-tools', 'data-fcv', 'data-vv', 'data-fcv-sel'];
+    const at = a && attrs.find(x => a.hasAttribute && a.hasAttribute(x));
+    const sel = at ? `[${at}="${CSS.escape(a.getAttribute(at))}"]${a.dataset.v != null ? `[data-v="${CSS.escape(a.dataset.v)}"]` : ''}` : null;
+    const y = window.scrollY;
+    fn();
+    window.scrollTo(0, y);
+    if (sel) { const el = root.querySelector(sel); if (el) el.focus({ preventScroll: true }); }
+  };
+  const unsubS = onSettings(() => keepFocus(() => { render(); paintAsync(); }));
+  const repaintVoice = () => keepFocus(() => { const box = root.querySelector('[data-voice]'); if (box) box.innerHTML = voiceHTML(); });
+  const unsubFc = onFc(repaintVoice);
+  const unsubV = onVoice(repaintVoice);
+  const unsubVoices = speech.onVoices(repaintVoice);
+  const unsubPwa = pwa.onPwa(() => { if (!destroyed) refreshAsync(); });
   const unsubStore = store.subscribe(evt => {
     if (evt.type === 'saved') { const dd = root.querySelector('[data-k="saved"]'); if (dd) dd.textContent = fmtTime(store.getStatus().lastSavedAt); }
-    else if (evt.type !== 'error') render();
+    else if (evt.type !== 'error') keepFocus(() => { render(); paintAsync(); });
   });
   const unsubLogs = reviewlog.onLogs(() => refreshLogCount());
   const unsubSrs = srs.subscribe(evt => {
     if (evt.type === 'rate' || evt.type === 'undo') { refreshLogCount(); return; }
-    render(); refreshLogCount();
+    keepFocus(() => { render(); paintAsync(); }); refreshLogCount();
   });
   render();
   refreshLogCount();
-  return { destroy() { unsubS(); unsubStore(); unsubLogs(); unsubSrs(); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); } };
+  refreshAsync();
+  return { destroy() { destroyed = true; unsubS(); unsubFc(); unsubV(); unsubVoices(); unsubPwa(); unsubStore(); unsubLogs(); unsubSrs(); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); } };
 }

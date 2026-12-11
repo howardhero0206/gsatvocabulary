@@ -20,9 +20,14 @@ const PAGE = 40;
 const SORTS = [['recent', '最近答錯'], ['count', '答錯次數'], ['first', '首次答錯'], ['alpha', '字母順序']];
 
 export function myTabsHTML(active) {
+  /* Phase 8：加入單字本、筆記、標籤（list＝單字本內頁，歸在「單字本」分頁） */
+  const cur = active === 'list' ? 'lists' : active;
   return `<nav class="rv-tabs my-tabs" aria-label="我的單字本">
-    <a class="rv-tab" href="#/my" ${active === 'fav' ? 'aria-current="page"' : ''}>${icon('star')}<span>收藏單字</span></a>
-    <a class="rv-tab" href="#/my?tab=errors" ${active === 'errors' ? 'aria-current="page"' : ''}>${icon('target')}<span>錯題本</span></a>
+    <a class="rv-tab" href="#/my" ${cur === 'fav' ? 'aria-current="page"' : ''}>${icon('star')}<span>收藏單字</span></a>
+    <a class="rv-tab" href="#/my?tab=lists" ${cur === 'lists' ? 'aria-current="page"' : ''}>${icon('layers')}<span>單字本</span></a>
+    <a class="rv-tab" href="#/my?tab=errors" ${cur === 'errors' ? 'aria-current="page"' : ''}>${icon('target')}<span>錯題本</span></a>
+    <a class="rv-tab" href="#/my?tab=notes" ${cur === 'notes' ? 'aria-current="page"' : ''}>${icon('edit')}<span>筆記</span></a>
+    <a class="rv-tab" href="#/my?tab=tags" ${cur === 'tags' ? 'aria-current="page"' : ''}>${icon('flag')}<span>標籤</span></a>
   </nav>`;
 }
 

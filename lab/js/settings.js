@@ -21,6 +21,7 @@ export const DISPLAY_OPTIONS = [
   { key: 'showExZh',     label: '例句中文翻譯', desc: '關閉後例句的中文翻譯會先遮住，點擊即可顯示。' },
   { key: 'showExtended', label: '延伸字義',     desc: '關閉後只顯示原題字義；每個詞條仍可個別展開延伸字義。' },
   { key: 'showSource',   label: '學測來源',     desc: '關閉後不顯示年度、大題與題號標籤。' },
+  { key: 'showNotes',    label: '個人筆記',     desc: '妳自己寫的筆記與自訂例句（和正式字庫分開顯示）；自我測驗作答前一律不顯示。' },
   { key: 'expandAll',    label: '展開全部',     desc: '開啟後卡片模式直接顯示全部例句，清單模式展開每個詞條的完整內容。' },
 ];
 
@@ -29,7 +30,9 @@ const DEFAULTS = {
   fontScale: 'md',
   viewMode: 'card',
   showWord: true, showMeaning: true, showPos: true, showExEn: true, showExZh: true,
-  showExtended: true, showSource: true, expandAll: false,
+  showExtended: true, showSource: true, expandAll: false, showNotes: true,
+  motion: 'system',    // Phase 8：system＝跟隨裝置｜reduce＝減少動態效果｜full＝一般
+  homeTools: null,     // Phase 8：首頁學習功能卡片群組 open｜closed；null＝依裝置預設（手機收合、電腦展開）
 };
 const BOOL_KEYS = DISPLAY_OPTIONS.map(o => o.key);
 
@@ -43,6 +46,8 @@ function sanitize(s) {
   if (FONT_SCALES.some(f => f.key === s.fontScale)) out.fontScale = s.fontScale;
   if (VIEW_MODES.some(v => v.key === s.viewMode)) out.viewMode = s.viewMode;
   BOOL_KEYS.forEach(k => { if (typeof s[k] === 'boolean') out[k] = s[k]; });
+  if (['system', 'reduce', 'full'].includes(s.motion)) out.motion = s.motion;
+  if (s.homeTools === 'open' || s.homeTools === 'closed' || s.homeTools === null) out.homeTools = s.homeTools;
   return out;
 }
 
@@ -52,12 +57,29 @@ export function setSetting(key, value) {
   lsSet(LS_SETTINGS, settings);
   if (key === 'theme') applyTheme();
   if (key === 'fontScale') applyFontScale();
+  if (key === 'motion') applyMotion();
   listeners.forEach(fn => fn(key, settings));
+}
+/* Phase 8：減少動態效果（跟隨裝置設定或手動開啟）；<html data-motion="reduce"> 由 CSS 關閉動畫與轉場 */
+export function reducedMotion() {
+  if (settings.motion === 'reduce') return true;
+  if (settings.motion === 'full') return false;
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+export function applyMotion() {
+  document.documentElement.setAttribute('data-motion', settings.motion === 'reduce' ? 'reduce' : settings.motion === 'full' ? 'full' : 'system');
+}
+/* Phase 8：恢復顯示設定（主題、字體、顯示選項、動態效果、首頁收合）；不會動到任何學習紀錄 */
+export function resetDisplaySettings() {
+  settings = { ...DEFAULTS, viewMode: settings.viewMode };
+  lsSet(LS_SETTINGS, settings);
+  applyTheme(); applyFontScale(); applyMotion();
+  listeners.forEach(fn => fn('*', settings));
 }
 export function importSettings(obj) {
   settings = { ...settings, ...sanitize(obj) };
   lsSet(LS_SETTINGS, settings);
-  applyTheme(); applyFontScale();
+  applyTheme(); applyFontScale(); applyMotion();
   listeners.forEach(fn => fn('*', settings));
 }
 export function onSettings(fn) { listeners.add(fn); return () => listeners.delete(fn); }

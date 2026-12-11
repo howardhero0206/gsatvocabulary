@@ -4,7 +4,7 @@
    ========================================================================== */
 import * as store from './store.js';
 import { loadData, getData } from './data.js';
-import { applyTheme, applyFontScale, getSettings, setSetting, onSettings } from './settings.js';
+import { applyTheme, applyFontScale, applyMotion, getSettings, setSetting, onSettings } from './settings.js';
 import { esc, icon, fmtNum, fmtTime, toast, createDrawer } from './ui.js';
 import { ROUTES, ROUTE_ALIASES, ORIGINAL_SITES } from './nav.js';
 import { SITE, CREDIT, ABOUT_HREF } from './site.js';
@@ -23,6 +23,13 @@ import * as planner from './planner/engine.js';
 import * as qstore from './quiz/qstore.js';
 import * as srs from './srs/engine.js';
 import * as srsSession from './srs/session.js';
+import * as mine from './mine/mstore.js';
+import * as smart from './mine/smart.js';
+import { createMineView } from './views/mine.js';
+import { createGsatView } from './views/gsat.js';
+import { createToolsView } from './views/tools.js';
+import * as speech from './flashcards/speech.js';
+import * as pwa from './pwa.js';
 
 const main = document.getElementById('main');
 let current = null;
@@ -46,6 +53,20 @@ function currentTab() {
   return m ? m[1] : null;
 }
 function routeFor(path) { return ROUTES.find(x => x.path === path) || ROUTES[0]; }
+function currentParam(name) {
+  try { return new URLSearchParams((location.hash || '').split('?')[1] || '').get(name); } catch (e) { return null; }
+}
+
+/* Phase 8：返回上一頁時回到原本的捲動位置（只在「回到剛剛離開的頁面」時套用，一般點選連結仍從頁首開始） */
+const scrollMemo = [];
+function rememberScroll(hash) {
+  if (!hash) return;
+  const i = scrollMemo.findIndex(x => x.hash === hash);
+  if (i >= 0) scrollMemo.splice(i, 1);
+  scrollMemo.push({ hash, y: window.scrollY });
+  if (scrollMemo.length > 12) scrollMemo.shift();
+}
+let lastHash = null;
 
 function favCount() {
   const d = getData();
@@ -144,8 +165,13 @@ function createPlaceholderView(root, r) {
 function mount() {
   const path = currentPath();
   const r = routeFor(path);
+  const prevHash = lastHash;
+  rememberScroll(prevHash);
+  lastHash = location.hash || '#/';
+  const back = scrollMemo.length >= 2 && scrollMemo[scrollMemo.length - 2].hash === lastHash ? scrollMemo[scrollMemo.length - 2] : null;
   if (current && current.destroy) current.destroy();
   current = null;
+  speech.stop(); // 切換頁面時停止正在播放的語音
   currentKey = r.key;
   document.querySelector('.app').dataset.route = r.key;
   main.innerHTML = '';
@@ -153,7 +179,15 @@ function mount() {
   if (!r.ready) current = createPlaceholderView(main, r);
   else if (r.key === 'home') current = createHomeView(main);
   else if (r.key === 'library') current = createLibraryView(main, { mode: 'library' });
-  else if (r.key === 'my') current = currentTab() === 'errors' ? createErrorbookView(main) : createLibraryView(main, { mode: 'my' });
+  else if (r.key === 'my') {
+    const tab = currentTab();
+    if (tab === 'errors') current = createErrorbookView(main);
+    else if (tab === 'list' && currentParam('id')) current = createLibraryView(main, { mode: 'list', listKey: currentParam('id') });
+    else if (tab === 'lists' || tab === 'notes' || tab === 'tags') current = createMineView(main, tab);
+    else current = createLibraryView(main, { mode: 'my' });
+  }
+  else if (r.key === 'gsat') current = createGsatView(main);
+  else if (r.key === 'tools') current = createToolsView(main);
   else if (r.key === 'settings') current = createSettingsView(main);
   else if (r.key === 'flashcards') current = createFlashcardsView(main);
   else if (r.key === 'review') current = createReviewView(main);
@@ -163,6 +197,8 @@ function mount() {
   document.title = (r.key !== 'home' ? r.label + '｜' : '') + 'GSAT Vocabulary Lab｜學測英文字彙個人化學習平台';
   renderNav();
   window.scrollTo(0, 0);
+  if (back && back.y > 0 && r.key !== 'library' && r.key !== 'my') requestAnimationFrame(() => { if (lastHash === back.hash) window.scrollTo(0, back.y); });
+  pwa.onRoute(r.key);
   const sec = currentSection();
   const target = sec && main.querySelector(`[data-section="${sec}"]`);
   if (target) {
@@ -180,15 +216,23 @@ function showError(err) {
       ? `<p>瀏覽器不允許以「直接開啟檔案（file://）」的方式讀取字庫 JSON。請改用以下任一方式開啟：</p>
          <ul><li>部署到 GitHub Pages 後，以網址開啟 <code>/lab/</code>。</li>
          <li>在專案資料夾執行 <code>python3 -m http.server</code>，再開啟 <code>http://localhost:8000/lab/</code>。</li></ul>`
-      : `<p>無法讀取 <code>data/lexicon.json</code>（${esc(err && err.message || '未知錯誤')}）。請確認 <code>lab/data/</code> 資料夾已完整上傳，然後重新整理頁面。</p>`}
-    <p><button type="button" class="btn" data-act="reload">重新整理</button></p>
+      : !navigator.onLine
+        ? `<p>目前沒有網路連線，而且這台裝置還沒有完成離線下載。請連上網路後重新整理；妳的學習紀錄仍保存在這台裝置上。</p>`
+        : `<p>無法讀取 <code>data/lexicon.json</code>（${esc(err && err.message || '未知錯誤')}）。請確認 <code>lab/data/</code> 資料夾已完整上傳，然後重新整理頁面。</p>`}
+    <p><button type="button" class="btn" data-act="reload">重新整理</button>
+    ${'serviceWorker' in navigator && navigator.serviceWorker.controller ? '<button type="button" class="btn" data-act="repair">修復離線檔案後重新載入</button>' : ''}</p>
+    ${'serviceWorker' in navigator && navigator.serviceWorker.controller ? '<p class="section-note">「修復」只會移除本網站的離線快取與背景程式，不會刪除學習紀錄。</p>' : ''}
   </div>`;
   main.querySelector('[data-act="reload"]').addEventListener('click', () => location.reload());
+  const rp = main.querySelector('[data-act="repair"]');
+  if (rp) rp.addEventListener('click', () => { if (window.__gsatRepair) window.__gsatRepair(); else location.reload(); });
 }
 
 async function boot() {
   applyTheme();
   applyFontScale();
+  applyMotion();
+  pwa.init();
   renderThemeSwitch();
   renderCredit();
   document.getElementById('side-years').innerHTML = yearLinks();
@@ -238,6 +282,7 @@ async function boot() {
     document.querySelector('.app').dataset.route = 'error';
     renderNav();
     showError(err);
+    window.__gsatBooted = 'error';
     return;
   }
   /* Phase 4：智慧複習排程引擎（讀取作答紀錄 → 重建／遷移每個字義的排程）。失敗時不影響其他功能，原始紀錄不會被修改。 */
@@ -254,8 +299,13 @@ async function boot() {
   try { await planner.init(getData()); } catch (err) { console.error('[planner] init failed', err); }
   /* Phase 7：學習分析（由既有紀錄即時計算；只另外記錄每日熟悉度快照 meta analyticsDay:*）；失敗時不影響其他功能 */
   try { await analytics.init(getData()); } catch (err) { console.error('[analytics] init failed', err); }
+  /* Phase 8：個人單字本、筆記、標籤（IndexedDB wordLists＋meta；失敗時不影響其他功能）與智慧單字本 */
+  try { await mine.init(getData()); } catch (err) { console.error('[mine] init failed', err); }
+  try { smart.init(getData()); } catch (err) { console.error('[smart] init failed', err); }
   window.addEventListener('hashchange', mount);
   mount();
+  window.__gsatBooted = true;
+  pwa.afterBoot();
 }
 let navTimer = null;
 function renderNavSoon() { clearTimeout(navTimer); navTimer = setTimeout(renderNav, 400); }
