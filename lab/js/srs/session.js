@@ -17,7 +17,7 @@ export const IDLE_CAP = 120000;
 export const OWNER_TTL = 30000; // 超過 30 秒沒有心跳，視為原分頁已關閉
 export const TAB_ID = 'T' + Math.random().toString(36).slice(2, 10);
 
-const KINDS = ['today', 'list', 'custom', 'sprint', 'retry'];
+const KINDS = ['today', 'list', 'custom', 'sprint', 'retry', 'plan']; // Phase 6：plan＝由學習計畫的任務開始
 const RESULT_KEYS = ['again', 'hard', 'good', 'easy', 'skip'];
 const QUEUES = ['new', 'learning', 'review', 'relearning'];
 const SID_RE = /^R\d{3}-\d{4}-(O|X\d+)$/;
@@ -54,6 +54,7 @@ export function create(kind, cards, extra = {}) {
   return {
     v: SESSION_VERSION, id: newId('R'), kind, label: extra.label || '', listKey: extra.listKey || null,
     sprintId: extra.sprintId || null, config: extra.config || null,
+    planId: extra.planId || null, planTask: extra.planTask || null, practiceNotDue: !!extra.practiceNotDue,
     status: 'active', createdAt: now, startedAt: now, updatedAt: now, lastActionAt: now, lastTickAt: now, finishedAt: null,
     activeMs: 0, owner: TAB_ID, ownerAt: now,
     cards: cards.map((c, i) => ({ u: 'c' + (i + 1), sid: c.sid, eid: c.eid, q: c.q, rep: 0 })),

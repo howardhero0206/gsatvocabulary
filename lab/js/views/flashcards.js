@@ -21,6 +21,7 @@ import {
 import { getFc, setFc, onFc, resetFcDisplay, prefersReducedMotion, FC_DISPLAY, CARD_FONTS, FLIP_SECONDS, RATES, REPEATS } from '../flashcards/fcsettings.js';
 import { cardModel, visibleSenses, frontHTML, backHTML, RATING_UI } from '../flashcards/render.js';
 import { attachSwipe } from '../flashcards/gesture.js';
+import { take as takePlanHandoff } from '../planner/handoff.js';
 
 export const FC_SHORTCUTS = [
   ['Space', '翻面'],
@@ -363,6 +364,31 @@ export function createFlashcardsView(root) {
     sess.save(session);
     showList = false;
     enterStudy();
+  }
+
+  /*
+    Phase 6：由學習計畫的任務開始（新字義、原題字義、多義字、收藏、弱點推薦）。
+    範圍經 sessionStorage 一次性交接；依計畫的優先順序建立卡片，評價規則與一般單字卡完全相同。
+  */
+  async function startFromPlan() {
+    const h = takePlanHandoff('flashcards');
+    if (!h) { toast('沒有收到學習計畫的範圍，請從「學習計畫」重新開始任務'); return; }
+    const mode = ['en-zh', 'original', 'multi'].includes(h.mode) ? h.mode : 'en-zh';
+    const unit = mode === 'multi' || h.unit === 'entry' ? 'entry' : 'sense';
+    const ids = h.ids.filter(sid => data.senseById.has(sid));
+    const rank = new Map(ids.map((sid, i) => [sid, i]));
+    const byEntry = new Map();
+    ids.forEach(sid => {
+      const eid = data.senseToEntry.get(sid);
+      if (!byEntry.has(eid)) byEntry.set(eid, []);
+      byEntry.get(eid).push(data.senseById.get(sid));
+    });
+    const items = [...byEntry.entries()].map(([eid, senses]) => ({ e: data.byId.get(eid), senses })).filter(it => it.e);
+    const config = sanitizeConfig({ ...defaultConfig(), mode, unit, size: 0, order: 'original' });
+    const deck = buildDeck(data, config, { items, entryCount: items.length, senseCount: ids.length }, { speech: speechOK, seed: 1 });
+    const cards = deck.cards.slice().sort((a, b) => Math.min(...a.s.map(x => rank.get(x) ?? 1e9)) - Math.min(...b.s.map(x => rank.get(x) ?? 1e9)));
+    if (!cards.length) { toast('這個任務目前沒有可練習的卡片'); return; }
+    await startNew(config, cards, { label: String(h.label || '學習計畫').slice(0, 60), origin: { planId: h.planId || null, task: h.task || null } });
   }
 
   async function restartSession() {
@@ -1236,6 +1262,11 @@ export function createFlashcardsView(root) {
     if (params.from === 'library' || params.from === 'my') {
       cfg = sanitizeConfig({ ...cfg, source: params.from });
       setFc('lastConfig', cfg);
+    }
+    if (params.from === 'plan') {
+      renderSetup();
+      startFromPlan();
+      return;
     }
     if (params.resume && session && session.status === 'active') enterStudy();
     else renderSetup();
