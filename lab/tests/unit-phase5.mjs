@@ -579,7 +579,8 @@ await check('Q23', '儲存版本：IndexedDB 仍為 v1（不升級）、匯出�
   const src = readFileSync(resolve(lab, 'js/store.js'), 'utf8');
   const dbv = (src.match(/DB_VERSION\s*=\s*(\d+)/) || [])[1];
   const hasStore = /quizResults/.test(src);
-  const settings = readFileSync(resolve(lab, 'js/views/settings.js'), 'utf8');
+  /* Phase 8：匯入流程移到 js/backup.js（設定頁呼叫） */
+  const settings = readFileSync(resolve(lab, 'js/views/settings.js'), 'utf8') + readFileSync(resolve(lab, 'js/backup.js'), 'utf8');
   return { ok: dbv === '1' && store.EXPORT_FORMAT_VERSION >= 3 && [1, 2, 3].every(n => store.parseImport({ format: store.EXPORT_FORMAT, formatVersion: n, entries: [], senses: [] }).ok) && hasStore && /parseQuiz/.test(settings) && qstore.RESULT_STORE === 'quizResults',
     detail: `DB_VERSION=${dbv}、EXPORT_FORMAT_VERSION=${store.EXPORT_FORMAT_VERSION}` };
 });

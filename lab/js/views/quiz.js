@@ -25,6 +25,8 @@ import { createResultView, wrongQuestionIdx } from '../quiz/results.js';
 import { bySense, activeErrorSet, weakLists, weaknessRanking, WEAK_LISTS, notebookItems } from '../quiz/notebook.js';
 import { createTeacherPanel } from '../quiz/teacher.js';
 import { senseInfo, typeLabel, fmtDuration } from '../quiz/qview.js';
+import * as mine from '../mine/mstore.js';
+import { SMART, smartCounts, resolve as resolveList, baseFor as wlBase } from '../mine/smart.js';
 
 const TABS = [
   { key: 'start', label: '開始測驗', icon: 'target' },
@@ -75,7 +77,9 @@ export function createQuizView(root) {
   const cleanups = [];
 
   /* ------------------------------ 範圍與可用題數 ------------------------------ */
-  function baseFor(source) {
+  function baseFor(source, wkey) {
+    /* Phase 8：我的單字本（自訂／智慧單字本、標籤） */
+    if (source === 'wlist') { const map = wkey ? wlBase(wkey) : new Map(); let n = 0; map.forEach(v => { n += v.size; }); return { map, count: map.size, senses: n }; }
     if (source !== 'library' && source !== 'my') return { map: null, count: data.entries.length };
     const view = source === 'my' ? 'my' : 'library';
     const st = sanitizeState(getViewState(view) || defaultState());
@@ -111,7 +115,7 @@ export function createQuizView(root) {
     const ps = personalSets();
     const list = c.source === 'list' && c.listId ? qstore.getLists().find(l => l.id === c.listId) : null;
     return {
-      base: baseFor(c.source).map, level: store.getSenseLevel, entryFav: store.isEntryFav, senseFav: store.isSenseFav,
+      base: baseFor(c.source, c.wlistKey).map, level: store.getSenseLevel, entryFav: store.isEntryFav, senseFav: store.isSenseFav,
       wrong: ps.wrongEver, due: ps.due, leech: ps.leech, list: list ? new Set(list.senseIds) : null,
     };
   }
@@ -127,6 +131,16 @@ export function createQuizView(root) {
   /* ------------------------------ 共用小元件 ------------------------------ */
   function chip(group, value, label, on, n, extra = '', disabled = false) {
     return `<button type="button" class="chip" data-cfg="${group}" data-v="${esc(String(value))}" aria-pressed="${on}" ${disabled ? 'disabled' : ''}>${extra}${esc(label)}${n != null ? ` <span class="n">${fmtNum(n)}</span>` : ''}</button>`;
+  }
+  /* Phase 8：選擇單字本（智慧單字本只列出有字義的；自訂單字本列出未封存的） */
+  function wlistChips() {
+    const counts = smartCounts();
+    const smart = SMART.filter(x => counts[x.key] > 0);
+    const lists = mine.isReady() ? mine.allLists({ archived: false }) : [];
+    return `<div class="chips qz-list-chips" role="group" aria-label="選擇單字本">
+      ${smart.map(x => chip('wlistKey', 'smart:' + x.key, x.label, cfg.wlistKey === 'smart:' + x.key, counts[x.key])).join('')}
+      ${lists.map(l => chip('wlistKey', l.id, l.name, cfg.wlistKey === l.id, mine.senseIdsOf(l.id).length)).join('')}
+    </div>${!cfg.wlistKey ? '<p class="fc-hint">請選擇一個單字本。</p>' : ''}${!smart.length && !lists.length ? '<p class="fc-hint">目前沒有含字義的單字本。可以先在字庫收藏或建立自訂單字本。<a href="#/my?tab=lists">前往我的單字本</a></p>' : ''}`;
   }
   function seg(group, items, cur, label) {
     return `<div class="toggle-group fc-seg" role="group" aria-label="${esc(label)}">${items.map(([v, l, dis]) =>
@@ -157,6 +171,7 @@ export function createQuizView(root) {
     if (c.source === 'library') bits.push('字庫篩選結果');
     if (c.source === 'my') bits.push('我的收藏');
     if (c.source === 'list') { const l = qstore.getLists().find(x => x.id === c.listId); bits.push(l ? `清單「${l.title}」` : '複習清單'); }
+    if (c.source === 'wlist') { const r = c.wlistKey ? resolveList(c.wlistKey) : null; bits.push(r ? `單字本「${r.title}」` : '我的單字本'); }
     if (c.years.length) bits.push(c.years.map(y => `${y}`).join('／') + ' 學測');
     if (c.parts.length) bits.push(c.parts.map(p => (data.parts.find(x => x.code === p) || {}).label || p).join('／'));
     if (c.kinds !== 'all') bits.push(c.kinds === 'original' ? '原題字義' : '延伸字義');
@@ -248,9 +263,10 @@ export function createQuizView(root) {
                 ${chip('source', 'library', '目前字庫篩選結果', cfg.source === 'library', lib.count)}
                 ${chip('source', 'my', '我的收藏', cfg.source === 'my', my.count)}
                 ${chip('source', 'list', '測驗複習清單', cfg.source === 'list', lists.length, '', !lists.length)}
-                <button type="button" class="chip" disabled title="自訂單字本功能尚未推出">自訂單字本（尚未推出）</button>
+                ${chip('source', 'wlist', '我的單字本', cfg.source === 'wlist', null)}
               </div>
               ${cfg.source === 'library' || cfg.source === 'my' ? `<p class="fc-hint qz-flow">使用「${cfg.source === 'my' ? '我的單字本' : '歷屆學測字庫'}」頁目前的搜尋與篩選條件，再套用下方條件。<a href="#/${cfg.source === 'my' ? 'my' : 'library'}">調整篩選</a></p>` : ''}
+              ${cfg.source === 'wlist' ? wlistChips() : ''}
               ${cfg.source === 'list' ? `<div class="chips qz-list-chips">${lists.map(l => chip('listId', l.id, `${l.title}`, cfg.listId === l.id, l.senseIds.length)).join('')}</div>${!cfg.listId ? '<p class="fc-hint">請選擇一個複習清單。</p>' : ''}` : ''}
             </div>
             <div class="fc-field"><div class="fc-label">學測年度 <span class="fc-label-note">可多選，不選＝全部</span></div>
@@ -307,7 +323,7 @@ export function createQuizView(root) {
           </dl>
           <p class="fc-sum-desc">${esc(scopeLabel(cfg))}</p>
           ${p.n && p.n < sizeOf(cfg) ? `<p class="fc-sum-note">目前範圍最多只能出 ${fmtNum(p.cap)} 題（每個字義一題），已自動調整。</p>` : ''}
-          <button type="button" class="btn primary fc-start" data-qa="start" ${p.n && !(cfg.source === 'list' && !cfg.listId) ? '' : 'disabled'}>${icon('target')}開始${cfg.style === 'exam' ? '考試' : '練習'}${p.n ? `<span class="fc-start-n">（${fmtNum(p.n)} 題）</span>` : ''}</button>
+          <button type="button" class="btn primary fc-start" data-qa="start" ${p.n && !(cfg.source === 'list' && !cfg.listId) && !(cfg.source === 'wlist' && !cfg.wlistKey) ? '' : 'disabled'}>${icon('target')}開始${cfg.style === 'exam' ? '考試' : '練習'}${p.n ? `<span class="fc-start-n">（${fmtNum(p.n)} 題）</span>` : ''}</button>
           ${p.n ? '' : `<p class="fc-sum-note">${cfg.mode === 'custom' && !p.types.length ? '所選題型在目前範圍沒有可用題目，請改選題型或放寬範圍。' : '沒有符合條件的題目，請放寬範圍。'}</p>`}
           <div class="fc-sum-links">
             <button type="button" class="link-btn" data-qa="settings">${icon('sliders', 'icon-sm')}作答與發音設定</button>
@@ -356,6 +372,7 @@ export function createQuizView(root) {
     } else if (['multiSense', 'multiPos', 'highFreq'].includes(g)) next[g] = !next[g];
     else next[g] = v;
     if (g === 'source' && v === 'list' && !next.listId && qstore.getLists().length) next.listId = qstore.getLists()[0].id;
+    if (g === 'source' && v === 'wlist' && !next.wlistKey) { const ls = mine.isReady() ? mine.allLists({ archived: false }) : []; const c0 = smartCounts(); next.wlistKey = ls.length ? ls[0].id : (SMART.find(x => c0[x.key] > 0) ? 'smart:' + SMART.find(x => c0[x.key] > 0).key : null); }
     cfg = sanitizeConfig(next);
     setQz('lastConfig', cfg);
     const y = window.scrollY;

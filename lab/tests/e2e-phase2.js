@@ -464,7 +464,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     await dl.saveAs(file);
     exported = JSON.parse(fs.readFileSync(file, 'utf8'));
     const idsOk = exported.senses.every(s => /^R\d{3}-\d{4}-(O|X\d+)$/.test(s.id) && /^E\d+$/.test(s.entryId)) && exported.entries.every(r => /^E\d+$/.test(r.id));
-    return { ok: exported.format === 'gsat-vocabulary-lab/progress' && exported.formatVersion === 5 && exported.dataset && exported.dataset.dataVersion && idsOk && exported.senses.length > 0,
+    return { ok: exported.format === 'gsat-vocabulary-lab/progress' && exported.formatVersion >= 6 && exported.dataset && exported.dataset.dataVersion && idsOk && exported.senses.length > 0,
       detail: `檔名 ${dl.suggestedFilename()}；format=${exported.format} v${exported.formatVersion}；字庫 ${exported.dataset.dataVersion}；字義紀錄 ${exported.senses.length}、詞條紀錄 ${exported.entries.length}` };
   });
   await step('T25', '備份', '清除紀錄需二次確認（輸入「清除」），清除後歸零', async () => {
@@ -720,7 +720,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     return { ok: searchFocused === 'q-library' && lv.every(v => v === 3) && stillFocused && fav === !fav0 && moved && undone.join() === [fav0, ...lv.map(() => 0)].join() && skip.includes('skip-link') && aria,
       detail: `/ → ${searchFocused}；按 3 → ${lv.join(',')}（焦點保留）；F 收藏 ${fav0}→${fav}；↓ 移動 ${moved}；Ctrl+Z×2 → ${undone.join(',')}；第一個 Tab：${skip.includes('skip-link') ? '跳到主要內容' : skip}；分段按鈕皆有標籤 ${aria}` };
   });
-  await step('T37', '導覽', '九大區塊導覽；Phase 7 起全部區塊皆已完成，不再有「開發中」頁面', async () => {
+  await step('T37', '導覽', '主要區塊導覽（Phase 8 新增學測專區、學習工具）；全部區塊皆已完成，不再有「開發中」頁面', async () => {
     const items = await P.$$eval('#side-nav .nav-item', a => a.map(x => ({ t: x.querySelector('.nav-label').textContent, soon: !!x.querySelector('.soon') })));
     const ready = items.filter(i => !i.soon).map(i => i.t), soon = items.filter(i => i.soon).map(i => i.t);
     // Phase 3 單字卡、Phase 4 智慧複習、Phase 5 自我測驗、Phase 6 學習計畫、Phase 7 學習分析已完成
@@ -728,7 +728,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     const phOk = !(await P.$('.placeholder')) && !(await P.$('.soon-badge'));
     await P.goto(base + '#/favorites'); await P.waitForSelector('#count-my');
     const alias = await P.textContent('.page-title');
-    return { ok: items.length === 9 && ready.join() === '學習總覽,歷屆學測字庫,單字卡,智慧複習,自我測驗,學習計畫,我的單字本,學習分析,個人設定' && soon.length === 0 && phOk && alias.includes('我的單字本'),
+    return { ok: items.length === 11 && ready.join() === '學習總覽,歷屆學測字庫,單字卡,智慧複習,自我測驗,學習計畫,我的單字本,學測專區,學習分析,學習工具,個人設定' && soon.length === 0 && phOk && alias.includes('我的單字本'),
       detail: `可用：${ready.join('、')}；開發中：${soon.length ? soon.join('、') : '無'}；學習分析頁已啟用；舊網址 #/favorites 轉到我的單字本` };
   });
 
@@ -819,7 +819,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     await p.screenshot({ path: path.join(shots, 'mobile-compact-detail-dark.png') });
     const exp111 = E.filter(e => e.senses.some(s => s.year === 111)).length;
     await c.close();
-    return { ok: !over.length && tabs.join() === '總覽,字庫,單字卡,複習,單字本,更多' && sidebarHidden && c111 === exp111 && btn.includes(String(exp111)) && barVisible && barBox.bottom <= 844 && more === 9,
+    return { ok: !over.length && tabs.join() === '總覽,字庫,單字卡,複習,單字本,更多' && sidebarHidden && c111 === exp111 && btn.includes(String(exp111)) && barVisible && barBox.bottom <= 844 && more === 11,
       detail: `水平溢出 ${over.length ? over.join(' ') : '無'}；底部導覽 ${tabs.join('／')}；篩選抽屜套用 111 → ${c111}；批次列可見；更多選單 ${more} 項` };
   });
   await step('T41', '平板', 'iPad（820×1180）：側邊圖示列、篩選抽屜、無水平捲動', async () => {

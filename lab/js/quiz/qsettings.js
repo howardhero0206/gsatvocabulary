@@ -57,5 +57,9 @@ export function importQz(obj) {
 export function reducedMotion() {
   if (cur.reduceMotion === 'on') return true;
   if (cur.reduceMotion === 'off') return false;
+  /* Phase 8：跟隨全站「減少動態效果」設定 */
+  const m = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-motion') : null;
+  if (m === 'reduce') return true;
+  if (m === 'full') return false;
   try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
 }

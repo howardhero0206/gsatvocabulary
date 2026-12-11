@@ -88,5 +88,9 @@ export function importFc(obj) {
   listeners.forEach(fn => fn('*', cur));
 }
 export function prefersReducedMotion() {
-  return cur.reduceMotion || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* Phase 8：全站「減少動態效果」（<html data-motion>）優先；選「一般」時不跟隨裝置設定 */
+  const m = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-motion') : null;
+  if (cur.reduceMotion || m === 'reduce') return true;
+  if (m === 'full') return false;
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }

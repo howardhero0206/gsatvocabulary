@@ -576,7 +576,9 @@ mark, .hl { background: var(--mark); color: inherit; border-radius: 3px; padding
 .notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); font-size: calc(13.5px * var(--fs)); }
 .notice .icon { color: var(--accent); margin-top: 1px; }
 
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *::before, :root:not([data-motion="full"]) *::after { transition: none !important; animation: none !important; } }
+/* Phase 8：個人設定「減少動態效果」 */
+:root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 @media print {
   .sidebar, .tabbar, .toolbar, .filter-panel, .entry-check, .lvseg, .fav-btn, .entry-foot { display: none !important; }
   .main { margin: 0; }

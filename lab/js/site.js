@@ -7,15 +7,22 @@
 export const SITE = Object.freeze({
   name: 'GSAT Vocabulary Lab',
   nameZh: '學測英文字彙個人化學習平台',
-  /* 網站版本：主版號對應開發階段（Phase 2.1 → 2.1.x、Phase 3 → 3.0.x、Phase 4 → 4.0.x、Phase 5 → 5.0.x、Phase 6 → 6.0.x、Phase 7 → 7.0.x）；字庫資料版本另見 data/manifest.json */
-  version: '7.0.0',
-  phase: 'Phase 7',
+  /* 網站版本：主版號對應開發階段（Phase 2.1 → 2.1.x、Phase 3 → 3.0.x、Phase 4 → 4.0.x、Phase 5 → 5.0.x、Phase 6 → 6.0.x、Phase 7 → 7.0.x、Phase 8 → 8.0.x）；字庫資料版本另見 data/manifest.json。
+     這是全站唯一的版本來源：sw.js 的快取版本由 tools/build_offline.mjs 從這裡讀取，data/changelog.json 最新版本必須相同。 */
+  version: '8.0.0',
+  phase: 'Phase 8',
   releasedAt: '2026-12-11',
   intro: '專為臺灣高中生準備學測英文設計的字彙學習平台。整合 111～115 學年度學測英文單字，'
     + '每個字義都附中英文例句與學測出處，並可個別標記熟悉度、收藏、以互動單字卡練習、'
     + '依 FSRS 演算法安排每個字義的智慧間隔複習、以多種題型自我測驗並自動整理錯題本、'
-    + '依目標與考試日期建立個人化學習計畫、以學習分析了解自己的進度與弱點，並備份學習紀錄。'
-    + '免登入、不需安裝，學習紀錄只存在妳自己的瀏覽器。',
+    + '依目標與考試日期建立個人化學習計畫、以學習分析了解自己的進度與弱點，'
+    + '整理自己的單字本、筆記與標籤，列印講義，並備份學習紀錄。'
+    + '免登入、不需安裝（也可以加入主畫面離線使用），學習紀錄只存在妳自己的瀏覽器。',
+  /* Phase 8：公開測試中（低調標示，不代表所有瀏覽器與裝置都已驗證） */
+  beta: true,
+  /* Phase 8：意見回饋表單網址（Google 表單）。留空時網站不顯示回饋連結；設定後才會出現「填寫意見回饋」。
+     只接受 https://docs.google.com/forms/ 或 https://forms.gle/ 開頭的網址。 */
+  feedbackUrl: '',
 });
 
 /* 開發者署名：三行文字固定不變，請勿改寫或翻譯 */

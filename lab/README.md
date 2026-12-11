@@ -7,7 +7,7 @@
 > Kaohsiung Girls' Senior High School
 > *Every word brings you one step closer.*
 
-目前網站版本：**v7.0.0**（Phase 7）。
+目前網站版本：**v8.0.0**（Phase 8，Beta）。可安裝到主畫面（PWA），離線也能使用。
 
 ## 目前進度
 
@@ -20,8 +20,9 @@
 | Phase 4 | 智慧間隔複習：FSRS-6（ts-fsrs 5.4.2）逐字義排程、四級評價、今日任務、14 個智慧清單、7／14／30 天預測、考前衝刺、每日學習設定、單字卡紀錄轉換、雙分頁防重複、備份 v2 | ✅ 完成（已合併） |
 | Phase 5 | 自我測驗與錯題本：13 種題型＋混合／錯題重測／弱點測驗（共 16 種模式）、練習與考試模式、限時與暫停、自動題庫（16,023 題）與待審學測模擬題、錯題本、弱點分析、測驗紀錄、教師題庫工具、備份 v3 | ✅ 完成（已合併） |
 | Phase 6 | 個人化學習計畫：5 步驟建立精靈（8 種目標、交叉範圍、官方學測日期、5 種模式）、依剩餘量與 FSRS 複習負擔自動安排每日任務、自動重新分配、落後提示與調整選項、學習日曆（週／月、休息日、暫停）、考前總複習、多重計畫、弱點推薦、完成報告、首頁「妳的學習計畫」、網站內提醒、備份 v4 | ✅ 完成（已合併） |
-| Phase 7 | 個人學習分析：10 個分頁（總覽、熟悉度、年度與大題、多義字、學習趨勢與熱力圖、測驗表現、智慧複習、弱點診斷、學習計畫、學習報告）、時間範圍與交叉篩選、每日熟悉度快照、有效學習時間去重、7 項弱點診斷規則、溫和的個人化建議、A4 列印／CSV／JSON 學習報告、首頁學習分析摘要、備份 v5 | ✅ 完成（PR 審核中） |
-| Phase 8 起 | 離線／PWA 等（分析模組只使用本機資料，已可直接離線計算） | 尚未開始 |
+| Phase 7 | 個人學習分析：10 個分頁（總覽、熟悉度、年度與大題、多義字、學習趨勢與熱力圖、測驗表現、智慧複習、弱點診斷、學習計畫、學習報告）、時間範圍與交叉篩選、每日熟悉度快照、有效學習時間去重、7 項弱點診斷規則、溫和的個人化建議、A4 列印／CSV／JSON 學習報告、首頁學習分析摘要、備份 v5 | ✅ 完成（已合併） |
+| Phase 8 | 進階功能、PWA 與介面優化：首頁學習功能收合、我的單字本（10 個智慧單字本＋自訂單字本）、個人筆記、標籤、學測專區、學習工具（10 種 A4 列印版型、自動朗讀、CSV／JSON 匯出）、語音與顯示設定、PWA（安裝、離線、版本化快取、更新提示、修復）、資料與隱私、新手指南、意見回饋、關於與更新紀錄、備份 v6 | ✅ 完成（PR 審核中） |
+| 未來 | Google 登入、教師後台等（Phase 8 保持模組化，未建立任何假登入或後台） | 尚未開始 |
 
 網站入口：`lab/index.html`（部署到 GitHub Pages 後為 `https://howardhero0206.github.io/gsatvocabulary/lab/`）。
 
@@ -74,16 +75,21 @@ Every word brings you one step closer.
     ├── README.md                  本說明
     ├── CHANGELOG.md               版本紀錄
     ├── .gitignore                 忽略 Python 暫存檔（__pycache__）
-    ├── index.html                 網站入口（Phase 2）
+    ├── index.html                 網站入口（Phase 2；Phase 8 加入 manifest、iOS meta、開機監控與救援提示）
+    ├── manifest.webmanifest       PWA 設定（Phase 8：名稱、圖示、standalone、範圍只限 lab/）
+    ├── sw.js                      Service Worker（Phase 8；上半部清單由 tools/build_offline.mjs 產生，請勿手動修改）
     ├── css/app.css                全站樣式（淺色／深色主題、響應式）
     ├── css/flashcards.css         單字卡樣式（Phase 3）
     ├── css/review.css             智慧複習樣式（Phase 4，含圖表淺色／深色配色）
     ├── css/quiz.css               自我測驗與錯題本樣式（Phase 5）
     ├── css/planner.css            學習計畫樣式（Phase 6，含圖表淺色／深色配色）
     ├── css/analytics.css          學習分析樣式（Phase 7，含驗證過的淺色／深色圖表色盤、列印版面）
+    ├── css/mine.css               我的單字本、筆記、標籤、首頁收合、新手指南、更新提示、設定頁新增區塊（Phase 8）
+    ├── css/tools.css              學測專區與學習工具（A4 列印版面、朗讀播放器）樣式（Phase 8）
     ├── js/                        網站程式（ES Modules，詳見下方「Phase 2」；js/site.js 為署名與版本的唯一來源）
     ├── vendor/ts-fsrs-5.4.2/      FSRS 排程套件本機副本（Phase 4，MIT，未修改；來源與雜湊見該資料夾 README.md）
     ├── assets/favicon.svg         網站圖示
+    ├── assets/icons/              PWA 圖示 192／512、maskable 192／512、apple-touch-icon 180（Phase 8）
     ├── tests/e2e-phase2.js        Phase 2 網站端對端測試（開發用，需 Node.js＋Playwright）
     ├── tests/e2e-phase2-1.js      Phase 2.1 測試：介面用字、署名配置、關於本站、Metadata、升級保留紀錄
     ├── tests/check-ui-text.mjs    介面文字規範檢查（「妳」、署名、Author；只需 Node.js）
@@ -98,12 +104,15 @@ Every word brings you one step closer.
     ├── tests/unit-phase7.mjs      Phase 7 單元測試：指標公式與分母、去重、期間、時區、學習時間、弱點規則、建議、報告、快照、效能（只需 Node.js）
     ├── tests/e2e-phase7.js        Phase 7 端對端測試：學習分析全部分頁、篩選連動、更新與快取、報告匯出、響應式、深色、從 Phase 6 升級、截圖
     ├── tests/fixtures-phase7.js   Phase 7 測試用紀錄產生器（固定亂數種子；只供測試使用，網站不會載入）
+    ├── tests/unit-phase8.mjs      Phase 8 單元測試：單字本模型、筆記、標籤、合併、CSV、離線清單、sw.js 安全規則、manifest、備份 v6、無追蹤、資料保護（只需 Node.js）
+    ├── tests/e2e-phase8.js        Phase 8 端對端測試：首頁收合、單字本／筆記／標籤、學測專區、列印、朗讀、備份、隱私、PWA 安裝／離線／更新／修復、v7 → v8 升級、截圖、A4 樣張
     ├── data/                      字庫（由轉換程式產生，請勿手動修改）
     │   ├── lexicon.json           整合字庫：868 個整合詞條、941 個出處、2,616 個字義與例句
     │   ├── index.json             索引：依年度／大題／詞性／類型／字母分組，ID 對照表
     │   ├── years/gsat-111.json …  各年度字庫（保留原檔結構與行號）
     │   ├── manifest.json          版本、雜湊、數量
     │   ├── id-registry.json       ID 登錄表（確保 ID 永久不變，請一併提交）
+    │   ├── changelog.json         網站更新紀錄（Phase 8；最新版本必須等於 js/site.js 的 SITE.version）
     │   └── quiz/                  測驗題庫（Phase 5；與字庫分開，不會寫回 lexicon.json）
     │       ├── auto/<題型>.json   依字庫自動產生的練習題（由 tools/build_quiz_bank.mjs 產生，請勿手動修改）
     │       ├── index.json         每個字義可用題型的索引（開啟測驗頁時讀取）
@@ -119,7 +128,8 @@ Every word brings you one step closer.
     │   ├── crosscheck_node.mjs    Node.js 交叉核對（選用）
     │   ├── test_build.py          單元測試
     │   ├── build_quiz_bank.mjs    測驗題庫產生與驗證程式（Phase 5，Node.js；--check 只檢查不寫檔）
-    │   └── quiz_samples.mjs       產生各題型測驗樣本供教師審查（Phase 5，Node.js）
+    │   ├── quiz_samples.mjs       產生各題型測驗樣本供教師審查（Phase 5，Node.js）
+    │   └── build_offline.mjs      產生離線快取清單並寫入 sw.js（Phase 8；任何網站檔案修改後都要執行，--check 只檢查）
     └── docs/
         ├── DATA-STRUCTURE.md      字庫資料結構說明
         ├── STORAGE.md             學習紀錄資料結構（IndexedDB／localStorage／匯出格式）
@@ -136,6 +146,13 @@ Every word brings you one step closer.
         ├── PLANNER-RULES.md       學習計畫計算規則（範圍、有效學習日、每日量、複習負擔、重新分配、考前總複習、弱點、時間）
         ├── phase7-notes.md        Phase 7 修改說明、功能完成清單、修改檔案、未實測項目與待確認事項（個人學習分析）
         ├── ANALYTICS-METRICS.md   學習分析指標公式與分母、弱點診斷規則、建議規則、圖表與色盤
+        ├── phase8-notes.md        Phase 8 修改說明、功能清單、修改檔案、待確認事項、人工驗證清單
+        ├── PWA.md                 PWA 架構、Service Worker、快取策略、離線範圍、更新與修復、維護步驟
+        ├── BACKUP-FORMAT.md       備份格式 v6、匯入流程、合併規則、舊版相容
+        ├── MY-VOCAB-GUIDE.md      我的單字本、筆記、標籤使用說明
+        ├── EXTENSION-DATA.md      衍生字、搭配詞、大考中心級別的預留結構（目前沒有資料）
+        ├── STUDENT-GUIDE.md       學生使用說明
+        ├── RELEASE-CHECKLIST.md   正式上線前檢查清單
         └── reports/
             ├── count-report.md    原始資料與轉換後資料的數量核對報告
             ├── quality-report.md  資料遺漏、重複及異常檢查報告
@@ -148,6 +165,7 @@ Every word brings you one step closer.
             ├── phase5-question-samples.md  Phase 5 各題型題目樣本（供英文教師審查）
             ├── phase6-test-report.md  Phase 6 測試與驗證報告
             ├── phase7-test-report.md  Phase 7 測試與驗證報告
+            ├── phase8-test-report.md  Phase 8 測試與驗證報告
             ├── quiz-bank-report.md    題庫產生報告（各題型題數、略過原因、自動檢查提醒）
             ├── verification.md    驗證程式輸出
             └── build-report.json  機器可讀的完整檢查結果
@@ -540,6 +558,43 @@ node lab/tools/build_quiz_bank.mjs --check   # 只檢查題庫是否與目前字
 - 唯一新增的紀錄是「每日熟悉度快照」（`meta` 的 `analyticsDay:<日期>`，每天一筆、只記熟悉度 0～4），不會覆寫已過去的日子；新使用者在第一次學習前不建立任何快照。
 - 匯出檔升為 `formatVersion: 5`（新增 `analytics`），仍可匯入 v1～v4；匯入合併只補上沒有的日子。清除所有學習紀錄時一併清除快照。
 - 圖表為自製 SVG，沒有第三方程式庫、沒有 CDN、沒有追蹤或分析工具；資料只存在學生自己的瀏覽器。
+
+## Phase 8：進階功能、PWA 與介面優化
+
+網站版本 v8.0.0（Beta）。詳細修改說明與待確認事項見 `docs/phase8-notes.md`，學生版說明見 `docs/STUDENT-GUIDE.md`。
+
+### 功能
+- **首頁學習功能收合**：「展開學習功能／收合學習功能」一次收合學習功能卡片群組；手機新使用者預設收合、電腦預設展開，記住上次狀態。
+- **我的單字本**（`#/my`）：10 個智慧單字本、自訂單字本（建立、編輯、複製、封存、刪除）、從字庫「整理」或批次加入、把篩選結果存成單字本；
+  每個單字本可直接單字卡、智慧複習、自我測驗、錯題加強、學習計畫、朗讀、列印、CSV、JSON。見 `docs/MY-VOCAB-GUIDE.md`。
+- **個人筆記與標籤**：7 種筆記欄位＋自訂例句；10 個預設標籤＋自訂標籤；字庫交叉篩選；和正式字庫分開，不寫回字庫。
+- **學測專區**（`#/gsat`）：高頻字（出現年度數／次數，只統計 111～115）、多義字／多詞性、熟字僻義（待審，不出題）、衍生字與搭配詞（只有結構）、大考中心級別比對工具（不推測級別）。
+- **學習工具**（`#/tools`）：10 種 A4 列印版型（可另存 PDF）、自動朗讀播放器、CSV／JSON 匯出。
+- **PWA**：可加入主畫面、離線使用；版本化快取與逐檔雜湊驗證；更新提示不打斷練習；開機監控與修復。見 `docs/PWA.md`。
+- **資料與隱私**：本機資料概況、匯出／匯入（預覽、合併／覆蓋）、匯入前安全備份與還原、備份提醒、持久儲存、重設顯示、清除紀錄。備份格式 v6 見 `docs/BACKUP-FORMAT.md`。
+- **新手指南**（11 個主題）、**意見回饋**（只在設定 Google 表單網址後顯示）、**關於與更新紀錄**（Beta、版本單一來源）。
+
+### 維護：修改任何網站檔案後
+```bash
+node lab/tools/build_offline.mjs          # 重建 sw.js 的離線清單（必做）
+node lab/tools/build_offline.mjs --check  # 確認已重建
+node lab/tests/unit-phase8.mjs            # Phase 8 單元測試
+```
+發布新版本時：改 `lab/js/site.js` 的 `SITE.version`，在 `lab/data/changelog.json` 最上方新增同版本紀錄，再重建 `sw.js`。
+
+### 測試
+```bash
+python3 -m http.server 8000   # repo 根目錄
+node lab/tests/unit-phase8.mjs
+node lab/tests/e2e-phase8.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/phase8-test-output [Phase 7 舊版 lab 資料夾]
+```
+第 4 個參數給 Phase 7 舊版網站的資料夾（`git archive db7effe lab` 解壓後的 `lab/`）時，會在同一個網址先使用 v7.0.0 再換成 v8.0.0，驗證實際升級。
+更新流程測試會在另一個連接埠啟動測試專用伺服器，產生 v8.0.1、v8.0.2（故意雜湊不符）兩個測試版本。`ONLY=V01,V28b` 只跑部分項目（V29～V32 共用同一個瀏覽器，要一起執行：`ONLY=V29,V30,V31,V32`）；`ONLY=shots`、`ONLY=pdf` 只產生截圖或 A4 樣張。
+
+### 資料安全
+- IndexedDB 仍為 v1，沒有資料遷移；字庫、題庫與 111～115 原始網頁未修改。
+- Service Worker 只作用於 lab/，只清理 `gsat-vocab-lab-` 開頭的本網站快取，從不讀寫 IndexedDB／localStorage，不快取學生的備份檔。
+- 不收集個人資料、沒有追蹤或廣告；所有匯出、下載、列印都由學生按下按鈕才發生。
 
 ## 如何更新字庫
 

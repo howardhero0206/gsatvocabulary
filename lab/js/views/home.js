@@ -4,7 +4,9 @@
 import * as store from '../store.js';
 import { LEVELS } from '../levels.js';
 import { getData } from '../data.js';
-import { getLastView } from '../settings.js';
+import { getLastView, getSettings, setSetting, reducedMotion } from '../settings.js';
+import { guideCardHTML, handleGuideClick } from '../guide.js';
+import { backupReminderHTML, handleReminderClick } from '../backup.js';
 import { computeStats, RULES } from '../progress.js';
 import { esc, icon, fmtNum, fmtPct, fmtTime } from '../ui.js';
 import { ORIGINAL_SITES, openLibraryWith, setPendingScroll } from '../nav.js';
@@ -176,8 +178,47 @@ export function createHomeView(root) {
       </section>`;
   }
 
+  /* Phase 8：首頁學習功能卡片群組（接續上次瀏覽～單字卡練習）一次收合／展開；新使用者手機收合、電腦展開，之後記住上次狀態 */
+  function toolsOpen() {
+    const v = getSettings().homeTools;
+    if (v === 'open') return true;
+    if (v === 'closed') return false;
+    return window.innerWidth >= 768;
+  }
+  function busyText() {
+    const bits = [];
+    const fs = peekFlashcards(); if (fs && fs.status === 'active') bits.push('單字卡');
+    const ps = peekReview(); if (ps && ps.status === 'active') bits.push('智慧複習');
+    if (qstore.peekDraft()) bits.push('測驗');
+    return bits.length ? `有進行中的${bits.join('、')}` : '';
+  }
+  function foldHTML(open) {
+    const busy = open ? '' : busyText();
+    return `<button type="button" class="home-fold" data-act="home-fold" aria-expanded="${open}" aria-controls="home-tools" title="${open ? '收合學習功能卡片' : '展開學習功能卡片'}">
+        <span class="home-fold-text">${open ? '收合學習功能' : '展開學習功能'}</span>${icon('chevron', 'home-fold-icon')}${busy ? `<span class="home-fold-dot" aria-hidden="true"></span><span class="sr-only">（${esc(busy)}）</span>` : ''}
+      </button>`;
+  }
+  function setFold(open, animate) {
+    const box = root.querySelector('#home-tools');
+    const btn = root.querySelector('[data-act="home-fold"]');
+    if (!box || !btn) return;
+    setSetting('homeTools', open ? 'open' : 'closed');
+    const done = () => { box.hidden = !open; box.classList.remove('is-closing'); };
+    btn.outerHTML = foldHTML(open);
+    root.querySelector('[data-act="home-fold"]').focus({ preventScroll: true });
+    if (open) {
+      box.hidden = false;
+      box.classList.remove('is-closing');
+      if (animate && !reducedMotion()) { box.classList.remove('is-opening'); void box.offsetWidth; box.classList.add('is-opening'); }
+    } else if (animate && !reducedMotion()) {
+      box.classList.add('is-closing');
+      setTimeout(done, 150);
+    } else done();
+  }
+
   function render() {
     const st = computeStats(data);
+    const open = toolsOpen();
     const lv = getLastView();
     const lastEntry = lv && data.byId.get(lv.entryId);
     const weakEntries = data.entries.filter(e => (e.senses || []).some(s => store.getSenseLevel(s.senseId) === 1)).length;
@@ -200,9 +241,13 @@ export function createHomeView(root) {
         </div>
         <div class="hero-actions">
           <a class="btn primary" href="#/library">${icon('book')}瀏覽歷屆學測字庫</a>
+          ${foldHTML(open)}
         </div>
       </header>
+      ${guideCardHTML()}
+      ${backupReminderHTML()}
 
+      <div class="home-tools" id="home-tools" ${open ? '' : 'hidden'}>
       <section class="card resume" aria-labelledby="h-resume">
         <div class="resume-icon">${icon('clock')}</div>
         <div class="resume-body">
@@ -218,9 +263,9 @@ export function createHomeView(root) {
 
       ${planHomeCard()}
       ${reviewCard()}
-      ${analyticsCard()}
       ${quizCard()}
       ${flashcardCard()}
+      </div>
 
       <section class="section" aria-labelledby="h-stats">
         <div class="section-head"><h2 class="section-title" id="h-stats">學習統計</h2><span class="section-note">依個別字義的熟悉度即時計算</span></div>
@@ -235,6 +280,7 @@ export function createHomeView(root) {
           ${tile('字義掌握率', fmtPct(st.masteredSenses, st.senses), `已熟練 ${fmtNum(st.masteredSenses)} / ${fmtNum(st.senses)} 個字義`, 'data-stat="mastery"')}
         </div>
       </section>
+      ${analyticsCard()}
 
       <section class="section" aria-labelledby="h-dist">
         <div class="section-head"><h2 class="section-title" id="h-dist">字義熟悉度分布</h2><span class="section-note">點選各級可直接查看該熟悉度的字義</span></div>
@@ -312,6 +358,8 @@ export function createHomeView(root) {
   }
 
   function onClick(e) {
+    if (e.target.closest('[data-act="home-fold"]')) { setFold(!toolsOpen(), true); return; }
+    if (handleGuideClick(e, render) || handleReminderClick(e, render)) return;
     const pc = e.target.closest('[data-act="plan-continue"]');
     if (pc) { const p = pstore.getPlan(pc.dataset.plan); if (p) launchTask(p, pc.dataset.task); return; }
     if (e.target.closest('[data-act="resume"]')) {

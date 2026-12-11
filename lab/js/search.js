@@ -9,6 +9,7 @@ import { normalizeForMatch } from './ui.js';
 import { cmpAlpha, getData, TYPE_FILTERS, POS_NAMES } from './data.js';
 import * as store from './store.js';
 import { entryLevel, meanLevel, isLearned, isFavAny } from './progress.js';
+import * as mine from './mine/mstore.js';
 
 export const SCOPES = [
   { key: 'en',  label: '英文單字' },
@@ -43,6 +44,8 @@ export function defaultState() {
     letter: '',
     sort: 'alpha',
     seed: 1,
+    tags: [],      // Phase 8：個人標籤（字義層條件；詞條的標籤套用到全部字義）
+    tagMode: 'any',// any＝任一標籤、all＝同時具有全部標籤
   };
 }
 
@@ -70,16 +73,18 @@ export function sanitizeState(s) {
     letter: str(s.letter) && /^([a-z]|#)$/.test(s.letter) ? s.letter : '',
     sort: SORTS.some(x => x.key === s.sort) ? s.sort : 'alpha',
     seed: Number.isInteger(s.seed) && s.seed > 0 ? s.seed : 1,
+    tags: arr(s.tags, x => typeof x === 'string' && /^T(-[a-z]{2,12}|[A-Z0-9]{6,24})$/.test(x)),
+    tagMode: s.tagMode === 'all' ? 'all' : 'any',
   };
 }
 
 export function activeFilterCount(s, ignoreFav) {
   return s.years.length + s.parts.length + s.origins.length + s.kinds.length + s.posGroups.length
     + s.types.length + s.levels.length + (s.minSenses ? 1 : 0) + (s.multiPos ? 1 : 0) + (s.repeated ? 1 : 0)
-    + (s.fav && !ignoreFav ? 1 : 0) + (s.learned ? 1 : 0) + (s.letter ? 1 : 0);
+    + (s.fav && !ignoreFav ? 1 : 0) + (s.learned ? 1 : 0) + (s.letter ? 1 : 0) + ((s.tags || []).length ? 1 : 0);
 }
 export function hasSenseFilters(s) {
-  return !!(s.years.length || s.parts.length || s.origins.length || s.kinds.length || s.posGroups.length || s.levels.length);
+  return !!(s.years.length || s.parts.length || s.origins.length || s.kinds.length || s.posGroups.length || s.levels.length || (s.tags || []).length);
 }
 
 /* 詞性搜尋：支援 adj / adj. / 形容詞 / 動詞 等寫法 */
@@ -115,6 +120,7 @@ function senseMatchesQuery(s, nq, sc, pq) {
   回傳 { items: [{ e, matched: Set<senseId>|null }], entryCount, senseCount }
   matched 為 null 表示全部字義都符合（沒有字義層條件時）。
   opts.forceFav：「我的單字本」頁固定只列出收藏。
+  opts.base：Phase 8 單字本（Map<entryId, Set<senseId>>）；只列出單字本中的詞條與字義。
 */
 export function filterAndSort(data, state, opts = {}) {
   const nq = normalizeForMatch(state.q.trim());
@@ -127,12 +133,17 @@ export function filterAndSort(data, state, opts = {}) {
   const G = state.posGroups.length ? state.posGroups : null;
   const L = state.levels.length ? new Set(state.levels) : null;
   const T = state.types.length ? TYPE_FILTERS.filter(t => state.types.includes(t.key)) : null;
-  const senseFilter = !!(Y || P || O || K || G || L);
+  const tagIds = (state.tags || []).length && mine.isReady() ? state.tags : null;
+  const TG = tagIds ? new Set(mine.senseIdsForTags(tagIds, state.tagMode)) : null;
+  const B = opts.base || null;
+  const senseFilter = !!(Y || P || O || K || G || L || TG || B);
   const fav = opts.forceFav ? 'fav' : state.fav;
 
   const items = [];
   let senseCount = 0;
   for (const e of data.entries) {
+    const bset = B ? B.get(e.entryId) : null;
+    if (B && !bset) continue;
     if (T && !T.some(t => t.test(e))) continue;
     if (state.minSenses && (e.senses || []).length < state.minSenses) continue;
     if (state.multiPos && !e._.multiPos) continue;
@@ -149,6 +160,8 @@ export function filterAndSort(data, state, opts = {}) {
       matched = new Set();
       for (const s of e.senses || []) {
         const x = s._;
+        if (bset && !bset.has(s.senseId)) continue;
+        if (TG && !TG.has(s.senseId)) continue;
         if (Y && !Y.has(x.year)) continue;
         if (P && !P.has(x.part)) continue;
         if (O && !O.has(x.origin)) continue;

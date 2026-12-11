@@ -10,17 +10,27 @@ import { SCOPES, SORTS, SENSE_THRESHOLDS, defaultState, sanitizeState, activeFil
 import { getSettings, setSetting, onSettings, getViewState, saveViewState, saveLastView, VIEW_MODES, DISPLAY_OPTIONS, FONT_SCALES } from '../settings.js';
 import { entryLevel, entryMarkedCount, isLearned, isFavAny } from '../progress.js';
 import { takePendingScroll } from '../nav.js';
-import { esc, icon, highlight, normalizeForMatch, fmtNum, toast, createDrawer } from '../ui.js';
+import { esc, icon, highlight, normalizeForMatch, fmtNum, toast, createDrawer, modal } from '../ui.js';
 import * as srs from '../srs/engine.js';
 import { dayIndex, fmtDate as fmtTwDate } from '../srs/time.js';
 import { myTabsHTML } from './errorbook.js';
+import * as mine from '../mine/mstore.js';
+import { resolve as resolveList } from '../mine/smart.js';
+import { baseFromSenseIds } from '../mine/model.js';
+import { organize, editNote, noteBlockHTML, tagChipsHTML, batchAddToList, batchTag } from '../mine/organize.js';
+import { launchList, ACTIONS as LIST_ACTIONS } from '../mine/launch.js';
+import { exportListCSV, exportListJSON } from '../tools/export.js';
 
 const BATCH = 30;
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
 
-export function createLibraryView(root, { mode }) {
+export function createLibraryView(root, { mode, listKey }) {
   const data = getData();
   const isMy = mode === 'my';
+  const isList = mode === 'list';          // Phase 8：單字本（自訂、智慧、標籤）
+  let listInfo = isList ? resolveList(listKey) : null;
+  let listBase = listInfo ? baseFromSenseIds(listInfo.ids, data) : null;
+  function refreshListInfo() { if (!isList) return; listInfo = resolveList(listKey); listBase = listInfo ? baseFromSenseIds(listInfo.ids, data) : new Map(); }
   let state = sanitizeState(getViewState(mode) || defaultState());
   let S = getSettings();
 
@@ -62,12 +72,13 @@ export function createLibraryView(root, { mode }) {
   root.innerHTML = `
   <div class="view wide">
     <header class="page-head">
-      <h1 class="page-title">${isMy ? '我的單字本' : '歷屆學測字庫'}</h1>
-      <p class="page-desc lib-desc">${isMy
+      <h1 class="page-title">${isList ? '我的單字本' : isMy ? '我的單字本' : '歷屆學測字庫'}</h1>
+      <p class="page-desc lib-desc">${isList ? '單字本只保存詞條與字義的參照；刪除單字本或移除項目不會影響熟悉度、收藏、複習排程與測驗紀錄。' : isMy
         ? '我的收藏：妳收藏的詞條與字義都在這裡，可以搜尋、篩選、標記熟悉度與批次取消收藏。'
         : `111～115 學測英文 ${fmtNum(data.counts.entries)} 個詞條、${fmtNum(data.counts.senses)} 個字義，皆附中英文例句與學測來源。`}</p>
     </header>
-    ${isMy ? myTabsHTML('fav') : ''}
+    ${isMy ? myTabsHTML('fav') : isList ? myTabsHTML('lists') : ''}
+    ${isList ? '<section class="card wl-head" id="wl-head" aria-live="polite"></section>' : ''}
     <div class="lib">
       <div class="lib-main">
         <div class="toolbar" id="toolbar-${mode}">
@@ -92,7 +103,8 @@ export function createLibraryView(root, { mode }) {
             <button type="button" class="btn sm" data-act="expand-all" aria-pressed="false">${icon('layers')}<span>展開全部</span></button>
             <button type="button" class="btn sm" data-act="open-display" aria-haspopup="dialog">${icon('eye')}<span>顯示</span></button>
             <button type="button" class="btn sm" data-act="select-mode" aria-pressed="false">${icon('check-square')}<span>批次</span></button>
-            <button type="button" class="btn sm fc-launch" data-act="flashcards" title="以目前的搜尋與篩選結果練習單字卡">${icon('cards')}<span>單字卡</span></button>
+            ${isList ? '' : `<button type="button" class="btn sm fc-launch" data-act="flashcards" title="以目前的搜尋與篩選結果練習單字卡">${icon('cards')}<span>單字卡</span></button>`}
+            <button type="button" class="btn sm" data-act="save-list" title="把目前的搜尋與篩選結果存成新的單字本">${icon('star')}<span>存成單字本</span></button>
             <button type="button" class="btn sm filter-btn" data-act="open-filters" aria-haspopup="dialog">${icon('filter')}<span>篩選</span><span class="badge-count" hidden></span></button>
           </div>
           <div class="letter-bar" role="group" aria-label="字母索引" id="letters-${mode}"></div>
@@ -142,7 +154,7 @@ export function createLibraryView(root, { mode }) {
   cleanups.push(() => { if (saveTimer) { clearTimeout(saveTimer); saveViewState(mode, state); } });
 
   /* ------------------------------ 篩選面板 ------------------------------ */
-  function baseEntries() { return isMy ? data.entries.filter(isFavAny) : data.entries; }
+  function baseEntries() { return isList ? data.entries.filter(e => listBase && listBase.has(e.entryId)) : isMy ? data.entries.filter(isFavAny) : data.entries; }
   function chip(group, value, label, n, extra = '') {
     const cur = state[group];
     const on = Array.isArray(cur) ? cur.includes(value) : cur === value;
@@ -209,11 +221,25 @@ export function createLibraryView(root, { mode }) {
         ${groupHead('歷屆重複出現', 'repeated')}
         <div class="chips">${chip('repeated', true, '出現在 2 個以上年度', facet.repeated)}</div>
       </div>
+      ${tagFilterHTML()}
       <div class="fgroup">
         <div class="fgroup-head"><h3 class="fgroup-title">大考中心級別</h3></div>
         <p class="fgroup-hint">Level 1～6 篩選預留中，待提供正式字彙對照表後實作。</p>
       </div>
       ${withFoot ? `<div class="panel-foot"><button type="button" class="btn sm" data-act="clear-all" ${activeFilterCount(state, isMy) ? '' : 'disabled'}>清除全部篩選</button></div>` : ''}`;
+  }
+  /* Phase 8：我的標籤（交叉篩選：任一／全部） */
+  function tagFilterHTML() {
+    if (!mine.isReady()) return '';
+    const usage = mine.tagUsage();
+    const tags = mine.allTags().filter(t => usage.get(t.id) || state.tags.includes(t.id));
+    return `<div class="fgroup">
+        ${groupHead('我的標籤', 'tags')}
+        ${tags.length ? `<div class="chips">${tags.map(t => chip('tags', t.id, t.name, null, `<span class="my-tag-dot" style="background:${esc(t.color)}" aria-hidden="true"></span>`)).join('')}</div>
+        ${state.tags.length > 1 ? `<div class="toggle-group sm" role="group" aria-label="多個標籤的組合方式"><button type="button" data-f="tagMode" data-v="any" aria-pressed="${state.tagMode === 'any'}">任一標籤</button><button type="button" data-f="tagMode" data-v="all" aria-pressed="${state.tagMode === 'all'}">同時具有</button></div>` : ''}`
+          : '<p class="fgroup-hint">還沒有加上任何標籤。在詞條或字義的「整理」可以加上標籤。</p>'}
+        <p class="fgroup-hint">標籤是妳自己的分類，不是字庫的正式分類。</p>
+      </div>`;
   }
   let filtersQueued = false;
   function renderFilters() {
@@ -240,6 +266,7 @@ export function createLibraryView(root, { mode }) {
     let v = b.dataset.v;
     if (g === 'years' || g === 'levels' || g === 'minSenses') v = Number(v);
     if (g === 'minSenses') state.minSenses = state.minSenses === v ? 0 : v;
+    else if (g === 'tagMode') state.tagMode = v === 'all' ? 'all' : 'any';
     else if (g === 'multiPos' || g === 'repeated') state[g] = !state[g];
     else if (g === 'fav' || g === 'learned') state[g] = state[g] === v ? '' : v;
     else {
@@ -256,6 +283,7 @@ export function createLibraryView(root, { mode }) {
     else if (key === 'multiPos' || key === 'repeated') state[key] = false;
     else if (key === 'fav' || key === 'learned' || key === 'letter') state[key] = '';
     else state[key] = [];
+    if (key === 'tags') state.tagMode = 'any';
     update();
   }
   function clearAllFilters() {
@@ -311,6 +339,7 @@ export function createLibraryView(root, { mode }) {
     if (state.multiPos) items.push(['multiPos', '', '多詞性']);
     if (state.repeated) items.push(['repeated', '', '歷屆重複出現']);
     if (state.letter) items.push(['letter', state.letter, `字母 ${state.letter.toUpperCase()}`]);
+    state.tags.forEach(v => { const t = mine.getTag(v); items.push(['tags', v, `標籤：${t ? t.name : '（已刪除）'}`]); });
     activeEl.hidden = !items.length;
     activeEl.innerHTML = items.map(([g, v, l]) =>
       `<button type="button" class="chip on" data-rm="${g}" data-v="${esc(String(v))}" aria-label="移除條件：${esc(l)}">${esc(l)}<span class="x">${icon('x', 'icon-sm')}</span></button>`).join('')
@@ -370,7 +399,9 @@ export function createLibraryView(root, { mode }) {
     u.title = store.canUndo() ? `復原：${store.undoLabel()}（Ctrl／⌘＋Z）` : '目前沒有可復原的動作';
   }
   function renderCount() {
-    const total = isMy
+    const total = isList
+      ? `（單字本共 ${fmtNum(baseEntries().length)} 個詞條、${fmtNum(listInfo ? listInfo.ids.length : 0)} 個字義）`
+      : isMy
       ? `（收藏共 ${fmtNum(baseEntries().length)} 個詞條）`
       : `（全部 ${fmtNum(data.counts.entries)} 個詞條、${fmtNum(data.counts.senses)} 個字義）`;
     countEl.innerHTML = `符合 <strong data-count="entries">${fmtNum(result.entryCount)}</strong> 個詞條、<strong data-count="senses">${fmtNum(result.senseCount)}</strong> 個字義`
@@ -421,6 +452,7 @@ export function createLibraryView(root, { mode }) {
       case 'expand-all': setSetting('expandAll', !S.expandAll); break;
       case 'refresh': update({ keepScroll: true }); break;
       case 'undo': doUndo(); break;
+      case 'save-list': saveResultAsList(); break;
       case 'flashcards':
         // 以目前的搜尋與篩選結果建立單字卡（Phase 3）
         clearTimeout(saveTimer); saveTimer = null; saveViewState(mode, state);
@@ -480,6 +512,12 @@ export function createLibraryView(root, { mode }) {
       <div class="sel-row">
         ${isMy ? '' : `<button type="button" class="btn sm" data-sel="fav" ${dis}>${icon('star')}收藏詞條</button>`}
         <button type="button" class="btn sm" data-sel="unfav" ${dis}>${isMy ? '批次取消收藏' : '取消收藏'}</button>
+      </div>
+      <div class="sel-row">
+        <button type="button" class="btn sm" data-sel="addlist" ${dis}>加入單字本</button>
+        ${isList && listInfo && listInfo.editable ? `<button type="button" class="btn sm" data-sel="rmlist" ${dis}>從此單字本移除</button>` : ''}
+        <button type="button" class="btn sm" data-sel="tag-on" ${dis}>加上標籤</button>
+        <button type="button" class="btn sm ghost" data-sel="tag-off" ${dis}>移除標籤</button>
       </div>`;
   }
   selbar.addEventListener('change', e => { if (e.target.matches('[data-sel="only"]')) onlyMatched = e.target.checked; });
@@ -506,6 +544,25 @@ export function createLibraryView(root, { mode }) {
         toast(n ? `已${label}（${fmtNum(n)} 個字義）` : '所選字義已是此狀態', n ? { action: { label: '復原', run: doUndo } } : {});
         break;
       }
+      case 'addlist': {
+        const restrict = narrowed() && onlyMatched;
+        const its = [];
+        items.forEach(it => { if (restrict && it.matched) it.matched.forEach(sid => its.push({ k: 's', id: sid })); else its.push({ k: 'e', id: it.e.entryId }); });
+        batchAddToList(its, `所選 ${fmtNum(ids.length)} 個詞條${restrict ? '（只加入符合目前條件的字義）' : ''}`);
+        break;
+      }
+      case 'rmlist': {
+        const its = [];
+        items.forEach(it => (it.matched ? [...it.matched] : (data.senseIdsByEntry.get(it.e.entryId) || [])).forEach(sid => its.push({ k: 's', id: sid })));
+        const n = mine.removeFromList(listKey, its);
+        toast(n ? `已從「${listInfo.title}」移除 ${fmtNum(ids.length)} 個詞條（熟悉度與學習紀錄不受影響）` : '所選項目不在這個單字本中');
+        selected.clear();
+        break;
+      }
+      case 'tag-on':
+      case 'tag-off':
+        batchTag(ids.map(id => 'e:' + id), b.dataset.sel === 'tag-on');
+        break;
       case 'fav':
       case 'unfav': {
         const on = b.dataset.sel === 'fav';
@@ -633,14 +690,16 @@ export function createLibraryView(root, { mode }) {
     const srsChip = srsChipHTML(s.senseId);
     return `<div class="sense${orig ? ' orig' : ''}" data-sid="${esc(s.senseId)}" tabindex="-1">
       <div class="sense-main">
-        <div class="sense-kind"><span class="k${orig ? ' orig' : ''}">${esc(s.slotLabel || (orig ? '原題義' : '延伸義'))}</span>${time}${srsChip}</div>
+        <div class="sense-kind"><span class="k${orig ? ' orig' : ''}">${esc(s.slotLabel || (orig ? '原題義' : '延伸義'))}</span>${time}${srsChip}${tagChipsHTML(mine.isReady() ? mine.tagsOf('s:' + s.senseId) : [])}</div>
         <p class="sense-def">${posHTML}${restHTML}</p>
       </div>
       <div class="sense-ctrl">
         ${lvseg(rec.level, 'slv', `data-sid="${esc(s.senseId)}"`, `字義熟悉度：${s.text}`, true, true)}
         <button type="button" class="icon-btn fav-btn sm" data-act="sfav" data-sid="${esc(s.senseId)}" aria-pressed="${rec.fav}" aria-label="${rec.fav ? '取消收藏此字義' : '收藏此字義'}" title="${rec.fav ? '取消收藏此字義' : '收藏此字義'}">${icon('star')}</button>
+        <button type="button" class="icon-btn org-btn sm" data-act="sorg" data-sid="${esc(s.senseId)}" aria-label="整理此字義：加入單字本、標籤、筆記" title="整理此字義">${icon('more')}</button>
       </div>
       ${ex}
+      ${noteBlockHTML('s:' + s.senseId)}
     </div>`;
   }
   /* Phase 4：智慧複習排程（每個字義獨立）；沒有排程的字義不顯示 */
@@ -662,9 +721,12 @@ export function createLibraryView(root, { mode }) {
         <div class="entry-title">
           <div class="entry-word-row"><h3 class="entry-word">${masked(id + ':w', wordInner(e), '點擊顯示英文', S.showWord, 'mask-word')}</h3>${typeBadge(e)}${posLine}</div>
           ${srcBadges}
+          ${tagChipsHTML(mine.isReady() ? mine.tagsOf('e:' + id) : [])}
         </div>
+        <button type="button" class="icon-btn org-btn" data-act="org" aria-label="整理詞條：加入單字本、標籤、筆記" title="整理：加入單字本、標籤、筆記">${icon('layers')}</button>
         <button type="button" class="icon-btn fav-btn" data-act="fav" aria-pressed="${fav}" aria-label="${fav ? '取消收藏詞條' : '收藏詞條'}" title="${fav ? '取消收藏詞條' : '收藏詞條'}">${icon('star')}</button>
-      </div>`;
+      </div>
+      ${noteBlockHTML('e:' + id)}`;
   }
   function exFootHTML(e) {
     const exCount = (e.senses || []).filter(s => s.example && (s.example.en || s.example.zh)).length;
@@ -745,6 +807,11 @@ export function createLibraryView(root, { mode }) {
     rendered = 0;
     if (!result.items.length) {
       const noFav = isMy && !data.entries.some(isFavAny);
+      if (isList && (!listInfo || !listInfo.ids.length)) {
+        listEl.innerHTML = `<div class="empty-state card">${icon('star')}<h3>${listInfo ? '這個單字本目前沒有字彙' : '找不到這個單字本'}</h3><p>${listInfo && listInfo.kind === 'smart' ? '智慧單字本會依妳的學習紀錄自動更新，開始學習後就會出現字彙。' : '在字庫中按詞條或字義旁的「整理」，或用「批次」選取後加入單字本。'}</p><a class="btn primary" href="#/library">前往歷屆學測字庫</a> <a class="btn" href="#/my?tab=lists">全部單字本</a></div>`;
+        moreEl.hidden = true;
+        return;
+      }
       listEl.innerHTML = noFav
         ? `<div class="empty-state card">${icon('star')}<h3>還沒有收藏任何詞條或字義</h3><p>在字庫中點選詞條或字義旁的星號，就能加入我的單字本。</p><a class="btn primary" href="#/library">前往歷屆學測字庫</a></div>`
         : `<div class="empty-state card">${icon('search')}<h3>沒有符合條件的詞條</h3><p>試著換個關鍵字，或放寬篩選條件。</p><button type="button" class="btn" data-act="reset-all">清除搜尋與篩選</button></div>`;
@@ -856,6 +923,8 @@ export function createLibraryView(root, { mode }) {
   function handleEntryClick(e) {
     const rv = e.target.closest('[data-reveal]');
     if (rv) { reveal(rv); return; }
+    const ne = e.target.closest('[data-my-note]');
+    if (ne) { editNote(ne.dataset.myNote); return; }
     if (e.target.closest('[data-act="reset-all"]')) {
       state = { ...defaultState(), sort: state.sort, seed: state.seed, scopes: state.scopes };
       qInput.value = ''; update(); return;
@@ -872,6 +941,8 @@ export function createLibraryView(root, { mode }) {
     switch (a.dataset.act) {
       case 'fav': toggleEntryFav(ent); break;
       case 'sfav': toggleSenseFav(ent, a.dataset.sid); break;
+      case 'org': organize('e', id); break;
+      case 'sorg': organize('s', a.dataset.sid); break;
       case 'slv': {
         const sid = a.dataset.sid;
         const v = Number(a.dataset.v);
@@ -971,6 +1042,83 @@ export function createLibraryView(root, { mode }) {
     if (evt.type === 'reload' || evt.type === 'import' || evt.type === 'clear' || evt.type === 'ready') rerenderVisible();
   }));
 
+  /* Phase 8：單字本、標籤、筆記變更 → 更新畫面（單字本頁的範圍也會重新計算） */
+  let mineTimer = null;
+  cleanups.push(mine.subscribe(evt => {
+    clearTimeout(mineTimer);
+    mineTimer = setTimeout(() => {
+      if (destroyed) return;
+      if (isList && evt.type !== 'notes') { refreshListInfo(); update({ keepScroll: true }); return; }
+      if (evt.type === 'notes' || evt.type === 'tagLinks') {
+        const eids = new Set((evt.keys || []).map(k => (k[0] === 'e' ? k.slice(2) : data.senseToEntry.get(k.slice(2)))).filter(Boolean));
+        if (eids.size && eids.size < 40) eids.forEach(replaceEntry); else rerenderVisible();
+        if (state.tags.length) { stale = true; renderCount(); }
+      } else rerenderVisible();
+      queueFilters();
+    }, 60);
+  }));
+  cleanups.push(() => clearTimeout(mineTimer));
+  if (isList) {
+    /* 智慧單字本依學習紀錄變化；標記熟悉度後提示可更新結果（不立即移除，避免列表跳動） */
+    cleanups.push(store.subscribe(evt => { if (evt.type === 'saved' || evt.type === 'error') return; if (listInfo && listInfo.kind === 'smart') { refreshListInfo(); stale = true; renderCount(); renderListHead(); } }));
+  }
+
+  /* ------------------------------ 單字本標頭（Phase 8） ------------------------------ */
+  function renderListHead() {
+    const el = root.querySelector('#wl-head');
+    if (!el) return;
+    if (!listInfo) { el.innerHTML = `<p>找不到這個單字本，可能已被刪除。</p><a class="btn" href="#/my?tab=lists">回到全部單字本</a>`; return; }
+    const kindLabel = { smart: '智慧單字本・依學習紀錄自動更新', custom: listInfo.list && listInfo.list.archived ? '自訂單字本・已封存' : '自訂單字本', tag: '我的標籤', tags: '標籤交叉篩選' }[listInfo.kind];
+    el.innerHTML = `<div class="wl-head-top">
+        <a class="link-btn wl-back" href="#/my?tab=lists">${icon('arrow-left', 'icon-sm')}全部單字本</a>
+        <span class="wl-kind">${esc(kindLabel)}</span>
+      </div>
+      <h2 class="wl-title">${esc(listInfo.title)}</h2>
+      ${listInfo.desc ? `<p class="wl-desc">${esc(listInfo.desc)}</p>` : ''}
+      <p class="wl-count"><strong>${fmtNum(listBase ? listBase.size : 0)}</strong> 個詞條、<strong>${fmtNum(listInfo.ids.length)}</strong> 個字義</p>
+      <div class="wl-actions" role="group" aria-label="用這個單字本學習">
+        ${LIST_ACTIONS.map(a => `<button type="button" class="btn sm" data-wl="${a.key}" ${listInfo.ids.length || a.key === 'plan' ? '' : 'disabled'}>${icon(a.icon)}${esc(a.label)}</button>`).join('')}
+        <button type="button" class="btn sm" data-wl="csv" ${listInfo.ids.length ? '' : 'disabled'}>${icon('download')}CSV</button>
+        <button type="button" class="btn sm" data-wl="json" ${listInfo.ids.length ? '' : 'disabled'}>${icon('download')}JSON</button>
+        ${listInfo.kind !== 'custom' ? `<button type="button" class="btn sm" data-wl="save">${icon('star')}存成自訂單字本</button>` : ''}
+      </div>`;
+  }
+  if (isList) {
+    root.querySelector('#wl-head').addEventListener('click', e => {
+      const b = e.target.closest('[data-wl]');
+      if (!b || b.disabled || !listInfo) return;
+      const k = b.dataset.wl;
+      if (k === 'csv') { exportListCSV(listInfo); return; }
+      if (k === 'json') { exportListJSON(listInfo); return; }
+      if (k === 'save') {
+        const r = mine.createList({ name: listInfo.title.slice(0, 40), desc: `由「${listInfo.title}」於 ${new Date().toLocaleDateString('zh-TW')} 建立的固定清單`, items: listInfo.ids.map(sid => ({ k: 's', id: sid })), origin: { from: listInfo.kind, note: listKey } });
+        if (r.ok) toast(`已存成自訂單字本「${r.list.name}」（${fmtNum(listInfo.ids.length)} 個字義）`, { action: { label: '開啟', run: () => { location.hash = `#/my?tab=list&id=${encodeURIComponent(r.list.id)}`; } } }); else toast(r.error);
+        return;
+      }
+      launchList(listKey, k);
+    });
+  }
+
+  /* ------------------------------ 存成單字本（Phase 8） ------------------------------ */
+  async function saveResultAsList() {
+    if (!result.items.length) { toast('目前沒有符合條件的詞條'); return; }
+    const narrowed2 = hasSenseFilters(state) || !!state.q.trim();
+    const items = [];
+    result.items.forEach(it => { if (narrowed2 && it.matched) it.matched.forEach(sid => items.push({ k: 's', id: sid })); else items.push({ k: 'e', id: it.e.entryId }); });
+    const html = `<p>把目前的結果（${fmtNum(result.entryCount)} 個詞條、${fmtNum(result.senseCount)} 個字義）存成新的自訂單字本。${narrowed2 ? '只會加入符合目前條件的字義。' : ''}</p>
+      <label class="my-field"><span>單字本名稱</span><input class="input" id="sl-name" maxlength="40" value="${esc((isList && listInfo ? listInfo.title + '・篩選' : isMy ? '我的收藏・篩選結果' : '字庫篩選結果').slice(0, 40))}"></label>
+      <label class="my-field"><span>說明（選填）</span><input class="input" id="sl-desc" maxlength="300" placeholder="例如：114 學測文意選填"></label>`;
+    const r = await modal({ title: '存成單字本', html, actions: [{ label: '取消', kind: 'ghost', value: null }, { label: '建立', kind: 'primary', value: w => {
+      const name = w.querySelector('#sl-name').value.trim();
+      if (!name) { w.querySelector('#sl-name').focus(); return undefined; }
+      return { name, desc: w.querySelector('#sl-desc').value.trim() };
+    } }] });
+    if (!r) return;
+    const c = mine.createList({ ...r, items, origin: { from: mode, note: '' } });
+    if (!c.ok) { toast(c.error); return; }
+    toast(`已建立「${c.list.name}」`, { action: { label: '開啟', run: () => { location.hash = `#/my?tab=list&id=${encodeURIComponent(c.list.id)}`; } } });
+  }
+
   /* ------------------------------ 最近瀏覽位置 ------------------------------ */
   let viewTimer = null;
   function trackView() {
@@ -1006,7 +1154,8 @@ export function createLibraryView(root, { mode }) {
   let lastQ = state.q;
   function update(opts = {}) {
     if (state.q !== lastQ) { exOverride.clear(); revealed.clear(); showAll.clear(); lastQ = state.q; }
-    result = filterAndSort(data, state, { forceFav: isMy });
+    result = filterAndSort(data, state, { forceFav: isMy, base: isList ? (listBase || new Map()) : null });
+    if (isList) renderListHead();
     stale = false;
     if (selectMode) {
       const ids = new Set(result.items.map(r => r.e.entryId));

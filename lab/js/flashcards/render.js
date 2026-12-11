@@ -222,6 +222,7 @@ export function backHTML(card, model, ctx) {
     <ul class="fc-senses">${items}</ul>
     ${vis.hidden.length ? `<button type="button" class="link-btn fc-ext-btn" data-fc="ext">${card.m === 'original' ? `查看其他 ${vis.hidden.length} 個字義（僅供查看，不會評價）` : `顯示 ${vis.hidden.length} 個延伸字義（依設定已隱藏，展開後一併評價）`}</button>` : ''}
     ${viewOnly}
+    ${ctx.note ? ctx.note('e:' + model.e.entryId) : ''}
     ${perSense ? `<p class="fc-srate-hint">可分別評價每個字義；未評價的字義套用下方「不會／不確定／會」，整張卡以最低的評價計入本輪統計。</p>` : ''}`;
 }
 
@@ -236,6 +237,7 @@ function senseItem(s, card, ctx, perSense) {
     <p class="fc-def">${fc.showPos && sp.pos ? `<span class="sense-pos" lang="en">${esc(sp.pos)}</span>${esc(sp.gap)}` : ''}${esc(sp.rest)}</p>
     ${fc.showExEn && ex.en ? `<p class="fc-ex-en" lang="en">${esc(ex.en)}${speakBtn('播放例句', 'speak-ex', `data-sid="${esc(s.senseId)}"`, 'fc-ex-speak')}</p>` : ''}
     ${fc.showExZh && ex.zh ? `<p class="fc-ex-zh">${esc(ex.zh)}</p>` : ''}
+    ${ctx.note ? ctx.note('s:' + s.senseId) : ''}
     ${perSense ? `<div class="fc-srate" role="group" aria-label="評價此字義：${esc(s.text)}">${SENSE_RATINGS.map(r =>
       `<button type="button" class="fc-srate-btn ${r.key}" data-srate="${r.key}" data-sid="${esc(s.senseId)}" aria-pressed="${pr === r.key}">${r.label}</button>`).join('')}</div>` : ''}
   </li>`;

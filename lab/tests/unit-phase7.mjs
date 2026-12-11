@@ -472,12 +472,13 @@ await check('U21', '效能：5 萬筆作答紀錄＋2 萬筆測驗紀錄，建�
 });
 
 /* ================================================================ U22 */
-await check('U22', '備份格式 v5（app.phase 7、含 analytics 區塊）；可匯入 1～5 版，拒絕未知的新版；IndexedDB 版本仍為 1', () => {
+await check('U22', '備份格式 v5 以上（Phase 7 起含 analytics 區塊；Phase 8 為 v6）；可匯入 1～5 版，拒絕未知的新版；IndexedDB 版本仍為 1', () => {
   const ex = store.exportData(data.datasetInfo, {});
   const v = n => store.parseImport({ format: store.EXPORT_FORMAT, formatVersion: n, entries: [], senses: [] }).ok;
-  const ok = store.EXPORT_FORMAT_VERSION === 5 && ex.formatVersion === 5 && ex.app.phase === 7 && [1, 2, 3, 4, 5].every(v) && !v(6) && store.DB_VERSION === 1 && store.DB_NAME === 'gsat-vocabulary-lab'
+  /* Phase 8 更新：匯出 v6（app.phase 8），仍可匯入 v1～v5，拒絕 v7 以上 */
+  const ok = store.EXPORT_FORMAT_VERSION >= 5 && ex.formatVersion === store.EXPORT_FORMAT_VERSION && ex.app.phase >= 7 && [1, 2, 3, 4, 5].every(v) && !v(store.EXPORT_FORMAT_VERSION + 1) && store.DB_VERSION === 1 && store.DB_NAME === 'gsat-vocabulary-lab'
     && AS.DAY_PREFIX === 'analyticsDay:' && AS.LS_ANALYTICS.startsWith('gsatVocabLab.') && AS.LS_UI.startsWith('gsatVocabLab.');
-  return { ok, detail: `formatVersion=${ex.formatVersion}、phase=${ex.app.phase}；v1～v5 可匯入、v6 拒絕；IndexedDB「${store.DB_NAME}」v${store.DB_VERSION}（沒有新增資料表，每日熟悉度存在 meta 的 ${AS.DAY_PREFIX}*）` };
+  return { ok, detail: `formatVersion=${ex.formatVersion}、phase=${ex.app.phase}；v1～v5 可匯入、v${store.EXPORT_FORMAT_VERSION + 1} 拒絕；IndexedDB「${store.DB_NAME}」v${store.DB_VERSION}（沒有新增資料表，每日熟悉度存在 meta 的 ${AS.DAY_PREFIX}*）` };
 });
 
 /* ================================================================ U23 */

@@ -1,0 +1,35 @@
+# 正式上線前檢查清單（v8.0.0 起每次發布使用）
+
+## A. 合併 PR 前（開發者）
+
+- [ ] 版本號：`lab/js/site.js` 的 `SITE.version` 已更新；`lab/data/changelog.json` 最上方有同版本紀錄與更新內容。
+- [ ] `node lab/tools/build_offline.mjs` 已執行，`node lab/tools/build_offline.mjs --check` 通過，`lab/sw.js` 已一起提交。
+- [ ] 單元測試全部通過：`node lab/tests/unit-phase3.mjs` ～ `unit-phase8.mjs`、`node lab/tests/check-ui-text.mjs`。
+- [ ] 端對端測試全部通過：`e2e-phase2.js`、`e2e-phase2-1.js`、`e2e-phase3.js` ～ `e2e-phase8.js`（Phase 8 建議附舊版資料夾，跑實際升級）。
+- [ ] 資料保護：`lexicon.json`、`data/quiz/*`、`111gsat.html`～`115gsat.html` 與 main 相同（U819）；待審題庫仍為待審（U816）。
+- [ ] 沒有開發者紀錄被打包：網站檔案中沒有備份檔、測試紀錄（U815）；新使用者從空白開始（V33）。
+- [ ] 沒有外部連線、追蹤或 CDN（U814、V37）。
+- [ ] 介面用字：「妳」、署名完整（check-ui-text）。
+- [ ] README、CHANGELOG、相關 docs 已更新。
+
+## B. 合併後（GitHub Pages 部署完成，約 1～2 分鐘）
+
+- [ ] 開啟 https://howardhero0206.github.io/gsatvocabulary/lab/ ，頁尾版本正確。
+- [ ] 「個人設定 → 離線與 App」：離線準備完成、版本與 build 正確。
+- [ ] DevTools → Application：Service Worker scope 為 `/gsatvocabulary/lab/`；Cache Storage 只有一個 `gsat-vocab-lab-<版本>-<build>`。
+- [ ] 已開啟舊版的分頁：30 分鐘內（或按「檢查更新」）出現更新提示；「立即更新」後版本正確、紀錄保留。
+- [ ] `111gsat.html`～`115gsat.html` 仍可正常開啟（不受 Service Worker 影響）。
+- [ ] 手機實機（iPhone Safari、Android Chrome）：首頁、字庫、單字卡、加入主畫面、離線開啟（見 `phase8-notes.md` 第 4 節）。
+
+## C. 如果更新出問題
+
+- 學生端：設定頁「修復離線檔案」或救援提示的「修復」只會移除本網站的快取與 Service Worker，不會刪除學習紀錄。
+- 開發端：修正後重新執行 `build_offline.mjs` 並發布新版本（不要手動修改 `sw.js` 的清單）。新版安裝失敗時，學生會繼續使用目前版本，不會白畫面。
+- 緊急停用 Service Worker：發布一個新版 `sw.js`，在 `activate` 中 `self.registration.unregister()` 並只刪除 `gsat-vocab-lab-` 快取（不要刪除 IndexedDB／localStorage）。
+
+## D. 正式版（結束 Beta）時
+
+- [ ] `js/site.js` 的 `beta` 改為 `false`。
+- [ ] 設定意見回饋 Google 表單網址（`feedbackUrl`，只接受 `docs.google.com/forms` 或 `forms.gle`）。
+- [ ] 回覆 `phase8-notes.md` 第 3 節與 Phase 4～7 的待確認事項。
+- [ ] 熟字僻義與學測模擬題完成教師審查後，經 PR 更新 `data/quiz/review-overrides.json`。

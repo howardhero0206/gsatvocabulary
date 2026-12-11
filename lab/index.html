@@ -14,6 +14,13 @@
 <meta property="og:locale" content="zh_TW">
 <meta name="theme-color" content="#F6F4EF">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<!-- Phase 8：PWA（加入主畫面、離線使用）。manifest 與 Service Worker 的作用範圍只限 lab/ -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GSAT Lab">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
   /* 在畫面繪製前套用主題，避免深色模式閃爍 */
   (function () {
@@ -25,6 +32,7 @@
       var fs = { sm: 0.92, md: 1, lg: 1.12, xl: 1.26 }[s.fontScale] || 1;
       document.documentElement.style.setProperty('--fs', String(fs));
       document.documentElement.setAttribute('data-fontscale', s.fontScale || 'md');
+      document.documentElement.setAttribute('data-motion', s.motion === 'reduce' || s.motion === 'full' ? s.motion : 'system');
     } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
   })();
 </script>
@@ -34,6 +42,8 @@
 <link rel="stylesheet" href="css/quiz.css">
 <link rel="stylesheet" href="css/planner.css">
 <link rel="stylesheet" href="css/analytics.css">
+<link rel="stylesheet" href="css/mine.css">
+<link rel="stylesheet" href="css/tools.css">
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要內容</a>
@@ -84,6 +94,14 @@
     <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5.5M11 6l-6 6 6 6"/></symbol>
     <symbol id="i-send" viewBox="0 0 24 24"><path d="M4.5 12 20 4.5 13.5 20l-2.3-6.2z"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 8.5V3.5h10v5"/><rect x="3.5" y="8.5" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.2 6.2a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.3"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M3.5 3.5l17 17M8.5 16a5 5 0 0 1 7 0M5.2 12.6a9.5 9.5 0 0 1 4.3-2.4M14.6 10.3a9.5 9.5 0 0 1 4.2 2.3M2.3 9.2A14 14 0 0 1 6.6 6.6M11 5.1a14 14 0 0 1 10.7 4.1"/><circle cx="12" cy="19.3" r=".9"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6.5 5.5v13M18 5.5 9 12l9 6.5z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M17.5 5.5v13M6 5.5 15 12l-9 6.5z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19.5 6v5.6c0 4.4-3.1 7.9-7.5 9.2-4.4-1.3-7.5-4.8-7.5-9.2V6z"/><path d="m8.8 12.2 2.3 2.3 4.2-4.4"/></symbol>
     <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 8.5v9.5a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18V8.5M10 12.5h4"/></symbol>
   </defs>
 </svg>
@@ -121,6 +139,42 @@
 </div>
 
 <noscript><div class="error-box card"><h2>需要啟用 JavaScript</h2><p>GSAT Vocabulary Lab 需要瀏覽器啟用 JavaScript 才能使用。</p></div></noscript>
+<script>
+  /* Phase 8：開機監看。15 秒內網站沒有完成載入時（例如離線檔案損壞），提供重新載入與修復；
+     修復只會移除本網站（lab/）的 Service Worker 與 gsat-vocab-lab- 開頭的快取，不會刪除 IndexedDB 或 localStorage 的學習紀錄。 */
+  (function () {
+    var PREFIX = 'gsat-vocab-lab-';
+    window.__gsatRepair = function () {
+      var scope = new URL('./', location.href).href;
+      var jobs = [];
+      try {
+        if ('serviceWorker' in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.filter(function (r) { return r.scope === scope; }).map(function (r) { return r.unregister(); }));
+        }));
+        if (window.caches) jobs.push(caches.keys().then(function (ks) {
+          return Promise.all(ks.filter(function (k) { return k.indexOf(PREFIX) === 0; }).map(function (k) { return caches.delete(k); }));
+        }));
+      } catch (e) { /* noop */ }
+      return Promise.all(jobs).catch(function () {}).then(function () { location.reload(); });
+    };
+    function rescue() {
+      if (window.__gsatBooted || document.getElementById('boot-rescue')) return;
+      var d = document.createElement('div');
+      d.id = 'boot-rescue'; d.className = 'boot-rescue card'; d.setAttribute('role', 'alert');
+      d.innerHTML = '<p><strong>網站載入的時間比平常久。</strong>妳的學習紀錄仍保存在這台裝置上。</p>'
+        + '<p><button type="button" class="btn" data-r="reload">重新載入</button> <button type="button" class="btn" data-r="repair">修復離線檔案後重新載入</button></p>'
+        + '<p class="section-note">「修復」只會移除本網站的離線快取與背景程式，不會刪除學習紀錄；修復後第一次開啟需要網路。</p>';
+      d.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-r]') : null;
+        if (!b) return;
+        if (b.getAttribute('data-r') === 'repair') window.__gsatRepair(); else location.reload();
+      });
+      var main = document.getElementById('main');
+      (main || document.body).appendChild(d);
+    }
+    setTimeout(rescue, 15000);
+  })();
+</script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

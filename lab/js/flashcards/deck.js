@@ -29,7 +29,8 @@ export const MULTI_SENSE_MIN = 3; // 多義字＝3 個以上字義（與字庫�
 
 export function defaultConfig() {
   return {
-    source: 'all',          // all | library | my
+    source: 'all',          // all | library | my | wlist（Phase 8：我的單字本）
+    wlistKey: null,
     years: [], parts: [],
     unit: 'sense',          // sense | entry
     kinds: 'all',           // all | original | extended
@@ -48,7 +49,8 @@ export function sanitizeConfig(c) {
   const arr = (v, ok) => (Array.isArray(v) ? [...new Set(v.filter(ok))] : []);
   const mixModes = arr(c.mixModes, x => BASE_MODES.includes(x));
   return {
-    source: ['all', 'library', 'my'].includes(c.source) ? c.source : d.source,
+    source: ['all', 'library', 'my', 'wlist'].includes(c.source) ? c.source : d.source,
+    wlistKey: typeof c.wlistKey === 'string' && /^(L[A-Z0-9]{6,24}|smart:[a-z]{2,12}|tag:T(-[a-z]{2,12}|[A-Z0-9]{6,24}))$/.test(c.wlistKey) ? c.wlistKey : null,
     years: arr(c.years, x => Number.isInteger(x)),
     parts: arr(c.parts, x => typeof x === 'string' && x.length < 20),
     unit: c.unit === 'entry' ? 'entry' : 'sense',
@@ -208,6 +210,7 @@ export function describeConfig(cfg, data) {
   const bits = [];
   if (cfg.source === 'library') bits.push('目前字庫篩選結果');
   if (cfg.source === 'my') bits.push('我的收藏');
+  if (cfg.source === 'wlist') bits.push(cfg.wlistTitle ? `單字本「${cfg.wlistTitle}」` : '我的單字本');
   bits.push(cfg.years.length ? cfg.years.slice().sort().join('、') + ' 學測' : '111～115 學測');
   if (cfg.parts.length) bits.push(cfg.parts.map(c => ((data.parts.find(p => p.code === c) || {}).label || c)).join('、'));
   bits.push({ all: '全部字義', original: '原題字義', extended: '延伸字義' }[cfg.kinds]);
