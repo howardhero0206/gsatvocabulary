@@ -181,3 +181,9 @@ python3 lab/tools/verify_lexicon.py
 ```
 
 `_old-main/` 只是測試用的暫存資料夾，不要提交。
+
+## 8. 交付 ZIP 抽查
+
+以 `git archive` 產生的 `gsatvocabulary-phase5.zip` 解壓縮到全新資料夾、另開靜態伺服器後抽查：
+Z01、Z03、Z04、Z14、Z24 **5 / 5** 通過（自我測驗頁、練習模式、11 種題型、備份 v3、沒有錯誤或 404）；
+解壓後的 `build_quiz_bank.mjs --check` 一致、`verify_lexicon.py` 12 / 12。
