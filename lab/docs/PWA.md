@@ -1,4 +1,4 @@
-# PWA、Service Worker、離線與更新（Phase 8 起）
+# PWA、Service Worker、離線與更新（Phase 8 起，Phase 8.1 更新）
 
 GSAT Vocabulary Lab 從 v8.0.0 起是可安裝的 PWA（Progressive Web App）。本文件說明架構、快取策略、離線範圍、更新與修復流程，以及維護時必須遵守的步驟。
 
@@ -35,7 +35,8 @@ GSAT Vocabulary Lab 從 v8.0.0 起是可安裝的 PWA（Progressive Web App）�
 
 - 快取名稱：`gsat-vocab-lab-<VERSION>-<BUILD>`，例如 `gsat-vocab-lab-8.0.0-f47e7c91d0d2`。
 - **核心檔案（CORE，約 112 個、4.4 MB）**：`index.html`、`manifest.webmanifest`、`css/*.css`、`js/**/*.js`、`vendor/*/*.mjs`、`data/lexicon.json`、`data/manifest.json`、`data/changelog.json`、`data/quiz/{index,manifest,mock-gsat,review-overrides}.json`、`data/quiz/templates/*`、`assets/**/*.{svg,png}`。
-  安裝時全部下載（`cache: 'reload'`，避開 HTTP 快取），逐一驗證 SHA-256；舊快取中雜湊相同的檔案直接沿用，不重新下載。
+  安裝時全部取得並逐一驗證 SHA-256；舊快取中雜湊相同的檔案直接沿用，不重新下載。
+  **Phase 8.1（v8.1.0）起**先以 `cache: 'no-cache'` 取得（向伺服器以 ETag 確認；沒有變更時回 304，直接使用瀏覽器剛載入頁面時的 HTTP 快取內容），雜湊不符時才改用 `cache: 'reload'` 重新下載，仍不符就放棄安裝（`hash-mismatch`）。v8.0.0 一律用 `reload`，第一次開啟會把頁面剛載入的 96 個檔案再下載一次（2.38 MB → 1.28 MB，見 `reports/phase8.1-scale-and-performance.md`）。安全性不變：放進快取的每個檔案都必須與清單雜湊相同。
   **任何一個核心檔案下載或驗證失敗，整次安裝放棄**（如果新快取是這次建立的就刪除），目前版本繼續運作。這保證不會出現「新版 HTML 搭配舊版 JS 或字庫」。
 - **選用題庫（EXTRA，`data/quiz/auto/*.json`，12 個、11.3 MB）**：不自動下載。第一次使用某題型時，從網路取得後驗證雜湊才放入快取；或在「個人設定 → 離線與 App」按「下載全部測驗題庫」。
   新版安裝時，只有之前已下載過的題型才會更新（雜湊相同直接沿用）。
@@ -100,7 +101,9 @@ GSAT Vocabulary Lab 從 v8.0.0 起是可安裝的 PWA（Progressive Web App）�
 ## 10. 已知限制
 
 - 瀏覽器可能在空間不足時清除網站資料；可在「資料與隱私」申請持久儲存（不保證），並定期匯出備份。
-- iOS Safari 的離線快取與 IndexedDB 在 7 天未使用時可能被系統清除（Safari 的 ITP 政策）；加入主畫面後較不受影響，但仍建議備份。
+- iOS Safari 的離線快取與 IndexedDB 在「使用 Safari 7 天都沒有開啟本站」時可能被清除（WebKit 2020-03-24 公告的 ITP 政策）；主畫面 App 有自己的計數、較不受影響，但仍建議備份。
+- iPhone／iPad 的主畫面 App 與 Safari 網頁版使用不同的儲存空間（Apple 的設計，WebKit Bug 181849），兩邊的學習紀錄不共用。v8.1.0 在空白裝置首頁加入「匯入學習紀錄」入口、在「離線與 App」加入安裝前備份提醒（見 `reports/phase8.1-data-safety.md`）。
+- 同網域若日後放第二份網站副本（例如測試版），兩份都使用 `gsat-vocab-lab-` 前綴，舊版清理可能互相刪除對方的離線快取（不影響學習紀錄）；屆時應把快取名稱加上網址範圍。
 - 語音朗讀使用瀏覽器內建語音；鎖定螢幕或切到背景時通常會停止，不保證可以在鎖定畫面播放。
 - 自動化測試只用 Playwright Chromium；Safari／iOS、Android、Firefox 的安裝與離線行為需要實機驗證（見 `phase8-notes.md` 人工驗證清單）。
 

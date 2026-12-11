@@ -5,9 +5,9 @@
      1. python3 -m http.server 8000
      2. node lab/tests/e2e-phase8.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/phase8-test-output [Phase 7 舊版資料夾]
         第 5 個參數（選填）給 Phase 7 舊版網站的「資料夾路徑」（例：git archive db7effe lab 解壓後的 _old-main/lab），
-        會加跑 V32：在同一個網址先使用 v7.0.0（沒有 Service Worker）留下紀錄，再換成 v8.0.0，驗證實際升級時紀錄全部保留。
+        會加跑 V32：在同一個網址先使用 v7.0.0（沒有 Service Worker）留下紀錄，再換成目前版本，驗證實際升級時紀錄全部保留。
    PWA 更新測試（V30～V32）會在 127.0.0.1 的另一個連接埠啟動測試專用的小型靜態伺服器，可以在同一個網址切換網站版本：
-     v8.0.0（目前的 lab/）→ v8.0.1（複製後只改版本號並重建 sw.js）→ v8.0.2（故意讓一個檔案和清單的雜湊不符，模擬下載失敗）。
+     目前版本（lab/，例如 v8.1.0）→ 下一個修訂版（例如 v8.1.1，複製後只改版本號並重建 sw.js）→ 再下一版（例如 v8.1.2，故意讓一個檔案和清單的雜湊不符，模擬下載失敗）。
    ONLY=V01,V05 只跑部分項目；ONLY=shots 只產生截圖；ONLY=pdf 只產生 A4 列印樣張。
    ========================================================================== */
 const { chromium, devices } = require('playwright');
@@ -42,6 +42,10 @@ const SW_SRC = fs.readFileSync(path.join(labDir, 'sw.js'), 'utf8');
 const CORE = JSON.parse(/const CORE = (\[[\s\S]*?\]);/.exec(SW_SRC)[1].replace(/,\s*\]$/, ']'));
 const BUILD = /const BUILD = '([^']+)'/.exec(SW_SRC)[1];
 const VERSION = /const VERSION = '([^']+)'/.exec(SW_SRC)[1];
+/* Phase 8.1：更新測試的版本號由目前版本推算（8.1.0 → 8.1.1、8.1.2），不再寫死 8.0.x */
+const bump = (v, n) => v.replace(/\.(\d+)$/, (m, d) => '.' + (Number(d) + n));
+const NEXT1 = bump(VERSION, 1), NEXT2 = bump(VERSION, 2);
+const reV = v => new RegExp(v.replace(/\./g, '\\.'));
 
 const results = [];
 function rec(id, area, name, ok, detail) {
@@ -784,7 +788,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     const leak = [A.headword, 'V8 筆記', 'V8 測試單字本', 'HYPERLINK'].filter(w => diag.includes(w));
     return { ok: !links.length && /尚未開放/.test(text0) && diag.length > 20 && !leak.length, detail: `外部連結 ${links.length}；診斷資訊 ${diag.length} 字，含個人內容 ${leak.length ? leak.join('、') : '無'}` };
   });
-  await step('V25', '關於本站', '版本單一來源：頁尾、關於本站、離線與 App、sw.js、更新紀錄皆為 v8.0.0；Beta 標示；署名', async () => {
+  await step('V25', '關於本站', '版本單一來源：頁尾、關於本站、離線與 App、sw.js、更新紀錄皆為目前版本（site.js）；Beta 標示；署名', async () => {
     await go(P, '#/settings?section=about', '[data-k="site-version"]');
     const v = { about: ws(await P.textContent('[data-k="site-version"]')), foot: ws(await P.textContent('.footer-ver')), beta: !!(await P.$('.about-card .beta-tag')) };
     await go(P, '#/settings?section=offline', '[data-section="offline"]'); await P.waitForTimeout(800);
@@ -792,8 +796,8 @@ function makeVariant(version, { breakFile = null } = {}) {
     await go(P, '#/settings?section=changelog', '[data-section="changelog"]'); await P.waitForTimeout(600);
     const cl = ws(await P.textContent('[data-section="changelog"]'));
     const credit = ws(await P.textContent('.site-footer'));
-    const ok = v.about.startsWith(`v${VERSION}`) && v.foot === `v${VERSION}` && v.beta && off.includes(`v${VERSION}`) && off.includes(BUILD) && cl.indexOf('8.0.0') >= 0 && cl.indexOf('8.0.0') < cl.indexOf('7.0.0') && /Howard Chang/.test(credit) && /Kaohsiung Girls' Senior High School/.test(credit);
-    return { ok, detail: `關於 ${v.about}、頁尾 ${v.foot}、Beta ${v.beta}；離線頁含 build ${BUILD} ${off.includes(BUILD)}；更新紀錄最新為 8.0.0` };
+    const ok = v.about.startsWith(`v${VERSION}`) && v.foot === `v${VERSION}` && v.beta && off.includes(`v${VERSION}`) && off.includes(BUILD) && cl.indexOf(VERSION) >= 0 && cl.indexOf(VERSION) < cl.indexOf('7.0.0') && /Howard Chang/.test(credit) && /Kaohsiung Girls' Senior High School/.test(credit);
+    return { ok, detail: `關於 ${v.about}、頁尾 ${v.foot}、Beta ${v.beta}；離線頁含 build ${BUILD} ${off.includes(BUILD)}；更新紀錄最新為 ${VERSION}` };
   });
 
   /* ============================================================ V26～V29 PWA */
@@ -923,12 +927,12 @@ function makeVariant(version, { breakFile = null } = {}) {
   let srv = null, v801 = null, v802 = null;
   if (runUpd) {
     srv = await startServer(oldDir ? path.resolve(oldDir) : labDir);
-    v801 = makeVariant('8.0.1');
+    v801 = makeVariant(NEXT1);
     // 只能破壞「這一版有變更」的檔案：沒變更的檔案會直接沿用舊快取中雜湊相同的副本，不會重新下載
-    v802 = makeVariant('8.0.2', { breakFile: 'js/site.js' });
+    v802 = makeVariant(NEXT2, { breakFile: 'js/site.js' });
   }
   let U = null;   // 升級測試共用的瀏覽器
-  if (runUpd) await step('V29', '升級', oldDir ? '從 v7.0.0（沒有 Service Worker）升級到 v8.0.0：舊版留下熟悉度、收藏、單字卡與複習紀錄、FSRS 排程、測驗、錯題筆記、學習計畫、未完成的單字卡；升級後 IndexedDB 每一筆與 localStorage 逐筆比對完全保留；Service Worker 安裝後直接接管' : '（未提供 Phase 7 舊版資料夾：只驗證新使用者安裝 v8.0.0）', async () => {
+  if (runUpd) await step('V29', '升級', oldDir ? '從 v7.0.0（沒有 Service Worker）升級到目前版本：舊版留下熟悉度、收藏、單字卡與複習紀錄、FSRS 排程、測驗、錯題筆記、學習計畫、未完成的單字卡；升級後 IndexedDB 每一筆與 localStorage 逐筆比對完全保留；Service Worker 安裝後直接接管' : '（未提供 Phase 7 舊版資料夾：只驗證新使用者安裝 v8.0.0）', async () => {
     const c = await browser.newContext({ ...DESK, acceptDownloads: true });
     await c.addInitScript(speechInit);
     const p = await c.newPage(); watch(p, 'upd', [new URL(srv.base).origin]);
@@ -969,10 +973,10 @@ function makeVariant(version, { breakFile = null } = {}) {
     if (oldDir) { dumpAfter = await dumpAll(p); cmp = diffDumps(dumpBefore, dumpAfter); fs.writeFileSync(path.join(out, 'v29-dump-before.json'), JSON.stringify(dumpBefore)); fs.writeFileSync(path.join(out, 'v29-dump-after.json'), JSON.stringify(dumpAfter)); }
     const kinds = cmp ? Object.entries(cmp.per).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join('、') : '';
     const fcKept = cmp ? !!dumpAfter.ls['gsatVocabLab.flashcards.session.v1'] && /"status":"active"/.test(dumpAfter.ls['gsatVocabLab.flashcards.session.v1']) : true;
-    const ok = ver === 'v8.0.0' && navs === 0 && (!oldDir || (oldVer === 'v7.0.0' && cmp.diffs.length === 0 && cmp.n > 100 && dumpAfter.ver === dumpBefore.ver && fcKept));
+    const ok = ver === `v${VERSION}` && navs === 0 && (!oldDir || (oldVer === 'v7.0.0' && cmp.diffs.length === 0 && cmp.n > 100 && dumpAfter.ver === dumpBefore.ver && fcKept));
     return { ok, detail: `${oldDir ? `舊版 ${oldVer} → ` : ''}新版 ${ver}；接管時重新載入 ${navs} 次${oldDir ? `；逐筆比對 ${cmp.n} 筆（${kinds}）：遺失或改變 ${cmp.diffs.length} 筆${cmp.diffs.length ? '（' + cmp.diffs.slice(0, 8).join('；') + '）' : ''}（今天 ${cmp.today} 的每日快照 ${cmp.recomputed.length} 筆依目前紀錄重新計算，與 v7 相同）；IndexedDB 版本 ${dumpBefore.ver} → ${dumpAfter.ver}；未完成的單字卡 ${fcKept ? '保留' : '遺失'}` : ''}` };
   });
-  if (runUpd) await step('V30', '更新', 'v8.0.0 → v8.0.1：背景下載完成後顯示「新版網站已準備完成，妳可以在完成目前的學習後更新。」；練習中縮成小標籤、不強制重新載入；稍後更新／立即更新；更新前儲存進度；只重新載入一次', async () => {
+  if (runUpd) await step('V30', '更新', '目前版本 → 下一個修訂版：背景下載完成後顯示「新版網站已準備完成，妳可以在完成目前的學習後更新。」；練習中縮成小標籤、不強制重新載入；稍後更新／立即更新；更新前儲存進度；只重新載入一次', async () => {
     const { p } = U;
     // 進行中的單字卡
     await p.goto(srv.base + '#/flashcards'); await p.waitForSelector('.view h1');
@@ -1005,14 +1009,14 @@ function makeVariant(version, { breakFile = null } = {}) {
     await p.click('[data-act="apply-update"]');
     await p.waitForSelector('.modal h2:text("現在更新嗎？")');
     await p.click('.modal-actions .btn.primary');
-    await p.waitForFunction(() => (document.querySelector('.footer-ver') || {}).textContent === 'v8.0.1', null, { timeout: 30000 });
+    await p.waitForFunction(v => (document.querySelector('.footer-ver') || {}).textContent === v, `v${NEXT1}`, { timeout: 30000 });
     await p.waitForSelector('.stats, .settings-group', { timeout: 15000 });
     await p.waitForTimeout(3000);
     const sess1 = await p.evaluate(() => JSON.parse(localStorage.getItem('gsatVocabLab.flashcards.session.v1')));
     const cachesNow = await p.evaluate(async () => caches.keys());
-    const ok = mini && mark === 'still-here' && text === '新版網站已準備完成，妳可以在完成目前的學習後更新。' && /v8\.0\.0/.test(verLine) && /v8\.0\.1/.test(verLine) && /8\.0\.1/.test(notes)
-      && hiddenLater && navs === 1 && sess1 && sess0 && sess1.id === sess0.id && sess1.status === 'active' && cachesNow.length === 1 && /8\.0\.1/.test(cachesNow[0]);
-    return { ok, detail: `練習中小標籤 ${mini}、未強制重新載入 ${mark === 'still-here'}；提示「${text}」；${verLine}；更新內容含 8.0.1；稍後更新後隱藏 ${hiddenLater}；立即更新 → 確認 → 重新載入 ${navs} 次；單字卡進度保留 ${!!(sess1 && sess0 && sess1.id === sess0.id)}；快取 ${cachesNow.join('、')}` };
+    const ok = mini && mark === 'still-here' && text === '新版網站已準備完成，妳可以在完成目前的學習後更新。' && reV('v' + VERSION).test(verLine) && reV('v' + NEXT1).test(verLine) && reV(NEXT1).test(notes)
+      && hiddenLater && navs === 1 && sess1 && sess0 && sess1.id === sess0.id && sess1.status === 'active' && cachesNow.length === 1 && reV(NEXT1).test(cachesNow[0]);
+    return { ok, detail: `練習中小標籤 ${mini}、未強制重新載入 ${mark === 'still-here'}；提示「${text}」；${verLine}；更新內容含 ${NEXT1}；稍後更新後隱藏 ${hiddenLater}；立即更新 → 確認 → 重新載入 ${navs} 次；單字卡進度保留 ${!!(sess1 && sess0 && sess1.id === sess0.id)}；快取 ${cachesNow.join('、')}` };
   });
   if (runUpd) await step('V31', '更新', '更新失敗（新版檔案雜湊不符）：不顯示更新提示、不產生殘留快取；目前版本照常使用，重新整理不白畫面、不循環', async () => {
     const { p } = U;
@@ -1027,7 +1031,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     await p.waitForTimeout(2500);
     const ver = ws(await p.textContent('.footer-ver'));
     const boot = await p.evaluate(() => window.__gsatBooted === true && !document.getElementById('boot-rescue'));
-    const ok = !st.waiting && !st.bar && st.caches.length === 1 && /8\.0\.1/.test(st.caches[0]) && !!st.meta.lastInstallError && ver === 'v8.0.1' && boot && navs === 1;
+    const ok = !st.waiting && !st.bar && st.caches.length === 1 && reV(NEXT1).test(st.caches[0]) && !!st.meta.lastInstallError && ver === `v${NEXT1}` && boot && navs === 1;
     return { ok, detail: `checkUpdate=${r}；待更新 ${st.waiting}、提示 ${st.bar}、快取 ${st.caches.join('、')}、記錄失敗時間 ${!!st.meta.lastInstallError}；重新整理後 ${ver}、正常啟動 ${boot}、載入 ${navs} 次` };
   });
   if (runUpd) await step('V32', '修復', '「修復離線檔案」只刪除本專案的快取與 Service Worker：同網域其他網站的快取、localStorage 與學習紀錄都保留；修復後重新安裝並接管', async () => {
@@ -1045,7 +1049,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     const st = await p.evaluate(async () => ({ caches: await caches.keys(), other: localStorage.getItem('otherSite.key'), ver: document.querySelector('.footer-ver').textContent }));
     const recs1 = await snapRecords(p);
     await c.close();
-    const ok = st.caches.includes('other-site-cache-v1') && st.other === '1' && recs0 === recs1 && st.caches.filter(k => k.startsWith('gsat-vocab-lab-')).length === 1 && /8\.0\.0/.test(st.caches.find(k => k.startsWith('gsat-vocab-lab-')) || '') && st.ver === 'v8.0.0' && loads <= 2;
+    const ok = st.caches.includes('other-site-cache-v1') && st.other === '1' && recs0 === recs1 && st.caches.filter(k => k.startsWith('gsat-vocab-lab-')).length === 1 && reV(VERSION).test(st.caches.find(k => k.startsWith('gsat-vocab-lab-')) || '') && st.ver === `v${VERSION}` && loads <= 2;
     return { ok, detail: `修復前快取 ${before.join('、')} → 修復後 ${st.caches.join('、')}；其他網站快取與 localStorage 保留 ${st.caches.includes('other-site-cache-v1') && st.other === '1'}；學習紀錄保留 ${recs0 === recs1}；目前 ${st.ver}` };
   });
   if (srv) srv.close();

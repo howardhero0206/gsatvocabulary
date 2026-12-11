@@ -332,7 +332,7 @@ function faultInit() {
   });
 
   /* ------------------------------ AUD-05：待審題庫隔離 ------------------------------ */
-  await step('W09', '測驗', '待審 180 題不會出題：所有題型 × 自訂／混合／錯題重測／弱點（並刻意把待審字義排在最優先）組卷 0 題待審；學測模擬題池 0；熟字僻義 hasAuto 全為 false', async () => {
+  await step('W09', '測驗', '待審 180 題不會出題：所有題型 × 自訂／混合／錯題重測／弱點／學習計畫（並刻意把待審字義排在最優先）組卷 0 題待審；學測模擬題池 0；熟字僻義 hasAuto 全為 false', async () => {
     const { c, p } = await fresh();
     const r = await p.evaluate(async () => {
       const u = x => new URL(x, location.href).href;
@@ -346,12 +346,14 @@ function faultInit() {
       const order = [...pendIds];
       let total = 0, badRare = 0, badMock = 0, runs = 0;
       const check = qs => { qs.forEach(q => { total++; if (q.type === 'rare-sense' || q.questionType === 'rare-sense') badRare++; if (q.type === 'gsat-mock' || mockIds.has(q.questionId)) badMock++; }); };
-      for (const mode of ['custom', 'mixed', 'retest', 'weakness']) {
+      /* plan＝學習計畫／學習分析開啟的測驗：views/quiz.js 以 mixed（或指定題型）＋指定字義順序組卷 */
+      for (const kind of ['custom', 'mixed', 'retest', 'weakness', 'plan']) {
+        const mode = kind === 'plan' ? 'mixed' : kind;
         const typeSets = mode === 'custom' ? T.QUIZ_TYPES.map(t => [t.key]) : [T.QUIZ_TYPES.map(t => t.key)];
         for (const types of typeSets) for (const seed of ['a', 'b']) {
           const cfg = B.sanitizeConfig({ mode, types, size: 'custom', customSize: 200 });
-          const plan = { data, cfg, scope, avail, seed: mode + types.join() + seed };
-          if (mode === 'retest' || mode === 'weakness') { plan.senseOrder = order; }
+          const plan = { data, cfg, scope, avail, seed: kind + types.join() + seed };
+          if (kind === 'retest' || kind === 'weakness' || kind === 'plan') { plan.senseOrder = order; }
           check(B.buildQuiz(plan).questions); runs++;
         }
       }
@@ -538,7 +540,7 @@ function faultInit() {
   });
 
   /* ------------------------------ 九、長時間使用 ------------------------------ */
-  await step('W16', '效能', '長時間使用：各頁面來回切換 5 輪（共 70 次）後 window／document／#main 的事件監聽器數量不增加，JS 記憶體沒有持續成長', async () => {
+  await step('W16', '效能', '長時間使用：各頁面來回切換 5 輪（共 70 次）後 window／document／#main 的事件監聽器數量不增加，JS 記憶體與 DOM 節點數沒有持續成長', async () => {
     const { c, p } = await fresh();
     const cdp = await c.newCDPSession(p);
     await cdp.send('Performance.enable');
@@ -550,14 +552,15 @@ function faultInit() {
       const g = k => (m.metrics.find(x => x.name === k) || {}).value;
       return { l: JSON.parse(result.value), heap: g('JSHeapUsedSize'), nodes: g('Nodes') };
     };
-    const go = async () => { for (const h of routes) { await p.goto(base + h); await p.waitForTimeout(250); } await p.goto(base + '#/'); await p.waitForSelector('.stats'); await p.waitForTimeout(600); };
+    const go = async () => { for (const h of routes) { await p.goto(base + h); await p.waitForTimeout(250); } await p.goto(base + '#/'); await p.waitForFunction(() => !!document.querySelector('.stats')); await p.waitForTimeout(600); };
+    /* 不用 waitForSelector：它回傳的元素控制代碼會讓舊畫面的 DOM 一直留在記憶體，造成假的節點成長 */
     await go();
     const m1 = await measure();
     for (let i = 0; i < 4; i++) await go();
     const m2 = await measure();
     await c.close();
     const grow = (m2.heap - m1.heap) / m1.heap;
-    const ok = m2.l.every((n, i) => n <= m1.l[i]) && grow < 0.15;
+    const ok = m2.l.every((n, i) => n <= m1.l[i]) && grow < 0.15 && m2.nodes <= m1.nodes * 1.1;
     return { ok, detail: `監聽器 window/document/#main：第 1 輪後 ${m1.l.join('/')}、第 5 輪後 ${m2.l.join('/')}；JS heap ${Math.round(m1.heap / 1048576)} → ${Math.round(m2.heap / 1048576)} MB（${(grow * 100).toFixed(1)}%）；DOM 節點 ${m1.nodes} → ${m2.nodes}` };
   });
 

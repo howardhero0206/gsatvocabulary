@@ -1,0 +1,879 @@
+{
+  "format": "gsat-vocabulary-lab/lexicon-warnings",
+  "exportedAt": "2026-12-11T23:07:37.672Z",
+  "source": "python3 lab/tools/build_lexicon.py --check（docs/reports/build-report.json）",
+  "count": 16,
+  "rows": [
+    {
+      "no": 1,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00068",
+      "word": "associate",
+      "recordId": "R112-0133",
+      "year": 112,
+      "source": "112 學測｜七、題幹及文章重點字詞｜篇章結構｜第31–34題｜31–34 P4（112gsat.html 第 1212 行）",
+      "senses": [
+        {
+          "senseId": "R112-0133-X1",
+          "slot": "延伸義",
+          "pos": "n.",
+          "text": "n. 同事、夥伴",
+          "exampleEn": "He is a business associate of mine who has helped our company find new customers in several European countries.",
+          "exampleZh": "他是我的生意夥伴，曾幫我們公司在好幾個歐洲國家找到新客戶。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "中翻英四選一"
+          ],
+          "asDistractor": 6
+        },
+        {
+          "senseId": "R112-0133-X2",
+          "slot": "補充 1",
+          "pos": "n.",
+          "text": "n. 同事、夥伴",
+          "exampleEn": "She discussed the new project with several business associates before deciding whether to invest her savings in the company.",
+          "exampleZh": "她和好幾位生意夥伴討論過這個新案子，才決定是否把積蓄投資進這家公司。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "中翻英四選一"
+          ],
+          "asDistractor": 5
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 2,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00693",
+      "word": "settlement",
+      "recordId": "R112-0159",
+      "year": 112,
+      "source": "112 學測｜七、題幹及文章重點字詞｜閱讀測驗｜第35–46題｜43–46 P2（112gsat.html 第 1423 行）",
+      "senses": [
+        {
+          "senseId": "R112-0159-X1",
+          "slot": "延伸義",
+          "pos": "n.",
+          "text": "n. 和解、協議",
+          "exampleEn": "They reached a settlement out of court after deciding that a long legal dispute would be too expensive for everyone.",
+          "exampleZh": "他們認定冗長的訴訟對雙方都太昂貴，便在庭外達成了和解。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "詞性辨識",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 6
+        },
+        {
+          "senseId": "R112-0159-X2",
+          "slot": "補充 1",
+          "pos": "n.",
+          "text": "n. 和解、協議",
+          "exampleEn": "The two neighbors reached a settlement after discussing how to share the cost of repairing the damaged garden fence.",
+          "exampleZh": "這兩位鄰居討論過如何分攤修理受損花園圍籬的費用之後，達成了協議。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "詞性辨識",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 10
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 3,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00334",
+      "word": "firm",
+      "recordId": "R112-0169",
+      "year": 112,
+      "source": "112 學測｜七、題幹及文章重點字詞｜混合題｜第47–50題｜47–50 題組（112gsat.html 第 1508 行）",
+      "senses": [
+        {
+          "senseId": "R112-0169-X1",
+          "slot": "延伸義",
+          "pos": "n.",
+          "text": "n. 公司",
+          "exampleEn": "She works for a law firm that provides legal advice to small companies and families in the city.",
+          "exampleZh": "她在一家法律事務所工作，為市內的小公司與家庭提供法律諮詢。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 11
+        },
+        {
+          "senseId": "R112-0169-X2",
+          "slot": "補充 1",
+          "pos": "n.",
+          "text": "n. 公司",
+          "exampleEn": "She works for a small design firm that creates educational materials for schools and language centers across the country.",
+          "exampleZh": "她在一家小型設計公司工作，為全國各地的學校與語言中心製作教材。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 6
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 4,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00072",
+      "word": "atmosphere",
+      "recordId": "R113-0016",
+      "year": 113,
+      "source": "113 學測｜一、詞彙題｜｜4D（113gsat.html 第 295 行）",
+      "senses": [
+        {
+          "senseId": "R113-0016-X1",
+          "slot": "延伸義",
+          "pos": "n.",
+          "text": "n. 大氣層",
+          "exampleEn": "Earth's atmosphere protects us from radiation and provides the gases that living things need in order to survive.",
+          "exampleZh": "地球的大氣層保護我們免受輻射，也提供生物生存所需要的氣體。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "詞性辨識",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 5
+        },
+        {
+          "senseId": "R113-0016-X2",
+          "slot": "補充 1",
+          "pos": "n.",
+          "text": "n. 大氣層",
+          "exampleEn": "Scientists study changes in the Earth's atmosphere to understand how human activities affect temperatures around the world over time.",
+          "exampleZh": "科學家研究地球大氣層的變化，以了解人類活動如何長期影響全球氣溫。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "詞性辨識",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 5
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 5,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00740",
+      "word": "stand",
+      "recordId": "R113-0020",
+      "year": 113,
+      "source": "113 學測｜一、詞彙題｜｜5D（113gsat.html 第 330 行）",
+      "senses": [
+        {
+          "senseId": "R113-0020-X1",
+          "slot": "延伸義",
+          "pos": "n.",
+          "text": "n. 立場；take a stand",
+          "exampleEn": "She took a stand against discrimination by speaking openly about the unfair treatment of some of her classmates.",
+          "exampleZh": "她公開談論某些同學受到的不公平對待，以此表明反對歧視的立場。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "詞性辨識"
+          ],
+          "asDistractor": 0
+        },
+        {
+          "senseId": "R113-0020-X2",
+          "slot": "補充 1",
+          "pos": "n.",
+          "text": "n. 立場；take a stand",
+          "exampleEn": "The students decided to take a stand against bullying after hearing about an incident involving a younger classmate.",
+          "exampleZh": "這些學生聽說一位學弟妹遭遇的事件之後，決定表明反霸凌的立場。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "詞性辨識"
+          ],
+          "asDistractor": 0
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 6,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00185",
+      "word": "constant",
+      "recordId": "R113-0055",
+      "year": 113,
+      "source": "113 學測｜二、綜合測驗｜｜14C（113gsat.html 第 607 行）",
+      "senses": [
+        {
+          "senseId": "R113-0055-X1",
+          "slot": "延伸義",
+          "pos": "n.",
+          "text": "n. 常數",
+          "exampleEn": "The value of this constant is three in the equation that we used to calculate the total cost.",
+          "exampleZh": "在我們用來計算總成本的那個方程式裡，這個常數的值是三。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 12
+        },
+        {
+          "senseId": "R113-0055-X2",
+          "slot": "補充 1",
+          "pos": "n.",
+          "text": "n. 常數",
+          "exampleEn": "In this equation, the value of the constant remains unchanged no matter which numbers we use for the other variables.",
+          "exampleZh": "在這個方程式裡，無論其他變數代入什麼數字，這個常數的值都不變。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 4
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 7,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00107",
+      "word": "bring forth",
+      "recordId": "R113-0090",
+      "year": 113,
+      "source": "113 學測｜三、文意選填｜｜21–30 選項 J(23)（113gsat.html 第 876 行）",
+      "senses": [
+        {
+          "senseId": "R113-0090-O",
+          "slot": "原題義",
+          "pos": "phr.",
+          "text": "phr. 產生、提出",
+          "exampleEn": "The experience brought forth a new idea about expressing feelings and dealing with the loss of loved ones.",
+          "exampleZh": "這段經驗催生了一個新的想法：關於如何表達情感、如何面對失去摯愛。",
+          "quizTypes": [
+            "英文例句填空",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "中翻英四選一"
+          ],
+          "asDistractor": 4
+        },
+        {
+          "senseId": "R113-0090-X2",
+          "slot": "補充 1",
+          "pos": "phr.",
+          "text": "phr. 產生、提出",
+          "exampleEn": "The discussion brought forth several new ideas that helped the students improve their plans for the upcoming school festival.",
+          "exampleZh": "這場討論催生了好幾個新想法，幫助學生改善即將到來的校慶規畫。",
+          "quizTypes": [
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "中翻英四選一"
+          ],
+          "asDistractor": 4
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 8,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00407",
+      "word": "ice",
+      "recordId": "R113-0127",
+      "year": 113,
+      "source": "113 學測｜七、題幹及文章重點字詞｜篇章結構｜第31–34題｜31–34 P1（113gsat.html 第 1189 行）",
+      "senses": [
+        {
+          "senseId": "R113-0127-O",
+          "slot": "原題義",
+          "pos": "vt.",
+          "text": "vt. 冰敷",
+          "exampleEn": "He iced the injured area to reduce the swelling and make it easier to move his injured ankle.",
+          "exampleZh": "他冰敷受傷的部位以減輕腫脹，讓扭傷的腳踝比較好活動。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "詞性辨識",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 6
+        },
+        {
+          "senseId": "R113-0127-X2",
+          "slot": "補充 1",
+          "pos": "vt.",
+          "text": "vt. 冰敷",
+          "exampleEn": "The trainer told her to ice her injured knee after practice and avoid running until the pain had improved.",
+          "exampleZh": "教練要她練習後冰敷受傷的膝蓋，並在疼痛改善前避免跑步。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "詞性辨識",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 6
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 9,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00732",
+      "word": "sprain",
+      "recordId": "R113-0128",
+      "year": 113,
+      "source": "113 學測｜七、題幹及文章重點字詞｜篇章結構｜第31–34題｜31–34 P1（113gsat.html 第 1198 行）",
+      "senses": [
+        {
+          "senseId": "R113-0128-X1",
+          "slot": "延伸義",
+          "pos": "n.",
+          "text": "n. 扭傷",
+          "exampleEn": "The doctor treated a minor sprain and advised the patient not to run again until the pain had disappeared.",
+          "exampleZh": "醫生處理了這處輕微的扭傷，並叮囑病人在疼痛消失前不要再跑步。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "詞性辨識",
+            "中翻英四選一"
+          ],
+          "asDistractor": 19
+        },
+        {
+          "senseId": "R113-0128-X2",
+          "slot": "補充 1",
+          "pos": "n.",
+          "text": "n. 扭傷",
+          "exampleEn": "The doctor said the sprain was not serious but advised her to rest her ankle for a few days.",
+          "exampleZh": "醫生說這處扭傷不嚴重，但建議她讓腳踝休息幾天。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "詞性辨識",
+            "中翻英四選一"
+          ],
+          "asDistractor": 7
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 10,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00389",
+      "word": "handle",
+      "recordId": "R113-0167",
+      "year": 113,
+      "source": "113 學測｜七、題幹及文章重點字詞｜閱讀測驗｜第35–46題｜43–46 P4（113gsat.html 第 1497 行）",
+      "senses": [
+        {
+          "senseId": "R113-0167-X1",
+          "slot": "延伸義",
+          "pos": "n.",
+          "text": "n. 把手",
+          "exampleEn": "The door handle is broken, so we will have to replace it before we can close the door properly.",
+          "exampleZh": "這個門把壞了，所以我們得先換掉它，門才能好好關上。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 21
+        },
+        {
+          "senseId": "R113-0167-X2",
+          "slot": "補充 1",
+          "pos": "n.",
+          "text": "n. 把手",
+          "exampleEn": "The handle of the suitcase broke while we were walking through the airport, so we had to carry it together.",
+          "exampleZh": "我們走過機場時行李箱的把手斷了，所以只好兩個人一起搬。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 4
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 11,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00368",
+      "word": "glare",
+      "recordId": "R114-0012",
+      "year": 114,
+      "source": "114 學測｜一、詞彙題｜｜3D（114gsat.html 第 264 行）",
+      "senses": [
+        {
+          "senseId": "R114-0012-X1",
+          "slot": "延伸義",
+          "pos": "n.",
+          "text": "n. 刺眼的光",
+          "exampleEn": "The glare from the sun made driving difficult when the road turned toward the west in the late afternoon yesterday.",
+          "exampleZh": "昨天下午稍晚，當道路轉向西邊時，陽光的刺眼反光讓開車變得很困難。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "詞性辨識",
+            "中翻英四選一"
+          ],
+          "asDistractor": 37
+        },
+        {
+          "senseId": "R114-0012-X2",
+          "slot": "補充 1",
+          "pos": "n.",
+          "text": "n. 刺眼的光",
+          "exampleEn": "The glare from the computer screen made her eyes uncomfortable, so she lowered its brightness and closed the curtains.",
+          "exampleZh": "電腦螢幕的刺眼光線讓她眼睛不舒服，於是她調低亮度並拉上窗簾。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "詞性辨識",
+            "中翻英四選一"
+          ],
+          "asDistractor": 7
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 12,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00388",
+      "word": "halt",
+      "recordId": "R114-0029",
+      "year": 114,
+      "source": "114 學測｜一、詞彙題｜｜8A（114gsat.html 第 404 行）",
+      "senses": [
+        {
+          "senseId": "R114-0029-X1",
+          "slot": "延伸義",
+          "pos": "n.",
+          "text": "n. 停止；come to a halt",
+          "exampleEn": "Traffic came to a halt when several vehicles stopped suddenly at a busy intersection near the railway station.",
+          "exampleZh": "當好幾輛車在火車站附近一個繁忙的路口突然停下時，交通陷入停擺。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "詞性辨識"
+          ],
+          "asDistractor": 0
+        },
+        {
+          "senseId": "R114-0029-X2",
+          "slot": "補充 1",
+          "pos": "n.",
+          "text": "n. 停止；come to a halt",
+          "exampleEn": "Traffic came to a halt when a large tree fell across the road during the storm early this morning.",
+          "exampleZh": "今天清晨暴風雨中一棵大樹橫倒在路上，交通因此停擺。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "詞性辨識"
+          ],
+          "asDistractor": 0
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 13,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00113",
+      "word": "burst",
+      "recordId": "R114-0063",
+      "year": 114,
+      "source": "114 學測｜二、綜合測驗｜｜16C（114gsat.html 第 674 行）",
+      "senses": [
+        {
+          "senseId": "R114-0063-X1",
+          "slot": "延伸義",
+          "pos": "n.",
+          "text": "n. 突發的一陣；a burst of laughter",
+          "exampleEn": "We heard a burst of laughter when the speaker described a funny experience from his first year of teaching.",
+          "exampleZh": "當講者描述他教書第一年的一件趣事時，我們聽到一陣爆笑。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "詞性辨識"
+          ],
+          "asDistractor": 0
+        },
+        {
+          "senseId": "R114-0063-X2",
+          "slot": "補充 1",
+          "pos": "n.",
+          "text": "n. 突發的一陣；a burst of laughter",
+          "exampleEn": "A sudden burst of laughter came from the classroom when the teacher showed us a funny picture during the lesson.",
+          "exampleZh": "老師上課時給我們看了一張好笑的圖片，教室裡突然爆出一陣笑聲。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "詞性辨識"
+          ],
+          "asDistractor": 0
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 14,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00779",
+      "word": "switch",
+      "recordId": "R114-0099",
+      "year": 114,
+      "source": "114 學測｜七、題幹及文章重點字詞｜綜合測驗｜第11–20題｜11–15 P2（114gsat.html 第 969 行）",
+      "senses": [
+        {
+          "senseId": "R114-0099-X1",
+          "slot": "延伸義",
+          "pos": "n.",
+          "text": "n. 開關",
+          "exampleEn": "Turn off the light switch before leaving the room to avoid wasting electricity when nobody is using it.",
+          "exampleZh": "離開房間前請關掉電燈開關，避免在沒人使用時浪費電。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 15
+        },
+        {
+          "senseId": "R114-0099-X2",
+          "slot": "補充 1",
+          "pos": "n.",
+          "text": "n. 開關",
+          "exampleEn": "The light switch is next to the door, so please turn off the lights when you leave the room.",
+          "exampleZh": "電燈開關就在門邊，離開房間時請記得把燈關掉。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 11
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 15,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00134",
+      "word": "chain",
+      "recordId": "R114-0127",
+      "year": 114,
+      "source": "114 學測｜七、題幹及文章重點字詞｜篇章結構｜第31–34題｜31–34 P3（114gsat.html 第 1192 行）",
+      "senses": [
+        {
+          "senseId": "R114-0127-X1",
+          "slot": "延伸義",
+          "pos": "vt.",
+          "text": "vt. 用鏈條拴住",
+          "exampleEn": "He chained his bicycle to the fence so that nobody could take it away while he was shopping.",
+          "exampleZh": "他把腳踏車用鍊條鎖在圍欄上，這樣他去購物時就沒有人能把它牽走。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "中翻英四選一"
+          ],
+          "asDistractor": 28
+        },
+        {
+          "senseId": "R114-0127-X2",
+          "slot": "補充 1",
+          "pos": "vt.",
+          "text": "vt. 用鏈條拴住",
+          "exampleEn": "He chained his bicycle to a metal fence because all the racks near the library entrance were already occupied.",
+          "exampleZh": "他把腳踏車用鏈條鎖在一道鐵欄杆上，因為圖書館入口附近的車架都已經停滿了。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "中翻英四選一"
+          ],
+          "asDistractor": 4
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    },
+    {
+      "no": 16,
+      "code": "duplicate-sense-in-record",
+      "entryId": "E00394",
+      "word": "haunt",
+      "recordId": "R114-0175",
+      "year": 114,
+      "source": "114 學測｜七、題幹及文章重點字詞｜混合題｜第47–50題｜47–50 題組（114gsat.html 第 1572 行）",
+      "senses": [
+        {
+          "senseId": "R114-0175-X1",
+          "slot": "延伸義",
+          "pos": "n.",
+          "text": "n. 常去的地方",
+          "exampleEn": "The cafe was one of our favorite haunts where we often spent the afternoon discussing our future plans.",
+          "exampleZh": "那家咖啡館是我們最愛流連的地方之一，我們常在那裡消磨下午，談論未來的規畫。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 13
+        },
+        {
+          "senseId": "R114-0175-X2",
+          "slot": "補充 1",
+          "pos": "n.",
+          "text": "n. 常去的地方",
+          "exampleEn": "The small cafe became a favorite haunt of students who wanted a quiet place to read after their classes.",
+          "exampleZh": "這間小咖啡館成了學生最愛去的地方，他們下課後想找個安靜的地方讀書。",
+          "quizTypes": [
+            "英文例句克漏字",
+            "英文例句填空",
+            "聽音拼字",
+            "聽音辨義",
+            "英文與中文配對",
+            "英翻中四選一",
+            "多義字辨識",
+            "詞性辨識",
+            "熟字僻義測驗（待審）",
+            "英文拼字",
+            "中翻英四選一"
+          ],
+          "asDistractor": 3
+        }
+      ],
+      "reason": "原始年度 HTML 同一張詞卡中，兩個欄位（延伸義／補充 1／補充 2）填入相同的中文字義文字，但各附不同的例句；Phase 1 依「字義一律不合併」規則分開保存為兩個字義 ID。",
+      "affectsQuiz": "不會產生兩個相同選項：題目自動檢查會排除選項文字重複的題目；兩個字義各自可出題（例句不同）。",
+      "affectsStats": "會：此詞條多算 1 個字義（全部 2,616 字義中含這 16 組各 1 個重複），學生需分別評價兩個相同文字的字義，詞條要兩個都熟練才算「已熟練詞條」。",
+      "affectsFrequency": "不會：歷屆出現次數與出現年度數以詞卡出處（sources）計算，同一張詞卡內的字義數不影響。",
+      "suggestion": "建議保留兩個字義 ID（不刪除、不合併、不重新產生），未來若 Howard 確認，可在顯示層把第二個標示為「同一字義的補充例句」並在統計時視為一組；需經 Howard 同意後另開 PR。"
+    }
+  ]
+}

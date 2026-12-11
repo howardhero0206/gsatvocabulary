@@ -752,7 +752,7 @@ Phase 3 的以下兩項設計經 Howard 確認維持，作為後續所有會寫�
 | `mine.v1` | 單字本、筆記、標籤的備援複本（IndexedDB 無法使用或資料遺失時還原）。新使用者在建立第一個單字本、筆記或標籤之前不會寫入。 |
 | `voice.v1` | 音高、音量、自動朗讀的內容與間隔、循環。口音、語音、速度、重複次數沿用 `flashcards.v1`。 |
 | `guide.v1` | 新手指南看到第幾步、是否完成／跳過（不含個人資料）。 |
-| `backupMeta.v1` | `{ lastExportAt, lastImportAt, snoozeUntil }`：備份提醒用。 |
+| `backupMeta.v1` | `{ lastExportAt, lastImportAt, snoozeUntil, remindDays, welcomeDismissed }`：備份提醒用。`remindDays`（Phase 8.1）為提醒間隔天數 7／14／30，0＝不提醒，沒有時預設 7；`welcomeDismissed`（Phase 8.1）為按「我是第一次使用」的時間，之後不再顯示首次匯入卡片。這兩個欄位只存在本機，不寫入備份檔。 |
 | `tools.v1` | 列印與朗讀頁的選項（範圍、版型、顯示欄位、字體、欄數等）。 |
 | `pwa.v1` | `{ installedAt, lastInstallError, lastCheck }`。 |
 | `settings.v1` 新欄位 | `showNotes`（預設 true）、`motion`（`system`／`reduce`／`full`，預設 `system`）、`homeTools`（`open`／`closed`／`null`＝依裝置：手機收合、電腦展開）。 |
