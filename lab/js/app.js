@@ -17,6 +17,8 @@ import { createReviewView } from './views/review.js';
 import { createQuizView } from './views/quiz.js';
 import { createErrorbookView } from './views/errorbook.js';
 import { createPlannerView } from './views/planner.js';
+import { createAnalyticsView } from './views/analytics.js';
+import * as analytics from './analytics/engine.js';
 import * as planner from './planner/engine.js';
 import * as qstore from './quiz/qstore.js';
 import * as srs from './srs/engine.js';
@@ -157,6 +159,7 @@ function mount() {
   else if (r.key === 'review') current = createReviewView(main);
   else if (r.key === 'quiz') current = createQuizView(main);
   else if (r.key === 'planner') current = createPlannerView(main);
+  else if (r.key === 'analytics') current = createAnalyticsView(main);
   document.title = (r.key !== 'home' ? r.label + '｜' : '') + 'GSAT Vocabulary Lab｜學測英文字彙個人化學習平台';
   renderNav();
   window.scrollTo(0, 0);
@@ -249,6 +252,8 @@ async function boot() {
   try { await qstore.init(); } catch (err) { console.error('[quiz] init failed', err); }
   /* Phase 6：學習計畫（只讀取既有紀錄計算進度；計畫資料存在 studyPlans 與 meta planDay:*）；失敗時不影響其他功能 */
   try { await planner.init(getData()); } catch (err) { console.error('[planner] init failed', err); }
+  /* Phase 7：學習分析（由既有紀錄即時計算；只另外記錄每日熟悉度快照 meta analyticsDay:*）；失敗時不影響其他功能 */
+  try { await analytics.init(getData()); } catch (err) { console.error('[analytics] init failed', err); }
   window.addEventListener('hashchange', mount);
   mount();
 }

@@ -754,7 +754,9 @@ export function createQuizView(root) {
       if (h && h.mode === 'plan' && Array.isArray(h.senseIds) && h.senseIds.length) {
         const ids = h.senseIds.filter(sid => data.senseById.has(sid));
         const size = Math.max(1, Math.min(CUSTOM_SIZE_MAX, Number(h.size) || ids.length, ids.length));
-        const c = sanitizeConfig({ ...defaultConfig(), mode: 'mixed', size: 'custom', customSize: size, style: 'practice' });
+        /* Phase 7：學習分析的弱點測驗可指定題型（例如表現較弱的題型、多義字辨識）；未指定時維持混合題型 */
+        const ty = Array.isArray(h.types) ? h.types.filter(t => TYPE_BY_KEY[t] && t !== 'gsat-mock') : [];
+        const c = sanitizeConfig({ ...defaultConfig(), mode: ty.length ? 'custom' : 'mixed', ...(ty.length ? { types: ty } : {}), size: 'custom', customSize: size, style: 'practice' });
         startFrom(c, { senseOrder: ids, onlyOrdered: true, label: h.label || '學習計畫測驗' });
         return;
       }

@@ -365,11 +365,11 @@ await check('U22', '弱點清單：依真實紀錄與規則；熟悉度與測驗
 });
 
 /* ---------------------------------------------------------------- U23 */
-await check('U23', '備份格式 v4（app.phase 6）；可匯入 1～4 版，拒絕更新的版本', async () => {
+await check('U23', '備份格式 v4 以上（Phase 7 起 v5、app.phase 7）；可匯入 1～4 版，拒絕未知的更新版本', async () => {
   const ex = store.exportData(data.datasetInfo, {});
   const v = n => store.parseImport({ format: store.EXPORT_FORMAT, formatVersion: n, entries: [], senses: [] }).ok;
-  return { ok: store.EXPORT_FORMAT_VERSION === 4 && ex.formatVersion === 4 && ex.app.phase === 6 && v(1) && v(2) && v(3) && v(4) && !v(5),
-    detail: `formatVersion=${ex.formatVersion}，phase=${ex.app.phase}；v1～v4 可匯入，v5 拒絕` };
+  return { ok: store.EXPORT_FORMAT_VERSION >= 4 && ex.formatVersion === store.EXPORT_FORMAT_VERSION && ex.app.phase >= 6 && v(1) && v(2) && v(3) && v(4) && !v(store.EXPORT_FORMAT_VERSION + 1),
+    detail: `formatVersion=${ex.formatVersion}，phase=${ex.app.phase}；v1～v4 可匯入，v${store.EXPORT_FORMAT_VERSION + 1} 拒絕` };
 });
 
 /* ---------------------------------------------------------------- U24 */

@@ -464,7 +464,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     await dl.saveAs(file);
     exported = JSON.parse(fs.readFileSync(file, 'utf8'));
     const idsOk = exported.senses.every(s => /^R\d{3}-\d{4}-(O|X\d+)$/.test(s.id) && /^E\d+$/.test(s.entryId)) && exported.entries.every(r => /^E\d+$/.test(r.id));
-    return { ok: exported.format === 'gsat-vocabulary-lab/progress' && exported.formatVersion === 4 && exported.dataset && exported.dataset.dataVersion && idsOk && exported.senses.length > 0,
+    return { ok: exported.format === 'gsat-vocabulary-lab/progress' && exported.formatVersion === 5 && exported.dataset && exported.dataset.dataVersion && idsOk && exported.senses.length > 0,
       detail: `檔名 ${dl.suggestedFilename()}；format=${exported.format} v${exported.formatVersion}；字庫 ${exported.dataset.dataVersion}；字義紀錄 ${exported.senses.length}、詞條紀錄 ${exported.entries.length}` };
   });
   await step('T25', '備份', '清除紀錄需二次確認（輸入「清除」），清除後歸零', async () => {
@@ -720,21 +720,16 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     return { ok: searchFocused === 'q-library' && lv.every(v => v === 3) && stillFocused && fav === !fav0 && moved && undone.join() === [fav0, ...lv.map(() => 0)].join() && skip.includes('skip-link') && aria,
       detail: `/ → ${searchFocused}；按 3 → ${lv.join(',')}（焦點保留）；F 收藏 ${fav0}→${fav}；↓ 移動 ${moved}；Ctrl+Z×2 → ${undone.join(',')}；第一個 Tab：${skip.includes('skip-link') ? '跳到主要內容' : skip}；分段按鈕皆有標籤 ${aria}` };
   });
-  await step('T37', '導覽', '九大區塊導覽；未完成區塊標示「開發中」且無假數據', async () => {
+  await step('T37', '導覽', '九大區塊導覽；Phase 7 起全部區塊皆已完成，不再有「開發中」頁面', async () => {
     const items = await P.$$eval('#side-nav .nav-item', a => a.map(x => ({ t: x.querySelector('.nav-label').textContent, soon: !!x.querySelector('.soon') })));
     const ready = items.filter(i => !i.soon).map(i => i.t), soon = items.filter(i => i.soon).map(i => i.t);
-    let phOk = true;
-    // Phase 3 起「單字卡」、Phase 4 起「智慧複習」、Phase 5 起「自我測驗」、Phase 6 起「學習計畫」已完成，只剩「學習分析」為開發中
-    for (const h of ['#/analytics']) {
-      await P.goto(base + h); await P.waitForSelector('.placeholder');
-      const txt = await P.textContent('.placeholder');
-      const badge = await P.textContent('.soon-badge');
-      if (!badge.includes('開發中') || /\d{2,}/.test(txt)) phOk = false;
-    }
+    // Phase 3 單字卡、Phase 4 智慧複習、Phase 5 自我測驗、Phase 6 學習計畫、Phase 7 學習分析已完成
+    await P.goto(base + '#/analytics'); await P.waitForSelector('.an-view');
+    const phOk = !(await P.$('.placeholder')) && !(await P.$('.soon-badge'));
     await P.goto(base + '#/favorites'); await P.waitForSelector('#count-my');
     const alias = await P.textContent('.page-title');
-    return { ok: items.length === 9 && ready.join() === '學習總覽,歷屆學測字庫,單字卡,智慧複習,自我測驗,學習計畫,我的單字本,個人設定' && soon.length === 1 && phOk && alias.includes('我的單字本'),
-      detail: `可用：${ready.join('、')}；開發中：${soon.join('、')}；舊網址 #/favorites 轉到我的單字本` };
+    return { ok: items.length === 9 && ready.join() === '學習總覽,歷屆學測字庫,單字卡,智慧複習,自我測驗,學習計畫,我的單字本,學習分析,個人設定' && soon.length === 0 && phOk && alias.includes('我的單字本'),
+      detail: `可用：${ready.join('、')}；開發中：${soon.length ? soon.join('、') : '無'}；學習分析頁已啟用；舊網址 #/favorites 轉到我的單字本` };
   });
 
   /* ============================ 11. 深色模式與字體大小 ============================ */
@@ -781,8 +776,8 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     await p.screenshot({ path: path.join(shots, 'desktop-library-card.png') });
     await p.goto(base + '#/settings'); await p.waitForSelector('.settings-group');
     await p.screenshot({ path: path.join(shots, 'desktop-settings.png') });
-    await p.goto(base + '#/analytics'); await p.waitForSelector('.placeholder'); // Phase 6 起學習計畫已完成，改用學習分析
-    await p.screenshot({ path: path.join(shots, 'desktop-placeholder.png') });
+    await p.goto(base + '#/analytics'); await p.waitForSelector('.an-view'); // Phase 7 起學習分析已完成，不再有開發中頁面
+    await p.screenshot({ path: path.join(shots, 'desktop-analytics.png') });
     await c.close();
   };
   await step('T40', '手機', 'iPhone 13：底部導覽、更多選單、篩選抽屜、批次列、無水平捲動', async () => {

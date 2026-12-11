@@ -39,7 +39,7 @@ const STATUS_GROUPS = [
 function query() {
   const q = (location.hash.split('?')[1] || '');
   const p = new URLSearchParams(q);
-  return { tab: p.get('tab'), plan: p.get('plan'), edit: p.get('edit'), isNew: p.get('new') === '1', goal: p.get('goal'), weak: p.get('weak'), step: Number(p.get('step')) || null, fix: p.get('fix'), value: p.get('value'), day: p.get('day') };
+  return { tab: p.get('tab'), plan: p.get('plan'), edit: p.get('edit'), isNew: p.get('new') === '1', goal: p.get('goal'), weak: p.get('weak'), list: p.get('list'), step: Number(p.get('step')) || null, fix: p.get('fix'), value: p.get('value'), day: p.get('day') };
 }
 function setHash(h) { try { history.replaceState(null, '', h); } catch (e) { /* noop */ } }
 
@@ -725,7 +725,7 @@ export function createPlannerView(root) {
       if (q.fix) opts.fix = { act: q.fix, value: q.value };
     } else {
       if (plansAll().length >= MAX_PLANS) { toast(`計畫數量已達上限（${MAX_PLANS} 個），請先刪除不需要的計畫`); location.hash = '#/planner?tab=plans'; return; }
-      opts.preset = { goal: GOAL_BY_KEY[q.goal] ? q.goal : null, weakKey: WEAK_LISTS.some(l => l.key === q.weak) ? q.weak : null };
+      opts.preset = { goal: GOAL_BY_KEY[q.goal] ? q.goal : null, weakKey: WEAK_LISTS.some(l => l.key === q.weak) ? q.weak : null, listId: q.list && qstore.getLists().some(l => l.id === q.list) ? q.list : null };
     }
     wizard = createWizard(root, opts);
   }

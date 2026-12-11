@@ -1,4 +1,4 @@
-# 學習紀錄資料結構（Phase 2 起；Phase 3～6 更新）
+# 學習紀錄資料結構（Phase 2 起；Phase 3～7 更新）
 
 GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽器中，不會上傳到任何伺服器。
 所有儲存名稱都使用本專案專屬名稱，避免與同一網域（例如同一個 GitHub Pages 帳號下的其他網站）衝突：
@@ -23,6 +23,11 @@ GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽
 > **Phase 6（網站 v6.0.0，個人化學習計畫）**：**仍然沒有升級資料庫版本（v1），沒有改動、重設或搬移任何既有紀錄**。
 > 學習計畫寫入 Phase 2 預留的 `studyPlans`，每日任務紀錄寫入 `meta`（`planDay:*`），另有 1 個 localStorage 備援鍵與 1 個 sessionStorage 交接鍵（第 8 節）。
 > 計畫只**讀取**熟悉度、作答紀錄、測驗結果與排程來計算進度，從不寫入。匯出檔升為 `formatVersion: 4`（新增 `planner` 區塊），仍可匯入 v1～v3。
+>
+> **Phase 7（網站 v7.0.0，個人學習分析）**：**仍然沒有升級資料庫版本（v1），沒有新增資料表，沒有改動、重設或搬移任何既有紀錄**。
+> 分析頁的數字全部由既有紀錄即時計算（只讀）；唯一新增的是 `meta` 的每日熟悉度快照 `analyticsDay:*`／`analyticsOrder:*`／`analyticsMigration`，
+> 以及 localStorage `gsatVocabLab.analytics.v1`（備援）與 `gsatVocabLab.analytics.settings.v1`（分析頁設定）（第 9 節）。
+> 匯出檔升為 `formatVersion: 5`（新增 `analytics` 區塊），仍可匯入 v1～v4。
 >
 > **學習邏輯規範**（Howard 已確認；Phase 4 智慧間隔複習、Phase 5 測驗系統必須遵守）：已熟練答「不會」／「不確定」要降級、答「會」維持，
 > 一次「會」不會升為已熟練；「原題字義」模式只評價原題字義，其他字義只供查看、不得修改。詳見第 5 節〈學習邏輯規範〉。
@@ -649,3 +654,68 @@ Phase 3 的以下兩項設計經 Howard 確認維持，作為後續所有會寫�
 - 格式不正確的計畫或每日紀錄逐筆略過並顯示筆數；`formatVersion` 大於 4 時拒絕匯入並請先更新網站。
 - 舊版網站（v5.0.0 以前）無法匯入 v4 備份（會提示先更新網站），不會遺失資料。
 
+
+## 9. Phase 7：個人學習分析
+
+指標公式與規則見 [`ANALYTICS-METRICS.md`](ANALYTICS-METRICS.md)。程式：`js/analytics/astore.js`（唯一讀寫分析資料的模組）、`js/analytics/engine.js`（計算與快取）。
+
+### 9.1 原則
+
+- 資料庫仍為 `gsat-vocabulary-lab` **v1**；不新增資料表、不升級、不重設。
+- 分析**只讀取** `senseStates`、`entryStates`、`reviewLogs`、`reviewStates`、`quizResults`、`studyPlans`、`meta`（測驗紀錄、錯題本附註、`planDay:*`），從不寫入。
+- 唯一新增的紀錄是**每日熟悉度快照**：Phase 7 之前熟悉度只保存「目前的值」，沒有每天的歷史，因此舊的日子在介面上標示「資料不足」，不會回推或虛構。
+- 從未學習過的全新瀏覽器（所有字義都是「尚未學習」且沒有任何快照）**不寫入任何快照**；只會有一筆 `analyticsMigration` 版本標記。
+- 清除所有學習紀錄（個人設定）時一併清除快照；分析頁的介面設定（期間、篩選）保留。
+
+### 9.2 `meta`
+
+| 鍵 | 內容 |
+|---|---|
+| `analyticsDay:<YYYY-MM-DD>` | 每日熟悉度快照（臺灣日期）：`{ day, v:1, order, n, levels, counts:[5], createdAt, updatedAt }`。`levels` 是字串，每個字義一個字元（`0`～`4`），依 `order` 指向的字義順序排列；`counts` 為各級數量 |
+| `analyticsOrder:<雜湊>` | 快照使用的字義順序：`{ hash, ids:[senseId…] }`。`hash`＝字義 ID 排序後的 FNV-1a 32 位元雜湊＋`-`＋字義數（例：`703d84ae-2616`）。字庫日後新增字義時會產生新的順序，舊快照仍以舊順序對應，字庫找不到的字義略過 |
+| `analyticsMigration` | `{ version:1, at, note }`：Phase 7 第一次啟動的紀錄（只新增，不改動任何既有資料） |
+
+**寫入規則**：熟悉度改變（單字卡、智慧複習、字庫標記、匯入）後約 2.5 秒、離開頁面時與跨過臺灣午夜時，記錄「今天」的快照；
+**只有今天的快照會被更新，過去的日子不再改寫**（裝置時間被調回過去時，也不會覆蓋已存在的較晚快照）。一天一筆，約 2.6 KB。
+
+### 9.3 localStorage
+
+| 鍵 | 內容 |
+|---|---|
+| `gsatVocabLab.analytics.v1` | 備援：最近 30 天的快照與順序。IndexedDB 無法使用時改為主要儲存（最近 180 天） |
+| `gsatVocabLab.analytics.migration.v1` | 只有在沒有 IndexedDB 時使用，內容同 `analyticsMigration` |
+| `gsatVocabLab.analytics.settings.v1` | 分析頁介面設定：`range {key, from, to}`、`filters {years, parts, pos, kinds, plan, types}`、`gran`、`heat {metric, span}`、`planId`、`report {title, sections}`。不是學習紀錄，不會匯出 |
+
+### 9.4 跨分頁同步
+
+`BroadcastChannel('gsat-vocabulary-lab-analytics')`：一個分頁寫入快照或匯入後，其他分頁重新讀取。同一天只保留一筆快照；兩個分頁寫入同一天時，內容都是當下資料庫中的熟悉度，以最後寫入者為準，不會改寫其他日子。
+其他統計由既有紀錄即時計算，紀錄改變（評價、復原、匯入、清除、計畫變更、跨日）時清除快取並重新計算。
+
+### 9.5 匯出／匯入（`formatVersion: 5`）
+
+```json
+{
+  "format": "gsat-vocabulary-lab/progress",
+  "formatVersion": 5,
+  "app": { "name": "GSAT Vocabulary Lab", "phase": 7 },
+  "counts": { "…": "…", "analyticsDays": 12 },
+  "…": "（v4 的全部欄位）",
+  "analytics": {
+    "version": 1,
+    "orders": { "703d84ae-2616": ["R111-0001-O", "…"] },
+    "days": [ { "day": "2026-12-14", "v": 1, "order": "703d84ae-2616", "n": 2616, "levels": "0012…", "counts": [2441, 40, 40, 50, 45], "createdAt": 1765674000000, "updatedAt": 1765677600000 } ],
+    "migration": { "version": 1, "at": 1765674000000 }
+  }
+}
+```
+
+- **合併**：只補上目前沒有的日子；已有的日子保留本機紀錄。重複匯入同一份檔案不會增加任何紀錄。
+- **覆蓋**：檔案有 `analytics` 區塊時，先清除目前的快照再匯入；**檔案沒有 `analytics`（v1～v4 舊版備份）時保留目前的快照**，匯入對話框會說明。
+- 匯入後依新的熟悉度重新記錄「今天」的快照。格式不正確的快照逐筆略過並顯示筆數；`formatVersion` 大於 5 時拒絕匯入並請先更新網站。
+- 舊版網站（v6.0.0 以前）無法匯入 v5 備份（會提示先更新網站），不會遺失資料。
+
+### 9.6 學習報告
+
+報告（JSON 格式 `gsat-vocabulary-lab/analytics-report` v1、CSV、列印版）只在學生按下按鈕時於本機產生並下載，**不儲存在網站中、不會自動傳送給任何人**；
+不包含姓名、班級等個人資料（標題為選填）。JSON 欄位：`format`、`version`、`title`、`generatedAt`、`range`、`scope`、`site{name,version}`、`sections`、
+`metrics:[{section, metric, value, denominator, unit, display}]`、`words:[{word,pos,gloss,kind,year,reason}]`、`privacy`。

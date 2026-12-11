@@ -110,7 +110,7 @@ async function uiText(page) {
     const check = async label => { const t = await uiText(p); seen[label] = (t.match(/妳/g) || []).length; if (/[你您]/.test(t)) bad.push(label); };
     await check('學習總覽');
     for (const [h, l, sel] of [['#/library', '歷屆學測字庫', '#count-library'], ['#/my', '我的單字本', '#count-my'], ['#/settings', '個人設定', '.about-card'],
-      ['#/flashcards', '單字卡', '.fc-setup'], ['#/review', '智慧複習', '.rv-view'], ['#/quiz', '自我測驗', '.qz-setup'], ['#/planner', '學習計畫', '.pl-view'], ['#/analytics', '學習分析', '.placeholder']]) {
+      ['#/flashcards', '單字卡', '.fc-setup'], ['#/review', '智慧複習', '.rv-view'], ['#/quiz', '自我測驗', '.qz-setup'], ['#/planner', '學習計畫', '.pl-view'], ['#/analytics', '學習分析', '.an-view']]) {
       await p.goto(base + h); await p.waitForSelector(sel); await p.waitForTimeout(150); await check(l);
     }
     // 對話框：清除紀錄（兩段）、匯入錯誤
@@ -124,16 +124,16 @@ async function uiText(page) {
     const need = ['學習總覽', '我的單字本', '單字卡', '個人設定'].filter(k => !seen[k]);
     return { ok: !bad.length && !need.length, detail: `檢查 ${Object.keys(seen).length} 個畫面；出現「你／您」：${bad.length ? bad.join('、') : '無'}；「妳」出現次數 ${Object.entries(seen).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join('、')}` };
   });
-  await step('P03', '用字', '四處動態訊息改為「妳」：總覽歡迎、接續上次瀏覽、我的單字本說明、開發中說明', async () => {
+  await step('P03', '用字', '四處動態訊息改為「妳」：總覽歡迎、接續上次瀏覽、我的單字本說明、學習分析起始說明', async () => {
     const { c, p } = await open(DESK, '#/');
     const a = await p.textContent('.home-head .page-desc');
     const b = await p.textContent('.resume-desc');
     await p.goto(base + '#/my'); await p.waitForSelector('.lib-desc');
     const d = await p.textContent('.lib-desc');
-    await p.goto(base + '#/analytics'); await p.waitForSelector('.placeholder'); // Phase 6 起學習計畫已完成，改用學習分析的開發中說明
-    const e = await p.textContent('.placeholder .muted');
+    await p.goto(base + '#/analytics'); await p.waitForSelector('.an-start'); // Phase 7 起已無開發中頁面，改用學習分析的「還沒有學習紀錄」說明
+    const e = await p.textContent('.an-start p');
     await c.close();
-    const ok = a.includes('統計妳的學習進度') && b.includes('記住妳看到的位置') && d.includes('妳收藏的詞條') && e.includes('妳現在標記');
+    const ok = a.includes('統計妳的學習進度') && b.includes('記住妳看到的位置') && d.includes('妳收藏的詞條') && e.includes('妳的學習分析');
     return { ok, detail: [a, b, d, e].map(x => '「' + x.trim().slice(0, 30) + '…」').join(' ') };
   });
   await step('P04', '用字', '字庫、例句、翻譯完全未修改（字庫檔雜湊與 manifest 相符，畫面例句中的「你」原樣顯示）', async () => {
@@ -175,7 +175,7 @@ async function uiText(page) {
     return { ok: ok && side === `${CREDIT.lead} ${CREDIT.author} ${CREDIT.school}`, detail: `側邊導覽列：「${side}」；標語：「${field('motto')}」` };
   });
 
-  const pages = [['#/', 'home', '.stats'], ['#/library', 'library', '#count-library'], ['#/my', 'my', '#count-my'], ['#/analytics', 'analytics', '.placeholder'], ['#/settings', 'settings', '.about-card']];
+  const pages = [['#/', 'home', '.stats'], ['#/library', 'library', '#count-library'], ['#/my', 'my', '#count-my'], ['#/analytics', 'analytics', '.an-view'], ['#/settings', 'settings', '.about-card']];
   async function placementCheck(opts, label, narrow) {
     const det = []; let ok = true;
     for (const [h, key, sel] of pages) {
@@ -211,9 +211,9 @@ async function uiText(page) {
   await step('P10', '署名', '頁尾位置：短頁面貼齊視窗底部；長頁面在內容最後；手機不被底部導覽列遮住', async () => {
     const det = []; let ok = true;
     { // 電腦短頁面
-      const { c, p } = await open(DESK, '#/analytics', '.placeholder');
+      const { c, p } = await open(DESK, '#/analytics', '.an-start'); // 新使用者的學習分析頁內容短，用來檢查短頁面
       const r = await p.evaluate(() => { const f = document.getElementById('site-footer').getBoundingClientRect(); return { bottom: Math.round(f.bottom), top: Math.round(f.top), vh: innerHeight, sh: document.documentElement.scrollHeight }; });
-      const v = await p.evaluate(() => { const m = document.querySelector('.placeholder').getBoundingClientRect(); return Math.round(m.bottom); });
+      const v = await p.evaluate(() => { const m = document.querySelector('.an-view').getBoundingClientRect(); return Math.round(m.bottom); });
       if (!(r.sh <= r.vh + 1 && Math.abs(r.bottom - r.vh) <= 1 && r.top > v)) ok = false;
       det.push(`電腦短頁面：頁尾底 ${r.bottom}／視窗 ${r.vh}`);
       await c.close();
@@ -395,7 +395,7 @@ async function uiText(page) {
         && JSON.stringify(before.settings) === JSON.stringify(after.settings) && before.last && after.last && before.last.entryId === after.last.entryId;
       const expectS = picks[0].senses.length + 2;
       const ok = same && before.s.length === expectS && JSON.stringify(oldStats) === JSON.stringify(newStats) && resume === picks[1].headword
-        && ex.format === 'gsat-vocabulary-lab/progress' && ex.formatVersion === 4 && ex.senses.length === before.s.length;
+        && ex.format === 'gsat-vocabulary-lab/progress' && ex.formatVersion === 5 && ex.senses.length === before.s.length;
       return { ok, detail: `接續上次瀏覽 預期 ${picks[1].headword}／實際 ${resume}；字義紀錄 ${before.s.length}（預期 ${expectS}）→ ${after.s.length}、詞條紀錄 ${before.e.length} → ${after.e.length}（逐欄相同 ${same}）；總覽數字 ${oldStats.join('/')} → ${newStats.join('/')}；匯出格式 v${ex.formatVersion}` };
     });
   } else {
@@ -420,7 +420,7 @@ async function uiText(page) {
   await shot(DESK, '#/settings?section=about', '.about-card', '04-desktop-settings-about');
   await shot(DESK, '#/', '.stats', '05-desktop-home-dark', null, 'dark');
   await shot(DESK, '#/settings?section=about', '.about-card', '06-desktop-settings-about-dark', null, 'dark');
-  await shot(TAB, '#/analytics', '.placeholder', '07-tablet-footer');
+  await shot(TAB, '#/analytics', '.an-start', '07-tablet-footer');
   await shot(PHONE, '#/', '.stats', '08-mobile-home');
   await shot(PHONE, '#/', '.stats', '09-mobile-home-footer', bottom);
   await shot(PHONE, '#/library', '#list-library .entry', '10-mobile-more-menu', async p => { await p.click('.tabbar [data-act="more"]'); await p.waitForSelector('#more-sheet.open'); await p.waitForTimeout(350); await p.evaluate(() => { document.querySelector('#more-sheet .drawer-body').scrollTop = 1e6; }); });

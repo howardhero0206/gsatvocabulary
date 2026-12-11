@@ -22,6 +22,8 @@ import * as planner from '../planner/engine.js';
 import * as pstore from '../planner/pstore.js';
 import { launchTask } from '../planner/launch.js';
 import { taskLabel } from '../planner/model.js';
+import * as analytics from '../analytics/engine.js';
+import * as anSum from '../analytics/summary.js';
 
 export function createHomeView(root) {
   const data = getData();
@@ -123,6 +125,23 @@ export function createHomeView(root) {
   }
   const dayKeyOf = i => dayKeyOfIndex(i);
 
+  /* Phase 7：學習分析摘要（只放最重要的三個數字與一條建議；詳細圖表在學習分析頁） */
+  function analyticsCard() {
+    if (!analytics.isReady()) return '';
+    let S, weak, adv;
+    try { S = anSum.globalState(); weak = anSum.weakSenseIds().length; adv = anSum.globalAdvice()[0] || null; } catch (e) { console.error(e); return ''; }
+    const pct = v => (v == null ? '—' : `${(v * 100).toFixed(1)}%`);
+    return `<section class="card an-home" aria-labelledby="h-an-home" data-an-home>
+        <div class="an-home-top"><h2 class="an-home-title" id="h-an-home">${icon('chart')}學習分析</h2><a class="btn sm" href="#/analytics">查看完整分析${icon('arrow-right')}</a></div>
+        <div class="an-home-nums">
+          <a class="an-home-num" href="#/analytics?tab=levels" data-an-home-stat="mastery"><span>整體字義掌握率</span><b>${pct(S.masteryRate)}</b></a>
+          <a class="an-home-num" href="#/analytics?tab=levels" data-an-home-stat="original"><span>原題字義掌握率</span><b>${pct(S.originalRate)}</b></a>
+          <a class="an-home-num" href="#/analytics?tab=diag" data-an-home-stat="weak"><span>待加強字義</span><b>${fmtNum(weak)}</b></a>
+        </div>
+        ${adv ? `<p class="an-home-tip" data-an-home-tip="${esc(adv.key)}">${esc(adv.text)}</p>` : ''}
+      </section>`;
+  }
+
   function reviewCard() {
     if (!srs.isReady()) return '';
     const now = Date.now();
@@ -199,6 +218,7 @@ export function createHomeView(root) {
 
       ${planHomeCard()}
       ${reviewCard()}
+      ${analyticsCard()}
       ${quizCard()}
       ${flashcardCard()}
 
@@ -275,10 +295,10 @@ export function createHomeView(root) {
       </section>
 
       <section class="section" aria-labelledby="h-rules">
-        <div class="section-head"><h2 class="section-title" id="h-rules">熟悉度計算規則</h2></div>
+        <details class="home-rules"><summary class="section-head"><h2 class="section-title" id="h-rules">熟悉度計算規則</h2><span class="section-note">點選展開</span></summary>
         <div class="card rules">
           <ol>${RULES.map(r => `<li>${esc(r)}</li>`).join('')}</ol>
-        </div>
+        </div></details>
       </section>
 
       <section class="section" aria-labelledby="h-origin">
@@ -319,6 +339,8 @@ export function createHomeView(root) {
   const unsubQz = qstore.subscribe(evt => { if (evt.type !== 'notes' && evt.type !== 'reports') render(); });
   let plTimer = null;
   const unsubPl = planner.subscribe(() => { clearTimeout(plTimer); plTimer = setTimeout(() => { const y = window.scrollY; render(); window.scrollTo(0, y); }, 150); });
+  /* 學習分析的摘要在其他分頁同步紀錄後也會更新（只重繪摘要卡片） */
+  const unsubAn = analytics.subscribe(evt => { if (evt.type !== 'update') return; clearTimeout(plTimer); plTimer = setTimeout(() => { const el = root.querySelector('[data-an-home]'); if (el) { const tmp = document.createElement('div'); tmp.innerHTML = analyticsCard(); if (tmp.firstElementChild) el.replaceWith(tmp.firstElementChild); } }, 400); });
   render();
-  return { destroy() { unsub(); unsubSrs(); unsubQz(); unsubPl(); clearTimeout(plTimer); root.removeEventListener('click', onClick); } };
+  return { destroy() { unsub(); unsubSrs(); unsubQz(); unsubPl(); unsubAn(); clearTimeout(plTimer); root.removeEventListener('click', onClick); } };
 }
