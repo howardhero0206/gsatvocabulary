@@ -87,7 +87,9 @@ function typedHTML(q, ans, mode, ctx) {
   }
   const g = ans && ans.result;
   const verdict = g ? g.verdict : 'empty';
-  const diff = g && !g.correct && v ? diffChars(v.trim().toLowerCase(), String(q.correctAnswer).toLowerCase()) : null;
+  // 只有「接近正確」的答案（拼錯幾個字母、詞形、連字號、英美拼法、大小寫）才顯示字母差異；完全不同的答案顯示差異沒有意義
+  const close = ['spelling', 'hyphen', 'wrong-form', 'variant-off', 'case'].includes(verdict);
+  const diff = g && !g.correct && v && close ? diffChars(v.trim().toLowerCase(), String(q.correctAnswer).toLowerCase()) : null;
   return `<div class="qz-typed-result">
     <div class="qz-kv"><span class="k">妳的答案</span><span class="v ${g && g.correct ? 'ok' : 'bad'}" lang="en">${v ? esc(v) : '（未作答）'}</span><span class="badge ${g && g.correct ? 'accent' : ''}">${esc(VERDICT_LABEL[verdict] || '')}</span></div>
     <div class="qz-kv"><span class="k">正確答案</span><span class="v ok" lang="en">${esc(q.correctAnswer)}</span></div>

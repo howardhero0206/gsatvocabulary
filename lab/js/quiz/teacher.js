@@ -143,7 +143,7 @@ export function createTeacherPanel(root, hooks) {
       </div>
       ${mf ? `<details class="qz-mf"><summary>各題型題數與略過原因</summary><table class="rv-table qz-table"><thead><tr><th scope="col">題型</th><th scope="col">題數</th><th scope="col">可用</th><th scope="col">待審</th><th scope="col">自動檢查提醒</th></tr></thead><tbody>
         ${Object.entries(mf.types).map(([k, t]) => `<tr><th scope="row">${esc(t.label)}</th><td>${fmtNum(t.total)}</td><td>${fmtNum(t.usable)}</td><td>${fmtNum(t.pending)}</td><td>${fmtNum(t.validation.warning)}</td></tr>`).join('')}
-      </tbody></table><p class="fc-hint">完整報告：<code>lab/docs/reports/quiz-bank-report.md</code>；產生規則：<code>lab/docs/QUIZ-GENERATION.md</code>。</p></details>` : ''}
+      </tbody></table><p class="fc-hint qz-flow">完整報告：<code>lab/docs/reports/quiz-bank-report.md</code>；產生規則：<code>lab/docs/QUIZ-GENERATION.md</code>。</p></details>` : ''}
     </section>`;
   }
   function secTabs() {
@@ -226,7 +226,7 @@ export function createTeacherPanel(root, hooks) {
     return `<section class="card fc-sec">
       <h2 class="fc-sec-title">匯出</h2>
       <div class="qz-export-list">
-        <div class="qz-export-item"><div><strong>審查決定（review-overrides.json）</strong><p class="fc-hint">包含已發布與本機的審查決定。放進 <code>lab/data/quiz/review-overrides.json</code> 並以 Pull Request 提交後，所有學生都會套用。</p></div>
+        <div class="qz-export-item"><div><strong>審查決定（review-overrides.json）</strong><p class="fc-hint qz-flow">包含已發布與本機的審查決定。放進 <code>lab/data/quiz/review-overrides.json</code> 並以 Pull Request 提交後，所有學生都會套用。</p></div>
           <button type="button" class="btn" data-bact="export-reviews">${icon('download')}匯出審查決定</button></div>
         <div class="qz-export-item"><div><strong>學測模擬題（含目前審查狀態）</strong><p class="fc-hint">匯出網站內建的學測模擬題，審查狀態已套用本機決定。</p></div>
           <button type="button" class="btn" data-bact="export-mock">${icon('download')}匯出模擬題</button></div>
@@ -244,7 +244,7 @@ export function createTeacherPanel(root, hooks) {
       <div class="qz-table-wrap"><table class="rv-table qz-table"><thead><tr><th scope="col">欄位</th><th scope="col">必要性</th><th scope="col">說明</th></tr></thead><tbody>
         ${FIELD_DOCS.map(([k, r, d]) => `<tr><th scope="row"><code>${esc(k)}</code></th><td>${esc(r)}</td><td>${esc(d)}</td></tr>`).join('')}
       </tbody></table></div>
-      <p class="fc-hint">題型 key：${QUIZ_TYPES.map(t => `<code>${esc(t.key)}</code>（${esc(t.short)}）`).join('、')}。完整說明見 <code>lab/docs/QUESTION-BANK.md</code>。</p>
+      <p class="fc-hint qz-flow">題型 key：${QUIZ_TYPES.map(t => `<code>${esc(t.key)}</code>（${esc(t.short)}）`).join('、')}。完整說明見 <code>lab/docs/QUESTION-BANK.md</code>。</p>
     </section>`;
   }
   function render() {

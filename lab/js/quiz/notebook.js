@@ -10,7 +10,7 @@ export const WEAK_RULE = Object.freeze({
   frequentMin: 2,        // 最常答錯：累計答錯 2 次以上
   recentDays: 7,         // 最近答錯：最近 7 天內答錯
   relapseDays: 14,       // 曾答對但近期再錯：答對過，之後在最近 14 天內又答錯
-  mismatchLevel: 3,      // 熟悉度高但測驗差：熟悉度「熟悉」或「已熟練」
+  mismatchLevel: 3,      // 熟悉度高但測驗差：熟悉度「大致熟悉」或「已熟練」
   mismatchAccuracy: 0.6, //   且測驗正確率低於 60%（至少作答 2 次），或最近一次答錯
   highFreqYears: 2,      // 高頻未掌握：出現在 2 個以上年度
 });
@@ -91,7 +91,7 @@ export const WEAK_LISTS = [
   { key: 'frequent', title: '最常答錯的字義', rule: `測驗累計答錯 ${WEAK_RULE.frequentMin} 次以上（未作答也算答錯），依答錯次數排序。` },
   { key: 'recent', title: '最近答錯的字義', rule: `最近 ${WEAK_RULE.recentDays} 天內在測驗中答錯，依時間排序。` },
   { key: 'leech', title: '反覆遺忘的字義', rule: '智慧複習的「反覆忘記」清單（依單字卡與智慧複習紀錄判斷，與測驗無關）。' },
-  { key: 'mismatch', title: '熟悉度高但測驗表現不佳', rule: `熟悉度為「熟悉」或「已熟練」，但測驗正確率低於 ${Math.round(WEAK_RULE.mismatchAccuracy * 100)}%（至少作答 2 次）或最近一次答錯。` },
+  { key: 'mismatch', title: '熟悉度高但測驗表現不佳', rule: `熟悉度為「大致熟悉」或「已熟練」，但測驗正確率低於 ${Math.round(WEAK_RULE.mismatchAccuracy * 100)}%（至少作答 2 次）或最近一次答錯。` },
   { key: 'pos', title: '容易混淆詞性的字義', rule: '詞性辨識題答錯，或錯題本中標記為「混淆詞性」。' },
   { key: 'polysemy', title: '容易混淆多重字義的字義', rule: '答錯時選了同一個字的其他字義、多義字或熟字僻義題答錯，或錯題本中標記為「混淆多重字義」。' },
   { key: 'relapse', title: '曾答對但近期再次答錯', rule: `以前答對過，但在最近 ${WEAK_RULE.relapseDays} 天內又答錯。` },

@@ -4,7 +4,7 @@
    範圍：題庫可重現、16 種模式、全部題目重新驗證、選項品質、答案位置平均、例句未改寫、答案不外洩、
          交叉篩選（預期值由 lexicon.json 原始欄位獨立計算）、個人條件 OR、驗證器規則、拼字判定、計分（含配對部分給分）、
          作答紀錄 ID、交卷防重複、錯題本狀態與字義獨立、弱點清單、備份匯出／匯入合併不重複累加、測驗與 SRS 隔離、
-         學測模擬題審查流程、出題器、教師匯入、詞形變化、字庫與原始檔未修改、儲存版本。
+         學測模擬題審查流程、出題器、教師匯入、詞形變化、字庫與原始檔未修改、儲存版本、審查不通過的題目排除。
    需要 git（Q22 比對 main 分支的字庫與原始 HTML）；沒有 git 時該項標示「略過」。
    ========================================================================== */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -595,6 +595,20 @@ await check('Q24', '題庫索引與實際題目一致：index.json 每個字義�
   const rare = autoBank('rare-sense').questions;
   const rareOk = rare.length === (ix.pending['rare-sense'] || []).length && rare.every(q => q.reviewStatus === 'pending');
   return { ok: !mismatch && rareOk, detail: `${n} 個字義、不一致 ${mismatch}；熟字僻義 ${rare.length} 題待審` };
+});
+
+/* ---------------------------------------------------------------- Q25 */
+await check('Q25', '審查決定「不通過」的自動題不再出題（hasAuto、可用題數、出題器都排除）', async () => {
+  const sid = ALL_AUTO.find(q => q.questionType === 'meaning-choice').senseId;
+  const qid = `meaning-choice:${sid}`;
+  const scope = B.scopeSenses(data, B.sanitizeConfig({}), { level: () => 0, senseFav: () => false, entryFav: () => false }).filter(x => x.s.senseId === sid);
+  const before = bank.hasAuto(sid, 'meaning-choice') && B.availability(scope, {}).byType['meaning-choice'].questions === 1;
+  await qstore.setReview(qid, { reviewStatus: 'rejected', note: 'unit test' });
+  const after = !bank.hasAuto(sid, 'meaning-choice') && B.availability(scope, {}).byType['meaning-choice'].questions === 0;
+  const built = B.buildQuiz({ data, cfg: B.sanitizeConfig({ size: 5 }), scope, avail: { byType: { 'meaning-choice': { questions: 1 } } }, seed: 'rej' });
+  await qstore.setReview(qid, null);
+  const restored = bank.hasAuto(sid, 'meaning-choice');
+  return { ok: before && after && built.questions.length === 0 && restored, detail: `${qid}：通過前可出 ${before}、標記不通過後排除 ${after}、出題器 ${built.questions.length} 題、撤回後恢復 ${restored}` };
 });
 
 /* ------------------------------------------------------------------- */

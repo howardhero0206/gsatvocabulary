@@ -3,7 +3,9 @@
    需求：Node.js 20+ 與 Playwright（Chromium）
    用法（在 repo 根目錄）：
      1. python3 -m http.server 8000
-     2. node lab/tests/e2e-phase5.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/phase5-test-output
+     2. node lab/tests/e2e-phase5.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/phase5-test-output [Phase 4 舊版網址]
+        第 5 個參數（選填）給「同網域」的 Phase 4 舊版網址（例：git archive origin/main lab 解壓到 _old-main/），
+        會加跑 Z25：在舊版留下紀錄後開啟新版，驗證實際升級時學習紀錄全部保留。
    ONLY=Z03,Z05 只跑部分項目；ONLY=shots 只產生截圖。
    時間：限時、暫停與自動交卷以 Playwright clock 控制裝置時間，不需要真的等待。
    答案：測試程式從「未交卷測驗的即時備份」（localStorage）讀取目前題目的正確答案，再以鍵盤或點選作答，
@@ -33,6 +35,7 @@ const qindex = JSON.parse(fs.readFileSync(path.join(dataDir, 'quiz/index.json'),
 const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const num = s => Number(String(s || '').replace(/[^\d.]/g, ''));
 const MIN = 60000, DAY = 86400000;
+const ws = x => String(x || '').replace(/\s+/g, ' ').trim();
 const LS_DRAFT = 'gsatVocabLab.quiz.draft.v1';
 const bit = t => 1 << qindex.types.indexOf(t);
 /* 有英翻中四選一題目、且為原題字義的字義（建立測試紀錄用） */
@@ -110,9 +113,9 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
   }), store);
   const metaKeys = async p => (await idbAll(p, 'meta')).map(m => m.key);
   const draftOf = p => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), LS_DRAFT);
-  async function importBackup(p, obj, mode = 'merge') {
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
-    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="import"]');
+  async function importBackup(p, obj, mode = 'merge', site = base) {
+    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/settings'); await p.waitForSelector('[data-act="import"]');
     await p.setInputFiles('#import-file', { name: 'fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)) });
     await p.waitForSelector('.modal input[name="imode"]');
     if (mode === 'replace') await p.check('.modal input[value="replace"]');
@@ -692,6 +695,8 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     const word = senseById.get(q0[0].senseId).s.form || senseById.get(q0[0].senseId).e.headword;
     await p.fill('[data-h-input="q"]', 'zzzzzz'); await p.waitForTimeout(400);
     const none = await p.locator('[data-qa="h-retake"]').count();
+    await p.fill('[data-h-input="q"]', word); await p.waitForTimeout(400);
+    const hit = await p.locator('[data-qa="h-retake"]').count();
     await p.fill('[data-h-input="q"]', ''); await p.waitForTimeout(400);
     await p.click('[data-qa="h-retake"]');
     await p.waitForSelector('.qz-card');
@@ -708,8 +713,8 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     const rows3 = await p.locator('[data-qa="h-delete"]').count();
     const r1 = (await idbAll(p, 'quizResults')).length;
     await c.close();
-    return { ok: paper === 5 && rows === 1 && none === 0 && same && rows2 === 2 && rows3 === 1 && r0 === 10 && r1 === 5,
-      detail: `完整試卷 ${paper} 題；歷史 ${rows} 筆（搜尋不存在的字 ${none} 筆，字詞 ${word}）；重做題目與選項順序相同 ${same}；刪除前 ${rows2} 筆/${r0} 紀錄 → ${rows3} 筆/${r1} 紀錄` };
+    return { ok: paper === 5 && rows === 1 && none === 0 && hit === 1 && same && rows2 === 2 && rows3 === 1 && r0 === 10 && r1 === 5,
+      detail: `完整試卷 ${paper} 題；歷史 ${rows} 筆（搜尋不存在的字 ${none} 筆、搜尋題目字詞 ${word} ${hit} 筆）；重做題目與選項順序相同 ${same}；刪除前 ${rows2} 筆/${r0} 紀錄 → ${rows3} 筆/${r1} 紀錄` };
   });
 
   /* ============================================================ Z20 */
@@ -798,6 +803,50 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
       detail: `熟悉度與收藏 ${before.ss === after.ss}、詞條收藏 ${before.es === after.es}、作答紀錄 ${before.logs}→${after.logs}、排程 ${before.rs}→${after.rs}` };
   });
 
+  /* ============================================================ Z25（第 5 個參數給同網域的 Phase 4 舊版網址時才執行） */
+  const oldBase = process.argv[5] || null;
+  if (oldBase) await step('Z25', '舊紀錄', '實際升級：在同網域的 Phase 4 舊版網站留下紀錄後開啟 Phase 5，熟悉度、收藏、作答紀錄、智慧複習排程、個人設定全部保留；可正常測驗並匯出 v3', async () => {
+    const c = await browser.newContext({ ...DESK, acceptDownloads: true });
+    await c.addInitScript(speechInit);
+    const p = await c.newPage(); watch(p, 'upgrade');
+    const t = Date.UTC(2026, 11, 6, 2);
+    const sids = MC.slice(200, 212);
+    const logs = sids.flatMap((sid, i) => [srsLog(`U-${i}-1`, sid, 'good', t, { queue: 'new' }), srsLog(`U-${i}-2`, sid, i % 3 ? 'good' : 'again', t + DAY, { queue: 'review' })]);
+    // 舊版（Phase 4）網站：以舊版介面匯入 v2 備份、開啟智慧複習（建立排程）、改用深色模式
+    await importBackup(p, backup({ senses: sids.map((sid, i) => senseRec(sid, 1 + (i % 4), t, i % 2 === 0)), entries: [{ id: entryOf(sids[1]), fav: true, favAt: t, updatedAt: t }], logs }), 'merge', oldBase);
+    await p.goto(oldBase + '#/settings?section=about'); await p.waitForSelector('.about-card');
+    const oldVer = ws(await p.textContent('[data-k="site-version"]'));
+    await p.goto(oldBase + '#/review'); await p.waitForSelector('.rv-view'); await p.waitForTimeout(800);
+    await p.evaluate(() => { const k = 'gsatVocabLab.settings.v1'; const s = JSON.parse(localStorage.getItem(k) || '{}'); s.theme = 'dark'; localStorage.setItem(k, JSON.stringify(s)); });
+    const snap = async () => ({
+      ss: JSON.stringify((await idbAll(p, 'senseStates')).map(r => [r.id, r.level, r.fav, r.favAt, r.firstStudiedAt]).sort()),
+      es: JSON.stringify((await idbAll(p, 'entryStates')).map(r => [r.id, r.fav]).sort()),
+      logs: JSON.stringify((await idbAll(p, 'reviewLogs')).map(l => l.logId).sort()),
+      rs: JSON.stringify((await idbAll(p, 'reviewStates')).map(r => [r.senseId, r.due, r.stability, r.reps, r.lapses]).sort()),
+      ls: await p.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith('gsatVocabLab.') && !k.startsWith('gsatVocabLab.quiz.')).sort().map(k => [k, k.endsWith('.settings.v1') ? JSON.parse(localStorage.getItem(k)).theme : null]))),
+    });
+    const before = await snap();
+    const nLogs = JSON.parse(before.logs).length, nRs = JSON.parse(before.rs).length;
+    // 新版（Phase 5）網站
+    await p.goto(base + '#/'); await p.waitForSelector('.stats'); await quizReady(p);
+    const afterOpen = await snap();
+    await goQuiz(p);
+    await setup(p, { mode: 'mixed', size: 5 });
+    await start(p);
+    await finishPractice(p, [true, false, true, false, true]);
+    const afterQuiz = await snap();
+    const theme = await p.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="export"]');
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="export"]')]);
+    const file = path.join(out, 'upgrade-export.json'); await dl.saveAs(file);
+    const ex = JSON.parse(fs.readFileSync(file, 'utf8'));
+    await c.close();
+    const same = k => before[k] === afterOpen[k] && before[k] === afterQuiz[k];
+    const ok = /v4\.0\.0/.test(oldVer) && ['ss', 'es', 'logs', 'rs', 'ls'].every(same) && nLogs === 24 && nRs === 12 && theme === 'dark'
+      && ex.formatVersion === 3 && ex.quiz && ex.quiz.attempts.length === 1 && ex.reviewLogs.length === nLogs && ex.senses.length === JSON.parse(before.ss).length;
+    return { ok, detail: `舊版「${oldVer}」→ 新版；熟悉度與收藏 ${same('ss')}、詞條收藏 ${same('es')}、作答紀錄 ${nLogs} 筆 ${same('logs')}、智慧複習排程 ${nRs} 筆 ${same('rs')}、個人設定 ${same('ls')}（深色 ${theme}）；測驗後匯出 v${ex.formatVersion}：測驗 ${ex.quiz && ex.quiz.attempts.length} 份、作答紀錄 ${ex.reviewLogs.length}、字義紀錄 ${ex.senses.length}` };
+  });
+
   /* ============================================================ Z24 */
   await step('Z24', '品質', '所有測試過程沒有 JavaScript 錯誤、主控台錯誤或 404；原始 111～115 HTML 與字庫檔未變更', async () => {
     const reg = JSON.parse(fs.readFileSync(path.join(dataDir, 'manifest.json'), 'utf8'));
@@ -808,7 +857,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
 
   /* ============================================================ 截圖 */
   if (ONLY && ONLY.includes('shots') || !ONLY) {
-    const shot = async (p, name, full = false) => { await p.waitForTimeout(250); await p.screenshot({ path: path.join(shots, name + '.png'), fullPage: full }); };
+    const shot = async (p, name, full = false) => { await p.waitForTimeout(250); await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove())); await p.screenshot({ path: path.join(shots, name + '.png'), fullPage: full }); };
     async function flow(opts, tag, theme) {
       const c = await browser.newContext({ ...opts, deviceScaleFactor: opts.isMobile ? opts.deviceScaleFactor : 2, acceptDownloads: true });
       await c.addInitScript(speechInit);
@@ -833,12 +882,14 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
       await shot(p, `${tag}-05-exam`);
       // 拼字題與配對題
       await abandon(p);
-      await goQuiz(p); await p.click('[data-qa="reset"]');
+      await goQuiz(p); await p.$eval('[data-qa="reset"]', el => el.click());
       await setup(p, { types: ['cloze-typing'], size: 5 }); await start(p);
-      await p.fill('#qz-input', 'abandoning'); await p.click('[data-qz="check"]'); await p.waitForSelector('.qz-feedback');
+      const ca = (await draftOf(p)).questions[0].correctAnswer;
+      const typo = ca.length > 4 ? ca.slice(0, 2) + ca[3] + ca[2] + ca.slice(4) : ca + 'e';   // 故意拼錯兩個字母的順序
+      await p.fill('#qz-input', typo); await p.click('[data-qz="check"]'); await p.waitForSelector('.qz-feedback');
       await shot(p, `${tag}-06-typing`);
       await abandon(p);
-      await goQuiz(p); await p.click('[data-qa="reset"]');
+      await goQuiz(p); await p.$eval('[data-qa="reset"]', el => el.click());
       await setup(p, { types: ['matching'], size: 5 }); await start(p);
       await p.keyboard.press('1'); await p.keyboard.press('b');
       await shot(p, `${tag}-07-matching`);

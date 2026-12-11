@@ -145,7 +145,7 @@ export function createErrorbookView(root) {
   function listsHTML() {
     const lists = qstore.getLists().slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     return `<section class="eb-lists">${lists.length ? lists.map(l => `<article class="card eb-list">
-        <div><h3 class="eb-list-title">${esc(l.title)}</h3><p class="fc-hint">${fmtNum(l.senseIds.length)} 個字義・建立於 ${esc(fmtTime(l.createdAt))}${l.from ? `・<a href="#/quiz?result=${encodeURIComponent(l.from)}">來源測驗</a>` : ''}</p>
+        <div><h3 class="eb-list-title">${esc(l.title)}</h3><p class="fc-hint qz-flow">${fmtNum(l.senseIds.length)} 個字義・建立於 ${esc(fmtTime(l.createdAt))}${l.from ? `・<a href="#/quiz?result=${encodeURIComponent(l.from)}">來源測驗</a>` : ''}</p>
           <p class="eb-list-words">${l.senseIds.slice(0, 12).map(sid => { const si = senseInfo(data, sid); return si ? `<span lang="en">${esc(si.word)}</span>` : ''; }).filter(Boolean).join('、')}${l.senseIds.length > 12 ? '…' : ''}</p></div>
         <div class="eb-actions">
           <button type="button" class="btn sm primary" data-ebl="quiz" data-id="${esc(l.id)}">${icon('target')}以這個清單測驗</button>

@@ -252,7 +252,7 @@ export function buildQuiz(plan) {
       return got;
     }
     if (type === 'matching') {
-      const items = order.filter(sid => !used.has(sid) && bank.hasAuto(sid, 'matching')).map(sid => bank.autoQuestion('matching', sid)).filter(Boolean);
+      const items = order.filter(sid => !used.has(sid) && bank.hasAuto(sid, 'matching')).map(sid => bank.autoQuestion('matching', sid)).filter(q => q && bank.usable(q));
       const ix = ixFor(data);
       let pool = items.filter(q => !usedEntries.has(q.entryId)).concat(items.filter(q => usedEntries.has(q.entryId)));
       while (got < n && pool.length >= 4) {
@@ -280,7 +280,7 @@ export function buildQuiz(plan) {
         if (plan.preferType && plan.preferType.get(sid) && plan.preferType.get(sid) !== type && pass === 0 && types.includes(plan.preferType.get(sid)) && bank.hasAuto(sid, plan.preferType.get(sid))) continue;
         if (!bank.hasAuto(sid, type)) continue;
         const q = bank.autoQuestion(type, sid);
-        if (!q) continue;
+        if (!q || !bank.usable(q)) continue;
         make(type, q); got++;
       }
       for (const q of teacher) {
@@ -300,7 +300,7 @@ export function buildQuiz(plan) {
       if (!t || used.has(sid) || !types.includes(t) || t === 'matching' || t === 'gsat-mock' || quota[t] <= 0) continue;
       if (!bank.hasAuto(sid, t)) continue;
       const q = bank.autoQuestion(t, sid);
-      if (!q) continue;
+      if (!q || !bank.usable(q)) continue;
       make(t, q); quota[t]--;
     }
   }

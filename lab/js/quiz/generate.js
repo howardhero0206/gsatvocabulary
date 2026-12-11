@@ -108,8 +108,10 @@ export function buildIndex(data) {
       if (group && group !== 'phr' && multi) group = isPhraseEntry || multi ? 'phr' : group;
       const gloss = String(s.gloss || s.meaning || '').trim();
       const clean = isCleanGloss(gloss) && !s.label && e.subtype !== 'pattern' && e.subtype !== 'contraction';
+      // 解析用的簡短字義：字義欄混有其他字的補充（如「歡樂的；social adj. …」）時改用字庫的 meaning（第一個字義）
+      const brief = clean ? gloss : (String(s.meaning || '').trim() || gloss);
       const info = {
-        s, e, senseId: s.senseId, entryId: e.entryId, target, tnorm, gloss, clean,
+        s, e, senseId: s.senseId, entryId: e.entryId, target, tnorm, gloss, clean, brief,
         group, posLabel: posLabelOf(s), single: isSingleWord(target), cleanTarget: isCleanTarget(target),
         part: s._ ? s._.part : null, year: s._ ? s._.year : s.year, kind: s.kind, pk: null,
       };
@@ -428,7 +430,7 @@ export function genClozeChoice(ix, info) {
     correctAnswer: capLike(surface.toLowerCase(), surface),
     acceptedAnswers: [surface],
     form: tag, lemma: info.tnorm, group: info.group,
-    explanation: `空格需要${POS_GROUP_LABEL[info.group]}（${info.posLabel}）的${fl}；答案 ${surface} 是 ${info.target}「${info.gloss}」的${fl}。`
+    explanation: `空格需要${POS_GROUP_LABEL[info.group]}（${info.posLabel}）的${fl}；答案 ${surface} 是 ${info.target}「${info.brief}」的${fl}。`
       + `四個選項都是${POS_GROUP_LABEL[info.group]}的${fl}，需依上下文與中文翻譯判斷字義。`,
   });
   return { ok: true, q };
@@ -457,7 +459,7 @@ export function genClozeTyping(ix, info) {
     acceptedAnswers: [surface.replace(/’/g, "'")],
     hint: { first: words.map(w => w[0]).join(' '), words: words.length, length: words.length === 1 ? surface.length : null },
     form: tag, lemma: info.single ? info.tnorm : null, group: info.single ? info.group : 'phr',
-    explanation: `空格答案是 ${surface}（${info.target}「${info.gloss || info.s.text}」${tag && tag !== 'base' ? '的' + formLabel(tag, info.group) : ''}）。`,
+    explanation: `空格答案是 ${surface}（${info.target}「${info.brief || info.s.text}」${tag && tag !== 'base' ? '的' + formLabel(tag, info.group) : ''}）。`,
   });
   return { ok: true, q };
 }
@@ -496,7 +498,7 @@ export function genPosChoice(ix, info) {
     acceptedAnswers: [correct.text],
     highlight: surface,
     multiPos: !!(info.e._ && info.e._.multiPos),
-    explanation: `例句中的 ${surface} 是${POS_GROUP_LABEL[info.group]}（字庫標示 ${info.posLabel}），字義為「${info.gloss || info.s.text}」。`
+    explanation: `例句中的 ${surface} 是${POS_GROUP_LABEL[info.group]}（字庫標示 ${info.posLabel}），字義為「${info.brief || info.s.text}」。`
       + (info.e._ && info.e._.multiPos ? `${info.e.headword} 在字庫中有多種詞性：${(info.e.pos || []).join('、')}。` : ''),
   });
   return { ok: true, q };

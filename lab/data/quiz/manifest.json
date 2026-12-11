@@ -94,8 +94,8 @@
         "multiple-blanks": 1
       },
       "senses": 1995,
-      "sha256": "7d48220a2e31a9797e0524a8956380f85f2f41f9a45977e7d251ed4337a51f5c",
-      "bytes": 1936892
+      "sha256": "23287229963b5714679879d27af7b410f6389ecaa21c8d1943227f11cf534b89",
+      "bytes": 1923761
     },
     "cloze-typing": {
       "label": "英文例句填空",
@@ -116,8 +116,8 @@
         "cloze-compound": 2
       },
       "senses": 2445,
-      "sha256": "40efb338d49305a141c3b9af5269c2c78030769882d4694275d3c347b61d0ef7",
-      "bytes": 1744357
+      "sha256": "56cd2bd3a743e5e6b981b592dc31a7a2a6044f8c0f04b4d62de81e4223c672b9",
+      "bytes": 1725372
     },
     "listening": {
       "label": "聽音辨義",
@@ -182,8 +182,8 @@
         "multiple-occurrences": 1
       },
       "senses": 2001,
-      "sha256": "bab7a8ef0237825c7759d760349f83b7fcb5c3c7cb38a5dcb6a94cf5f64721c0",
-      "bytes": 1700275
+      "sha256": "3990300bbce46271d38fb98c8770196286dd6cb5df24bc0c438dd60f21bc8bab",
+      "bytes": 1687172
     },
     "polysemy": {
       "label": "多義字辨識",

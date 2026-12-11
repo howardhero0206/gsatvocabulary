@@ -250,7 +250,7 @@ export function createQuizView(root) {
                 ${chip('source', 'list', '測驗複習清單', cfg.source === 'list', lists.length, '', !lists.length)}
                 <button type="button" class="chip" disabled title="自訂單字本功能尚未推出">自訂單字本（尚未推出）</button>
               </div>
-              ${cfg.source === 'library' || cfg.source === 'my' ? `<p class="fc-hint">使用「${cfg.source === 'my' ? '我的單字本' : '歷屆學測字庫'}」頁目前的搜尋與篩選條件，再套用下方條件。<a href="#/${cfg.source === 'my' ? 'my' : 'library'}">調整篩選</a></p>` : ''}
+              ${cfg.source === 'library' || cfg.source === 'my' ? `<p class="fc-hint qz-flow">使用「${cfg.source === 'my' ? '我的單字本' : '歷屆學測字庫'}」頁目前的搜尋與篩選條件，再套用下方條件。<a href="#/${cfg.source === 'my' ? 'my' : 'library'}">調整篩選</a></p>` : ''}
               ${cfg.source === 'list' ? `<div class="chips qz-list-chips">${lists.map(l => chip('listId', l.id, `${l.title}`, cfg.listId === l.id, l.senseIds.length)).join('')}</div>${!cfg.listId ? '<p class="fc-hint">請選擇一個複習清單。</p>' : ''}` : ''}
             </div>
             <div class="fc-field"><div class="fc-label">學測年度 <span class="fc-label-note">可多選，不選＝全部</span></div>
@@ -391,6 +391,7 @@ export function createQuizView(root) {
   function runDraft(d) {
     if (sub && sub.destroy) sub.destroy();
     screen = 'run';
+    clearTimeout(inputTimer);
     setHash(`#/quiz?run=${encodeURIComponent(d.attemptId)}`);
     window.scrollTo(0, 0);
     sub = createRunner(root, d, {
@@ -439,7 +440,7 @@ export function createQuizView(root) {
     const wordsOf = ids => ids.slice(0, 40).map(sid => { const si = senseInfo(data, sid); return si ? `<li><span lang="en">${esc(si.word)}</span> <span class="muted">${esc(si.pos)} ${esc(si.gloss)}</span></li>` : ''; }).join('');
     frame(`<section class="card qz-sec qz-weak-hero">
         <div><h2 class="fc-sec-title">針對我的弱點出題</h2>
-          <p class="fc-hint">依下方八個清單的實際紀錄排序（符合的清單越多、越近期答錯越優先），每個字義一題，題型優先使用上次答錯的題型。共有 <strong>${fmtNum(total)}</strong> 個弱點字義。</p></div>
+          <p class="fc-hint qz-flow">依下方八個清單的實際紀錄排序（符合的清單越多、越近期答錯越優先），每個字義一題，題型優先使用上次答錯的題型。共有 <strong>${fmtNum(total)}</strong> 個弱點字義。</p></div>
         <div class="qz-weak-ctl">
           ${segW('weakSize', [[10, '10 題'], [20, '20 題'], [30, '30 題'], [50, '50 題']], weakSize, '題數')}
           ${segW('weakStyle', [['practice', '練習模式'], ['exam', '考試模式']], weakStyle, '作答模式')}
@@ -674,6 +675,7 @@ export function createQuizView(root) {
     if (t.matches('[data-cfg-input="customSize"]')) {
       clearTimeout(inputTimer);
       inputTimer = setTimeout(() => {
+        if (destroyed || screen !== 'setup') return;
         const n = Math.round(Number(t.value));
         if (!Number.isFinite(n) || n < 1 || n > CUSTOM_SIZE_MAX) { toast(`自訂題數請輸入 1～${CUSTOM_SIZE_MAX}`); return; }
         cfg = sanitizeConfig({ ...cfg, customSize: n }); setQz('lastConfig', cfg);
@@ -686,8 +688,11 @@ export function createQuizView(root) {
       }, 350);
     }
     if (t.matches('[data-h-input]')) {
+      // 搜尋框在離開焦點時也會觸發 change；已由 input 事件處理，避免開始測驗後又重繪歷史紀錄
+      if (e.type === 'change' && t.type === 'search') return;
       clearTimeout(inputTimer);
       inputTimer = setTimeout(() => {
+        if (destroyed || screen !== 'history') return;
         histFilter[t.dataset.hInput] = t.value;
         const pos = t.selectionStart;
         renderHistory();

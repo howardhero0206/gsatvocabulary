@@ -89,7 +89,8 @@ export function hasAuto(senseId, type) {
   if (!index) return false;
   const bit = index.types.indexOf(type);
   if (bit < 0) return false;
-  if (maskOf(senseId) & (1 << bit)) return true;
+  // 自動題預設可用；教師以審查決定標記為「不通過」的題目不再出題
+  if (maskOf(senseId) & (1 << bit)) return reviewOf({ questionId: `${type}:${senseId}`, reviewStatus: 'auto' }).status !== 'rejected';
   const pend = index.pending[type];
   if (pend && pend.includes(senseId)) return reviewOf({ questionId: `${type}:${senseId}`, reviewStatus: 'pending' }).status === 'approved';
   return false;

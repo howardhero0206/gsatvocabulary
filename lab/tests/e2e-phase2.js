@@ -464,7 +464,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     await dl.saveAs(file);
     exported = JSON.parse(fs.readFileSync(file, 'utf8'));
     const idsOk = exported.senses.every(s => /^R\d{3}-\d{4}-(O|X\d+)$/.test(s.id) && /^E\d+$/.test(s.entryId)) && exported.entries.every(r => /^E\d+$/.test(r.id));
-    return { ok: exported.format === 'gsat-vocabulary-lab/progress' && exported.formatVersion === 2 && exported.dataset && exported.dataset.dataVersion && idsOk && exported.senses.length > 0,
+    return { ok: exported.format === 'gsat-vocabulary-lab/progress' && exported.formatVersion === 3 && exported.dataset && exported.dataset.dataVersion && idsOk && exported.senses.length > 0,
       detail: `檔名 ${dl.suggestedFilename()}；format=${exported.format} v${exported.formatVersion}；字庫 ${exported.dataset.dataVersion}；字義紀錄 ${exported.senses.length}、詞條紀錄 ${exported.entries.length}` };
   });
   await step('T25', '備份', '清除紀錄需二次確認（輸入「清除」），清除後歸零', async () => {
@@ -724,8 +724,8 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     const items = await P.$$eval('#side-nav .nav-item', a => a.map(x => ({ t: x.querySelector('.nav-label').textContent, soon: !!x.querySelector('.soon') })));
     const ready = items.filter(i => !i.soon).map(i => i.t), soon = items.filter(i => i.soon).map(i => i.t);
     let phOk = true;
-    // Phase 3 起「單字卡」、Phase 4 起「智慧複習」已完成，其餘三個區塊仍為開發中
-    for (const h of ['#/quiz', '#/planner', '#/analytics']) {
+    // Phase 3 起「單字卡」、Phase 4 起「智慧複習」、Phase 5 起「自我測驗」已完成，其餘兩個區塊仍為開發中
+    for (const h of ['#/planner', '#/analytics']) {
       await P.goto(base + h); await P.waitForSelector('.placeholder');
       const txt = await P.textContent('.placeholder');
       const badge = await P.textContent('.soon-badge');
@@ -733,7 +733,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     }
     await P.goto(base + '#/favorites'); await P.waitForSelector('#count-my');
     const alias = await P.textContent('.page-title');
-    return { ok: items.length === 9 && ready.join() === '學習總覽,歷屆學測字庫,單字卡,智慧複習,我的單字本,個人設定' && soon.length === 3 && phOk && alias.includes('我的單字本'),
+    return { ok: items.length === 9 && ready.join() === '學習總覽,歷屆學測字庫,單字卡,智慧複習,自我測驗,我的單字本,個人設定' && soon.length === 2 && phOk && alias.includes('我的單字本'),
       detail: `可用：${ready.join('、')}；開發中：${soon.join('、')}；舊網址 #/favorites 轉到我的單字本` };
   });
 
@@ -781,7 +781,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     await p.screenshot({ path: path.join(shots, 'desktop-library-card.png') });
     await p.goto(base + '#/settings'); await p.waitForSelector('.settings-group');
     await p.screenshot({ path: path.join(shots, 'desktop-settings.png') });
-    await p.goto(base + '#/quiz'); await p.waitForSelector('.placeholder');
+    await p.goto(base + '#/planner'); await p.waitForSelector('.placeholder'); // Phase 5 起自我測驗已完成，改用學習計畫
     await p.screenshot({ path: path.join(shots, 'desktop-placeholder.png') });
     await c.close();
   };

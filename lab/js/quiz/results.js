@@ -35,8 +35,9 @@ export function wrongQuestionIdx(attempt) {
 export function createResultView(root, attempt, hooks) {
   const data = hooks.data;
   if (!LOOKUPS) LOOKUPS = lexiconLookups(data);
-  let filter = attempt.graded.some(g => !g.correct) ? 'wrong' : 'all';
   const paper = !!hooks.paper;
+  // 完整試卷顯示全部題目；結果頁預設先看答錯的題目
+  let filter = !paper && attempt.graded.some(g => !g.correct) ? 'wrong' : 'all';
   const ctx = { data, lookups: LOOKUPS, speechOK: false, playLimit: 0 };
   const ansOf = i => ({ ...(attempt.answers[i] || {}), result: attempt.graded[i], checked: true });
 
@@ -138,7 +139,7 @@ export function createResultView(root, attempt, hooks) {
           <div><dt>題型</dt><dd class="sm">${esc(types)}</dd></div>
         </dl>
       </section>
-      <p class="notice qz-rule-note">${icon('info', 'icon-sm')}<span>測驗成績與熟悉度分開記錄：答對不會自動提升熟悉度，答錯也不會自動降級，智慧複習的排程不受影響。答錯的字義已自動加入「錯題本」。</span></p>`}
+      <p class="notice qz-rule-note">${icon('info', 'icon-sm')}<span>測驗成績與熟悉度分開記錄：答對不會自動提升熟悉度，答錯也不會自動降級，智慧複習的排程不受影響。答錯的字義已自動加入「錯題本」。${wrongSensesOf(attempt).length ? '想長期記住它們，可以到<a href="#/review">智慧複習</a>用自己的判斷評價（只有智慧複習的評價會安排下次複習時間）。' : ''}</span></p>`}
       <div class="qz-res-actions">
         ${paper ? `<button type="button" class="btn" data-res="back-result">${icon('arrow-left')}返回結果</button><button type="button" class="btn" data-res="print">${icon('download')}列印／存成 PDF</button>` : `
         <button type="button" class="btn primary" data-res="again">${icon('refresh')}重新測驗（同範圍新題目）</button>
@@ -147,7 +148,8 @@ export function createResultView(root, attempt, hooks) {
         <button type="button" class="btn" data-res="paper">${icon('list')}完整試卷</button>
         <button type="button" class="btn" data-res="list" ${wrongSensesOf(attempt).length ? '' : 'disabled'}>${icon('star')}建立複習清單</button>
         <a class="btn ghost" href="#/my?tab=errors">${icon('book')}錯題本</a>
-        <a class="btn ghost" href="#/quiz">${icon('target')}返回測驗總覽</a>`}
+        <a class="btn ghost" href="#/quiz">${icon('target')}返回測驗總覽</a>
+        <a class="btn ghost" href="#/">${icon('home')}返回學習總覽</a>`}
       </div>`;
   }
   function render() {

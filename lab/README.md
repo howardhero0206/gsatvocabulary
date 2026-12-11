@@ -7,7 +7,7 @@
 > Kaohsiung Girls' Senior High School
 > *Every word brings you one step closer.*
 
-目前網站版本：**v4.0.0**（Phase 4）。
+目前網站版本：**v5.0.0**（Phase 5）。
 
 ## 目前進度
 
@@ -17,8 +17,9 @@
 | Phase 2 | 網站核心平台：九大區塊導覽、學習總覽、歷屆學測字庫（三種檢視、交叉篩選、個別字義熟悉度、收藏、批次標記、復原）、我的單字本、個人設定（字體、深色模式、備份） | ✅ 完成（已合併） |
 | Phase 2.1 | 介面文字與品牌識別：第二人稱統一為「妳」、開發者署名（首頁標語、側邊導覽列底部、全站頁尾）、個人設定「關於本站」、網站 Metadata（Author） | ✅ 完成（已合併） |
 | Phase 3 | 互動單字卡：學習範圍設定、8 種學習模式、翻卡與滑動手勢、快捷鍵、英文發音、熟悉度連動、作答紀錄、進度保存、完成報告 | ✅ 完成（已合併） |
-| Phase 4 | 智慧間隔複習：FSRS-6（ts-fsrs 5.4.2）逐字義排程、四級評價、今日任務、14 個智慧清單、7／14／30 天預測、考前衝刺、每日學習設定、單字卡紀錄轉換、雙分頁防重複、備份 v2 | ✅ 完成（PR 審核中） |
-| Phase 5 起 | 自我測驗、錯題管理、學習計畫、學習分析等（導覽已預留位置；測驗結果格式已預留） | 尚未開始 |
+| Phase 4 | 智慧間隔複習：FSRS-6（ts-fsrs 5.4.2）逐字義排程、四級評價、今日任務、14 個智慧清單、7／14／30 天預測、考前衝刺、每日學習設定、單字卡紀錄轉換、雙分頁防重複、備份 v2 | ✅ 完成（已合併） |
+| Phase 5 | 自我測驗與錯題本：13 種題型＋混合／錯題重測／弱點測驗（共 16 種模式）、練習與考試模式、限時與暫停、自動題庫（16,023 題）與待審學測模擬題、錯題本、弱點分析、測驗紀錄、教師題庫工具、備份 v3 | ✅ 完成（PR 審核中） |
+| Phase 6 起 | 個人化學習計畫、學習分析等（導覽已預留位置；每日統計介面已預留） | 尚未開始 |
 
 網站入口：`lab/index.html`（部署到 GitHub Pages 後為 `https://howardhero0206.github.io/gsatvocabulary/lab/`）。
 
@@ -75,6 +76,7 @@ Every word brings you one step closer.
     ├── css/app.css                全站樣式（淺色／深色主題、響應式）
     ├── css/flashcards.css         單字卡樣式（Phase 3）
     ├── css/review.css             智慧複習樣式（Phase 4，含圖表淺色／深色配色）
+    ├── css/quiz.css               自我測驗與錯題本樣式（Phase 5）
     ├── js/                        網站程式（ES Modules，詳見下方「Phase 2」；js/site.js 為署名與版本的唯一來源）
     ├── vendor/ts-fsrs-5.4.2/      FSRS 排程套件本機副本（Phase 4，MIT，未修改；來源與雜湊見該資料夾 README.md）
     ├── assets/favicon.svg         網站圖示
@@ -85,19 +87,30 @@ Every word brings you one step closer.
     ├── tests/e2e-phase3.js        Phase 3 端對端測試：單字卡全部功能、手機版、深色模式、舊紀錄相容
     ├── tests/unit-phase4.mjs      Phase 4 單元測試：FSRS、熟悉度連動、遷移、時區、預測、清單、衝刺（只需 Node.js）
     ├── tests/e2e-phase4.js        Phase 4 端對端測試：智慧複習全部功能、雙分頁、時間控制、從 Phase 3 升級、截圖
+    ├── tests/unit-phase5.mjs      Phase 5 單元測試：題庫可重現、題目品質、篩選、判定、計分、錯題本、弱點、備份、SRS 隔離（只需 Node.js）
+    ├── tests/e2e-phase5.js        Phase 5 端對端測試：自我測驗全部功能、限時、接續、防重複計分、多分頁、錯題本、教師工具、截圖
     ├── data/                      字庫（由轉換程式產生，請勿手動修改）
     │   ├── lexicon.json           整合字庫：868 個整合詞條、941 個出處、2,616 個字義與例句
     │   ├── index.json             索引：依年度／大題／詞性／類型／字母分組，ID 對照表
     │   ├── years/gsat-111.json …  各年度字庫（保留原檔結構與行號）
     │   ├── manifest.json          版本、雜湊、數量
-    │   └── id-registry.json       ID 登錄表（確保 ID 永久不變，請一併提交）
+    │   ├── id-registry.json       ID 登錄表（確保 ID 永久不變，請一併提交）
+    │   └── quiz/                  測驗題庫（Phase 5；與字庫分開，不會寫回 lexicon.json）
+    │       ├── auto/<題型>.json   依字庫自動產生的練習題（由 tools/build_quiz_bank.mjs 產生，請勿手動修改）
+    │       ├── index.json         每個字義可用題型的索引（開啟測驗頁時讀取）
+    │       ├── manifest.json      題庫版本、各題型題數、略過原因、雜湊
+    │       ├── mock-gsat.json     另行撰寫的學測詞彙模擬題（40 題，全部待教師審查）
+    │       ├── review-overrides.json  已發布的教師審查決定（以 PR 更新）
+    │       └── templates/         教師題庫匯入範本（JSON、CSV）
     ├── tools/                     資料轉換與驗證程式（Python 3，只用標準函式庫）
     │   ├── build_lexicon.py       轉換程式（主程式）
     │   ├── jsliteral.py           安全的 JavaScript 物件常值解析器（不執行原檔程式碼）
     │   ├── report.py              產生數量核對報告、品質檢查報告
     │   ├── verify_lexicon.py      驗證程式（12 項驗證）
     │   ├── crosscheck_node.mjs    Node.js 交叉核對（選用）
-    │   └── test_build.py          單元測試
+    │   ├── test_build.py          單元測試
+    │   ├── build_quiz_bank.mjs    測驗題庫產生與驗證程式（Phase 5，Node.js；--check 只檢查不寫檔）
+    │   └── quiz_samples.mjs       產生各題型測驗樣本供教師審查（Phase 5，Node.js）
     └── docs/
         ├── DATA-STRUCTURE.md      字庫資料結構說明
         ├── STORAGE.md             學習紀錄資料結構（IndexedDB／localStorage／匯出格式）
@@ -107,6 +120,9 @@ Every word brings you one step closer.
         ├── phase3-notes.md        Phase 3 修改說明與功能完成清單（互動單字卡）
         ├── phase4-notes.md        Phase 4 修改說明、功能完成清單、待確認事項（智慧間隔複習）
         ├── SRS-ALGORITHM.md       智慧複習演算法、評價與熟悉度規則、轉換規則、清單、預測、衝刺
+        ├── phase5-notes.md        Phase 5 修改說明、功能完成清單、待確認事項（自我測驗與錯題本）
+        ├── QUIZ-GENERATION.md     題目自動產生與驗證規則、略過條件、答案判定、計分
+        ├── QUESTION-BANK.md       教師題庫：欄位、匯入範本、審查清單、發布流程
         └── reports/
             ├── count-report.md    原始資料與轉換後資料的數量核對報告
             ├── quality-report.md  資料遺漏、重複及異常檢查報告
@@ -115,6 +131,9 @@ Every word brings you one step closer.
             ├── phase2.1-test-report.md  Phase 2.1 測試報告
             ├── phase3-test-report.md  Phase 3 測試與驗證報告
             ├── phase4-test-report.md  Phase 4 測試與驗證報告
+            ├── phase5-test-report.md  Phase 5 測試與驗證報告
+            ├── phase5-question-samples.md  Phase 5 各題型題目樣本（供英文教師審查）
+            ├── quiz-bank-report.md    題庫產生報告（各題型題數、略過原因、自動檢查提醒）
             ├── verification.md    驗證程式輸出
             └── build-report.json  機器可讀的完整檢查結果
 ```
@@ -220,12 +239,24 @@ node lab/tests/e2e-phase4.js http://localhost:8000/lab/ lab/data/lexicon.json /t
 `e2e-phase4.js` 的第 4 個參數是同網域下的 Phase 3 網址（例如 `old/lab/`），用來驗證從單字卡實際升級；
 可用 `ONLY=R03,R08` 只跑部分項目。結果見 [`docs/reports/phase4-test-report.md`](docs/reports/phase4-test-report.md)。
 
+Phase 5 起另外執行：
+
+```bash
+node lab/tools/build_quiz_bank.mjs --check                         # 題庫與字庫一致（不寫檔）
+node lab/tests/unit-phase5.mjs                                     # 題目品質、判定、計分、錯題本、備份（不需瀏覽器）
+node lab/tests/e2e-phase5.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/phase5-test-output [Phase 4 舊版網址]
+node lab/tools/quiz_samples.mjs 8                                  # 重新產生各題型樣本 docs/reports/phase5-question-samples.md
+```
+
+`e2e-phase5.js` 的第 4 個參數（選填）是同網域下的 Phase 4 網址（例如把 `git archive f269517 lab` 解壓到 `_old-main/`，網址為 `_old-main/lab/`），
+用來驗證從 Phase 4 實際升級（Z25）；可用 `ONLY=Z03,Z05` 只跑部分項目、`ONLY=shots` 只產生截圖。結果見 [`docs/reports/phase5-test-report.md`](docs/reports/phase5-test-report.md)。
+
 ### 程式結構
 
 ```
 lab/
 ├── index.html            # 單頁應用程式外框（導覽列、圖示、跳到主要內容）
-├── css/app.css           # 全站樣式（淺色／深色主題變數、字體縮放、響應式斷點）；flashcards.css、review.css 為各功能樣式
+├── css/app.css           # 全站樣式（淺色／深色主題變數、字體縮放、響應式斷點）；flashcards.css、review.css、quiz.css 為各功能樣式
 ├── js/
 │   ├── app.js            # 進入點：主題與字體、儲存初始化、載入字庫、九大區塊路由、全站快捷鍵、署名與頁尾
 │   ├── data.js           # 載入 lexicon.json，建立查找表、字義層搜尋索引、排序鍵（buildData 供單元測試使用）
@@ -235,7 +266,12 @@ lab/
 │   ├── reviewlog.js      # 作答紀錄 reviewLogs（Phase 3 單字卡 v1；Phase 4 智慧複習 v2）
 │   ├── srs/              # 智慧複習（Phase 4）：fsrs.js 演算法包裝、model.js 規則／清單／預測／衝刺（純計算）、
 │   │                     #   engine.js 讀寫／遷移／評價／復原／同步／備份、session.js 進度與衝刺計畫、
-│   │                     #   settings.js 學習設定、time.js 臺灣時間、evidence.js Phase 5 測驗結果預留介面
+│   │                     #   settings.js 學習設定、time.js 臺灣時間、evidence.js 測驗結果格式（測驗不改排程）
+│   ├── quiz/             # 自我測驗（Phase 5）：types.js 題型與常數、generate.js 題目產生（建置時用）、validate.js 驗證、
+│   │                     #   lang.js／inflect.js／answer.js 字義比對、詞形與拼字判定、bank.js 題庫載入與審查狀態、
+│   │                     #   builder.js 範圍篩選與出題、scoring.js 判定與計分、notebook.js 錯題本與弱點分析、
+│   │                     #   qstore.js 測驗紀錄儲存與防重複、runner.js 作答畫面與計時、render.js／qview.js 題目呈現、
+│   │                     #   results.js 成績與檢討、teacher.js 教師題庫、qsettings.js 作答與發音設定
 │   ├── settings.js       # 介面設定、頁面狀態、最近瀏覽位置（localStorage）
 │   ├── levels.js         # 熟悉度五級定義
 │   ├── nav.js            # 九大區塊路由表、原始網站連結、跨頁跳轉
@@ -243,7 +279,8 @@ lab/
 │   ├── ui.js             # 共用工具：跳脫、標示、提示、對話框、抽屜
 │   ├── flashcards/       # 單字卡（Phase 3）：deck.js 範圍與牌組、cloze.js 例句挖空、render.js 卡片內容、
 │   │                     #   session.js 練習進度、gesture.js 滑動手勢、speech.js 英文發音、fcsettings.js 顯示設定
-│   └── views/            # home.js（學習總覽）、library.js（字庫／我的單字本）、flashcards.js（單字卡）、review.js（智慧複習）、settings.js
+│   └── views/            # home.js（學習總覽）、library.js（字庫／我的單字本）、flashcards.js（單字卡）、review.js（智慧複習）、
+│                         #   quiz.js（自我測驗）、errorbook.js（錯題本）、settings.js
 ├── vendor/ts-fsrs-5.4.2/ # FSRS 套件本機副本（Phase 4）
 ├── assets/favicon.svg
 ├── data/                 # Phase 1 字庫（網站只載入 lexicon.json；manifest.json 選用）
@@ -354,6 +391,50 @@ Phase 4 智慧複習的對應規則在 `js/srs/model.js` 的 `levelAfter()`（Ag
 - 一般單字卡仍是自由練習：字義開始智慧複習後，單字卡只更新熟悉度、不改排程。
 - 「學習日」以臺灣時間午夜分界；兩個分頁同時評價同一字義只會記錄一次。
 - 沒有升級資料庫版本；匯出檔升為 `formatVersion: 2`（含排程、演算法版本、設定與未完成的本輪），仍可匯入舊版備份。詳見 [`docs/STORAGE.md`](docs/STORAGE.md) 第 6 節。
+
+## Phase 5：自我測驗與錯題本
+
+入口：側邊導覽「自我測驗」（手機在「更多」）、學習總覽「自我測驗」卡片、我的單字本「錯題本」分頁。
+修改說明與功能完成清單見 [`docs/phase5-notes.md`](docs/phase5-notes.md)；題目產生規則見 [`docs/QUIZ-GENERATION.md`](docs/QUIZ-GENERATION.md)；
+教師題庫格式與審查流程見 [`docs/QUESTION-BANK.md`](docs/QUESTION-BANK.md)；各題型樣本見 [`docs/reports/phase5-question-samples.md`](docs/reports/phase5-question-samples.md)。
+
+### 功能
+
+- **16 種測驗模式**：1 英翻中四選一、2 中翻英四選一、3 英文拼字、4 例句克漏字、5 例句填空、6 聽音辨義、7 聽音拼字、8 詞性辨識、9 多義字辨識、
+  10 熟字僻義、11 英中配對、12 搭配詞及介系詞（字庫沒有搭配詞資料，只開放介系詞題）、13 學測詞彙模擬、14 混合題型、15 個人錯題重測、16 個人弱點測驗。
+- **測驗範圍**：歷屆字庫、目前字庫篩選結果、我的收藏、測驗複習清單；學測年度、大題、原題／延伸字義、單字／片語、多義字、多詞性、歷屆高頻、熟悉度、
+  個人紀錄（收藏、曾經答錯、今日到期、反覆遺忘，符合任一項）；開始前顯示範圍字義數、可用題數、預估時間。自訂單字本尚未推出（按鈕停用並註明）。
+- **題數與時間**：5／10／15／20／30／50／100／自訂（1～200）題；不限時、每題限時、整份限時。只有測驗畫面開啟且未暫停時才計時，暫停時題目隱藏。
+- **難度**：字庫沒有可靠的 CEFR 資料，自動練習題標示「未分級」；選擇 B1／B2／C1 時只出已審查的學測模擬題（命題者預估，非官方分級）。
+- **練習模式**：作答後立即公布對錯、正確答案、判斷依據、妳選的選項是什麼意思、字庫字義、例句與翻譯、學測來源、同詞條其他字義；可收藏、發音、提早結束。
+- **考試模式**：交卷後才公布；上一題／下一題、題號導覽、標記待檢查、交卷前提醒未作答與標記題；作答中不顯示答案、解析或會洩漏答案的發音；時間到自動交卷。
+- **結果**：總分、正確率、答對／答錯／未作答、作答時間、平均每題；各題型、年度、大題、詞性、原題／延伸字義的正確率；本輪新增錯題、新增收藏、熟悉度變化；
+  逐題檢討（篩選答錯／未作答／標記）；重新測驗、錯題重測、重做同份測驗、完整試卷（可列印）、建立複習清單。
+- **錯題本**（我的單字本 → 錯題本）：以字義為單位，自動收錄答錯與未作答；錯誤原因 11 類（系統能可靠判斷的自動標記，其餘由妳選擇）、個人筆記、
+  搜尋、篩選、排序、批次重測／標記已改善／收藏／隱藏；重測答對後可標記「已改善」，作答歷史完整保留。
+- **弱點分析**：8 個清單（最常答錯、最近答錯、反覆遺忘、熟悉度高但測驗表現不佳、容易混淆詞性、容易混淆多重字義、曾答對但近期再次答錯、歷屆高頻但尚未掌握），
+  每個清單附判斷規則；可針對全部弱點或單一清單出題。
+- **測驗紀錄**：搜尋、日期／年度／大題／題型篩選；查看結果、重做同份測驗（題目快照）、同範圍重新出題、刪除。
+- **教師題庫**：題庫概況、人工審查（學測模擬題、熟字僻義、本機題庫；8 項審查清單）、匯入 JSON／CSV（逐列檢查、略過錯誤列）、匯出審查決定與題庫、格式與範本。
+  所有操作只存在這台裝置；正式題庫以 GitHub Pull Request 更新。
+
+### 學習紀錄規則
+
+- 測驗結果與熟悉度、智慧複習排程**完全分開**：答對不會自動升級、答錯不會自動降級，也不會改變 FSRS 排程（`SCHEDULE_FROM_QUIZ = false`）。
+  已熟練的字義答錯時，成績頁會列出並提供「改為模糊印象／維持已熟練」讓妳自己決定（手動調整不改排程）。
+- 每次作答只記錄被測的字義；原題字義與延伸字義各自獨立。
+- 未交卷的測驗自動儲存（重新整理、關閉後可接續）；交卷以穩定 ID 防重複計分；兩個分頁同時作答時，後開的分頁可接手、原分頁立即停止。
+- 資料庫版本不變；新增資料存在 Phase 2 預留的 `quizResults` 與 `meta`。匯出檔升為 `formatVersion: 3`（含測驗紀錄、錯題筆記、複習清單、本機題庫與審查決定），
+  仍可匯入 v1／v2 備份；合併匯入以 ID 去除重複，不會重複累加。詳見 [`docs/STORAGE.md`](docs/STORAGE.md) 第 7 節。
+
+### 更新題庫
+
+```bash
+node lab/tools/build_quiz_bank.mjs           # 字庫更新後重新產生自動題庫（約 20 秒）
+node lab/tools/build_quiz_bank.mjs --check   # 只檢查題庫是否與目前字庫一致
+```
+
+題庫只讀取字庫，不會修改字庫；學測模擬題與審查決定（`mock-gsat.json`、`review-overrides.json`）由教師審查後以 PR 更新。
 
 ## 如何更新字庫
 
