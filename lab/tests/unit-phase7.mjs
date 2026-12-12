@@ -504,15 +504,15 @@ await check('U24', '介面用字：分析模組、診斷規則、建議與報告
 });
 
 /* ================================================================ U25 */
-await check('U25', '待審題庫維持待審：熟字僻義 140 題仍待審、沒有新增通過的審查決定；題庫檔案與 main 相同', () => {
+await check('U25', '待審題庫維持待審：熟字僻義 140 題仍待審、沒有任何通過的審查決定；熟字僻義與學測模擬題庫檔案與 main 相同（Phase 8.2 起其他題型可經 PR 修正或停用）', () => {
   const idx = JSON.parse(readFileSync(join(lab, 'data/quiz/index.json'), 'utf8'));
   const ov = JSON.parse(readFileSync(join(lab, 'data/quiz/review-overrides.json'), 'utf8'));
   const decisions = Object.values(ov.decisions || {});
-  const approvedRare = Object.entries(ov.decisions || {}).filter(([k, v]) => k.startsWith('rare-sense:') && v && v.reviewStatus === 'approved').length;
+  const approvedRare = Object.entries(ov.decisions || {}).filter(([, v]) => v && v.reviewStatus === 'approved').length;
   const pending = (idx.pending && idx.pending['rare-sense'] || []).length;
-  const g = spawnSync('git', ['diff', '--quiet', BASE_REF, '--', 'lab/data/quiz'], { cwd: repo });
+  const g = spawnSync('git', ['diff', '--quiet', BASE_REF, '--', 'lab/data/quiz/auto/rare-sense.json', 'lab/data/quiz/mock-gsat.json'], { cwd: repo });
   const gitOk = g.status === 0 ? true : g.status === 1 ? false : null;
-  return { ok: pending === 140 && approvedRare === 0 && gitOk !== false, detail: `熟字僻義待審 ${pending} 題；已發布的通過決定 ${approvedRare}（全部決定 ${decisions.length}）；題庫與 ${BASE_REF} 相同：${gitOk === null ? '略過（沒有 git）' : gitOk}` };
+  return { ok: pending === 140 && approvedRare === 0 && gitOk !== false, detail: `熟字僻義待審 ${pending} 題；已發布的通過決定 ${approvedRare}（全部決定 ${decisions.length}）；熟字僻義／學測模擬題庫與 ${BASE_REF} 相同：${gitOk === null ? '略過（沒有 git）' : gitOk}` };
 });
 
 /* ================================================================ U26 */

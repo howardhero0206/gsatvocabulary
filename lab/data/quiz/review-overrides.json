@@ -2,6 +2,172 @@
   "format": "gsat-vocabulary-lab/review-decisions",
   "formatVersion": 1,
   "description": "教師人工審查決定（已發布）。由「自我測驗 → 教師題庫 → 匯出審查決定」產生，經 GitHub Pull Request 審查後更新；只決定題目是否可用，不改寫題目內容。",
-  "updatedAt": null,
-  "decisions": {}
+  "updatedAt": "2026-12-12T00:00:00.000Z",
+  "decisions": {
+    "cloze-choice:R112-0138-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2（Howard 審查）：例句 Children slung hoops around their bodies 用法不自然，停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-choice:R113-0053-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：例句前後語意不連貫（finding the address to find out what features…），停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-choice:R113-0157-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2（Howard 審查）：例句 A strong electrical current struck the worker 搭配不自然，停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-choice:R113-0171-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：例句缺字（protecting their from possible threats），停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-typing:R112-0138-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2（Howard 審查）：例句 Children slung hoops around their bodies 用法不自然，停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-typing:R113-0053-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：例句前後語意不連貫（finding the address to find out what features…），停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-typing:R113-0157-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2（Howard 審查）：例句 A strong electrical current struck the worker 搭配不自然，停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-typing:R113-0171-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：例句缺字（protecting their from possible threats），停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-typing:R115-0076-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：例句是 in that case 的用法，只挖空 In that、留下 case 不自然；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "listening:R111-0057-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：gain worldwide recognition 的字庫中文為文法說明「較自然搭配」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "listening:R112-0070-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：redistributed 的字庫中文為文法說明「過去式／過去分詞」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "listening:R112-0071-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：redistributing 的字庫中文為文法說明「現在分詞／動名詞」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "listening:R113-0047-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：for which 的字庫中文為文法說明「正式關係詞組」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "matching:R111-0057-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：gain worldwide recognition 的字庫中文為文法說明「較自然搭配」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "matching:R112-0070-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：redistributed 的字庫中文為文法說明「過去式／過去分詞」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "matching:R112-0071-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：redistributing 的字庫中文為文法說明「現在分詞／動名詞」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "matching:R113-0047-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：for which 的字庫中文為文法說明「正式關係詞組」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "meaning-choice:R111-0057-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：gain worldwide recognition 的字庫中文為文法說明「較自然搭配」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "meaning-choice:R112-0070-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：redistributed 的字庫中文為文法說明「過去式／過去分詞」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "meaning-choice:R112-0071-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：redistributing 的字庫中文為文法說明「現在分詞／動名詞」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "meaning-choice:R112-0138-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2（Howard 審查）：例句 Children slung hoops around their bodies 用法不自然，停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "meaning-choice:R113-0047-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：for which 的字庫中文為文法說明「正式關係詞組」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "meaning-choice:R113-0157-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2（Howard 審查）：例句 A strong electrical current struck the worker 搭配不自然，停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "meaning-choice:R113-0171-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：例句缺字（protecting their from possible threats），停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "polysemy:R112-0138-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2（Howard 審查）：例句 Children slung hoops around their bodies 用法不自然，停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "pos-choice:R112-0138-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2（Howard 審查）：例句 Children slung hoops around their bodies 用法不自然，停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "pos-choice:R113-0053-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：例句前後語意不連貫（finding the address to find out what features…），停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "pos-choice:R113-0157-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2（Howard 審查）：例句 A strong electrical current struck the worker 搭配不自然，停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "pos-choice:R113-0171-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：例句缺字（protecting their from possible threats），停用使用此例句的題目；字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "spelling:R112-0070-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：redistributed 的字庫中文為文法說明「過去式／過去分詞」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "word-choice:R112-0070-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：redistributed 的字庫中文為文法說明「過去式／過去分詞」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "word-choice:R112-0071-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：redistributing 的字庫中文為文法說明「現在分詞／動名詞」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "word-choice:R113-0047-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2 人工審查：for which 的字庫中文為文法說明「正式關係詞組」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    }
+  }
 }

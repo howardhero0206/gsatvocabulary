@@ -153,14 +153,16 @@ await check('Q05', '答案位置：balancedPositions 各位置次數相差 ≤1�
 });
 
 /* ---------------------------------------------------------------- Q06 */
-await check('Q06', '例句未改寫：克漏字／填空／詞性／多義字／僻義／介系詞題把答案填回後與字庫例句完全相同；答案不外洩', () => {
+await check('Q06', '例句未改寫：克漏字／填空／詞性／多義字／僻義／介系詞題把答案填回後與字庫例句完全相同（Phase 8.2 起，quality-fixes.json 明列的例句修正除外）；答案不外洩', () => {
   const types = ['cloze-choice', 'cloze-typing', 'pos-choice', 'polysemy', 'rare-sense', 'preposition'];
-  let n = 0, diff = 0, leak = 0, blanks = 0;
+  let n = 0, diff = 0, leak = 0, blanks = 0, fixed = 0;
   const ex = [];
   const apos = s => s.replace(/[’‘]/g, "'");
+  const exFix = existsSync(resolve(lab, 'data/quiz/quality-fixes.json')) ? (readJSON('data/quiz/quality-fixes.json').exampleFixes || {}) : {};
   types.forEach(t => autoBank(t).questions.forEach(q => {
     n++;
-    const orig = senseRaw.get(q.senseId).s.example.en;
+    let orig = senseRaw.get(q.senseId).s.example.en;
+    if (exFix[q.senseId]) { orig = orig.replace(exFix[q.senseId].from, exFix[q.senseId].to); fixed++; }
     const hasBlank = /_{3,}/.test(q.questionText);
     if (hasBlank && (q.questionText.match(/_{3,}/g) || []).length !== 1) blanks++;
     const filled = hasBlank ? q.questionText.replace(/_{3,}/, q.correctAnswer) : q.questionText;
@@ -183,7 +185,7 @@ await check('Q06', '例句未改寫：克漏字／填空／詞性／多義字／
     n++;
     if (q.questionText.toLowerCase().includes(q.correctAnswer.toLowerCase())) { leak++; if (ex.length < 3) ex.push('leak ' + q.questionId); }
   }));
-  return { ok: !diff && !leak && !blanks, detail: `${n} 題：與原例句不同 ${diff}、答案外洩 ${leak}、空格數錯誤 ${blanks} ${ex.join(',')}` };
+  return { ok: !diff && !leak && !blanks, detail: `${n} 題：與原例句不同 ${diff}、答案外洩 ${leak}、空格數錯誤 ${blanks}；依 quality-fixes.json 修正例句的題目 ${fixed} ${ex.join(',')}` };
 });
 
 /* ---------------------------------------------------------------- Q07 */
@@ -586,11 +588,13 @@ await check('Q23', '儲存版本：IndexedDB 仍為 v1（不升級）、匯出�
 });
 
 /* ---------------------------------------------------------------- Q24 */
-await check('Q24', '題庫索引與實際題目一致：index.json 每個字義的題型位元與 auto 題庫中可用題目相同；熟字僻義全部待審', () => {
+await check('Q24', '題庫索引與實際題目一致：index.json 每個字義的題型位元與 auto 題庫中可用題目（套用已發布的審查決定）相同；熟字僻義全部待審', () => {
   const ix = readJSON('data/quiz/index.json');
   let mismatch = 0, n = 0;
   const want = new Map();
-  ix.types.forEach((t, bit) => autoBank(t).questions.forEach(q => { if (V.isUsable(q)) want.set(q.senseId, (want.get(q.senseId) || 0) | (1 << bit)); }));
+  const pub = readJSON('data/quiz/review-overrides.json').decisions || {};
+  const withPub = q => (pub[q.questionId] && pub[q.questionId].reviewStatus ? { ...q, reviewStatus: pub[q.questionId].reviewStatus } : q);
+  ix.types.forEach((t, bit) => autoBank(t).questions.forEach(q => { if (V.isUsable(withPub(q))) want.set(q.senseId, (want.get(q.senseId) || 0) | (1 << bit)); }));
   const keys = new Set([...want.keys(), ...Object.keys(ix.senses)]);
   keys.forEach(sid => { n++; if ((want.get(sid) || 0) !== (ix.senses[sid] || 0)) mismatch++; });
   const rare = autoBank('rare-sense').questions;

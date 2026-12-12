@@ -118,6 +118,34 @@ questionId,entryId,senseId,questionType,questionText,optionA,optionB,optionC,opt
 
 自動題的 `questionId` 為「題型:字義 ID」（例：`cloze-choice:R112-0030-O`）。審查決定只決定題目能不能用，不會改寫題目內容；要修正題目請改產生規則（`tools/build_quiz_bank.mjs`）或題庫檔後重新產生。
 
+### 7.1 題目品質修正 `quality-fixes.json`（Phase 8.2 起）
+
+審查決定只能讓整題停用；需要**修正題目內容**又不能改字庫時，寫在 `lab/data/quiz/quality-fixes.json`，執行 `node lab/tools/build_quiz_bank.mjs` 時套用（網站不會載入這個檔案）。questionId 不變，字庫與原始 HTML 保留原文。
+
+```json
+{
+  "format": "gsat-vocabulary-lab/quiz-quality-fixes",
+  "formatVersion": 1,
+  "updatedAt": "2026-12-12",
+  "excludeDistractors": { "cloze-choice:R111-0135-X2": { "words": ["obtain", "recall"], "reason": "放進句中也可能成立" } },
+  "acceptAnswers": { "spelling:R113-0085-O": { "answers": ["deceased"], "reason": "同首字母、同字母數的同義字" } },
+  "explanationNotes": { "cloze-typing:R113-0047-X1": { "note": "加在解析最後的說明", "reason": "…" } },
+  "exampleFixes": { "R111-0138-O": { "from": "cloth that reflect … and are suitable", "to": "cloth that reflects … and is suitable", "reason": "…" } },
+  "matchingConflicts": [ { "words": ["also", "besides"], "reason": "字義相近，不放在同一組配對" } ]
+}
+```
+
+| 欄位 | 鍵 | 作用 |
+|---|---|---|
+| `excludeDistractors` | questionId | 這些字不可當這一題的誘答；產生器改選其他誘答（仍依固定種子）。建置後若選項中仍有這些字，建置失敗 |
+| `acceptAnswers` | questionId（拼字類） | 加進 `acceptedAnswers`，解析補上「同義字 X 也算正確。」 |
+| `explanationNotes` | questionId | 接在解析最後 |
+| `exampleFixes` | senseId | 只在題庫中把例句的 `from` 換成 `to`（字庫例句找不到 `from` 時建置失敗）；用到這個例句的所有題型都套用 |
+| `matchingConflicts` | 兩個字詞 | 寫進配對題的 `avoidWith`；組卷時這兩個字不會出現在同一組 |
+
+套用過修正的題目有 `qualityFix` 欄位（`distractors`／`accepted`／`note`／`example`／`matching-conflict`），`manifest.json` 的 `qualityFixes` 記錄各類數量。任何一筆修正沒有被用到（例如 questionId 打錯）時建置會失敗。
+要停用整題仍然用 `review-overrides.json`（`rejected`）。Phase 8.2 的審查結果與修改前後對照見 `docs/review/phase8.2/`。
+
 ## 8. 匯出
 
 - **匯出審查決定**：見上節。
