@@ -9,7 +9,9 @@ import { normEn, sameFamily, zhOverlap, unionSig, sigOverlap, glossSig, singlePo
 export const BANK_FORMAT = 'gsat-vocabulary-lab/question-bank';
 export const BANK_FORMAT_VERSION = 1;
 export const REVIEW_STATUSES = ['auto', 'pending', 'approved', 'rejected'];
-export const SOURCES = ['lexicon-auto', 'example-auto', 'mock-authored', 'teacher-import'];
+// curated（Phase 8.2.1）：依字庫例句修訂、經教師審查的題目（data/quiz/curated/，建置時寫入題庫），一定要核准才會出題
+export const SOURCES = ['lexicon-auto', 'example-auto', 'mock-authored', 'teacher-import', 'curated'];
+export const REVIEWED_SOURCES = new Set(['mock-authored', 'teacher-import', 'curated']);
 export const DIFFICULTY_VALUES = ['B1', 'B2', 'C1'];
 export const FIELDS = ['questionId', 'entryId', 'senseId', 'questionType', 'questionText', 'options', 'correctAnswer', 'acceptedAnswers',
   'explanation', 'translation', 'partOfSpeech', 'difficulty', 'source', 'validationStatus', 'reviewStatus'];
@@ -124,11 +126,11 @@ export function validateQuestion(q, ctx = {}) {
   return { status: errors.length ? 'failed' : warnings.length ? 'warning' : 'passed', errors, warnings };
 }
 
-/* 學生測驗可使用的題目：自動檢查未失敗，且（自動練習題）或（已通過人工審查）；學測模擬題一定要已審查 */
+/* 學生測驗可使用的題目：自動檢查未失敗，且（自動練習題）或（已通過人工審查）；學測模擬題、教師匯入題、審查修訂題一定要已審查 */
 export function isUsable(q) {
   if (!q || q.validationStatus === 'failed') return false;
   if (q.reviewStatus === 'rejected' || q.reviewStatus === 'pending') return false;
-  if (q.questionType === 'gsat-mock' || q.source === 'mock-authored' || q.source === 'teacher-import') return q.reviewStatus === 'approved';
+  if (q.questionType === 'gsat-mock' || REVIEWED_SOURCES.has(q.source)) return q.reviewStatus === 'approved';
   return q.reviewStatus === 'auto' || q.reviewStatus === 'approved';
 }
 

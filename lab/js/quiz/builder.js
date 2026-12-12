@@ -204,6 +204,20 @@ function ixFor(data) { if (!IX || IX.data !== data) IX = buildIndex(data); retur
 */
 const SENTENCE_TYPES = new Set(['cloze-choice', 'cloze-typing', 'pos-choice', 'preposition', 'polysemy', 'rare-sense']);
 const normStem = s => String(s || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9']+/g, ' ').trim();
+/*
+  題幹比對鍵（可能有多個）：審查修訂題（Phase 8.2.1，source＝curated）同時以字庫例句、修訂後的題幹與 dedupeGroup 比對：
+  同一詞條、同一字義在不同年度重複收錄（例：feature「專題報導」4 個字義 ID）時共用 dedupeGroup，同一次測驗只出一題。
+*/
+export function stemKeys(q, data) {
+  const k = stemKey(q, data);
+  const keys = k ? [k] : [];
+  if (q.source === 'curated') {
+    const t = normStem(q.questionText);
+    if (t) keys.push('tx:' + t);
+    if (q.dedupeGroup) keys.push('grp:' + q.dedupeGroup);
+  }
+  return keys;
+}
 export function stemKey(q, data) {
   const type = q.type || q.questionType;
   if (!type || type === 'matching') return null;
@@ -244,14 +258,14 @@ export function buildQuiz(plan) {
     if (plan.onlyOrdered) order = pri;
   }
 
-  const stemOf = (type, q) => stemKey({ ...q, type }, data);
-  const stemTaken = (type, q) => { const k = stemOf(type, q); return !!k && usedStems.has(k); };
+  const stemOf = (type, q) => stemKeys({ ...q, type }, data);
+  const stemTaken = (type, q) => stemOf(type, q).some(k => usedStems.has(k));
   const make = (type, q) => {
     const snap = snapshot(q);
     snap.type = type;
     out.push(snap);
     used.add(q.senseId); usedEntries.add(q.entryId || entryOf(q.senseId));
-    const k = stemOf(type, q); if (k) usedStems.add(k);
+    stemOf(type, q).forEach(k => usedStems.add(k));
   };
   // 題型配額：可用題數少的題型先分配，剩餘題數再平均分給其他題型
   const cap = Object.fromEntries(types.map(t => [t, avail.byType[t].questions]));

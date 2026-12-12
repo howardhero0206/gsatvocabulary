@@ -168,6 +168,61 @@
       "reviewStatus": "rejected",
       "note": "Phase 8.2 人工審查：for which 的字庫中文為文法說明「正式關係詞組」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
       "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-choice:R113-0152-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：She told a _____ story that held the attention of every child… 的語境太開放，換過多組誘答後 distinctive、realistic、significant、devastating 等形容詞放進句中仍說得通，無法保證唯一答案；停用此題（同例句的填空拼字題有首字母與字數提示，保留）",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-choice:R115-0136-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：A _____ stranger helped me… 的語境太開放，換過多組誘答後 sincere、slender、gigantic 等形容詞放進句中仍合乎文法與語意，無法保證唯一答案；停用此題（填空拼字題保留）",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-choice:R115-0178-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：She is a _____ scientist whose research… 的語境太開放，換過多組誘答後 realistic、concerned、sorrowful 等形容詞放進句中仍可能成立，無法保證唯一答案；停用此題（填空拼字題保留）",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-choice:R113-0037-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：例句 Applicants must be eligibly enrolled… 中 eligibly enrolled 是極少見的搭配，不適合當作高中生練習的例句；停用使用此例句的題目（字義題保留），字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-typing:R113-0037-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：例句 Applicants must be eligibly enrolled… 中 eligibly enrolled 是極少見的搭配，不適合當作高中生練習的例句；停用使用此例句的題目（字義題保留），字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "pos-choice:R113-0037-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：例句 Applicants must be eligibly enrolled… 中 eligibly enrolled 是極少見的搭配，不適合當作高中生練習的例句；停用使用此例句的題目（字義題保留），字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "matching:R114-0143-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：spectacle 作「眼鏡」時必須用複數 spectacles；配對題在網站上直接顯示字庫的單數字形，無法套用題庫修正，停用此配對題（其他題型已改用 spectacles）",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "matching:R113-0047-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：字庫中文「為了那件事(非此題關係詞)」含教學註記；配對題在網站上直接顯示字庫中文，無法套用題庫修正，停用此配對題（其他題型已改顯示「為了那件事」）",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "matching:R114-0109-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：字庫中文「文具(拼字辨析)」含教學註記；配對題在網站上直接顯示字庫中文，無法套用題庫修正，停用此配對題（其他題型已改顯示「文具」）",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "listen-spell:R112-0070-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：redistributed 的字庫中文為文法說明「過去式／過去分詞」而不是字義，聽音拼字題的中文提示不自然（與 Phase 8.2 停用的英文拼字題同理），停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "listen-spell:R112-0071-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：redistributing 的字庫中文為文法說明「現在分詞／動名詞」而不是字義，聽音拼字題的中文提示不自然（與 Phase 8.2 停用的英文拼字題同理），停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
     }
   }
 }

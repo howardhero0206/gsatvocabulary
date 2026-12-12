@@ -147,5 +147,6 @@ export function explainHTML(q, ans, ctx, opts = {}) {
   }
   if (q.type === 'gsat-mock') parts.push(`<p class="qz-src-line">本題為另行撰寫的學測詞彙模擬題，不是學測原題${q.difficulty ? `；目標難度 ${esc(q.difficulty)} 為命題者預估，非官方 CEFR 分級` : ''}。</p>`);
   else if (q.source === 'lexicon-auto' || q.source === 'example-auto') parts.push(`<p class="qz-src-line">本題為依字庫${q.source === 'example-auto' ? '例句' : '字義'}自動產生的練習題，不是學測原題。</p>`);
+  else if (q.source === 'curated') parts.push('<p class="qz-src-line">本題為依字庫例句修訂、經教師審查的練習題，不是學測原題。</p>');
   return `<div class="qz-explain">${parts.join('')}</div>`;
 }

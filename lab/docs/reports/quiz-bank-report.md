@@ -6,21 +6,23 @@
 
 | 題型 | 題目數 | 學生可用 | 待教師審查 | 涵蓋字義 | 自動檢查（通過／提醒／未通過） | 檔案大小 |
 |---|---:|---:|---:|---:|---|---:|
-| 1. 英翻中四選一（`meaning-choice`） | 1630 | 1623 | 0 | 1630 | 1615／15／0 | 1556 KB |
+| 1. 英翻中四選一（`meaning-choice`） | 1630 | 1623 | 0 | 1630 | 1617／13／0 | 1555 KB |
 | 2. 中翻英四選一（`word-choice`） | 1618 | 1615 | 0 | 1618 | 1618／0／0 | 1160 KB |
 | 3. 英文拼字（`spelling`） | 1052 | 1051 | 0 | 1052 | 1052／0／0 | 525 KB |
-| 4. 英文例句克漏字（`cloze-choice`） | 1995 | 1991 | 0 | 1995 | 1995／0／0 | 1881 KB |
-| 5. 英文例句填空（`cloze-typing`） | 2445 | 2440 | 0 | 2445 | 2445／0／0 | 1686 KB |
-| 6. 聽音辨義（`listening`） | 1623 | 1619 | 0 | 1623 | 1608／15／0 | 1240 KB |
-| 7. 聽音拼字（`listen-spell`） | 1409 | 1409 | 0 | 1409 | 1409／0／0 | 693 KB |
-| 8. 詞性辨識（`pos-choice`） | 2001 | 1997 | 0 | 2001 | 2001／0／0 | 1648 KB |
+| 4. 英文例句克漏字（`cloze-choice`） | 1995 | 1987 | 0 | 1995 | 1995／0／0 | 1881 KB |
+| 5. 英文例句填空（`cloze-typing`） | 2445 | 2439 | 0 | 2445 | 2445／0／0 | 1686 KB |
+| 6. 聽音辨義（`listening`） | 1623 | 1619 | 0 | 1623 | 1609／14／0 | 1238 KB |
+| 7. 聽音拼字（`listen-spell`） | 1409 | 1407 | 0 | 1409 | 1409／0／0 | 693 KB |
+| 8. 詞性辨識（`pos-choice`） | 2001 | 1996 | 0 | 2001 | 2001／0／0 | 1648 KB |
 | 9. 多義字辨識（`polysemy`） | 318 | 317 | 0 | 318 | 311／7／0 | 315 KB |
-| 10. 熟字僻義測驗（`rare-sense`） | 140 | 0 | 140 | 140 | 0／140／0 | 160 KB |
-| 11. 英文與中文配對（`matching`） | 1629 | 1625 | 0 | 1629 | 1629／0／0 | 640 KB |
+| 10. 熟字僻義測驗（`rare-sense`） | 140 | 0 | 140 | 140 | 138／2／0 | 162 KB |
+| 11. 英文與中文配對（`matching`） | 1629 | 1622 | 0 | 1629 | 1629／0／0 | 639 KB |
 | 12. 搭配詞及介系詞測驗（`preposition`） | 163 | 163 | 0 | 163 | 161／2／0 | 117 KB |
-| 13. 學測詞彙模擬（`gsat-mock`） | 40 | 0 | 40 | — | 未通過 0、提醒 6 | — |
+| 13. 學測詞彙模擬（`gsat-mock`） | 40 | 0 | 40 | — | 未通過 0、提醒 2 | — |
 
-題目品質修正（`data/quiz/quality-fixes.json`，Phase 8.2 起）：更換誘答 94 題、拼字題另外接受同義字 5 題、解析補充 5 題、題庫使用修正後例句 1 個字義（字庫原文保留）、配對題不同組的相近字 35 對。已發布審查決定 33 筆（`review-overrides.json`）。
+題目品質修正（`data/quiz/quality-fixes.json`，Phase 8.2 起）：更換誘答 128 題、拼字題另外接受的答案 7 題、解析補充 5 題、題庫使用修正後例句 4 個字義（字庫原文保留）、配對題不同組的相近字 35 對、中文教學註記改顯示 2 個字義、英文字形修正 5 題（Phase 8.2.1）。已發布審查決定 44 筆（`review-overrides.json`）。
+
+教師審查用修訂題（`data/quiz/curated/rare-sense-revised.json`，Phase 8.2.1）：原熟字僻義 140 題改用修訂稿，分類為熟字僻義 75、一般多義字辨識 63、資料關聯待確認 2；教師已核准、改用修訂稿的多義字辨識題 0 題。
 
 學生可用＝自動檢查未失敗，且為自動練習題（reviewStatus＝auto）或已通過人工審查（approved）。熟字僻義與學測模擬題需教師審查通過後才會出現在學生測驗中。
 
@@ -153,23 +155,23 @@
 | `MOCK-006` | pending | passed | — |
 | `MOCK-007` | pending | passed | — |
 | `MOCK-008` | pending | passed | — |
-| `MOCK-009` | pending | warning | 誘答 float 與正確答案在字庫中的字義重疊，可能是近義字 |
+| `MOCK-009` | pending | passed | — |
 | `MOCK-010` | pending | passed | — |
 | `MOCK-011` | pending | passed | — |
 | `MOCK-012` | pending | passed | — |
 | `MOCK-013` | pending | passed | — |
-| `MOCK-014` | pending | warning | 誘答 agreeable 與正確答案在字庫中的字義重疊，可能是近義字 |
+| `MOCK-014` | pending | passed | — |
 | `MOCK-015` | pending | passed | — |
 | `MOCK-016` | pending | passed | — |
-| `MOCK-017` | pending | passed | — |
-| `MOCK-018` | pending | warning | 誘答 glare 與正確答案在字庫中的字義重疊，可能是近義字 |
+| `MOCK-017` | pending | warning | 誘答 optional 與正確答案在字庫中的字義重疊，可能是近義字 |
+| `MOCK-018` | pending | passed | — |
 | `MOCK-019` | pending | passed | — |
 | `MOCK-020` | pending | passed | — |
 | `MOCK-021` | pending | passed | — |
 | `MOCK-022` | pending | passed | — |
 | `MOCK-023` | pending | passed | — |
-| `MOCK-024` | pending | warning | 誘答 slender 與正確答案在字庫中的字義重疊，可能是近義字 |
-| `MOCK-025` | pending | warning | 誘答 stubborn 與正確答案在字庫中的字義重疊，可能是近義字 |
+| `MOCK-024` | pending | passed | — |
+| `MOCK-025` | pending | passed | — |
 | `MOCK-026` | pending | passed | — |
 | `MOCK-027` | pending | passed | — |
 | `MOCK-028` | pending | passed | — |
@@ -177,12 +179,12 @@
 | `MOCK-030` | pending | passed | — |
 | `MOCK-031` | pending | passed | — |
 | `MOCK-032` | pending | passed | — |
-| `MOCK-033` | pending | warning | 誘答 randomly 與正確答案在字庫中的字義重疊，可能是近義字 |
+| `MOCK-033` | pending | passed | — |
 | `MOCK-034` | pending | passed | — |
 | `MOCK-035` | pending | passed | — |
 | `MOCK-036` | pending | passed | — |
 | `MOCK-037` | pending | passed | — |
 | `MOCK-038` | pending | passed | — |
-| `MOCK-039` | pending | passed | — |
+| `MOCK-039` | pending | warning | 誘答 unproductive 與正確答案在字庫中的字義重疊，可能是近義字 |
 | `MOCK-040` | pending | passed | — |
 

@@ -17,8 +17,8 @@
       "usable": 1623,
       "pending": 0,
       "validation": {
-        "passed": 1615,
-        "warning": 15,
+        "passed": 1617,
+        "warning": 13,
         "failed": 0
       },
       "skipped": {
@@ -27,8 +27,8 @@
         "target-not-clean": 15
       },
       "senses": 1630,
-      "sha256": "3263a309e47913703612005544652f79d3556bfb8e55a90ed72ce308aeaac4ea",
-      "bytes": 1593430
+      "sha256": "9fab3aa5d014ab3ecda57ecea2bc29d45fd5fe8c318174d4ed9dde221acd85fc",
+      "bytes": 1591938
     },
     "word-choice": {
       "label": "中翻英四選一",
@@ -48,8 +48,8 @@
         "no-distractors": 12
       },
       "senses": 1618,
-      "sha256": "574abcafc80fdb90eed8fea8185fb59bf0b0ae51c7c89c9d9953e466b6e5ad84",
-      "bytes": 1187587
+      "sha256": "e5c094503cf7ec7eab325656ad29b27d6dfd1ed401ca0209b47917fe95bf0a66",
+      "bytes": 1187474
     },
     "spelling": {
       "label": "英文拼字",
@@ -70,14 +70,14 @@
         "length": 1
       },
       "senses": 1052,
-      "sha256": "b7554b2dff884513c3fb2f39e79857a25487ffd33590491df3307c3551d4779b",
-      "bytes": 537172
+      "sha256": "ecf6122543fd89a548fbf70a1e3afde59eb99e6efc253c67f48af692187ba642",
+      "bytes": 537287
     },
     "cloze-choice": {
       "label": "英文例句克漏字",
       "file": "data/quiz/auto/cloze-choice.json",
       "total": 1995,
-      "usable": 1991,
+      "usable": 1987,
       "pending": 0,
       "validation": {
         "passed": 1995,
@@ -94,14 +94,14 @@
         "multiple-blanks": 1
       },
       "senses": 1995,
-      "sha256": "7fa39cedf8970fd14bfdadc047311540cc89ddf8c53b71bd325b2c7bc2d606d1",
-      "bytes": 1926189
+      "sha256": "5978402af787ca94eaa7b67e2cd95a624b11b26d23856fa1f98518396e6b6c9c",
+      "bytes": 1926287
     },
     "cloze-typing": {
       "label": "英文例句填空",
       "file": "data/quiz/auto/cloze-typing.json",
       "total": 2445,
-      "usable": 2440,
+      "usable": 2439,
       "pending": 0,
       "validation": {
         "passed": 2445,
@@ -116,8 +116,8 @@
         "cloze-compound": 2
       },
       "senses": 2445,
-      "sha256": "cd0173b8e4fa2a05223090b38e9afe550a0930f1d8bba38979ce9daa64c84ef0",
-      "bytes": 1726159
+      "sha256": "2f5d8391989f4a3b536bc1def1f4c9edee00b6e0af6e0228357ebe63c29b63bb",
+      "bytes": 1726306
     },
     "listening": {
       "label": "聽音辨義",
@@ -126,8 +126,8 @@
       "usable": 1619,
       "pending": 0,
       "validation": {
-        "passed": 1608,
-        "warning": 15,
+        "passed": 1609,
+        "warning": 14,
         "failed": 0
       },
       "skipped": {
@@ -137,14 +137,14 @@
         "too-long-for-listening": 7
       },
       "senses": 1623,
-      "sha256": "0c8d30f12377948acfc00475c25e068aa57ff670ef5f99a4cca850ef783e5c19",
-      "bytes": 1269253
+      "sha256": "c0b7e216d81eed2a1a4816010f7d7c4fa1a392c51fc765ad2fd7594f4768e88b",
+      "bytes": 1267829
     },
     "listen-spell": {
       "label": "聽音拼字",
       "file": "data/quiz/auto/listen-spell.json",
       "total": 1409,
-      "usable": 1409,
+      "usable": 1407,
       "pending": 0,
       "validation": {
         "passed": 1409,
@@ -158,14 +158,14 @@
         "length": 1
       },
       "senses": 1409,
-      "sha256": "b4847babca0b064bcf53015a6dc66be0830df1c0aa6b4b79da1ca00ce1358d54",
-      "bytes": 709747
+      "sha256": "771d8e8b4e12fee624e9d808f7e6b876a23cd37de55f77b632d62a1a33a9bec6",
+      "bytes": 710105
     },
     "pos-choice": {
       "label": "詞性辨識",
       "file": "data/quiz/auto/pos-choice.json",
       "total": 2001,
-      "usable": 1997,
+      "usable": 1996,
       "pending": 0,
       "validation": {
         "passed": 2001,
@@ -182,8 +182,8 @@
         "multiple-occurrences": 1
       },
       "senses": 2001,
-      "sha256": "3990300bbce46271d38fb98c8770196286dd6cb5df24bc0c438dd60f21bc8bab",
-      "bytes": 1687172
+      "sha256": "88789e0c7e6bd25cfa6a833a6c014ebe7b2b2ab62519e5e072f16bb1a6cb8a04",
+      "bytes": 1687319
     },
     "polysemy": {
       "label": "多義字辨識",
@@ -203,8 +203,8 @@
         "cloze-compound": 2
       },
       "senses": 318,
-      "sha256": "2b213d0848c31eafd2efa815ddd8d7f62948b887d71ecc5d19f74ea9a32f5683",
-      "bytes": 322719
+      "sha256": "c96597aab4a0d8d82e2ac6086f8a9e4ce4db4ea8eaedbdeaa086c2a0a558bab7",
+      "bytes": 322748
     },
     "rare-sense": {
       "label": "熟字僻義測驗",
@@ -213,8 +213,8 @@
       "usable": 0,
       "pending": 140,
       "validation": {
-        "passed": 0,
-        "warning": 140,
+        "passed": 138,
+        "warning": 2,
         "failed": 0
       },
       "skipped": {
@@ -225,14 +225,14 @@
         "cloze-compound": 2
       },
       "senses": 140,
-      "sha256": "c9b6298cd4983073b10ec60a1c9d0a7dc4776e432d5b051ad89e91f586d41f84",
-      "bytes": 163849
+      "sha256": "ba4f368a2da854fa0967593cd69c2d3925326dde8863fca435094a79e94b5aaa",
+      "bytes": 166083
     },
     "matching": {
       "label": "英文與中文配對",
       "file": "data/quiz/auto/matching.json",
       "total": 1629,
-      "usable": 1625,
+      "usable": 1622,
       "pending": 0,
       "validation": {
         "passed": 1629,
@@ -244,8 +244,8 @@
         "too-long": 1
       },
       "senses": 1629,
-      "sha256": "c0957489a8ee85274a3747a644a9a4ed59b70d12147af698b1cb263a1126bce5",
-      "bytes": 655226
+      "sha256": "4f74242b9b8fcddfd6f3ec30fc5a7ea8aa98be2fdfac504c58539c4918301f5d",
+      "bytes": 654630
     },
     "preposition": {
       "label": "搭配詞及介系詞測驗",
@@ -266,8 +266,8 @@
         "multiple-preps": 17
       },
       "senses": 163,
-      "sha256": "4ec64d7981fe924edd96d68739dbf2666b2d3a98b35cf32b1703a2ba0a1b6b43",
-      "bytes": 119830
+      "sha256": "5a645f5ee7e1ec4007bf4c565d34ec585730efdfbb2ec414326ced63117ebf31",
+      "bytes": 119833
     }
   },
   "mock": {
@@ -284,14 +284,26 @@
   },
   "reviewOverrides": {
     "file": "data/quiz/review-overrides.json",
-    "decisions": 33
+    "decisions": 44
   },
   "qualityFixes": {
     "file": "data/quiz/quality-fixes.json",
-    "excludeDistractors": 94,
-    "acceptAnswers": 5,
+    "excludeDistractors": 128,
+    "acceptAnswers": 7,
     "explanationNotes": 5,
-    "exampleFixes": 1,
-    "matchingConflicts": 35
+    "exampleFixes": 4,
+    "matchingConflicts": 35,
+    "glossFixes": 2,
+    "targetFixes": 5
+  },
+  "curated": {
+    "file": "data/quiz/curated/rare-sense-revised.json",
+    "total": 140,
+    "categories": {
+      "rare-sense": 75,
+      "polysemy": 63,
+      "hold": 2
+    },
+    "polysemyApplied": 0
   }
 }

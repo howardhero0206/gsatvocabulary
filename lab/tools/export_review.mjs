@@ -29,7 +29,7 @@ const TYPE = {};
 for (const m of typesSrc.matchAll(/\{ key: '([\w-]+)', no: \d+, label: '([^']+)'[\s\S]*?prompt: '([^']+)'/g)) TYPE[m[1]] = { label: m[2], prompt: m[3] };
 const LETTERS = ['A', 'B', 'C', 'D'];
 const optText = o => (o && typeof o === 'object' ? o.text : o);
-const SOURCE = { 'lexicon-auto': '字庫自動產生', 'example-auto': '字庫例句自動產生', 'mock-authored': 'AI 草稿（Claude 撰寫，待 Howard 審查）', 'teacher-import': '教師匯入' };
+const SOURCE = { 'lexicon-auto': '字庫自動產生', 'example-auto': '字庫例句自動產生', 'mock-authored': 'AI 草稿（Claude 撰寫，待 Howard 審查）', 'teacher-import': '教師匯入', curated: '審查修訂題（依字庫例句修訂，待教師核准）' };
 const STATUS = { auto: '自動題（已開放）', pending: '待審（不會出題）', approved: '已通過', rejected: '不通過' };
 function sourceOf(sid) {
   const e = entryOfSense.get(sid), s = senseById.get(sid);

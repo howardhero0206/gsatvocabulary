@@ -73,13 +73,21 @@ const withReview = q => (overrides[q.questionId] && ['approved', 'rejected', 'pe
     excludeDistractors：{ questionId: { words:[…] } } 這一題不使用指定的誘答（其他題目不受影響）
     acceptAnswers：{ questionId: { answers:[…] } } 拼字題另外接受的同義字
     explanationNotes：{ questionId: { note } } 附加在解析後的說明
-    exampleFixes：{ senseId: { from, to } } 題庫題目使用修正後的例句（字庫原文保留）；from 必須出現在字庫例句中
+    exampleFixes：{ senseId: { from, to, zh? } } 題庫題目使用修正後的例句（字庫原文保留）；from 必須出現在字庫例句中；
+                  zh（Phase 8.2.1）：例句意思改變時同步使用的中文翻譯
     matchingConflicts：[{ words:[a, b] }] 字義相近的字詞不放在同一組配對（寫入配對資料的 avoidWith）
+  Phase 8.2.1 新增（同樣只改題庫顯示，不改字庫）：
+    acceptAnswers 可加 note：自訂解析補充（例：英式拼法），未提供時沿用「同義字…也算正確」
+    glossFixes：{ senseId: { from, to } } 字庫中文含教學註記（例：為了那件事(非此題關係詞)）時，題目與選項改顯示 to
+    targetFixes：{ senseId: { from, to, types:[…], note } } 題目要求的英文字形（例：spectacle 作「眼鏡」時必須用複數 spectacles）
+    noteOnlySenses：{ senseId: { reason } } 中文只是文法教學註記的字義：只做檢查（任何可用題目都不得把它當作選項；
+                    本身只能出不顯示中文字義的例句題型），不影響題目產生
 */
 const fixesPath = resolve(lab, 'data/quiz/quality-fixes.json');
 const fixes = existsSync(fixesPath) ? JSON.parse(readFileSync(fixesPath, 'utf8')) : {};
-const FX = { exclude: fixes.excludeDistractors || {}, accept: fixes.acceptAnswers || {}, notes: fixes.explanationNotes || {}, examples: fixes.exampleFixes || {} };
-const fixUsed = { exclude: new Set(), accept: new Set(), notes: new Set(), examples: new Set(), conflicts: new Set() };
+const FX = { exclude: fixes.excludeDistractors || {}, accept: fixes.acceptAnswers || {}, notes: fixes.explanationNotes || {}, examples: fixes.exampleFixes || {},
+  glosses: fixes.glossFixes || {}, targets: fixes.targetFixes || {} };
+const fixUsed = { exclude: new Set(), accept: new Set(), notes: new Set(), examples: new Set(), conflicts: new Set(), glosses: new Set(), targets: new Set() };
 const AVOID = new Map();   // 正規化英文 → Set(不可同組的正規化英文)
 (fixes.matchingConflicts || []).forEach(({ words }) => {
   const [a, b] = words.map(L.normEn);
@@ -93,7 +101,7 @@ function infoFor(info) {
   if (fixedInfo.has(info.senseId)) return fixedInfo.get(info.senseId);
   const en = info.s.example && info.s.example.en;
   if (!en || !en.includes(f.from)) throw new Error(`quality-fixes.json exampleFixes.${info.senseId}：字庫例句中找不到「${f.from}」`);
-  const fixed = { ...info, s: { ...info.s, example: { ...info.s.example, en: en.replace(f.from, f.to) } } };
+  const fixed = { ...info, s: { ...info.s, example: { ...info.s.example, en: en.replace(f.from, f.to), ...(f.zh ? { zh: f.zh } : {}) } } };
   fixedInfo.set(info.senseId, fixed);
   return fixed;
 }
@@ -107,7 +115,7 @@ function applyFixes(q, type) {
   }
   if (FX.accept[id]) {
     q.acceptedAnswers = [...new Set(q.acceptedAnswers.concat(FX.accept[id].answers))];
-    q.explanation += `同義字 ${FX.accept[id].answers.join('、')} 也算正確。`;
+    q.explanation += FX.accept[id].note || `同義字 ${FX.accept[id].answers.join('、')} 也算正確。`;
     fixUsed.accept.add(id); kinds.push('accepted');
   }
   if (FX.notes[id]) { q.explanation += FX.notes[id].note; fixUsed.notes.add(id); kinds.push('note'); }
@@ -116,7 +124,87 @@ function applyFixes(q, type) {
     if (AVOID.has(t)) { q.avoidWith = [...AVOID.get(t)].sort(); fixUsed.conflicts.add(t); kinds.push('matching-conflict'); }
   }
   if (FX.examples[q.senseId] && (q.source === 'example-auto' || q.context)) { fixUsed.examples.add(q.senseId); kinds.push('example'); }
+  // glossFixes：所有題目中，這個字義的中文（題幹、選項、正解、解析）改顯示修正後的文字
+  for (const [sid, f] of Object.entries(FX.glosses)) {
+    let hit = false;
+    const fix = t => { if (typeof t === 'string' && t.includes(f.from)) { hit = true; return t.split(f.from).join(f.to); } return t; };
+    (q.options || []).forEach(o => { if (o.senseId === sid) o.text = fix(o.text); });
+    if (q.senseId === sid) { q.questionText = fix(q.questionText); q.correctAnswer = fix(q.correctAnswer); q.acceptedAnswers = q.acceptedAnswers.map(fix); }
+    q.explanation = fix(q.explanation);
+    if (hit) { fixUsed.glosses.add(sid); if (!kinds.includes('gloss')) kinds.push('gloss'); }
+  }
+  // targetFixes：這個字義自己的題目要求的英文字形（例：spectacles）
+  const tf = FX.targets[q.senseId];
+  if (tf && (tf.types || []).includes(type)) {
+    const from = tf.from, to = tf.to;
+    const word = new RegExp(`(^|[^A-Za-z])${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`, 'g');
+    if (q.questionText === from) q.questionText = to;
+    if (q.audio === from) q.audio = to;
+    if (q.correctAnswer === from) q.correctAnswer = to;
+    q.acceptedAnswers = q.acceptedAnswers.map(a => (a === from ? to : a));
+    (q.options || []).forEach(o => { if (o.senseId === q.senseId && o.text === from) o.text = to; });
+    if (q.hint && q.hint.length === from.length) q.hint = { ...q.hint, length: to.length };
+    q.explanation = q.explanation.replace(`${from}（${from.length} 個字母）`, `${to}（${to.length} 個字母）`).replace(word, `$1${to}`) + (tf.note || '');
+    const left = [q.questionText, q.audio, q.correctAnswer, ...q.acceptedAnswers].filter(x => x === from);
+    if (left.length) throw new Error(`${id}：targetFixes 沒有套用完整`);
+    fixUsed.targets.add(id); kinds.push('target');
+  }
   if (kinds.length) q.qualityFix = kinds;
+  return q;
+}
+
+/*
+  Phase 8.2.1：教師審查用修訂題（data/quiz/curated/rare-sense-revised.json，經 GitHub PR 更新；網站不載入）。
+  原本 140 題熟字僻義（自動產生的候選題）逐題改用修訂稿：保留 questionId、entryId、senseId；
+  新撰誘答是純文字（不虛構 senseId），正確選項連結目標 senseId。
+    category：rare-sense（熟字僻義）｜polysemy（一般多義字辨識）｜hold（資料關聯待確認，維持停用）
+    dedupeGroup：同一詞條、同一字義的題目共用，同一次測驗只出一題
+  熟字僻義題：rare-sense.json 直接使用修訂稿（審查狀態仍依 review-overrides.json；未核准＝待審，不會出題）。
+  一般多義字辨識：只有 review-overrides.json 中 polysemy:<senseId> 為 approved 時，多義字辨識題才改用修訂稿；
+  否則維持原本的自動題（避免教師核准前減少已開放的題目）。
+*/
+const curatedPath = resolve(lab, 'data/quiz/curated/rare-sense-revised.json');
+const curated = existsSync(curatedPath) ? JSON.parse(readFileSync(curatedPath, 'utf8')) : { items: [] };
+const CUR = new Map((curated.items || []).map(it => [it.questionId, it]));
+const curUsed = new Set(), curPoly = new Set();
+const CATEGORIES = ['rare-sense', 'polysemy', 'hold'];
+function curatedQuestion(auto, it, questionId, extra = {}) {
+  const c = it.question;
+  const fail = m => { throw new Error(`curated ${it.questionId}：${m}`); };
+  if (!CATEGORIES.includes(it.category)) fail(`category 只能是 ${CATEGORIES.join('／')}`);
+  if (c.entryId !== auto.entryId || c.senseId !== auto.senseId) fail('entryId／senseId 與原題不同');
+  if (!Array.isArray(c.options) || c.options.length !== 4) fail('需要 4 個選項');
+  const right = c.options.filter(o => o.text === c.correctAnswer);
+  if (right.length !== 1 || right[0].senseId !== auto.senseId) fail('正確選項必須唯一，且連結目標 senseId');
+  if (JSON.stringify(c.acceptedAnswers) !== JSON.stringify([c.correctAnswer])) fail('acceptedAnswers 必須與 correctAnswer 一致');
+  c.options.forEach(o => { if (o.senseId && o.senseId !== auto.senseId && !data.senseById.has(o.senseId)) fail(`誘答 senseId 不在字庫：${o.senseId}`); });
+  if (!Array.isArray(c.spans) || !c.spans.length) fail('缺少 spans');
+  c.spans.forEach(([a, b]) => { if (c.questionText.slice(a, b) !== c.highlight) fail(`spans ${a}-${b} 不是標示字詞「${c.highlight}」`); });
+  if (!it.dedupeGroup) fail('缺少 dedupeGroup');
+  return {
+    questionId, entryId: auto.entryId, senseId: auto.senseId, questionType: auto.questionType,
+    questionText: c.questionText, options: c.options.map(o => ({ ...o })), correctAnswer: c.correctAnswer, acceptedAnswers: c.acceptedAnswers.slice(),
+    explanation: c.explanation, translation: c.translation, partOfSpeech: auto.partOfSpeech, difficulty: null,
+    source: 'curated', validationStatus: 'passed', reviewStatus: 'pending', reviewNote: it.reviewNote || '',
+    spans: c.spans.map(x => x.slice()), highlight: c.highlight, sameWordOptions: [],
+    category: it.category, dedupeGroup: it.dedupeGroup, ...extra,
+  };
+}
+function applyCurated(q, type) {
+  if (type === 'rare-sense') {
+    const it = CUR.get(q.questionId);
+    if (!it) return q;
+    curUsed.add(q.questionId);
+    return curatedQuestion(q, it, q.questionId);
+  }
+  if (type === 'polysemy') {
+    const it = CUR.get(`rare-sense:${q.senseId}`);
+    if (!it || it.category !== 'polysemy') return q;
+    const ov = overrides[q.questionId];
+    if (!ov || ov.reviewStatus !== 'approved') return q;
+    curPoly.add(q.questionId);
+    return curatedQuestion(q, it, q.questionId, { revisedFrom: it.questionId });
+  }
   return q;
 }
 
@@ -140,7 +228,7 @@ for (const type of T.AUTO_TYPES) {
     const fx = FX.exclude[`${type}:${info.senseId}`];
     const r = gen(ix, info, fx ? { exclude: new Set(fx.words.map(L.normEn)) } : {});
     if (!r.ok) { reasons[r.reason] = (reasons[r.reason] || 0) + 1; continue; }
-    const q = applyFixes(r.q, type);
+    const q = applyCurated(applyFixes(r.q, type), type);
     const v = V.validateQuestion(q, { data, seenIds });
     if (q.validationStatus !== 'warning' || v.status === 'failed') q.validationStatus = v.status;
     if (v.errors.length || v.warnings.length) q.validation = { errors: v.errors, warnings: v.warnings };
@@ -189,9 +277,30 @@ if (existsSync(mockPath)) {
 manifest.index = { file: 'data/quiz/index.json' };
 manifest.reviewOverrides = { file: 'data/quiz/review-overrides.json', decisions: Object.keys(overrides).length };
 // 每一筆修正都必須套用到題目上；找不到（題目已不存在或拼錯 ID）就停止，避免修正悄悄失效
-for (const k of ['exclude', 'accept', 'notes', 'examples']) {
+for (const k of ['exclude', 'accept', 'notes', 'examples', 'glosses']) {
   const miss = Object.keys(FX[k]).filter(id => !fixUsed[k].has(id));
   if (miss.length) { console.error(`quality-fixes.json 有 ${miss.length} 筆 ${k} 沒有套用：${miss.join(', ')}`); process.exit(1); }
+}
+{
+  // targetFixes：每個字義指定的題型都必須套用到
+  const miss = Object.entries(FX.targets).flatMap(([sid, f]) => (f.types || []).map(t => `${t}:${sid}`)).filter(id => !fixUsed.targets.has(id));
+  if (miss.length) { console.error(`quality-fixes.json targetFixes 有 ${miss.length} 題沒有套用：${miss.join(', ')}`); process.exit(1); }
+}
+{
+  const miss = [...CUR.keys()].filter(id => !curUsed.has(id));
+  if (miss.length) { console.error(`curated/rare-sense-revised.json 有 ${miss.length} 題找不到原題：${miss.join(', ')}`); process.exit(1); }
+}
+{
+  // noteOnlySenses：文法教學註記的字義不得出現在任何可用題目的選項中（本身的題目必須已停用）
+  const NOTE = new Set(Object.keys(fixes.noteOnlySenses || {}));
+  const bad = [];
+  for (const { questions } of report) for (const q of questions) {
+    if (!V.isUsable(withReview(q))) continue;
+    // 本身的題目：只允許不顯示中文字義的例句題型（填空拼字、詞性判斷、介系詞）
+    const own = NOTE.has(q.senseId) && !['cloze-typing', 'pos-choice', 'preposition'].includes(q.questionType);
+    if (own || (q.options || []).some(o => o.senseId !== q.senseId && NOTE.has(o.senseId))) bad.push(q.questionId);
+  }
+  if (bad.length) { console.error(`quality-fixes.json noteOnlySenses：${bad.length} 題可用題目仍以文法教學註記當選項：${bad.join(', ')}`); process.exit(1); }
 }
 {
   const miss = [...AVOID.keys()].filter(t => !fixUsed.conflicts.has(t));
@@ -200,7 +309,16 @@ for (const k of ['exclude', 'accept', 'notes', 'examples']) {
 if (Object.keys(fixes).length) manifest.qualityFixes = {
   file: 'data/quiz/quality-fixes.json', excludeDistractors: fixUsed.exclude.size, acceptAnswers: fixUsed.accept.size,
   explanationNotes: fixUsed.notes.size, exampleFixes: fixUsed.examples.size, matchingConflicts: (fixes.matchingConflicts || []).length,
+  glossFixes: fixUsed.glosses.size, targetFixes: fixUsed.targets.size,
 };
+if (CUR.size) {
+  const cat = k => [...CUR.values()].filter(it => it.category === k).length;
+  manifest.curated = {
+    file: 'data/quiz/curated/rare-sense-revised.json', total: CUR.size,
+    categories: { 'rare-sense': cat('rare-sense'), polysemy: cat('polysemy'), hold: cat('hold') },
+    polysemyApplied: curPoly.size,
+  };
+}
 const manifestText = JSON.stringify(manifest, null, 2) + '\n';
 const indexText = JSON.stringify(index) + '\n';
 
@@ -217,7 +335,11 @@ report.forEach(r => {
 if (mockInfo) lines.push(`| 13. 學測詞彙模擬（\`gsat-mock\`） | ${mockInfo.total} | ${mockInfo.usable} | ${mockInfo.pending} | — | 未通過 ${mockInfo.failed}、提醒 ${mockInfo.warning} | — |`);
 if (manifest.qualityFixes) {
   const qf = manifest.qualityFixes;
-  lines.push('', `題目品質修正（\`data/quiz/quality-fixes.json\`，Phase 8.2 起）：更換誘答 ${qf.excludeDistractors} 題、拼字題另外接受同義字 ${qf.acceptAnswers} 題、解析補充 ${qf.explanationNotes} 題、題庫使用修正後例句 ${qf.exampleFixes} 個字義（字庫原文保留）、配對題不同組的相近字 ${qf.matchingConflicts} 對。已發布審查決定 ${Object.keys(overrides).length} 筆（\`review-overrides.json\`）。`);
+  lines.push('', `題目品質修正（\`data/quiz/quality-fixes.json\`，Phase 8.2 起）：更換誘答 ${qf.excludeDistractors} 題、拼字題另外接受的答案 ${qf.acceptAnswers} 題、解析補充 ${qf.explanationNotes} 題、題庫使用修正後例句 ${qf.exampleFixes} 個字義（字庫原文保留）、配對題不同組的相近字 ${qf.matchingConflicts} 對、中文教學註記改顯示 ${qf.glossFixes} 個字義、英文字形修正 ${qf.targetFixes} 題（Phase 8.2.1）。已發布審查決定 ${Object.keys(overrides).length} 筆（\`review-overrides.json\`）。`);
+}
+if (manifest.curated) {
+  const cu = manifest.curated;
+  lines.push('', `教師審查用修訂題（\`data/quiz/curated/rare-sense-revised.json\`，Phase 8.2.1）：原熟字僻義 ${cu.total} 題改用修訂稿，分類為熟字僻義 ${cu.categories['rare-sense']}、一般多義字辨識 ${cu.categories.polysemy}、資料關聯待確認 ${cu.categories.hold}；教師已核准、改用修訂稿的多義字辨識題 ${cu.polysemyApplied} 題。`);
 }
 lines.push('', '學生可用＝自動檢查未失敗，且為自動練習題（reviewStatus＝auto）或已通過人工審查（approved）。熟字僻義與學測模擬題需教師審查通過後才會出現在學生測驗中。', '');
 lines.push('## 略過原因（每個字義、每種題型各計一次）', '');

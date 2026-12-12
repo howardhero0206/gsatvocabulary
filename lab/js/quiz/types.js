@@ -60,6 +60,7 @@ export const SOURCE_LABEL = {
   'example-auto': '自動練習題（依字庫例句產生）',
   'mock-authored': '學測模擬題（另行撰寫）',
   'teacher-import': '教師匯入題（本機）',
+  'curated': '審查修訂題（依字庫例句修訂）',
 };
 export const REVIEW_LABEL = {
   'auto': '自動驗證（未經人工審查）',
