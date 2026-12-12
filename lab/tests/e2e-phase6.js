@@ -916,8 +916,9 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
   });
 
   /* ============================================================ S25 */
-  await step('S25', '原始檔案', '原始 111～115 HTML、字庫與 Phase 5 題庫／審查檔與 main 分支逐位元組相同', async () => {
-    const files = ['111gsat.html', '112gsat.html', '113gsat.html', '114gsat.html', '115gsat.html', 'lab/data/lexicon.json', 'lab/data/quiz/mock-gsat.json', 'lab/data/quiz/review-overrides.json', 'lab/data/quiz/index.json'];
+  // Phase 8.2 起：已開放題型可經 PR 修正或停用（review-overrides.json、index.json 會變），只要求待審題庫（學測模擬、熟字僻義）不變
+  await step('S25', '原始檔案', '原始 111～115 HTML、字庫與待審題庫（學測模擬、熟字僻義）與 main 分支逐位元組相同', async () => {
+    const files = ['111gsat.html', '112gsat.html', '113gsat.html', '114gsat.html', '115gsat.html', 'lab/data/lexicon.json', 'lab/data/quiz/mock-gsat.json', 'lab/data/quiz/auto/rare-sense.json'];
     const git = spawnSync('git', ['-C', repoRoot, 'rev-parse', '--verify', 'origin/main'], { encoding: 'utf8' });
     if (git.status !== 0) return { ok: false, detail: '沒有 origin/main 可比對' };
     const diff = [], hashes = [];

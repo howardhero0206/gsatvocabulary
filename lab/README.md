@@ -188,6 +188,7 @@ Every word brings you one step closer.
             ├── phase8.1-learning-rules.md  單字卡／智慧複習／測驗的熟悉度與排程規則核對
             ├── phase8.1-device-verification.md  實機與人工確認項目
             ├── phase8.1-test-report.md  Phase 8.1 測試與回歸報告
+            ├── phase8.2-test-report.md  Phase 8.2 測試與回歸報告（含 v8.1.0 對照）
             ├── quiz-bank-report.md    題庫產生報告（各題型題數、略過原因、自動檢查提醒）
             ├── verification.md    驗證程式輸出
             └── build-report.json  機器可讀的完整檢查結果

@@ -31,7 +31,7 @@
 ### 文件與工具
 - `docs/phase8.2-notes.md`、`docs/reports/phase8.2-test-report.md`；`docs/review/phase8.2/`（修改前後對照、停用題目、配對組卷樣本 200 組、配對相近字；Excel／CSV／JSON）。
 - `tools/export_matching_samples.mjs`：以學生端相同的出題程式匯出配對組卷樣本。
-- 測試：新增 `tests/unit-phase8-2.mjs`（K01～K12）、`tests/e2e-phase8-2.js`（X01～X07）；`unit-phase5.mjs` Q06（套用題庫例句修正）、Q24（套用已發布的停用決定）。
+- 測試：新增 `tests/unit-phase8-2.mjs`（K01～K12）、`tests/e2e-phase8-2.js`（X01～X07）；舊測試依題庫修正更新：`unit-phase5.mjs` Q06、Q24，`unit-phase7.mjs` U25，`unit-phase8.mjs` U816、U819，`e2e-phase6.js` S25（改為只要求待審題庫不變、沒有任何批准決定），`e2e-phase8-1.js` W17（不寫死版本）。
 
 ## [Phase 8.1] — 2026-12-12　全高三正式發布前的品質與穩定性強化（feature/phase-8.1-release-readiness）｜網站版本 v8.1.0（Beta）
 

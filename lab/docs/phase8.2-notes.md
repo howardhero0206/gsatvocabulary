@@ -12,7 +12,7 @@
 - **選項隨機排列沒有問題，未改程式**：題庫檔正解放在 A 只是內部格式；學生作答時每題重新排列，判分、成績頁、歷史紀錄與錯題本都用當時的實際順序。
 - **共用電腦提醒**改為 Howard 指定文字（設定頁、學生指南、LINE 版）。
 - 熟字僻義 140 題、學測模擬 40 題**仍是待審**，沒有任何題目被批准。
-- 測試：Phase 8.2 單元 K01～K12 12／12、端對端 X01～X07 7／7；既有單元與端對端回歸全部通過（數字見 `reports/phase8.2-test-report.md`）。
+- 測試：Phase 8.2 單元 K01～K12 12／12、端對端 X01～X07 7／7；既有單元 138／138、端對端回歸 252／252（含 v7.0.0 → v8.2.0 升級逐筆比對 753 筆，遺失 0）；同一組測試對 v8.1.0 執行時 null 提示、題幹重複、配對相近字都會失敗。詳見 `reports/phase8.2-test-report.md`。
 
 ## 2. Howard 2026-12-12 決定與本階段處理
 
@@ -91,7 +91,7 @@
 | `sw.js` | 離線清單重建（v8.2.0） |
 | `js/site.js`、`data/changelog.json` | v8.2.0、Phase 8.2、更新紀錄 |
 
-**建置、測試與工具（學生不會下載）**：新增 `data/quiz/quality-fixes.json`、`tools/export_matching_samples.mjs`、`tests/unit-phase8-2.mjs`、`tests/e2e-phase8-2.js`；修改 `tools/build_quiz_bank.mjs`、`tests/unit-phase5.mjs`（Q06、Q24）、`tests/unit-phase7.mjs`（U25）、`tests/unit-phase8.mjs`（U816、U819）——舊測試原本假設題庫與 main 完全相同、審查決定為空，改為檢查「沒有批准任何待審題、熟字僻義與學測模擬題庫未變」。
+**建置、測試與工具（學生不會下載）**：新增 `data/quiz/quality-fixes.json`、`tools/export_matching_samples.mjs`、`tests/unit-phase8-2.mjs`、`tests/e2e-phase8-2.js`；修改 `tools/build_quiz_bank.mjs`、`tests/unit-phase5.mjs`（Q06、Q24）、`tests/unit-phase7.mjs`（U25）、`tests/unit-phase8.mjs`（U816、U819）、`tests/e2e-phase6.js`（S25）、`tests/e2e-phase8-1.js`（W17 不寫死版本）——舊測試原本假設題庫與 main 完全相同、審查決定為空，改為檢查「沒有批准任何待審題、熟字僻義與學測模擬題庫未變」。
 
 **文件**：新增本文件、`reports/phase8.2-test-report.md`、`review/phase8.2/`；修改 `README.md`、`CHANGELOG.md`、`STUDENT-GUIDE.md`、`STUDENT-GUIDE-LINE.md`、`QUESTION-BANK.md`（7.1 節）、`QUIZ-GENERATION.md`、`DATA-STRUCTURE.md`、`reports/quiz-bank-report.md`。
 
