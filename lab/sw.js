@@ -13,7 +13,7 @@
 const PREFIX = 'gsat-vocab-lab-';
 /* ---- BEGIN GENERATED（node lab/tools/build_offline.mjs；請勿手動修改） ---- */
 const VERSION = '8.1.0';
-const BUILD = '093f3f52544e';
+const BUILD = '42595abdba34';
 const CORE = [
   ["assets/favicon.svg","edc7a418a0a7fa3e1cf66d60eb81fe46584b919a50596696cb5674a44ead7d5a",265],
   ["assets/icons/apple-touch-icon-180.png","461e7a08fe5ddb0410ee8fb51ae481cecf2b2f33371c1770b1f8dc36746d2670",3431],
@@ -29,7 +29,7 @@ const CORE = [
   ["css/quiz.css","c71bda4720554f1192f7e36ca65e57f9fd98f49d7bac5a985a42cfdce41d60c1",31428],
   ["css/review.css","8980b65bc9f96f9d6c3f3b03a88dbb649d5b2803059e68cb9fbc09769db0944f",22898],
   ["css/tools.css","54e176bb0bb314366f2e64926c7f3552e881ddcf744c6a1b0a851121bc3fcdc5",12132],
-  ["data/changelog.json","a584a105380e9d68721b82b1d5c804c4f206cbdb3bed04833ac97e238bb46268",3988],
+  ["data/changelog.json","10a3f273ae862f3b47213a40599028bff07d6c0b33846bc8e04771c87f5508c6",4053],
   ["data/lexicon.json","72f5b02a97fb731d4ff333981d63b4fb1c02d2f759443333c75932f78ed31396",2593167],
   ["data/manifest.json","9577df43e53d6738c69fa1d1db3360d8d3fbffe0a487a4dda02894ebb3a1230a",2973],
   ["data/quiz/index.json","ee1c504605e52dcfba5aa406b3906bfecef9a8116d346a6df0223ac19f9bcaa3",50121],
@@ -122,7 +122,7 @@ const CORE = [
   ["js/views/planner.js","5a29a4e1f62c6a9fa1473e56bec35d69d3a9d1b0e0e98ae993bdacab2e040dab",64772],
   ["js/views/quiz.js","4f928e699e7ce03ded8fbd9ed0b2c2a123f105a0e6297e3f438c01700343c4be",57247],
   ["js/views/review.js","7b9af80840b2067b436ad4d0bc503c3eec263ec668d27c0b02c35eb5c40f8bd0",108204],
-  ["js/views/settings.js","9d8d8aa3db4114dc0b9fb611eb7c600d5643a070db32ec9ca660f9929e2210c0",52576],
+  ["js/views/settings.js","84600edaa7d306c75aa772e9794ea0c90a7f222a1962c93db998f1fb01e0b80e",52866],
   ["js/views/tools.js","c969c124973aea57be56998ee5488a3967bb9cac1302bdec00c16c54abfc010e",41928],
   ["js/voice.js","c710141497c58aaa80c82bf267daf43c679d07e7a7c309a0869d7163649e6a24",2664],
   ["manifest.webmanifest","cef8ed087dc34609db38d22a96760bb5375cc8a8cfae9af28b0f53843832cbd3",969],

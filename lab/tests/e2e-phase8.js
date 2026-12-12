@@ -740,7 +740,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     if (!restored || !kept.includes('覆蓋前的單字本')) ok = false;
     return { ok, detail: `${det.join('、')}；已學習字義 ${learned}（預期 ${expLearned}）；完整覆蓋後改變 ${mid !== pre}，用安全備份還原後與覆蓋前相同 ${pre === post}；單字本 ${kept.join('、')}` };
   });
-  await step('V22', '資料與隱私', '資料與隱私：說明 10 點、本機資料概況；清除紀錄需兩次確認並一併清除單字本／筆記／標籤；重設顯示設定不影響紀錄', async () => {
+  await step('V22', '資料與隱私', '資料與隱私：說明（Phase 8 為 10 點，8.1 起 12 點）、本機資料概況；清除紀錄需兩次確認並一併清除單字本／筆記／標籤；重設顯示設定不影響紀錄', async () => {
     const { c, p } = await fresh(DESK, { tag: 'priv' });
     await importBackup(p, backupA, 'merge');
     await go(p, '#/settings?section=privacy', '.privacy-list');
@@ -758,7 +758,9 @@ function makeVariant(version, { breakFile = null } = {}) {
     await p.fill('#confirm-clear', '清除'); await p.click('.modal-actions .btn.danger-solid'); await p.waitForTimeout(1200);
     const left = { ss: (await idbAll(p, 'senseStates')).length, lists: (await idbAll(p, 'wordLists')).filter(l => !l.deleted).length, notes: Object.keys(((await idbAll(p, 'meta')).find(x => x.key === 'mineNotes') || {}).value || {}).length };
     await c.close();
-    const ok = points === 10 && theme !== 'dark' && recs0 === recs1 && left.ss === 0 && left.lists === 0 && left.notes === 0;
+    /* Phase 8.1：說明條數改為與 settings.js 的 PRIVACY_POINTS 相同（8.1 新增共用電腦、Safari 7 天規則） */
+    const expectPts = (/const PRIVACY_POINTS = \[([\s\S]*?)\];/.exec(fs.readFileSync(path.join(labDir, 'js/views/settings.js'), 'utf8'))[1].match(/^\s*'/gm) || []).length;
+    const ok = points >= 10 && points === expectPts && theme !== 'dark' && recs0 === recs1 && left.ss === 0 && left.lists === 0 && left.notes === 0;
     return { ok, detail: `說明 ${points} 點；重設顯示後主題 ${theme || 'system'}、紀錄不變 ${recs0 === recs1}；清除後 字義紀錄 ${left.ss}、單字本 ${left.lists}、筆記 ${left.notes}` };
   });
 
