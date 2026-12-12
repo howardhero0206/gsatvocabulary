@@ -257,6 +257,9 @@ export function buildQuiz(plan) {
     order = pri.concat(order.filter(sid => !set.has(sid)));
     if (plan.onlyOrdered) order = pri;
   }
+  // 只出指定字義（錯題重測、弱點測驗、學習計畫、單字本）時，學測模擬題與教師題也只能用這些字義
+  // （Phase 8.2.1：模擬題開放後發現原本用整個範圍篩選，會混入指定字義以外的題目）
+  const allowIds = plan.onlyOrdered ? new Set(order) : scopeIds;
 
   const stemOf = (type, q) => stemKeys({ ...q, type }, data);
   const stemTaken = (type, q) => stemOf(type, q).some(k => usedStems.has(k));
@@ -282,7 +285,7 @@ export function buildQuiz(plan) {
   const pickFor = (type, n) => {
     let got = 0;
     if (type === 'gsat-mock') {
-      const pool = shuffle(bank.mockPool(cfg.difficulty).filter(q => scopeIds.has(q.senseId)), rnd);
+      const pool = shuffle(bank.mockPool(cfg.difficulty).filter(q => allowIds.has(q.senseId)), rnd);
       if (plan.senseOrder) { const rank = new Map(order.map((s, i) => [s, i])); pool.sort((a, b) => (rank.get(a.senseId) ?? 1e9) - (rank.get(b.senseId) ?? 1e9)); }
       for (const pass of [0, 1]) for (const q of pool) {
         if (got >= n) return got;
@@ -313,7 +316,7 @@ export function buildQuiz(plan) {
       }
       return got;
     }
-    const teacher = shuffle(bank.teacherPool(type).filter(q => scopeIds.has(q.senseId)), rnd);
+    const teacher = shuffle(bank.teacherPool(type).filter(q => allowIds.has(q.senseId)), rnd);
     for (const pass of [0, 1]) {
       for (const sid of order) {
         if (got >= n) return got;

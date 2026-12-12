@@ -568,7 +568,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     const ok = JSON.stringify(dist) === JSON.stringify(exp) && cnt === hi.length && /111～115/.test(text) && /出現次數/.test(text) && /年度/.test(text) && /不代表/.test(text);
     return { ok, detail: `分布 ${dist.join('/')}（預期 ${exp.join('/')}）；≥2 個年度 ${cnt} 個詞條（預期 ${hi.length}）` };
   });
-  await step('V12', '學測專區', '多義字／多詞性專區數字一致；熟字僻義：已審查 0、待審 140、模擬題 40，維持待審不出題', async () => {
+  await step('V12', '學測專區', '多義字／多詞性專區數字一致；熟字僻義已審查／待審與題庫清單（manifest）一致、模擬題 40（Phase 8.2.1 起由教師核准開放）', async () => {
     await go(P, '#/gsat?tab=poly', '.gs-count');
     const cnt = num(await P.textContent('.gs-count strong'));
     const exp = E.filter(e => e.senses.length >= 3).length;
@@ -577,7 +577,9 @@ function makeVariant(version, { breakFile = null } = {}) {
     await P.waitForTimeout(500);
     const r = { approved: ws(await P.textContent('[data-k="approved"]')), pending: ws(await P.textContent('[data-k="pending"]')), mock: ws(await P.textContent('[data-k="mock"]')) };
     await shot(P, 'desktop-gsat-rare');
-    const ok = cnt === exp && /^0 題/.test(r.approved) && /140/.test(r.pending) && /40/.test(r.mock);
+    const man = JSON.parse(fs.readFileSync(path.join(labDir, 'data/quiz/manifest.json'), 'utf8'));
+    const rs = man.types['rare-sense'];
+    const ok = cnt === exp && new RegExp(`^${rs.usable} 題`).test(r.approved) && new RegExp(`^${rs.pending} 題`).test(r.pending) && /40/.test(r.mock);
     return { ok, detail: `3 個以上字義 ${cnt}（預期 ${exp}）；熟字僻義 已審查「${r.approved}」、待審「${r.pending}」、模擬「${r.mock}」` };
   });
   await step('V13', '學測專區', 'CEEC 級數比對：匯入字彙表 CSV 只做預覽比對，不寫入任何紀錄，不猜測級數', async () => {

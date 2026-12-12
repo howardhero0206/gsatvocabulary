@@ -960,7 +960,10 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
   });
 
   /* ============================================================ S27 */
-  await step('S27', 'Phase 5 待審題', 'Phase 5 待審的熟字僻義與學測模擬題仍停用；計畫的測驗任務不會出這兩種題型，也不會產生任何審查決定', async () => {
+  await step('S27', 'Phase 5 待審題', '熟字僻義與學測模擬題只依已發布的教師審查決定開放（Phase 8.2.1 起 Howard 核准 75＋40 題；沒有核准時停用）；計畫的測驗任務不會出未核准或停用的題目，也不會產生任何審查決定', async () => {
+    const PUBD = JSON.parse(fs.readFileSync(path.join(dataDir, 'quiz/review-overrides.json'), 'utf8')).decisions || {};
+    const approvedIds = new Set(Object.keys(PUBD).filter(k => PUBD[k].reviewStatus === 'approved'));
+    const rareOpen = [...approvedIds].some(k => k.startsWith('rare-sense:')), mockOpen = [...approvedIds].some(k => k.startsWith('MOCK-'));
     const { c, p } = await fresh();
     await importBackup(p, backup({ logs: dueLogs(MC.slice(0, 40)) }));
     await quickPlan(p, 'gsat');
@@ -968,6 +971,9 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     await startTask(p, 'quiz'); await p.waitForSelector('.qz-card', { timeout: 20000 });
     const d = await draftOf(p);
     const types = [...new Set(d.questions.map(q => q.type))];
+    // 熟字僻義與學測模擬題：只能出已核准的題目；任何題型都不能出已發布為不通過的題目
+    const notApproved = d.questions.filter(q => (q.type === 'rare-sense' || q.type === 'gsat-mock') && !approvedIds.has(q.questionId)).length;
+    const rejected = d.questions.filter(q => PUBD[q.questionId] && PUBD[q.questionId].reviewStatus === 'rejected').length;
     await p.goto(base + '#/'); await p.waitForSelector('.stats');
     await p.evaluate(async () => { const m = await import(new URL('js/quiz/qstore.js', location.href).href); await m.clearDraft(); });
     await p.goto(base + '#/quiz'); await p.waitForSelector('.qz-setup');
@@ -976,8 +982,9 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const mock = await p.getAttribute('.qz-setup [data-cfg="types"][data-v="gsat-mock"]', 'aria-disabled');
     const reviews = (await idbAll(p, 'meta')).find(m => m.key === 'quizReviews');
     await c.close();
-    const ok = rare === 'true' && mock === 'true' && !types.includes('rare-sense') && !types.includes('gsat-mock') && (!reviews || !reviews.value || !Object.keys(reviews.value).length);
-    return { ok, detail: `熟字僻義停用 ${rare}、學測模擬題停用 ${mock}；計畫測驗題型：${types.join('、')}；審查決定 ${reviews && reviews.value ? Object.keys(reviews.value).length : 0} 筆` };
+    const stateOk = (rareOpen ? rare !== 'true' : rare === 'true' && !types.includes('rare-sense')) && (mockOpen ? mock !== 'true' : mock === 'true' && !types.includes('gsat-mock'));
+    const ok = stateOk && !notApproved && !rejected && (!reviews || !reviews.value || !Object.keys(reviews.value).length);
+    return { ok, detail: `熟字僻義${rareOpen ? '已核准開放' : '停用'}（aria-disabled ${rare}）、學測模擬題${mockOpen ? '已核准開放' : '停用'}（${mock}）；計畫測驗題型：${types.join('、')}；未核准 ${notApproved}、停用題 ${rejected}；本機審查決定 ${reviews && reviews.value ? Object.keys(reviews.value).length : 0} 筆` };
   });
 
   /* ============================================================ S28（第 5 個參數給同網域的 Phase 5 舊版網址時才執行） */

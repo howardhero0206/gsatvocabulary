@@ -754,14 +754,18 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
   });
 
   /* ============================================================ A26 */
-  await step('A26', '待審題庫', '熟字僻義 140 題仍待審：分析頁只顯示待審數量、不把延伸字義當熟字僻義；題庫仍不出待審題', async () => {
+  await step('A26', '待審題庫', '熟字僻義只採用教師核准的題目：分析頁顯示已核准字義的統計（Phase 8.2.1 起 75 個）與待審數量，不把延伸字義當熟字僻義；題庫不出待審題', async () => {
+    const PUBD = JSON.parse(fs.readFileSync(path.join(dataDir, 'quiz/review-overrides.json'), 'utf8')).decisions || {};
+    const nOk = Object.keys(PUBD).filter(k => k.startsWith('rare-sense:') && PUBD[k].reviewStatus === 'approved').length;
     const { c, p } = await withFixture();
     await goAn(p, 'poly'); await p.waitForTimeout(1500); await goAn(p, 'poly'); await p.waitForTimeout(800);
     const txt = ws(await p.textContent('.an-body'));
     const bank = await p.evaluate(async () => { const B = await import(new URL('js/quiz/bank.js', location.href).href); await B.loadBase(); const pend = B.pendingAuto(); return { n: pend.length, open: pend.filter(x => B.hasAuto(x.senseId, x.type)).length }; });
     await c.close();
-    const ok = /140<\/b>|140 題尚待/.test(txt) || /140 題尚待教師審查/.test(txt);
-    return { ok: ok && bank.n === 140 && bank.open === 0 && /延伸字義不等於熟字僻義/.test(txt), detail: `分析頁：「${(txt.match(/熟字僻義題庫目前有[^。]*。/) || [''])[0]}」；題庫待審 ${bank.n} 題、可出題 ${bank.open}` };
+    const shown = nOk
+      ? new RegExp(`已通過教師審查的熟字僻義：${nOk} 個字義`).test(txt) && new RegExp(`另有 ${bank.n} 題待審查`).test(txt)
+      : new RegExp(`${bank.n} 題尚待教師審查`).test(txt) && /延伸字義不等於熟字僻義/.test(txt);
+    return { ok: shown && bank.n + nOk <= 140 && bank.open === 0, detail: `已發布核准 ${nOk}；分析頁：「${(txt.match(/已通過教師審查的熟字僻義[^。]*。[^。]*。|熟字僻義題庫目前有[^。]*。/) || [''])[0]}」；題庫待審 ${bank.n} 題、可出題 ${bank.open}` };
   });
 
   /* ============================================================ A28 */

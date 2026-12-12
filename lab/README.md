@@ -114,7 +114,7 @@ Every word brings you one step closer.
     ├── tests/e2e-phase8-1.js      Phase 8.1 端對端測試（W01～W18）：匯入失敗保護、空白覆蓋、舊版／損毀備份、儲存失敗、多分頁、XSS、CSV、待審題隔離、首次匯入、備份提醒、兩個獨立環境、離線下載量、斷網更新、長時間使用
     ├── tests/measure-phase8-1.js  Phase 8.1 傳輸量與開啟時間量測（本機模擬 GitHub Pages：gzip、ETag／304）
     ├── tests/unit-phase8-2.mjs    Phase 8.2 單元測試（K01～K12）：題目 ID 不變、更換誘答、停用題、填空提示、同題幹不重複、選項打亂與判分、拼字同義字、共用電腦提醒、配對相近字
-    ├── tests/unit-phase8-2-1.mjs  Phase 8.2.1 單元測試（L01～L23）：21 題複核、spectacles、文法註記、同音字、180 題修訂稿完整性、分類、待審隔離、舊版相容、模擬核准後出題、品牌名稱
+    ├── tests/unit-phase8-2-1.mjs  Phase 8.2.1 單元測試（L01～L25）：21 題複核、spectacles、文法註記、同音字、180 題修訂稿完整性、分類與正式核准、暫緩與停用題隔離、舊版相容、核准重現、品牌名稱、33 題最終修正、只出指定字義
     ├── tests/e2e-phase8-2-1.js    Phase 8.2.1 端對端測試（Y01～Y10）：熟字僻義／多義字／學測模擬實際作答、題數不足提示、錯題本與弱點、離線、v8.2.0 紀錄升級
     ├── tests/e2e-phase8-2.js      Phase 8.2 端對端測試（X01～X07）：瀏覽器中實際作答，驗證選項打亂、正解同步、歷史與錯題本保留選項順序、重做與立即重練、填空提示
     ├── data/                      字庫（由轉換程式產生，請勿手動修改）
@@ -173,7 +173,7 @@ Every word brings you one step closer.
         ├── STUDENT-GUIDE-LINE.md  LINE 公告精簡版
         ├── review/phase8.1/       教師審查用匯出（待審 180 題、題型抽樣、16 個字庫 warning；Excel／CSV／JSON）
         ├── review/phase8.2/       Phase 8.2 題目品質審查表：修改前後對照 106 題、停用 33 題、配對組卷樣本 200 組、配對相近字 35 組（Excel／CSV／JSON）
-        ├── review/phase8.2.1/     Phase 8.2.1 核准清單（Excel／CSV／JSON；Howard Chang 已確認）
+        ├── review/phase8.2.1/     Phase 8.2.1 核准清單（Excel／CSV／JSON；Howard Chang 已確認）與最終審查 33 題修正原檔 final-review-patch.json
         ├── RELEASE-CHECKLIST.md   正式上線前檢查清單
         └── reports/
             ├── count-report.md    原始資料與轉換後資料的數量核對報告
@@ -613,7 +613,7 @@ node lab/tools/build_offline.mjs          # 重建 sw.js 的離線清單（必�
 node lab/tools/build_offline.mjs --check  # 確認已重建
 node lab/tests/unit-phase8.mjs            # Phase 8 單元測試
 node lab/tests/unit-phase8-2.mjs          # Phase 8.2 單元測試（ONLY=K05,K08 只跑指定項目）
-node lab/tests/unit-phase8-2-1.mjs        # Phase 8.2.1 單元測試（L01～L23）
+node lab/tests/unit-phase8-2-1.mjs        # Phase 8.2.1 單元測試（L01～L25）
 ```
 發布新版本時：改 `lab/js/site.js` 的 `SITE.version`，在 `lab/data/changelog.json` 最上方新增同版本紀錄，再重建 `sw.js`。
 

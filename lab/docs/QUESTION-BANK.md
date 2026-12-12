@@ -7,8 +7,8 @@
 | 來源 | 檔案 | 預設狀態 | 學生何時看得到 |
 |---|---|---|---|
 | 自動產生題（12 種題型） | `data/quiz/auto/*.json` | `auto`（規則產生，已通過自動驗證） | 立即可用；教師標記「不通過」後排除 |
-| 熟字僻義題 | `data/quiz/auto/rare-sense.json` | `pending` | 教師標記「通過」後 |
-| 學測模擬題（40 題，AI 草稿） | `data/quiz/mock-gsat.json` | `pending` | 教師標記「通過」後 |
+| 熟字僻義題 | `data/quiz/auto/rare-sense.json` | `pending` | 教師標記「通過」後（Phase 8.2.1 起 75 題已發布核准） |
+| 學測模擬題（40 題，AI 草稿經審查修訂） | `data/quiz/mock-gsat.json` | `pending` | 教師標記「通過」後（Phase 8.2.1 起 40 題已發布核准） |
 | 教師匯入題 | 只存在匯入的那台裝置（IndexedDB `meta` → `quizBanks`） | 依檔案的 `reviewStatus`，未填為 `pending` | `approved` 的題目 |
 
 `reviewStatus` 的值：`auto`（自動題）、`pending`（待審）、`approved`（通過）、`rejected`（不通過）。只有 `auto` 與 `approved` 的題目會出現在學生測驗中。
@@ -153,12 +153,12 @@ questionId,entryId,senseId,questionType,questionText,optionA,optionB,optionC,opt
 
 ### 7.2 審查修訂題 `curated/rare-sense-revised.json`（Phase 8.2.1 起）
 
-原熟字僻義 140 題逐題改用的修訂稿（AI 審查建議＋Claude 英文複核）。建置時由 `tools/build_quiz_bank.mjs` 套用，網站不載入這個檔案。
+原熟字僻義 140 題逐題改用的修訂稿（AI 審查建議＋Claude 英文複核＋Howard Chang 最終審查，33 題的最終修正原檔在 `docs/review/phase8.2.1/final-review-patch.json`）。建置時由 `tools/build_quiz_bank.mjs` 套用，網站不載入這個檔案。
 
 - 每題保留 `questionId`、`entryId`、`senseId`；正確選項連結目標 `senseId`，新撰誘答是純文字（不虛構 senseId）；`acceptedAnswers` 只有正解。
 - `category`：`rare-sense`（75 題，在熟字僻義題型出題）、`polysemy`（63 題，教師核准 `polysemy:<senseId>` 後改用修訂稿出多義字辨識題，`rare-sense:<senseId>` 設為 rejected）、`hold`（2 題，spring up／彈簧，維持停用）。
 - `dedupeGroup`：同一詞條、同一字義在不同年度重複收錄時共用同一組，同一次測驗只出一題（75 題熟字僻義共 60 組）。
-- 是否出題一律看 `review-overrides.json`；沒有核准＝不出題。建議核准清單在 `docs/review/phase8.2.1/`（`approval-proposal.json` 只是建議，網站不載入）。
+- 是否出題一律看 `review-overrides.json`；沒有核准＝不出題。Howard Chang 於 2026-12-12 核准 178 題（熟字僻義 75、多義字辨識 63、學測模擬 40）；spring up 2 題維持待審，這兩個「彈簧」字義其他題型的 20 題設為 rejected。核准清單在 `docs/review/phase8.2.1/`（`approval-proposal.json` 狀態 confirmed，網站不載入）。
 - 任何一題沒有被套用、選項不是 4 個、正解不唯一、標示位置錯誤時建置失敗。
 
 ## 8. 匯出

@@ -169,15 +169,19 @@ function noSpeechInit() { try { Object.defineProperty(window, 'speechSynthesis',
       if (!(await more.count())) break;
       await more.first().click(); await p.waitForTimeout(80);
     }
+    // 負載高時展開動畫較慢：等到每個答錯的字義都顯示選項（最多 5 秒）再比對
+    await p.waitForFunction(n => document.querySelectorAll('.qz-rv-opts').length >= n, picks.filter(x => !x.correct).length, { timeout: 5000 }).catch(() => {});
     const lists = await p.$$eval('.qz-rv-opts', ols => ols.map(ol => [...ol.querySelectorAll('li')].map(li => ({ t: li.textContent.replace(/^[A-D]/, '').trim(), ok: li.classList.contains('ok'), bad: li.classList.contains('bad') }))));
     const wrong = picks.filter(x => !x.correct);
     let ebOk = 0;
+    const ebBad = [];
     for (const x of wrong) {
       const l = lists.find(li => JSON.stringify(li.map(o => o.t)) === JSON.stringify(x.options));
       if (l && l.findIndex(o => o.ok) === x.options.indexOf(x.correctAnswer) && l.findIndex(o => o.bad) === x.idx) ebOk++;
+      else ebBad.push(`${x.qid}（${l ? '位置不符' : '找不到選項'}：${x.options.join('/')}）`);
     }
     await p.screenshot({ path: path.join(out, 'x03-errorbook.png'), fullPage: false });
-    return { ok: orderOk === 20 && rowsOk === 20 && before === 20 && after === 20 && ebOk === wrong.length, detail: `測驗紀錄選項順序相同 ${orderOk}/20；作答結果文字相同 ${rowsOk}/20；成績頁字母與文字相同 ${before}/20（重新整理後 ${after}/20）；錯題本 ${ebOk}/${wrong.length} 題選項順序、正解與妳的答案位置相同` };
+    return { ok: orderOk === 20 && rowsOk === 20 && before === 20 && after === 20 && ebOk === wrong.length, detail: `測驗紀錄選項順序相同 ${orderOk}/20；作答結果文字相同 ${rowsOk}/20；成績頁字母與文字相同 ${before}/20（重新整理後 ${after}/20）；錯題本 ${ebOk}/${wrong.length} 題選項順序、正解與妳的答案位置相同${ebBad.length ? '；不符 ' + ebBad.join('；') : ''}` };
   });
 
   await step('X04', '重做與錯題重測', '重做同份測驗沿用原本的選項順序；錯題重測重新排列，依畫面文字答對全部錯題後得 100 分', async () => {

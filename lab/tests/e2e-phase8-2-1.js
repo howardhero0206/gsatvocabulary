@@ -4,11 +4,10 @@
    用法（repo 根目錄）：
      1. python3 -m http.server 8000
      2. node lab/tests/e2e-phase8-2-1.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/phase8-2-1-out
-   測試會在 repo 根目錄建立兩個暫存資料夾（結束時刪除，已列在 .git/info/exclude 時不會被提交）：
-     _sim821/lab：套用 docs/review/phase8.2.1/approval-proposal.json 的「模擬核准」版本（分支上的審查狀態不變）
-     _old821/lab：origin/main（v8.2.0）的網站，用來驗證舊紀錄升級
-   同一個網域下 IndexedDB／localStorage 共用，所以舊版留下的紀錄可以直接用新版讀取。
-   Y01～Y02 為目前分支（教師核准前）；Y03～Y10 為模擬核准版本。ONLY=Y03,Y04 只跑部分項目（Y04 需要 Y03）。
+   測試會在 repo 根目錄建立暫存資料夾 _old821/lab（origin/main 的網站，用來驗證舊紀錄升級；結束時刪除，
+   已列在 .git/info/exclude 時不會被提交）。同一個網域下 IndexedDB／localStorage 共用，所以舊版留下的紀錄可以直接用新版讀取。
+   Phase 8.2.1 第二階段起，分支已寫入 Howard Chang 的正式核准（review-overrides.json），Y01～Y10 全部直接測試分支上的網站
+   （第一階段的「模擬核准」暫存副本 _sim821 已不需要）。ONLY=Y03,Y04 只跑部分項目（Y04 需要 Y03）。
    ========================================================================== */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -22,10 +21,9 @@ fs.mkdirSync(out, { recursive: true });
 const labDir = path.resolve(path.dirname(path.dirname(lexPath)));
 const repo = path.dirname(labDir);
 const origin = new URL(base).origin;
-const SIM = `${origin}/_sim821/lab/`, OLD = `${origin}/_old821/lab/`;
+const SIM = base, OLD = `${origin}/_old821/lab/`;   // SIM：正式核准後的網站（分支本身）
 const LS_DRAFT = 'gsatVocabLab.quiz.draft.v1';
 const CUR = JSON.parse(fs.readFileSync(path.join(labDir, 'data/quiz/curated/rare-sense-revised.json'), 'utf8'));
-const PROPOSAL = JSON.parse(fs.readFileSync(path.join(labDir, 'docs/review/phase8.2.1/approval-proposal.json'), 'utf8'));
 const HOLD = new Set(CUR.items.filter(it => it.category === 'hold').map(it => it.questionId));
 const CAT = new Map(CUR.items.map(it => [it.senseId, it]));
 
@@ -39,24 +37,14 @@ async function step(id, area, name, fn) {
 }
 function noSpeechInit() { try { Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true }); } catch (e) { /* noop */ } }
 
-/* ---------------- 暫存網站：模擬核准版本、舊版（v8.2.0） ---------------- */
+/* ---------------- 暫存網站：舊版（origin/main） ---------------- */
 function prepareSites() {
-  const sim = path.join(repo, '_sim821'), old = path.join(repo, '_old821');
-  fs.rmSync(sim, { recursive: true, force: true }); fs.rmSync(old, { recursive: true, force: true });
-  fs.mkdirSync(sim, { recursive: true });
-  fs.cpSync(labDir, path.join(sim, 'lab'), { recursive: true, filter: s => !/[\\/]docs[\\/]screenshots/.test(s) });
-  const ovPath = path.join(sim, 'lab/data/quiz/review-overrides.json');
-  const ov = JSON.parse(fs.readFileSync(ovPath, 'utf8'));
-  for (const [id, d] of Object.entries(PROPOSAL.decisions)) ov.decisions[id] = { reviewStatus: d.reviewStatus, note: `模擬：Howard 確認（e2e test）— ${d.note}`, reviewedAt: '2026-12-12T00:00:00.000Z' };
-  fs.writeFileSync(ovPath, JSON.stringify(ov, null, 2));
-  for (const tool of ['tools/build_quiz_bank.mjs', 'tools/build_offline.mjs']) {
-    const r = spawnSync(process.execPath, [path.join(sim, 'lab', tool)], { cwd: sim, encoding: 'utf8' });
-    if (r.status !== 0) throw new Error(`${tool} 失敗：${(r.stderr || r.stdout).slice(-200)}`);
-  }
+  const old = path.join(repo, '_old821');
+  fs.rmSync(path.join(repo, '_sim821'), { recursive: true, force: true }); fs.rmSync(old, { recursive: true, force: true });
   fs.mkdirSync(old, { recursive: true });
   const tar = execFileSync('git', ['archive', 'origin/main', 'lab'], { cwd: repo, maxBuffer: 512 * 1024 * 1024 });
   execFileSync('tar', ['-x', '-C', old], { input: tar });
-  return () => { fs.rmSync(sim, { recursive: true, force: true }); fs.rmSync(old, { recursive: true, force: true }); };
+  return () => { fs.rmSync(old, { recursive: true, force: true }); };
 }
 
 (async () => {
@@ -131,7 +119,7 @@ function prepareSites() {
   const stemKeyOf = q => (CAT.get(q.senseId) || {}).dedupeGroup || null;   // 作答快照不存 dedupeGroup，依修訂稿檔案對照
 
   /* ============================================================ Y01 */
-  await step('Y01', '核准前', '目前分支：熟字僻義與學測模擬題仍停用並顯示需要教師審查；多義字辨識照常可用；學測專區顯示已審查 0、待審 140、模擬題待審 40', async () => {
+  await step('Y01', '正式核准', '分支網站：熟字僻義與學測模擬題已開放（Howard Chang 核准）；多義字辨識照常可用；學測專區顯示熟字僻義通過 75、待審 2、模擬題通過 40、改列多義字辨識 63', async () => {
     const { c, p } = await fresh(base);
     await goQuiz(p, base);
     const rareDis = await p.locator(cfgBtn('types', 'rare-sense')).getAttribute('aria-disabled');
@@ -139,15 +127,15 @@ function prepareSites() {
     const polyDis = await p.locator(cfgBtn('types', 'polysemy')).getAttribute('aria-disabled');
     const rareText = (await p.textContent(cfgBtn('types', 'rare-sense'))).replace(/\s+/g, ' ');
     await p.goto(base + '#/gsat?tab=rare'); await p.waitForSelector('[data-k="approved"]'); await p.waitForTimeout(600);
-    const g = { a: await p.textContent('[data-k="approved"]'), pd: await p.textContent('[data-k="pending"]'), m: await p.textContent('[data-k="mock"]'), poly: await p.isVisible('[data-k="poly"]') };
-    await p.screenshot({ path: path.join(out, 'y01-gsat-rare-before.png') });
+    const g = { a: await p.textContent('[data-k="approved"]'), pd: await p.textContent('[data-k="pending"]'), m: await p.textContent('[data-k="mock"]'), poly: await p.textContent('[data-k="poly"]') };
+    await p.screenshot({ path: path.join(out, 'y01-gsat-rare.png') });
     await c.close();
-    return { ok: rareDis === 'true' && mockDis === 'true' && polyDis !== 'true' && /審查/.test(rareText) && /^0 題/.test(g.a) && /140/.test(g.pd) && /40 題維持待審/.test(g.m) && !g.poly,
-      detail: `熟字僻義停用 ${rareDis}（${rareText.slice(0, 30)}）、模擬題停用 ${mockDis}、多義字可用 ${polyDis !== 'true'}；學測專區：${g.a}／${g.pd}／${g.m}` };
+    return { ok: rareDis !== 'true' && mockDis !== 'true' && polyDis !== 'true' && !/需教師審查|暫不開放|尚未通過/.test(rareText) && /^75 題/.test(g.a) && /^2 題/.test(g.pd) && /40 題經教師審查通過/.test(g.m) && /63 題/.test(g.poly),
+      detail: `熟字僻義可選 ${rareDis !== 'true'}（${rareText.slice(0, 30)}）、模擬題可選 ${mockDis !== 'true'}、多義字可用 ${polyDis !== 'true'}；學測專區：${g.a}／${g.pd}／${g.m}／${g.poly}` };
   });
 
   /* ============================================================ Y02 */
-  await step('Y02', '核准前', '瀏覽器中的判定與顯示：聽音拼字寫 stationary 顯示「同音異義字」說明；寫 draught 判為正確；spectacle 單數顯示「不適當詞形」；for that 選項不含教學註記', async () => {
+  await step('Y02', '正式核准', '瀏覽器中的判定與顯示：聽音拼字寫 stationary 顯示「同音異義字」說明；寫 draught 判為正確；spectacle 單數顯示「不適當詞形」；for that 選項不含教學註記', async () => {
     const { c, p } = await fresh(base);
     const r = await p.evaluate(async site => {
       const S = await import(new URL('js/quiz/scoring.js', site).href);
@@ -168,7 +156,7 @@ function prepareSites() {
 
   /* ============================================================ Y03 */
   let RARE = null;
-  await step('Y03', '模擬核准', '熟字僻義測驗：自訂 100 題時預覽自動調整為 75 題；同字義不重複後實際出題數較少並以提示說明；只出熟字僻義分類、沒有 spring up；作答 10 題後成績正確', async () => {
+  await step('Y03', '正式核准', '熟字僻義測驗：自訂 100 題時預覽自動調整為 75 題；同字義不重複後實際出題數較少並以提示說明；只出熟字僻義分類、沒有 spring up；作答 10 題後成績正確', async () => {
     const { c, p } = await fresh(SIM, { tag: 'sim' });
     await goQuiz(p, SIM);
     await setTypes(p, ['rare-sense']);
@@ -205,7 +193,7 @@ function prepareSites() {
   });
 
   /* ============================================================ Y04 */
-  await step('Y04', '模擬核准', '錯題本、錯題重測、弱點加強、測驗歷史與學習分析：答錯的熟字僻義字義進入錯題本並可重測；歷史保留當時選項；分析頁沒有錯誤', async () => {
+  await step('Y04', '正式核准', '錯題本、錯題重測、弱點加強、測驗歷史與學習分析：答錯的熟字僻義字義進入錯題本並可重測；歷史保留當時選項；分析頁沒有錯誤', async () => {
     if (!RARE) return { ok: false, detail: '需要 Y03' };
     const { c, p, wrong, attemptId } = RARE;
     await p.goto(SIM + '#/'); await p.waitForSelector('.stats');
@@ -246,7 +234,7 @@ function prepareSites() {
   });
 
   /* ============================================================ Y05 */
-  await step('Y05', '模擬核准', '學測模擬 40 題：畫面選項與快照一致、正解位置打散、全部作答後成績與判定相符；解析標示「另行撰寫的學測詞彙模擬題，不是學測原題」', async () => {
+  await step('Y05', '正式核准', '學測模擬 40 題：畫面選項與快照一致、正解位置打散、全部作答後成績與判定相符；解析標示「另行撰寫的學測詞彙模擬題，不是學測原題」', async () => {
     const { c, p } = await fresh(SIM, { tag: 'mock' });
     await goQuiz(p, SIM);
     await setTypes(p, ['gsat-mock']);
@@ -277,7 +265,7 @@ function prepareSites() {
   });
 
   /* ============================================================ Y06 */
-  await step('Y06', '模擬核准', '多義字辨識：改列的 63 題使用修訂稿題幹與選項、提示為「依例句判斷…」；同一份測驗同字義不重複', async () => {
+  await step('Y06', '正式核准', '多義字辨識：改列的 63 題使用修訂稿題幹與選項、提示為「依例句判斷…」；同一份測驗同字義不重複', async () => {
     const { c, p } = await fresh(SIM, { tag: 'poly' });
     await goQuiz(p, SIM);
     await setTypes(p, ['polysemy']);
@@ -295,10 +283,11 @@ function prepareSites() {
   });
 
   /* ============================================================ Y07 */
-  await step('Y07', '模擬核准', '混合測驗 100 題（考試模式）× 3 份：沒有待審、停用或 spring up 題；選項正解位置一致；交卷後每題判定與作答相符', async () => {
+  await step('Y07', '正式核准', '混合測驗 100 題（考試模式）× 3 份：沒有待審、停用或 spring up「彈簧」字義的題目（任何題型）；選項正解位置一致；交卷後每題判定與作答相符', async () => {
     const { c, p } = await fresh(SIM, { tag: 'mixed' });
-    const pub = JSON.parse(fs.readFileSync(path.join(repo, '_sim821/lab/data/quiz/review-overrides.json'), 'utf8')).decisions;
+    const pub = JSON.parse(fs.readFileSync(path.join(labDir, 'data/quiz/review-overrides.json'), 'utf8')).decisions;
     const blocked = new Set(Object.keys(pub).filter(k => pub[k].reviewStatus === 'rejected').concat([...HOLD]));
+    const holdSids = new Set(CUR.items.filter(it => it.category === 'hold').map(it => it.senseId));   // spring up「彈簧」字義：所有題型都不出題
     let leak = 0, n = 0, mismatch = 0, gradeBad = 0;
     for (let k = 0; k < 3; k++) {
       await goQuiz(p, SIM);
@@ -309,7 +298,7 @@ function prepareSites() {
       await start(p);
       const d = await draftOf(p);
       n += d.questions.length;
-      leak += d.questions.filter(q => blocked.has(q.questionId)).length;
+      leak += d.questions.filter(q => blocked.has(q.questionId) || (q.type === 'matching' && q.pairs ? q.pairs.map(x => x.senseId) : [q.senseId]).some(sid => holdSids.has(sid))).length;
       mismatch += d.questions.filter(q => q.options && q.options.length === 4 && q.options[q.correctIndex].text !== q.correctAnswer).length;
       await p.click('[data-qz="submit"]'); await p.waitForSelector('.modal'); await p.click('.modal-actions .btn.primary');
       await p.waitForSelector('.qz-score', { timeout: 20000 });
@@ -321,7 +310,7 @@ function prepareSites() {
   });
 
   /* ============================================================ Y08 */
-  await step('Y08', '模擬核准', '離線：安裝後下載選用題庫，完全離線時可出熟字僻義與學測模擬題並交卷；恢復連線後紀錄保留；快取名稱只有一個版本（不混用新舊題庫）', async () => {
+  await step('Y08', '正式核准', '離線：安裝後下載選用題庫，完全離線時可出熟字僻義與學測模擬題並交卷；恢復連線後紀錄保留；快取名稱只有一個版本（不混用新舊題庫）', async () => {
     const c = await browser.newContext({ ...DESK });
     await c.addInitScript(noSpeechInit);
     const { p } = await fresh(SIM, { tag: 'off', ctx: c });
@@ -376,7 +365,7 @@ function prepareSites() {
   });
 
   /* ============================================================ Y10 */
-  await step('Y10', '整體', '沒有頁面錯誤、沒有連到外部網址；學測專區（模擬核准）顯示熟字僻義通過 75、待審 2、模擬題通過 40、改列多義字辨識 63', async () => {
+  await step('Y10', '整體', '沒有頁面錯誤、沒有連到外部網址；學測專區顯示熟字僻義通過 75、待審 2、模擬題通過 40、改列多義字辨識 63', async () => {
     const { c, p } = await fresh(SIM, { tag: 'gsat' });
     await p.goto(SIM + '#/gsat?tab=rare'); await p.waitForSelector('[data-k="approved"]'); await p.waitForTimeout(800);
     const g = { a: await p.textContent('[data-k="approved"]'), pd: await p.textContent('[data-k="pending"]'), m: await p.textContent('[data-k="mock"]'), poly: await p.textContent('[data-k="poly"]') };

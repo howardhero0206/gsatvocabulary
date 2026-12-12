@@ -7,7 +7,8 @@
      L16～L22 核准重現（在暫存副本依 docs/review/phase8.2.1/approval-proposal.json 重新套用核准，結果須與分支相同）：
               題庫重建、熟字僻義／多義字辨識／學測模擬／混合／錯題重測／弱點測驗組卷、同字義不重複、
               選項打亂與判分、題數不足時不補題、未核准題目不出題。
-     L23 品牌名稱；L24 Howard 最終審查 33 題修正（docs/review/phase8.2.1/final-review-patch.json）已套用、暫緩題不出題。
+     L23 品牌名稱；L24 Howard 最終審查 33 題修正（docs/review/phase8.2.1/final-review-patch.json）已套用、暫緩題不出題；
+     L25 只出指定字義的測驗不混入其他字義的模擬題。
    需要 git（比對 origin/main）。ONLY=L01,L05 只跑指定項目（L17～L22 需要 L16）。
    ========================================================================== */
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
@@ -516,6 +517,31 @@ await check('L24', 'Howard 最終審查 33 題修正：ID 對應正確，只改 
   const held = P.held.every(h => C.has(h.questionId) && C.get(h.questionId).category === 'hold' && status(byId.get(h.questionId)) === 'pending' && !bank.usable(byId.get(h.questionId)) && mainById.has(h.questionId));
   const nRare = P.patches.filter(x => C.has(x.questionId)).length, nMock = P.patches.filter(x => M.has(x.questionId)).length;
   return { ok: P.patches.length === 33 && !bad.length && held, detail: `33 題（修訂稿 ${nRare}、學測模擬 ${nMock}）共 ${fields} 個欄位；不一致 ${bad.length ? bad.join('、') : '無'}；暫緩 2 題維持待審、不出題、ID 與 main 相同 ${held}` };
+});
+
+/* ================================================================ L25 */
+await check('L25', '只出指定字義的測驗（錯題重測、弱點測驗、學習計畫、單字本）：開放熟字僻義與學測模擬題後，題目（含模擬題、配對題）全部屬於指定字義；指定字義含模擬題字義時可出模擬題', () => {
+  const scope = scopeOf(data, B);
+  const avail = B.availability(scope, { speech: true });
+  const mockSids = MOCK.questions.map(q => q.senseId);
+  const rareSids = CUR.items.filter(it => it.category === 'rare-sense').map(it => it.senseId);
+  const allSids = scope.map(x => x.s.senseId);
+  let out = 0, n = 0, mockN = 0, runs = 0;
+  for (let k = 0; k < 30; k++) {
+    const r = (i => () => ((i = (i * 1103515245 + 12345) % 2147483648) / 2147483648))(k + 7);
+    const pick = arr => arr.filter(() => r() < 0.08);
+    const ids = [...new Set(pick(allSids).slice(0, 15).concat(pick(mockSids).slice(0, 3), pick(rareSids).slice(0, 3)))];
+    if (!ids.length) continue;
+    const mode = ['mixed', 'retest', 'weakness'][k % 3];
+    const cfg = B.sanitizeConfig({ mode, size: 'custom', customSize: ids.length });
+    const { questions } = B.buildQuiz({ data, cfg, scope, avail, seed: 'only' + k, senseOrder: ids, onlyOrdered: true, preferType: new Map(ids.map(s => [s, k % 2 ? 'rare-sense' : 'meaning-choice'])) });
+    const set = new Set(ids);
+    runs++; n += questions.length; mockN += questions.filter(q => q.type === 'gsat-mock').length;
+    out += questions.filter(q => (q.type === 'matching' ? q.pairs.map(p => p.senseId) : [q.senseId]).some(sid => !set.has(sid))).length;
+  }
+  const src = readFileSync(resolve(lab, 'js/quiz/builder.js'), 'utf8');
+  const fixed = /allowIds = plan\.onlyOrdered \? new Set\(order\) : scopeIds/.test(src) && /mockPool\(cfg\.difficulty\)\.filter\(q => allowIds\.has/.test(src);
+  return { ok: !out && n > 0 && mockN > 0 && fixed, detail: `${runs} 份只出指定字義的測驗、${n} 題（學測模擬 ${mockN}）、指定以外的題目 ${out}` };
 });
 
 const pass = results.filter(r => r.ok).length;

@@ -13,7 +13,7 @@
 const PREFIX = 'gsat-vocab-lab-';
 /* ---- BEGIN GENERATED（node lab/tools/build_offline.mjs；請勿手動修改） ---- */
 const VERSION = '8.2.1';
-const BUILD = '0c688a64c8ae';
+const BUILD = '00f0199f69bd';
 const CORE = [
   ["assets/favicon.svg","edc7a418a0a7fa3e1cf66d60eb81fe46584b919a50596696cb5674a44ead7d5a",265],
   ["assets/icons/apple-touch-icon-180.png","461e7a08fe5ddb0410ee8fb51ae481cecf2b2f33371c1770b1f8dc36746d2670",3431],
@@ -29,7 +29,7 @@ const CORE = [
   ["css/quiz.css","c71bda4720554f1192f7e36ca65e57f9fd98f49d7bac5a985a42cfdce41d60c1",31428],
   ["css/review.css","8980b65bc9f96f9d6c3f3b03a88dbb649d5b2803059e68cb9fbc09769db0944f",22898],
   ["css/tools.css","54e176bb0bb314366f2e64926c7f3552e881ddcf744c6a1b0a851121bc3fcdc5",12132],
-  ["data/changelog.json","e7e9229f462e0036de6cba179435302067b8f6211c75172a416f11f39f0da47b",5928],
+  ["data/changelog.json","6e42bbbab8e0f07a92afb6675c4defdf25406b97811c940cf72ce63fced0b572",5914],
   ["data/lexicon.json","72f5b02a97fb731d4ff333981d63b4fb1c02d2f759443333c75932f78ed31396",2593167],
   ["data/manifest.json","9577df43e53d6738c69fa1d1db3360d8d3fbffe0a487a4dda02894ebb3a1230a",2973],
   ["data/quiz/index.json","9571ae35cdd3d55e6c51cbeec63989867f5d5c46b1842ed5dc789b5c8453464d",47968],
@@ -80,7 +80,7 @@ const CORE = [
   ["js/pwa.js","3d686291a1a28f24c561c2447df18a2234410d211f611a5d57ee019516e4458c",16738],
   ["js/quiz/answer.js","0b763995edf559b1afeb6a1c0c4a77ac1e0cd7bf2b4e0a1a8cbb51ec3b79111f",11091],
   ["js/quiz/bank.js","fab3d9b62de17945e814e4a982be7ba359252da35cd2e196847fd7e14eff7a0e",6901],
-  ["js/quiz/builder.js","58e129026fd3cd256c4a66366030ba730d8940d0aafa1604b0b4247099b9cd37",20021],
+  ["js/quiz/builder.js","552239f0c6c92719fd6412e2c8bd98b6f64cf241dcf2f962852429605fffd112",20343],
   ["js/quiz/generate.js","2d183d3016cb45d039e62bcf4d9a5f997ada3c7cd235c361ad04583e413adabb",41389],
   ["js/quiz/inflect.js","c7972a6a599739ecf77b2508e823bdaf38bd144029e4d4ca1726ac4de3471d5b",9171],
   ["js/quiz/lang.js","96af365d3f12ec6a522a8f0f8fa4ea13ac1dde29c82a1c4e8d69ebdffd65ca54",10044],
@@ -110,7 +110,7 @@ const CORE = [
   ["js/tools/csv.js","cfaa6c55bb5abebbb2447a9fb871fd4984be30a36a540a008fd4373f27303b9b",2091],
   ["js/tools/export.js","fa6deca297a107308855a0d9f1284f609a5fcefa13d3ecfb9b4ce5dce267a4b8",8645],
   ["js/ui.js","7c4b9133dbbb8376f3426538a39d2c6d2340622c977985d60191011f8f94ceea",7851],
-  ["js/views/analytics.js","6615fca8825bef453d0bf6d7375437c2f2682db16574d4ef66b14c2c2734a1f0",96834],
+  ["js/views/analytics.js","5d99294a2f5e44b9d17d777a0f5ed234f372c237b67b8054d2ff4bf46ba488aa",97086],
   ["js/views/errorbook.js","980f3e2a8bf3df446c829cc9ee1981947380eb663e566254c729d008046a91d2",25647],
   ["js/views/flashcards.js","be898fdb3642cdbf38a7ccb681e55eb6c6e4fc7f24670631b71b636312e16130",78747],
   ["js/views/gsat.js","60849648feabab5133d9bda4d976b94515fad532c51b2368754c0f7c8529d025",27219],
