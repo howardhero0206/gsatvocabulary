@@ -52,6 +52,48 @@
 .qz-summary .fc-sum-kv dd.sm { font-size: calc(14px * var(--fs)); font-weight: 600; }
 .qz-side-links { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
 .qz-side-links .quick-item { width: 100%; }
+.qz-eb-chev { display: none; }
+/* v8.2.2 手機與平板（≤899px）：固定在下方的「本次測驗」摘要改為三層緊湊排版
+   上：2×2 資訊格（範圍內字義／可用題數／預估時間／時間限制；本次題數已顯示在按鈕上）
+   中：全寬「開始練習（N 題）」按鈕　下：單行錯題本入口
+   只覆寫 .qz-summary，單字卡設定頁的 .fc-summary 維持原樣；電腦版（≥900px）不受影響。 */
+@media (max-width: 899px) {
+  .qz-summary.fc-summary { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 12px 12px 0; }
+  .qz-summary .fc-sum-kv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .qz-summary .fc-sum-kv > div { min-width: 0; background: var(--surface-2); border: 0; border-radius: 8px; padding: 4px 10px 5px; }
+  .qz-summary .fc-sum-kv > .big { display: none; }
+  .qz-summary .fc-sum-kv dt { font-size: calc(11.5px * var(--fs)); line-height: 1.25; color: var(--text-3); white-space: nowrap; }
+  .qz-summary .fc-sum-kv dd, .qz-summary .fc-sum-kv dd.sm {
+    margin: 1px 0 0; font-size: calc(17px * var(--fs)); line-height: 1.2; font-weight: 700; color: var(--text);
+    white-space: nowrap; overflow-wrap: normal; word-break: keep-all;
+  }
+  .qz-summary .fc-sum-note { margin: 6px 0 0; line-height: 1.4; }
+  .qz-summary .fc-start {
+    width: 100%; height: 44px; min-height: 44px; margin: 8px 0 0; padding: 0 12px;
+    font-size: calc(15px * var(--fs)); line-height: 1.2; white-space: nowrap;
+  }
+  .qz-summary .fc-start .fc-start-n { display: inline; margin-left: -4px; }   /* 全形括號本身有留白，縮小與「開始練習」的距離 */
+  .qz-summary .qz-side-links { margin: 4px 0 0; padding: 0; border-top: 1px solid var(--border); }
+  .qz-summary .qz-side-links .quick-item {
+    display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 2px;
+    background: none; border: 0; border-radius: 0; box-shadow: none;
+  }
+  .qz-summary .qz-side-links .qi-icon { width: 26px; height: 26px; border-radius: 7px; }
+  .qz-summary .qz-side-links .qi-icon .icon { width: 16px; height: 16px; }
+  .qz-summary .qz-eb-text { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .qz-summary .qz-side-links .qi-title { font-size: calc(14px * var(--fs)); white-space: nowrap; }
+  .qz-summary .qz-side-links .qi-desc { margin: 0; font-size: calc(12.5px * var(--fs)); white-space: nowrap; }
+  .qz-summary .qz-eb-chev { display: inline-flex; color: var(--text-3); }
+  .qz-summary .qz-eb-chev .icon { width: 16px; height: 16px; transform: rotate(-90deg); }
+  /* 鍵盤或程式捲動到題型選項時，停在摘要面板上方，不被遮住 */
+  .qz-setup .fc-setup-main :is(button, input, a, select) { scroll-margin-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 250px); }
+}
+/* 極窄畫面（<360px）：字體設為「特大」時數值上限 18.5px，避免「整份 60 分鐘」換行；
+   萬一仍放不下，只允許在空格處換行（keep-all：不逐字換行、不截斷、不溢出） */
+@media (max-width: 359px) {
+  .qz-summary .fc-sum-kv > div { padding: 4px 8px 5px; }
+  .qz-summary .fc-sum-kv dd, .qz-summary .fc-sum-kv dd.sm { font-size: min(calc(17px * var(--fs)), 18.5px); white-space: normal; }
+}
 .qz-list-chips { margin-top: 8px; }
 .qz-resume .fc-resume-desc strong { color: var(--text); }
 @media (max-width: 1099px) { .qz-modes, .qz-types { grid-template-columns: 1fr; } }
