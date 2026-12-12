@@ -331,7 +331,7 @@ export function createQuizView(root) {
             <button type="button" class="link-btn" data-qa="reset">${icon('undo', 'icon-sm')}重設條件</button>
           </div>
           <div class="qz-side-links">
-            <a class="quick-item" href="#/my?tab=errors"><span class="qi-icon">${icon('book')}</span><span><span class="qi-title">錯題本</span><span class="qi-desc">待加強 ${fmtNum(nb)} 個字義</span></span></a>
+            <a class="quick-item qz-eb-link" href="#/my?tab=errors"><span class="qi-icon">${icon('book')}</span><span class="qz-eb-text"><span class="qi-title">錯題本</span><span class="qi-desc">待加強 ${fmtNum(nb)} 個字義</span></span><span class="qz-eb-chev" aria-hidden="true">${icon('chevron')}</span></a>
           </div>
         </aside>
       </div>`;
