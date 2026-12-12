@@ -135,7 +135,12 @@ function renderSaveStatus(evt) {
   const el = document.getElementById('save-status');
   const txt = document.getElementById('save-text');
   if (!s.idb && !s.ls) { el.dataset.state = 'error'; txt.textContent = '無法儲存紀錄'; el.title = '瀏覽器封鎖了儲存空間（例如無痕模式），重新整理後紀錄會遺失。'; return; }
-  if ((evt && evt.type === 'error') || s.error) { el.dataset.state = 'error'; txt.textContent = s.idb || s.ls ? '已改用備援儲存' : '儲存失敗'; el.title = s.error || ''; return; }
+  if ((evt && evt.type === 'error') || s.error) {
+    el.dataset.state = 'error'; txt.textContent = s.idb || s.ls ? '已改用備援儲存' : '儲存失敗'; el.title = s.error || '';
+    /* Phase 8.1：第一次發生寫入問題時明確提示一次（例如儲存空間不足），並引導匯出備份；不會自動刪除任何資料 */
+    if (!renderSaveStatus.warned) { renderSaveStatus.warned = true; toast('學習紀錄寫入瀏覽器時發生問題（可能是儲存空間不足）。建議到「個人設定 → 資料與隱私」立即匯出備份。', { duration: 9000 }); }
+    return;
+  }
   el.dataset.state = 'saved';
   txt.textContent = s.lastSavedAt ? `已自動儲存 ${fmtTime(s.lastSavedAt).slice(-5)}` : '學習紀錄自動儲存';
   el.title = `學習紀錄儲存於此瀏覽器（${s.idb ? 'IndexedDB' : ''}${s.idb && s.ls ? ' + ' : ''}${s.ls ? 'localStorage' : ''}）`;

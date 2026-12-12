@@ -2,6 +2,30 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
+## [Phase 8.1] — 2026-12-12　全高三正式發布前的品質與穩定性強化（feature/phase-8.1-release-readiness）｜網站版本 v8.1.0（Beta）
+
+不新增學習功能；字庫（868 詞條／2,616 字義）、所有 ID、題庫、原始 111～115 HTML、IndexedDB 版本（1）與 localStorage 鍵名都沒有改變。
+
+### 修正
+- **匯入：安全備份失敗時不再繼續匯入**（`js/backup.js`）。匯入前的安全備份必須寫入成功；失敗時顯示「已取消匯入」，紀錄不變。沒有 IndexedDB 時改為詢問（先匯出／取消／仍要匯入）。
+- **匯入：熟悉度寫入失敗不再被吞掉**（`js/store.js` `applyImport`）。先寫 IndexedDB，成功才更新記憶體與 localStorage 快照；失敗時提示「部分資料沒有成功匯入」，可還原到匯入前。`idbWrite` 建立交易時同步拋錯也會中止交易。
+- **匯入：空白備份不能完整覆蓋既有紀錄**；覆蓋前顯示「這台裝置目前已學習 N 個字義；備份檔中已學習 M 個字義」，檔案較少時建議改用合併。
+- **學習報告 CSV 防公式注入**（`js/analytics/report.js`）：改用共用的 `tools/csv.js`，計畫名稱以 `=` 等開頭時加上單引號。
+- **Service Worker 第一次開啟不再重複下載**（`sw.js`）：先以 `cache:'no-cache'`（ETag 304）取得，雜湊不符才 `reload`。第一次開啟傳輸量 2.38 MB → 1.28 MB（gzip，本機模擬）。
+- 一般學習時寫入失敗（例如儲存空間不足）會出現一次明確提示，建議立即匯出備份（`js/app.js`）。
+
+### 新增
+- 首次使用匯入入口：空白裝置的首頁顯示「如果妳之前已經使用過 GSAT Vocabulary Lab，可以匯入原本的學習紀錄，繼續先前的學習進度。」；從主畫面開啟時說明 iPhone／iPad 的 App 與 Safari 儲存空間不同、沒有自動跨裝置同步。按「我是第一次使用」後不再出現。
+- 「離線與 App」加入「安裝前請先備份」與匯出按鈕。
+- 備份提醒改為預設每 7 天（可改 14／30 天或關閉，`backupMeta.remindDays`）；首頁提醒可直接「立即備份」。
+- 「資料與隱私」新增共用電腦提醒、iPhone Safari 7 天未開啟可能被清除的提醒、建議固定使用同一學習環境（說明 10 點 → 12 點）。
+
+### 文件與工具
+- `docs/reports/phase8.1-audit-report.md`（AUD-01～10）、`phase8.1-scale-and-performance.md`（300～2,000 人流量評估）、`phase8.1-data-safety.md`、`phase8.1-learning-rules.md`、`phase8.1-device-verification.md`、`phase8.1-test-report.md`、`docs/phase8.1-notes.md`。
+- 學生指南改寫為 14 項（修正「已熟練只能手動標記」的錯誤描述），新增 LINE 精簡版。
+- `docs/review/phase8.1/`：待審 180 題（140 熟字僻義＋40 學測模擬）、11 種已開放題型各 12 題抽樣、16 個字庫 warning（Excel／CSV／JSON）；`tools/export_review.mjs`、`tools/export_review_xlsx.py`。
+- 測試：新增 `tests/e2e-phase8-1.js`（W01～W18）、`tests/measure-phase8-1.js`；`e2e-phase4.js` R23、`e2e-phase8.js`（V22、V25、V29～V32）、`unit-phase8.mjs` U809 改為不寫死 v8.0.0。
+
 ## [Phase 8] — 2026-12-11　進階功能、PWA 與介面優化（feature/phase-8-advanced-pwa）｜網站版本 v8.0.0（Beta）
 
 ### 新增

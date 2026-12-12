@@ -12,8 +12,8 @@
 
 const PREFIX = 'gsat-vocab-lab-';
 /* ---- BEGIN GENERATED（node lab/tools/build_offline.mjs；請勿手動修改） ---- */
-const VERSION = '8.0.0';
-const BUILD = '8935a747515e';
+const VERSION = '8.1.0';
+const BUILD = '42595abdba34';
 const CORE = [
   ["assets/favicon.svg","edc7a418a0a7fa3e1cf66d60eb81fe46584b919a50596696cb5674a44ead7d5a",265],
   ["assets/icons/apple-touch-icon-180.png","461e7a08fe5ddb0410ee8fb51ae481cecf2b2f33371c1770b1f8dc36746d2670",3431],
@@ -24,12 +24,12 @@ const CORE = [
   ["css/analytics.css","34ffd4bc0cb9dcffc10d507d9a73506d23c21a4f0ae9f5fde2195f3b379783a6",20841],
   ["css/app.css","de1aea8ceab3247b042b1a3ec1ec40e1ac25828dc1371df18b5f5693f81869f0",57810],
   ["css/flashcards.css","b7990357c7dc99660bb6c373a17a80212a84137d84be0b48139d258858276436",31876],
-  ["css/mine.css","0506495d6b111226b516a7711ef5d032139b0bdb649471e701442e1a63d670a9",16939],
+  ["css/mine.css","827c76640994234ff39f74affee2e3f389a591f4eae48509ad5dc8c931f947f0",17900],
   ["css/planner.css","1de58b271254c8c0c4f37652e2bc42f143fcb8dcdb152b99a37212817b6d4f79",27442],
   ["css/quiz.css","c71bda4720554f1192f7e36ca65e57f9fd98f49d7bac5a985a42cfdce41d60c1",31428],
   ["css/review.css","8980b65bc9f96f9d6c3f3b03a88dbb649d5b2803059e68cb9fbc09769db0944f",22898],
   ["css/tools.css","54e176bb0bb314366f2e64926c7f3552e881ddcf744c6a1b0a851121bc3fcdc5",12132],
-  ["data/changelog.json","44dd7c3a8b1e0db557d472fb4ae68e83ea2c346f6acbaf07a6be425405fd1894",2942],
+  ["data/changelog.json","10a3f273ae862f3b47213a40599028bff07d6c0b33846bc8e04771c87f5508c6",4053],
   ["data/lexicon.json","72f5b02a97fb731d4ff333981d63b4fb1c02d2f759443333c75932f78ed31396",2593167],
   ["data/manifest.json","9577df43e53d6738c69fa1d1db3360d8d3fbffe0a487a4dda02894ebb3a1230a",2973],
   ["data/quiz/index.json","ee1c504605e52dcfba5aa406b3906bfecef9a8116d346a6df0223ac19f9bcaa3",50121],
@@ -47,10 +47,10 @@ const CORE = [
   ["js/analytics/facts.js","58ccc43ee5037f27da22e268705350806576baa59f9952af517d875d7f877669",11654],
   ["js/analytics/metrics.js","35a247284307c3504db9f50725861848954d7751a99d2815cf3eed0cfa004cb7",27161],
   ["js/analytics/range.js","7f7f83c5a00a162229e4416e345e178d225868f6ba89bd04abae485391c44594",5175],
-  ["js/analytics/report.js","5b327badc4cfd0d455403d2a28b7428a0c9f208c53738e9d93411d472bdcf1d1",11629],
+  ["js/analytics/report.js","5a21ba02412c19b2ae43fdde0349ea88ca63842e39095ae6ced14de7284497ef",11756],
   ["js/analytics/summary.js","79894f13ad2915849146fe5a7d245489a2081674babe1a511b9bee8b788bccdf",3387],
-  ["js/app.js","00f07176e786820279169ec82e7917eca789c015d581a49cb4c7109e81094c34",16594],
-  ["js/backup.js","29aa2ba2d0980ca282ae0e8d40aae38938c7d6be42270cebe67c32e067b2044d",23836],
+  ["js/app.js","7d6348616b052758c599b86d1deae9b41a8339206394b55c9ab21510c83d43e8",17009],
+  ["js/backup.js","117ab379e6d7e597169b441baff40d61cef563bc92c628cd0caa9272636c8e68",31328],
   ["js/data.js","9ea3a34d7dd2b78b355b298b6b72ac752d333034ac74084a4b0e2caae6bde04d",9993],
   ["js/flashcards/cloze.js","19ed1f0b99fd9133ab3f5877e290bcb5bfe64c802cdc6690f238db0e20dfc2b0",14102],
   ["js/flashcards/deck.js","36ab5a718e9062090258ef30f4c92be70302b00b412fc469ce0432b05730988c",11658],
@@ -98,7 +98,7 @@ const CORE = [
   ["js/reviewlog.js","73ad3961ae6351a02e819235a4c4054431099d4bb07603cf16c96d91fe205d8e",8100],
   ["js/search.js","e9707a64105ccb6e05ce12843eb7da39aa3568d6ef16ba82c8fe715450c9b80b",10059],
   ["js/settings.js","2dce1bacf77d89515cf5b6c3825ceb3d466d94ed4febfa4a76664e6363bb822a",6586],
-  ["js/site.js","722b1fa9511aa00868f83ec5b34193b2e80322e199d1f998dc327aa13721b4b7",2533],
+  ["js/site.js","d8fc1350ad6553ffcb7c6caac36f911712b1187fcbe84e0c7f6a120aeb4755b3",2557],
   ["js/srs/engine.js","8d42218f4c1730678c2d73a9218af9331c35584fd0b116a4d34938db8b10f396",26660],
   ["js/srs/evidence.js","e1c5f759a21760a329c89e773f5cf35c83bbda0c56b579a18025f323f934df79",3774],
   ["js/srs/fsrs.js","bf32940a8fb0ae261cbd6c1d1104d58d7f7035eb293d4d24f60bf07cf7298b42",6392],
@@ -106,7 +106,7 @@ const CORE = [
   ["js/srs/session.js","f5a4be3cc71580c1a2ece47821531e03e4ff87ba4527b6b73c159fb48ea2e9df",7778],
   ["js/srs/settings.js","d23905212555a9037aa8bca4816366f46d96ccbf85457e9db3ed2a3a52d4d3fe",5571],
   ["js/srs/time.js","bf526f9827f522be693b021320862071ff0bde58e9dafce3f063e8cf3f329253",3838],
-  ["js/store.js","17ef180fe69b7a720bec2c75dafee4ac71ffde2fa8a522e0ca6af7adb6ceebcb",22735],
+  ["js/store.js","9840e87fffeff7a960a16f6c57c4f638ffc61266ec2611d4305aeb19e826a916",23783],
   ["js/tools/csv.js","cfaa6c55bb5abebbb2447a9fb871fd4984be30a36a540a008fd4373f27303b9b",2091],
   ["js/tools/export.js","fa6deca297a107308855a0d9f1284f609a5fcefa13d3ecfb9b4ce5dce267a4b8",8645],
   ["js/ui.js","7c4b9133dbbb8376f3426538a39d2c6d2340622c977985d60191011f8f94ceea",7851],
@@ -114,7 +114,7 @@ const CORE = [
   ["js/views/errorbook.js","980f3e2a8bf3df446c829cc9ee1981947380eb663e566254c729d008046a91d2",25647],
   ["js/views/flashcards.js","be898fdb3642cdbf38a7ccb681e55eb6c6e4fc7f24670631b71b636312e16130",78747],
   ["js/views/gsat.js","df62a51ee8511838c0018b2f1c75916b30fd58a87486d87133135b5b43681ce4",26486],
-  ["js/views/home.js","7b7f0ebf11bc081376af49161f51259db523f874869e7a06deda9c95029009dc",26040],
+  ["js/views/home.js","45ea1535f16254369978dafec6b127c4a3d96c32f5ed4d61a8d4701c277c7c44",26141],
   ["js/views/library.js","1a37d9265b50d360ccd9210c2200166cb8878d34d1cab4610cc45e6c9a48dd15",71970],
   ["js/views/mine.js","237c8f314d59608e3a2ee576d782902c9cebb4192991743c7a871179bd646da9",19439],
   ["js/views/planner-ui.js","ec4b012dd9dd9e3fb8821a936e2a5641ed99da6ab211ae720c527cdc6dbb7f7e",10787],
@@ -122,7 +122,7 @@ const CORE = [
   ["js/views/planner.js","5a29a4e1f62c6a9fa1473e56bec35d69d3a9d1b0e0e98ae993bdacab2e040dab",64772],
   ["js/views/quiz.js","4f928e699e7ce03ded8fbd9ed0b2c2a123f105a0e6297e3f438c01700343c4be",57247],
   ["js/views/review.js","7b9af80840b2067b436ad4d0bc503c3eec263ec668d27c0b02c35eb5c40f8bd0",108204],
-  ["js/views/settings.js","da82dd7f52fb1eef7f197f5ebb765c2dfd213d3c890a7da8670e8f3916c2af5a",50433],
+  ["js/views/settings.js","84600edaa7d306c75aa772e9794ea0c90a7f222a1962c93db998f1fb01e0b80e",52866],
   ["js/views/tools.js","c969c124973aea57be56998ee5488a3967bb9cac1302bdec00c16c54abfc010e",41928],
   ["js/voice.js","c710141497c58aaa80c82bf267daf43c679d07e7a7c309a0869d7163649e6a24",2664],
   ["manifest.webmanifest","cef8ed087dc34609db38d22a96760bb5375cc8a8cfae9af28b0f53843832cbd3",969],
@@ -161,14 +161,20 @@ async function sha256(buf) {
 function wrap(buf, item, ct) {
   return new Response(buf, { status: 200, headers: { 'Content-Type': ct || typeOf(item.p), 'X-Gsat-Hash': item.h, 'X-Gsat-Version': VERSION } });
 }
-/* 從網路下載並驗證雜湊；通過才回傳可放入快取的 Response */
-async function fetchVerified(item) {
-  const res = await fetch(abs(item.p), { cache: 'reload', credentials: 'same-origin' });
+/* 從網路下載並驗證雜湊；通過才回傳可放入快取的 Response
+   Phase 8.1：先用 cache:'no-cache'（向伺服器確認 ETag；檔案沒變時伺服器回 304，直接沿用瀏覽器剛載入網頁時已下載的內容），
+   避免第一次開啟時每個檔案下載兩次；內容一樣要通過 SHA-256 驗證，不符時才改用 cache:'reload' 強制重新下載一次。 */
+async function fetchOnce(item, mode) {
+  const res = await fetch(abs(item.p), { cache: mode, credentials: 'same-origin' });
   if (!res.ok) throw new Error(`http-${res.status} ${item.p}`);
   const buf = await res.arrayBuffer();
-  const h = await sha256(buf);
-  if (h !== item.h) throw new Error(`hash-mismatch ${item.p}`);
-  return wrap(buf, item, res.headers.get('Content-Type'));
+  return { buf, ok: (await sha256(buf)) === item.h, ct: res.headers.get('Content-Type') };
+}
+async function fetchVerified(item) {
+  let r = await fetchOnce(item, 'no-cache');
+  if (!r.ok) r = await fetchOnce(item, 'reload');
+  if (!r.ok) throw new Error(`hash-mismatch ${item.p}`);
+  return wrap(r.buf, item, r.ct);
 }
 async function ownOldCaches() {
   const keys = await caches.keys();

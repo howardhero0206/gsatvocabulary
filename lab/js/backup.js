@@ -29,33 +29,78 @@ import { lsGet, lsSet, LS_PREFIX } from './store.js';
 export const LS_BACKUP_META = LS_PREFIX + 'backupMeta.v1';
 export const META_SAFETY = 'safetyBackup';
 const DAY = 86400000;
-export const REMIND_AFTER_DAYS = 14;
+/* Phase 8.1：定期備份提醒預設 7 天（Howard 指定），學生可改為 14／30 天或關閉；不強制備份 */
+export const REMIND_AFTER_DAYS = 7;
+export const REMIND_CHOICES = [7, 14, 30, 0];   // 0＝不提醒
 
 /* ------------------------------ 最近備份時間與提醒 ------------------------------ */
 export function backupMeta() { const v = lsGet(LS_BACKUP_META, null); return v && typeof v === 'object' ? v : {}; }
 function setMeta(patch) { lsSet(LS_BACKUP_META, { ...backupMeta(), ...patch }); }
-function hasRecords() { return store.allSenseRecs().some(r => r.level > 0 || r.fav) || store.allEntryRecs().some(r => r.fav); }
+export function remindDays() { const d = Number(backupMeta().remindDays); return REMIND_CHOICES.includes(d) ? d : REMIND_AFTER_DAYS; }
+export function setRemindDays(d) { d = Number(d); if (!REMIND_CHOICES.includes(d)) d = REMIND_AFTER_DAYS; setMeta({ remindDays: d, snoozeUntil: null }); return d; }
+export function hasRecords() { return store.allSenseRecs().some(r => r.level > 0 || r.fav) || store.allEntryRecs().some(r => r.fav); }
+/* 這台裝置是否已有任何個人學習資料（熟悉度、收藏、測驗、計畫、單字本／筆記／標籤）；用於首次使用的匯入入口與「空白檔案不得覆蓋」保護 */
+export function deviceHasData() {
+  if (hasRecords()) return true;
+  try { if (qstore.counts().attempts > 0) return true; } catch (e) { /* noop */ }
+  try { if (planner.isReady() && planner.allPlans().length) return true; } catch (e) { /* noop */ }
+  try { if (mine.isReady()) { const c = mine.counts(); if (c.lists || c.notes || c.tagged) return true; } } catch (e) { /* noop */ }
+  return false;
+}
 function firstStudy() { let t = null; store.allSenseRecs().forEach(r => { if (r.firstStudiedAt && (!t || r.firstStudiedAt < t)) t = r.firstStudiedAt; }); return t; }
 export function reminderDue(now = Date.now()) {
   if (!hasRecords()) return null;
   const m = backupMeta();
+  const every = remindDays();
+  if (!every) return null;
   if (m.snoozeUntil && now < m.snoozeUntil) return null;
   const first = firstStudy();
   if (!m.lastExportAt && (!first || now - first < 3 * DAY)) return null;
-  if (m.lastExportAt && now - m.lastExportAt < REMIND_AFTER_DAYS * DAY) return null;
+  if (m.lastExportAt && now - m.lastExportAt < every * DAY) return null;
   return { days: m.lastExportAt ? Math.floor((now - m.lastExportAt) / DAY) : null };
 }
 export function backupReminderHTML() {
   const r = reminderDue();
   if (!r) return '';
   return `<div class="notice backup-reminder" role="note" data-backup-reminder>${icon('info')}<span>${r.days != null ? `已經 ${fmtNum(r.days)} 天沒有備份學習紀錄了。` : '妳還沒有備份過學習紀錄。'}學習紀錄只存在這個瀏覽器，建議定期匯出備份。</span>
-    <span class="backup-reminder-acts"><a class="btn sm" href="#/settings?section=privacy">前往備份</a><button type="button" class="btn sm ghost" data-backup-snooze>7 天後再提醒</button></span></div>`;
+    <span class="backup-reminder-acts"><button type="button" class="btn sm" data-backup-export>${icon('download')}立即備份</button><button type="button" class="btn sm ghost" data-backup-snooze>7 天後再提醒</button><a class="link-btn" href="#/settings?section=privacy">提醒設定</a></span></div>`;
 }
 export function handleReminderClick(e, rerender) {
+  if (e.target.closest('[data-backup-export]')) { doExport().then(() => rerender()).catch(err => { console.error(err); toast('匯出失敗，請到「資料與隱私」再試一次'); }); return true; }
   if (!e.target.closest('[data-backup-snooze]')) return false;
   setMeta({ snoozeUntil: Date.now() + 7 * DAY });
   rerender();
   toast('7 天後再提醒妳備份');
+  return true;
+}
+
+/* ------------------------------ 首次使用：匯入既有紀錄（Phase 8.1） ------------------------------ */
+/* 這台裝置（或主畫面 App）還沒有任何紀錄時，在學習總覽顯示一張小卡片，提供匯入入口；有紀錄或按「我是第一次使用」後就不再出現 */
+export function welcomeImportHTML() {
+  if (backupMeta().welcomeDismissed || deviceHasData()) return '';
+  let app = false;
+  try { app = !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true); } catch (e) { app = false; }
+  return `<section class="card welcome-import" aria-labelledby="h-welcome-import" data-welcome-import>
+      <h2 class="welcome-import-title" id="h-welcome-import">${icon('upload')}${app ? '從主畫面開啟：要接續之前的紀錄嗎？' : '要接續之前的學習紀錄嗎？'}</h2>
+      <p>如果妳之前已經使用過 GSAT Vocabulary Lab，可以匯入原本的學習紀錄，繼續先前的學習進度。</p>
+      <p class="section-note">${app ? '在 iPhone／iPad 上，主畫面 App 通常和 Safari 網頁版使用不同的儲存空間，' : '不同手機、電腦、瀏覽器，以及網頁版和主畫面 App 的紀錄可能各自獨立，'}本站目前沒有自動跨裝置同步。請先在原本使用的地方「匯出備份」，再在這裡匯入。</p>
+      <div class="welcome-import-acts">
+        <input type="file" accept="application/json,.json" class="sr-only" tabindex="-1" data-welcome-file aria-label="選擇備份檔">
+        <button type="button" class="btn sm primary" data-welcome="import">${icon('upload')}匯入學習紀錄</button>
+        <a class="btn sm ghost" href="#/settings?section=privacy">怎麼匯出備份？</a>
+        <button type="button" class="link-btn" data-welcome="dismiss">我是第一次使用</button>
+      </div>
+    </section>`;
+}
+export function handleWelcomeClick(e, rerender) {
+  const b = e.target.closest('[data-welcome]');
+  if (!b) return false;
+  if (b.dataset.welcome === 'dismiss') { setMeta({ welcomeDismissed: Date.now() }); rerender(); return true; }
+  const card = b.closest('[data-welcome-import]');
+  const input = card && card.querySelector('[data-welcome-file]');
+  if (!input) return true;
+  input.onchange = () => { const f = input.files && input.files[0]; input.value = ''; if (f) importFlow(f, () => rerender()); };
+  input.click();
   return true;
 }
 
@@ -224,7 +269,15 @@ export async function downloadSafety() {
 export async function applyBackup(p, mode, opts = {}) {
   const errors = [];
   const run = async (label, fn) => { try { return await fn(); } catch (e) { console.error('[backup]', label, e); errors.push(label); return null; } };
-  if (!opts.noSafety) await saveSafety(mode === 'replace' ? '覆蓋還原前' : '合併匯入前');
+  /* Phase 8.1：匯入前安全備份必須成功，才開始寫入。
+     舊版在安全備份失敗（例如儲存空間不足）時仍繼續匯入；若匯入中途失敗，「還原到匯入前」可能還原到更早一次匯入時的舊安全備份。 */
+  let safetySaved = false;
+  if (!opts.noSafety) {
+    if (store.getDB()) {
+      safetySaved = await saveSafety(mode === 'replace' ? '覆蓋還原前' : '合併匯入前');
+      if (!safetySaved && !opts.allowNoSafety) return { aborted: 'safety', errors: [], safetySaved: false };
+    } else if (!opts.allowNoSafety) return { aborted: 'no-idb', errors: [], safetySaved: false };
+  }
   if (mode === 'replace') { srsSession.clear(); srsSession.clearSprint(); }
   const r = await run('熟悉度與收藏', () => store.applyImport(p.main, mode)) || { entries: 0, senses: 0 };
   const nLogs = await run('作答紀錄', () => reviewlog.importLogs(p.logs.logs, mode)) || 0;
@@ -244,8 +297,18 @@ export async function applyBackup(p, mode, opts = {}) {
   await run('每日熟悉度', () => analytics.snapNow());
   const mr = p.mine.present && mine.isReady() ? await run('單字本、筆記與標籤', () => mine.applyMineImport(p.mine, mode)) : null;
   if (!opts.noSafety) setMeta({ lastImportAt: Date.now() });
-  return { errors, r, nLogs, rs, qr, pr, mr };
+  return { errors, r, nLogs, rs, qr, pr, mr, safetySaved };
 }
+
+/* 備份檔是否含任何個人學習資料（只看會影響學習進度的內容，不看顯示設定） */
+export function fileHasData(p) {
+  return p.main.senses.some(r => r.level > 0 || r.fav) || p.main.entries.some(r => r.fav)
+    || (p.logs && p.logs.logs.length > 0) || (p.quiz && p.quiz.present && (p.quiz.attempts.length > 0 || p.quiz.results.length > 0))
+    || (p.plan && p.plan.present && p.plan.plans.length > 0)
+    || !!(p.mine && p.mine.present && p.mineCounts && (p.mineCounts.lists || p.mineCounts.notes || p.mineCounts.tagged));
+}
+const fileLearned = p => p.main.senses.filter(r => r.level > 0).length;
+const currentLearned = () => store.allSenseRecs().filter(r => r.level > 0).length;
 
 /* 完整匯入流程（個人設定頁、資料與隱私使用） */
 export async function importFlow(file, onDone) {
@@ -265,10 +328,18 @@ export async function importFlow(file, onDone) {
     ],
   });
   if (!choice) return;
+  const fileN = fileLearned(p), curN = currentLearned();
+  if (choice.mode === 'replace' && !fileHasData(p) && deviceHasData()) {
+    /* Phase 8.1：避免空白資料覆蓋既有紀錄（例如把主畫面 App 剛安裝、還沒有紀錄時匯出的檔案，覆蓋到 Safari 網頁版） */
+    await notice('已取消覆蓋', '這個備份檔沒有任何學習紀錄（熟悉度、收藏、作答、測驗、計畫、單字本與筆記都是 0），覆蓋會清空這台裝置目前的紀錄，所以網站已取消這次覆蓋。目前的學習紀錄沒有任何變更。若只是想合併，請重新匯入並選擇「合併」。');
+    return;
+  }
   if (choice.mode === 'replace') {
+    const fewer = fileN < curN;
     const ok = await modal({
       title: '確定要覆蓋目前紀錄？',
-      html: `<p>影響範圍：目前的熟悉度、收藏、學習時間、作答紀錄與複習排程會先被清除，再以檔案內容取代。
+      html: `<p class="notice ${fewer ? 'warn' : ''}" data-k="compare">${icon('info')}<span>這台裝置目前已學習 <strong>${fmtNum(curN)}</strong> 個字義；備份檔中已學習 <strong>${fmtNum(fileN)}</strong> 個字義。${fewer ? '<strong>備份檔的紀錄比目前少，覆蓋後會失去較新的進度；建議改用「合併」。</strong>' : ''}</span></p>
+        <p>影響範圍：目前的熟悉度、收藏、學習時間、作答紀錄與複習排程會先被清除，再以檔案內容取代。
         ${p.quiz.present ? '測驗紀錄與錯題本也會被取代。' : '檔案沒有測驗紀錄，目前的測驗紀錄與錯題本會保留。'}
         ${p.plan.present ? '學習計畫也會被取代。' : '檔案沒有學習計畫，目前的計畫會保留。'}
         ${p.an.present ? '每日熟悉度紀錄也會被取代。' : ''}
@@ -279,14 +350,31 @@ export async function importFlow(file, onDone) {
     if (ok === 'export') { await doExport(); return; }
     if (ok !== 'ok') return;
   }
-  const res = await applyBackup(p, choice.mode, { settings: choice.settings });
+  let res = await applyBackup(p, choice.mode, { settings: choice.settings });
+  if (res.aborted === 'no-idb') {
+    const go = await modal({
+      title: '無法建立匯入前安全備份',
+      html: '<p>這個瀏覽器目前無法使用 IndexedDB（例如部分私密瀏覽模式），網站無法在匯入前自動保存一份安全備份。</p><p><strong>建議先匯出目前的紀錄</strong>，再決定是否繼續匯入。</p>',
+      actions: [{ label: '先匯出目前紀錄', kind: '', value: 'export' }, { label: '取消', kind: 'ghost', value: null }, { label: '仍要匯入', kind: 'primary', value: 'go' }],
+    });
+    if (go === 'export') { await doExport(); return; }
+    if (go !== 'go') return;
+    res = await applyBackup(p, choice.mode, { settings: choice.settings, allowNoSafety: true });
+  }
+  if (res.aborted === 'safety') {
+    await notice('已取消匯入', '網站在匯入前無法先保存目前紀錄的安全備份（可能是這台裝置的儲存空間不足）。為了保護妳目前的學習紀錄，這次匯入已取消，目前的紀錄沒有任何變更。請先「匯出備份」到其他地方保存，釋放一些儲存空間後再試一次。');
+    return;
+  }
   if (res.errors.length) {
     const back = await modal({
       title: '部分資料沒有成功匯入',
       html: `<p>以下項目寫入時發生錯誤：${esc(res.errors.join('、'))}。</p><p>可以還原到匯入前的狀態（網站在匯入前已自動備份），或保留目前結果。</p>`,
       actions: [{ label: '保留目前結果', kind: 'ghost', value: null }, { label: '還原到匯入前', kind: 'primary', value: 'restore' }],
     });
-    if (back === 'restore') { const rr = await restoreSafety(); toast(rr.ok ? '已還原到匯入前的狀態' : `還原失敗：${(rr.errors || [rr.error]).join('、')}`); }
+    if (back === 'restore') {
+      if (!res.safetySaved) toast('這次匯入前沒有建立安全備份，無法自動還原；請改用先前匯出的備份檔。');
+      else { const rr = await restoreSafety(); toast(rr.ok ? '已還原到匯入前的狀態' : `還原失敗：${(rr.errors || [rr.error]).join('、')}`); }
+    }
   } else {
     toast(choice.mode === 'replace' ? '已完整覆蓋還原學習紀錄'
       : `已合併：更新 ${fmtNum(res.r.entries)} 筆詞條、${fmtNum(res.r.senses)} 筆字義${res.nLogs ? `、新增 ${fmtNum(res.nLogs)} 筆作答紀錄` : ''}${res.qr && res.qr.attempts ? `、${fmtNum(res.qr.attempts)} 份測驗` : ''}${res.pr && res.pr.plans ? `、${fmtNum(res.pr.plans)} 個學習計畫` : ''}${res.mr && res.mr.changed ? `、${fmtNum(res.mr.changed)} 項單字本／筆記／標籤` : ''}`);

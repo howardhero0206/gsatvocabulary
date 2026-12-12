@@ -60,7 +60,9 @@ const PRIVACY_POINTS = [
   '更換裝置或瀏覽器時，請先匯出備份檔，再到新裝置匯入。',
   '清除瀏覽器的網站資料（Cookie 與網站資料）可能使紀錄消失。',
   '無痕（私密）模式關閉後，紀錄通常不會保留。',
-  '加入主畫面後，主畫面 App 和瀏覽器是否共用同一份紀錄依裝置而定（iPhone／iPad 通常是分開的），請以備份檔搬移，並在自己的裝置上確認。',
+  '加入主畫面後，主畫面 App 和瀏覽器是否共用同一份紀錄依裝置而定（iPhone／iPad 的主畫面 App 和 Safari 是分開的），請以備份檔搬移，並在自己的裝置上確認。建議固定使用同一個學習環境（例如只用主畫面 App）。',
+  'iPhone／iPad 的 Safari 網頁版如果有一段時間沒有開啟本站（Apple 公布的規則是使用 Safari 7 天都沒有開啟），Safari 可能自動清除本站資料；主畫面 App 另外計算使用天數，較不受影響。請至少每週開啟一次並定期備份。',
+  '使用學校或家中的共用電腦時，同一個瀏覽器（同一個使用者設定檔）的人都會看到同一份學習紀錄。用完後可以先匯出備份，再到下方「清除全部學習紀錄」；或使用自己的瀏覽器設定檔。',
   '本站沒有廣告、沒有第三方追蹤或分析工具；所有匯出、列印與分享都只在妳按下按鈕時於本機進行。',
   '建議定期匯出備份，並把備份檔存在自己的雲端硬碟或電腦。',
 ];
@@ -182,9 +184,10 @@ export function createSettingsView(root) {
         <div><h3 class="about-subhead">需要網路</h3><ul class="plain-list">${ONLINE_ONLY.map(x => `<li>${icon('wifi-off', 'icon-sm')}${esc(x)}</li>`).join('')}</ul></div>
       </div>
       <h3 class="about-subhead">加入主畫面（安裝 App）</h3>
+      <div class="notice install-backup" data-install-backup>${icon('info')}<span><strong>安裝前請先備份。</strong>主畫面 App 和瀏覽器的紀錄可能互相獨立（iPhone／iPad 一定是分開的），本站目前沒有自動跨裝置同步。${st.standalone ? '如果妳之前在瀏覽器學習過，請在原本的瀏覽器匯出備份，再到這裡的「資料與隱私」匯入。' : '請先按「匯出備份」把目前的紀錄存成檔案，安裝後在主畫面 App 的「資料與隱私」匯入。'}之後建議固定使用同一個學習環境。</span>${st.standalone ? '' : `<button type="button" class="btn sm" data-act="export">${icon('download')}匯出備份</button>`}</div>
       ${st.standalone ? '<p>妳目前是從主畫面開啟本站。</p>' : st.canInstall ? `<p><button type="button" class="btn sm primary" data-act="install">${icon('phone')}安裝 GSAT Lab</button></p>` : ''}
       <div class="install-guide">
-        <details ${st.platform === 'ios' || st.platform === 'ios-other' ? 'open' : ''}><summary>iPhone／iPad</summary><ol><li>用 Safari 開啟本站（iOS 16.4 以上的 Chrome、Edge 也可以）。</li><li>點「分享」按鈕（方框加向上箭頭）。</li><li>選「加入主畫面」，再點「新增」。</li></ol><p class="section-note">主畫面 App 可能使用和 Safari 分開的儲存空間：請先在 Safari 匯出備份，再到主畫面 App 匯入。</p></details>
+        <details ${st.platform === 'ios' || st.platform === 'ios-other' ? 'open' : ''}><summary>iPhone／iPad</summary><ol><li>用 Safari 開啟本站（iOS 16.4 以上的 Chrome、Edge 也可以）。</li><li>點「分享」按鈕（方框加向上箭頭）。</li><li>選「加入主畫面」，再點「新增」。</li></ol><p class="section-note">主畫面 App 使用和 Safari 分開的儲存空間（Apple 的設計），在 Safari 學過的紀錄不會自動出現在 App：請先在 Safari 匯出備份，再到主畫面 App 匯入。</p></details>
         <details ${st.platform === 'android' ? 'open' : ''}><summary>Android</summary><ol><li>用 Chrome 開啟本站。</li><li>點右上角「⋮」選單。</li><li>選「安裝應用程式」或「加到主畫面」。</li></ol></details>
         <details ${st.platform === 'desktop' ? 'open' : ''}><summary>電腦（Chrome／Edge）</summary><ol><li>點網址列右側的「安裝」圖示，或瀏覽器選單中的「安裝 GSAT Vocabulary Lab」。</li><li>安裝後可以從桌面或開始選單開啟。</li></ol><p class="section-note">Firefox 與 macOS Safari 的安裝方式依版本而定；不安裝也能正常使用。</p></details>
       </div>
@@ -320,6 +323,10 @@ export function createSettingsView(root) {
           <div class="setting">
             <div class="setting-text"><div class="setting-title">匯出完整備份</div><div class="setting-desc">下載一個 JSON 檔，包含熟悉度、收藏、作答紀錄與未完成的練習、複習排程、測驗紀錄與錯題本、學習計畫、每日熟悉度、自訂單字本、筆記、標籤，以及顯示與語音偏好。不含字庫本身，檔案很小。</div></div>
             <div class="setting-actions"><button type="button" class="btn primary" data-act="export">${icon('download')}匯出備份</button></div>
+          </div>
+          <div class="setting">
+            <div class="setting-text"><div class="setting-title"><label for="remind-days">定期備份提醒</label></div><div class="setting-desc">超過設定的天數沒有匯出備份時，在學習總覽顯示一行小提醒（不會強制備份）。本機資料仍可能因清除瀏覽器資料、換手機或裝置故障而遺失，請把備份檔存在自己的雲端硬碟或電腦。</div></div>
+            <div class="setting-actions"><select id="remind-days" class="input" data-setting="remind-days">${backup.REMIND_CHOICES.map(d => `<option value="${d}" ${backup.remindDays() === d ? 'selected' : ''}>${d ? `每 ${d} 天${d === backup.REMIND_AFTER_DAYS ? '（預設）' : ''}` : '不提醒'}</option>`).join('')}</select></div>
           </div>
           <div class="setting">
             <div class="setting-text"><div class="setting-title">匯入還原</div><div class="setting-desc">選擇先前匯出的備份檔（也可匯入 Phase 2～7 的舊版備份）。會先檢查格式、版本與完整性並顯示預覽，再選擇「合併」或「完整覆蓋」；也可以直接取消。</div></div>
@@ -577,6 +584,7 @@ export function createSettingsView(root) {
   function onChange(e) {
     if (e.target.matches('[data-disp]')) setSetting(e.target.dataset.disp, e.target.checked);
     if (e.target.matches('[data-fcv-sel]')) setFc('voiceURI', e.target.value);
+    if (e.target.id === 'remind-days') { const d = backup.setRemindDays(e.target.value); toast(d ? `會在超過 ${d} 天沒有備份時提醒妳` : '已關閉定期備份提醒（仍可隨時手動匯出備份）'); }
     if (e.target.id === 'import-file' && e.target.files && e.target.files[0]) {
       const f = e.target.files[0];
       e.target.value = '';

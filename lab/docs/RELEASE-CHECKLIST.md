@@ -1,11 +1,12 @@
-# 正式上線前檢查清單（v8.0.0 起每次發布使用）
+# 正式上線前檢查清單（v8.0.0 起每次發布使用；v8.1.0 更新）
 
 ## A. 合併 PR 前（開發者）
 
 - [ ] 版本號：`lab/js/site.js` 的 `SITE.version` 已更新；`lab/data/changelog.json` 最上方有同版本紀錄與更新內容。
 - [ ] `node lab/tools/build_offline.mjs` 已執行，`node lab/tools/build_offline.mjs --check` 通過，`lab/sw.js` 已一起提交。
 - [ ] 單元測試全部通過：`node lab/tests/unit-phase3.mjs` ～ `unit-phase8.mjs`、`node lab/tests/check-ui-text.mjs`。
-- [ ] 端對端測試全部通過：`e2e-phase2.js`、`e2e-phase2-1.js`、`e2e-phase3.js` ～ `e2e-phase8.js`（Phase 8 建議附舊版資料夾，跑實際升級）。
+- [ ] 端對端測試全部通過：`e2e-phase2.js`、`e2e-phase2-1.js`、`e2e-phase3.js` ～ `e2e-phase8.js`（Phase 8 建議附舊版資料夾，跑實際升級）、`e2e-phase8-1.js`（W01～W18：匯入失敗保護、空白覆蓋、XSS、CSV、待審題、首次匯入入口、備份提醒、兩個獨立環境、離線下載量、斷網更新、長時間使用）。
+- [ ] 傳輸量沒有意外增加：`node lab/tests/measure-phase8-1.js lab <輸出資料夾> <標籤>`，第一次開啟約 1.3 MB（gzip）、重複下載 0。
 - [ ] 資料保護：`lexicon.json`、`data/quiz/*`、`111gsat.html`～`115gsat.html` 與 main 相同（U819）；待審題庫仍為待審（U816）。
 - [ ] 沒有開發者紀錄被打包：網站檔案中沒有備份檔、測試紀錄（U815）；新使用者從空白開始（V33）。
 - [ ] 沒有外部連線、追蹤或 CDN（U814、V37）。
@@ -19,7 +20,15 @@
 - [ ] DevTools → Application：Service Worker scope 為 `/gsatvocabulary/lab/`；Cache Storage 只有一個 `gsat-vocab-lab-<版本>-<build>`。
 - [ ] 已開啟舊版的分頁：30 分鐘內（或按「檢查更新」）出現更新提示；「立即更新」後版本正確、紀錄保留。
 - [ ] `111gsat.html`～`115gsat.html` 仍可正常開啟（不受 Service Worker 影響）。
-- [ ] 手機實機（iPhone Safari、Android Chrome）：首頁、字庫、單字卡、加入主畫面、離線開啟（見 `phase8-notes.md` 第 4 節）。
+- [ ] 手機實機（iPhone Safari、Android Chrome）與學校電腦：依 `reports/phase8.1-device-verification.md` 的 A～D 項確認。
+
+## B2. 全高三開放前（v8.1.0 起）
+
+- [ ] 公告學生指南（`docs/STUDENT-GUIDE.md`）或 LINE 精簡版（`docs/STUDENT-GUIDE-LINE.md`）。
+- [ ] 提醒學生：iPhone Safari 與主畫面 App 紀錄分開；加入主畫面前先匯出備份；固定使用同一學習環境。
+- [ ] 學校電腦若有還原卡，提醒學生改用手機或每次備份。
+- [ ] 考試前一週避免發布新版；修正累積後一次發布（每次更新的總流量見 `reports/phase8.1-scale-and-performance.md`）。
+- [ ] 非必要不修改 `data/lexicon.json`（每次修改所有裝置都要重新下載約 0.5 MB）。
 
 ## C. 如果更新出問題
 

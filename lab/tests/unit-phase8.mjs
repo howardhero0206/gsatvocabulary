@@ -123,7 +123,7 @@ await check('U809', '版本單一來源：SITE.version＝changelog 最新版＝s
   const log = JSON.parse(read('data/changelog.json'));
   const sw = /const VERSION = '([^']+)'/.exec(read('sw.js'))[1];
   const chk = spawnSync(process.execPath, [resolve(lab, 'tools/build_offline.mjs'), '--check'], { encoding: 'utf8' });
-  return { ok: site === '8.0.0' && log.versions[0].version === site && sw === site && chk.status === 0, detail: `site ${site}、changelog ${log.versions[0].version}、sw ${sw}；${(chk.stdout || chk.stderr).trim()}` };
+  return { ok: /^8\.\d+\.\d+$/.test(site) && log.versions[0].version === site && sw === site && chk.status === 0, detail: `site ${site}、changelog ${log.versions[0].version}、sw ${sw}；${(chk.stdout || chk.stderr).trim()}` };
 });
 /* ---------------------------------------------------------------- U810 */
 await check('U810', 'Service Worker 安全規則：只清本專案快取、不碰 IndexedDB／localStorage、只處理同源且在 lab/ 範圍內、只回應清單內檔案', () => {

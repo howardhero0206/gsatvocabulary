@@ -7,7 +7,9 @@
 > Kaohsiung Girls' Senior High School
 > *Every word brings you one step closer.*
 
-目前網站版本：**v8.0.0**（Phase 8，Beta）。可安裝到主畫面（PWA），離線也能使用。
+目前網站版本：**v8.1.0**（Phase 8.1，Beta）。可安裝到主畫面（PWA），離線也能使用。
+
+> 學習紀錄只存在學生自己的瀏覽器，不需要登入、沒有雲端同步。iPhone／iPad 的 Safari 網頁版和主畫面 App 是分開的兩份紀錄，請用「匯出備份 → 匯入」搬移。學生說明：`lab/docs/STUDENT-GUIDE.md`（LINE 精簡版 `STUDENT-GUIDE-LINE.md`）。
 
 ## 目前進度
 
@@ -21,7 +23,8 @@
 | Phase 5 | 自我測驗與錯題本：13 種題型＋混合／錯題重測／弱點測驗（共 16 種模式）、練習與考試模式、限時與暫停、自動題庫（16,023 題）與待審學測模擬題、錯題本、弱點分析、測驗紀錄、教師題庫工具、備份 v3 | ✅ 完成（已合併） |
 | Phase 6 | 個人化學習計畫：5 步驟建立精靈（8 種目標、交叉範圍、官方學測日期、5 種模式）、依剩餘量與 FSRS 複習負擔自動安排每日任務、自動重新分配、落後提示與調整選項、學習日曆（週／月、休息日、暫停）、考前總複習、多重計畫、弱點推薦、完成報告、首頁「妳的學習計畫」、網站內提醒、備份 v4 | ✅ 完成（已合併） |
 | Phase 7 | 個人學習分析：10 個分頁（總覽、熟悉度、年度與大題、多義字、學習趨勢與熱力圖、測驗表現、智慧複習、弱點診斷、學習計畫、學習報告）、時間範圍與交叉篩選、每日熟悉度快照、有效學習時間去重、7 項弱點診斷規則、溫和的個人化建議、A4 列印／CSV／JSON 學習報告、首頁學習分析摘要、備份 v5 | ✅ 完成（已合併） |
-| Phase 8 | 進階功能、PWA 與介面優化：首頁學習功能收合、我的單字本（10 個智慧單字本＋自訂單字本）、個人筆記、標籤、學測專區、學習工具（10 種 A4 列印版型、自動朗讀、CSV／JSON 匯出）、語音與顯示設定、PWA（安裝、離線、版本化快取、更新提示、修復）、資料與隱私、新手指南、意見回饋、關於與更新紀錄、備份 v6 | ✅ 完成（PR 審核中） |
+| Phase 8 | 進階功能、PWA 與介面優化：首頁學習功能收合、我的單字本（10 個智慧單字本＋自訂單字本）、個人筆記、標籤、學測專區、學習工具（10 種 A4 列印版型、自動朗讀、CSV／JSON 匯出）、語音與顯示設定、PWA（安裝、離線、版本化快取、更新提示、修復）、資料與隱私、新手指南、意見回饋、關於與更新紀錄、備份 v6 | ✅ 完成（已合併） |
+| Phase 8.1 | 全高三正式發布前的品質與穩定性強化：核查 AUD-01～10、修正匯入資料保護 3 項與報告 CSV 公式注入、Service Worker 首次開啟不再重複下載（2.38 → 1.28 MB）、首次使用匯入入口、安裝前備份與 7 天備份提醒、共用電腦與 iPhone Safari 提醒、300～2,000 人流量評估、待審題與字庫 warning 匯出、學生指南 | ✅ 完成（PR 審核中） |
 | 未來 | Google 登入、教師後台等（Phase 8 保持模組化，未建立任何假登入或後台） | 尚未開始 |
 
 網站入口：`lab/index.html`（部署到 GitHub Pages 後為 `https://howardhero0206.github.io/gsatvocabulary/lab/`）。
@@ -106,6 +109,8 @@ Every word brings you one step closer.
     ├── tests/fixtures-phase7.js   Phase 7 測試用紀錄產生器（固定亂數種子；只供測試使用，網站不會載入）
     ├── tests/unit-phase8.mjs      Phase 8 單元測試：單字本模型、筆記、標籤、合併、CSV、離線清單、sw.js 安全規則、manifest、備份 v6、無追蹤、資料保護（只需 Node.js）
     ├── tests/e2e-phase8.js        Phase 8 端對端測試：首頁收合、單字本／筆記／標籤、學測專區、列印、朗讀、備份、隱私、PWA 安裝／離線／更新／修復、v7 → v8 升級、截圖、A4 樣張
+    ├── tests/e2e-phase8-1.js      Phase 8.1 端對端測試（W01～W18）：匯入失敗保護、空白覆蓋、舊版／損毀備份、儲存失敗、多分頁、XSS、CSV、待審題隔離、首次匯入、備份提醒、兩個獨立環境、離線下載量、斷網更新、長時間使用
+    ├── tests/measure-phase8-1.js  Phase 8.1 傳輸量與開啟時間量測（本機模擬 GitHub Pages：gzip、ETag／304）
     ├── data/                      字庫（由轉換程式產生，請勿手動修改）
     │   ├── lexicon.json           整合字庫：868 個整合詞條、941 個出處、2,616 個字義與例句
     │   ├── index.json             索引：依年度／大題／詞性／類型／字母分組，ID 對照表
@@ -129,7 +134,9 @@ Every word brings you one step closer.
     │   ├── test_build.py          單元測試
     │   ├── build_quiz_bank.mjs    測驗題庫產生與驗證程式（Phase 5，Node.js；--check 只檢查不寫檔）
     │   ├── quiz_samples.mjs       產生各題型測驗樣本供教師審查（Phase 5，Node.js）
-    │   └── build_offline.mjs      產生離線快取清單並寫入 sw.js（Phase 8；任何網站檔案修改後都要執行，--check 只檢查）
+    │   ├── build_offline.mjs      產生離線快取清單並寫入 sw.js（Phase 8；任何網站檔案修改後都要執行，--check 只檢查）
+    │   ├── export_review.mjs      匯出待審 180 題、各題型抽樣、16 個字庫 warning（Phase 8.1，JSON／CSV）
+    │   └── export_review_xlsx.py  把上述匯出轉成 Excel（Phase 8.1，需要 openpyxl）
     └── docs/
         ├── DATA-STRUCTURE.md      字庫資料結構說明
         ├── STORAGE.md             學習紀錄資料結構（IndexedDB／localStorage／匯出格式）
@@ -151,7 +158,10 @@ Every word brings you one step closer.
         ├── BACKUP-FORMAT.md       備份格式 v6、匯入流程、合併規則、舊版相容
         ├── MY-VOCAB-GUIDE.md      我的單字本、筆記、標籤使用說明
         ├── EXTENSION-DATA.md      衍生字、搭配詞、大考中心級別的預留結構（目前沒有資料）
-        ├── STUDENT-GUIDE.md       學生使用說明
+        ├── phase8.1-notes.md      Phase 8.1 修改說明、待確認事項、修改檔案、接續紀錄
+        ├── STUDENT-GUIDE.md       學生使用指南（v8.1.0，14 項）
+        ├── STUDENT-GUIDE-LINE.md  LINE 公告精簡版
+        ├── review/phase8.1/       教師審查用匯出（待審 180 題、題型抽樣、16 個字庫 warning；Excel／CSV／JSON）
         ├── RELEASE-CHECKLIST.md   正式上線前檢查清單
         └── reports/
             ├── count-report.md    原始資料與轉換後資料的數量核對報告
@@ -166,6 +176,12 @@ Every word brings you one step closer.
             ├── phase6-test-report.md  Phase 6 測試與驗證報告
             ├── phase7-test-report.md  Phase 7 測試與驗證報告
             ├── phase8-test-report.md  Phase 8 測試與驗證報告
+            ├── phase8.1-audit-report.md  AUD-01～10 核查報告與問題修正清單
+            ├── phase8.1-scale-and-performance.md  大小、傳輸量、效能、300～2,000 人流量評估
+            ├── phase8.1-data-safety.md  資料安全報告（iPhone Safari／App、備份、隔離）
+            ├── phase8.1-learning-rules.md  單字卡／智慧複習／測驗的熟悉度與排程規則核對
+            ├── phase8.1-device-verification.md  實機與人工確認項目
+            ├── phase8.1-test-report.md  Phase 8.1 測試與回歸報告
             ├── quiz-bank-report.md    題庫產生報告（各題型題數、略過原因、自動檢查提醒）
             ├── verification.md    驗證程式輸出
             └── build-report.json  機器可讀的完整檢查結果
