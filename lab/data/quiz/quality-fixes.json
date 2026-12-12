@@ -1,0 +1,925 @@
+{
+  "format": "gsat-vocabulary-lab/quiz-quality-fixes",
+  "formatVersion": 1,
+  "description": "題目品質修正（Phase 8.2 起，經 GitHub Pull Request 更新）。只在 tools/build_quiz_bank.mjs 建置題庫時套用：不修改 data/lexicon.json、原始 111～115 HTML 與任何 questionId／entryId／senseId。要停用整題請改用 review-overrides.json。",
+  "updatedAt": "2026-12-12",
+  "excludeDistractors": {
+    "cloze-choice:R111-0006-X1": {
+      "words": [
+        "confirm",
+        "reinforce"
+      ],
+      "reason": "誘答 confirm、reinforce 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R111-0013-O": {
+      "words": [
+        "apparently",
+        "undoubtedly",
+        "supposedly",
+        "absolutely",
+        "genuinely"
+      ],
+      "reason": "誘答 apparently、undoubtedly、supposedly、absolutely、genuinely 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R111-0013-X2": {
+      "words": [
+        "apparently",
+        "undoubtedly",
+        "supposedly",
+        "absolutely",
+        "genuinely",
+        "fundamentally",
+        "enormously",
+        "extremely",
+        "highly",
+        "severely"
+      ],
+      "reason": "誘答 apparently、undoubtedly、supposedly、absolutely、genuinely、fundamentally、enormously、extremely、highly、severely 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R111-0022-X2": {
+      "words": [
+        "enormous"
+      ],
+      "reason": "誘答 enormous 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R111-0030-X2": {
+      "words": [
+        "ultimate"
+      ],
+      "reason": "誘答 ultimate 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R111-0032-X1": {
+      "words": [
+        "apparently",
+        "supposedly",
+        "genuinely"
+      ],
+      "reason": "誘答 apparently、supposedly、genuinely 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R111-0044-X2": {
+      "words": [
+        "influence"
+      ],
+      "reason": "誘答 influence 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R111-0056-X1": {
+      "words": [
+        "confirm"
+      ],
+      "reason": "誘答 confirm 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R111-0072-X1": {
+      "words": [
+        "moderate"
+      ],
+      "reason": "誘答 moderate 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R111-0097-O": {
+      "words": [
+        "serve"
+      ],
+      "reason": "誘答 serve 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R111-0131-O": {
+      "words": [
+        "stay"
+      ],
+      "reason": "誘答 stay 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R111-0135-X2": {
+      "words": [
+        "obtain",
+        "recall"
+      ],
+      "reason": "誘答 obtain、recall 放進句中也可能成立，改用其他誘答（Howard 審查）"
+    },
+    "cloze-choice:R111-0141-O": {
+      "words": [
+        "brush"
+      ],
+      "reason": "誘答 brush 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R111-0153-O": {
+      "words": [
+        "retain"
+      ],
+      "reason": "誘答 retain 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R112-0004-X1": {
+      "words": [
+        "pretty"
+      ],
+      "reason": "誘答 pretty 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R112-0008-X3": {
+      "words": [
+        "swift"
+      ],
+      "reason": "誘答 swift 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R112-0012-O": {
+      "words": [
+        "assistant"
+      ],
+      "reason": "誘答 assistant 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R112-0013-X2": {
+      "words": [
+        "harsh",
+        "queer"
+      ],
+      "reason": "誘答 harsh、queer 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R112-0018-X1": {
+      "words": [
+        "enormous",
+        "moderate"
+      ],
+      "reason": "誘答 enormous、moderate 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R112-0021-X2": {
+      "words": [
+        "promise"
+      ],
+      "reason": "誘答 promise 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R112-0029-X1": {
+      "words": [
+        "excessive"
+      ],
+      "reason": "誘答 excessive 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R112-0032-X2": {
+      "words": [
+        "wander"
+      ],
+      "reason": "誘答 wander 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R112-0039-O": {
+      "words": [
+        "undoubtedly",
+        "apparently"
+      ],
+      "reason": "誘答 undoubtedly、apparently 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R112-0044-X1": {
+      "words": [
+        "mighty",
+        "still"
+      ],
+      "reason": "誘答 mighty、still 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R112-0058-X1": {
+      "words": [
+        "further"
+      ],
+      "reason": "誘答 further 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R112-0086-X2": {
+      "words": [
+        "excessive"
+      ],
+      "reason": "誘答 excessive 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R112-0097-O": {
+      "words": [
+        "toss"
+      ],
+      "reason": "誘答 toss 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R113-0008-X1": {
+      "words": [
+        "hatch"
+      ],
+      "reason": "誘答 hatch 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R113-0008-X2": {
+      "words": [
+        "hatch"
+      ],
+      "reason": "誘答 hatch 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R113-0024-O": {
+      "words": [
+        "remarkable"
+      ],
+      "reason": "誘答 remarkable 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R113-0037-O": {
+      "words": [
+        "genuinely"
+      ],
+      "reason": "誘答 genuinely 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R113-0074-X1": {
+      "words": [
+        "address"
+      ],
+      "reason": "誘答 address 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R113-0098-X2": {
+      "words": [
+        "promise"
+      ],
+      "reason": "誘答 promise 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R113-0118-X2": {
+      "words": [
+        "address"
+      ],
+      "reason": "誘答 address 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R113-0127-X3": {
+      "words": [
+        "trim"
+      ],
+      "reason": "誘答 trim 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R113-0144-X2": {
+      "words": [
+        "slight",
+        "transparent"
+      ],
+      "reason": "a slight lie 語意上也可能成立；transparent（a transparent lie）同理，一併排除（Howard 審查）"
+    },
+    "cloze-choice:R113-0152-X1": {
+      "words": [
+        "remarkable"
+      ],
+      "reason": "誘答 remarkable 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R113-0158-X1": {
+      "words": [
+        "drain"
+      ],
+      "reason": "誘答 drain 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R113-0161-O": {
+      "words": [
+        "remarkable"
+      ],
+      "reason": "誘答 remarkable 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R113-0163-X1": {
+      "words": [
+        "convert"
+      ],
+      "reason": "誘答 convert 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0012-O": {
+      "words": [
+        "snap"
+      ],
+      "reason": "誘答 snap 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0028-X1": {
+      "words": [
+        "absolutely",
+        "genuinely",
+        "supposedly",
+        "undoubtedly",
+        "apparently",
+        "fundamentally",
+        "understandably"
+      ],
+      "reason": "誘答 absolutely、genuinely、supposedly、undoubtedly、apparently、fundamentally、understandably 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0030-X3": {
+      "words": [
+        "float"
+      ],
+      "reason": "誘答 float 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0032-X1": {
+      "words": [
+        "influence"
+      ],
+      "reason": "誘答 influence 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0039-X1": {
+      "words": [
+        "realistic"
+      ],
+      "reason": "誘答 realistic 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0040-O": {
+      "words": [
+        "genuinely"
+      ],
+      "reason": "誘答 genuinely 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0041-X1": {
+      "words": [
+        "speed"
+      ],
+      "reason": "誘答 speed 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0045-O": {
+      "words": [
+        "accelerate",
+        "influence",
+        "reinforce"
+      ],
+      "reason": "誘答 accelerate、influence、reinforce 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0045-X2": {
+      "words": [
+        "accelerate",
+        "influence"
+      ],
+      "reason": "誘答 accelerate、influence 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0049-X2": {
+      "words": [
+        "intensify"
+      ],
+      "reason": "誘答 intensify 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0058-O": {
+      "words": [
+        "still",
+        "thus"
+      ],
+      "reason": "誘答 still、thus 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0062-X1": {
+      "words": [
+        "brush"
+      ],
+      "reason": "誘答 brush 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0062-X2": {
+      "words": [
+        "brush"
+      ],
+      "reason": "誘答 brush 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0084-X1": {
+      "words": [
+        "obtain"
+      ],
+      "reason": "誘答 obtain 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0084-X2": {
+      "words": [
+        "obtain",
+        "recall"
+      ],
+      "reason": "與 cloze-choice:R111-0135-X2 同一例句：obtain、recall 放進句中也可能成立（Howard 審查）"
+    },
+    "cloze-choice:R114-0092-O": {
+      "words": [
+        "transfer"
+      ],
+      "reason": "誘答 transfer 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0094-O": {
+      "words": [
+        "atmosphere",
+        "integration"
+      ],
+      "reason": "誘答 atmosphere、integration 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0094-X1": {
+      "words": [
+        "agreeable"
+      ],
+      "reason": "誘答 agreeable 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0101-O": {
+      "words": [
+        "advance"
+      ],
+      "reason": "誘答 advance 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0102-X1": {
+      "words": [
+        "apparently",
+        "consequently",
+        "supposedly",
+        "understandably",
+        "undoubtedly",
+        "eventually",
+        "fundamentally"
+      ],
+      "reason": "誘答 apparently、consequently、supposedly、understandably、undoubtedly、eventually、fundamentally 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0103-X3": {
+      "words": [
+        "tumble"
+      ],
+      "reason": "誘答 tumble 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0124-X1": {
+      "words": [
+        "halt"
+      ],
+      "reason": "誘答 halt 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0154-O": {
+      "words": [
+        "stubborn"
+      ],
+      "reason": "誘答 stubborn 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0159-X1": {
+      "words": [
+        "overturn"
+      ],
+      "reason": "誘答 overturn 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0176-X1": {
+      "words": [
+        "promising"
+      ],
+      "reason": "誘答 promising 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R114-0179-X1": {
+      "words": [
+        "generosity"
+      ],
+      "reason": "誘答 generosity 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0001-O": {
+      "words": [
+        "swift",
+        "harsh"
+      ],
+      "reason": "誘答 swift、harsh 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0016-O": {
+      "words": [
+        "undoubtedly"
+      ],
+      "reason": "誘答 undoubtedly 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0031-X2": {
+      "words": [
+        "reinforce"
+      ],
+      "reason": "誘答 reinforce 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0047-X1": {
+      "words": [
+        "demonstrate"
+      ],
+      "reason": "誘答 demonstrate 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0048-O": {
+      "words": [
+        "influence"
+      ],
+      "reason": "誘答 influence 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0081-X1": {
+      "words": [
+        "obtain"
+      ],
+      "reason": "誘答 obtain 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0081-X2": {
+      "words": [
+        "obtain",
+        "recall"
+      ],
+      "reason": "與 cloze-choice:R111-0135-X2 同一例句：obtain、recall 放進句中也可能成立（Howard 審查）"
+    },
+    "cloze-choice:R115-0089-X1": {
+      "words": [
+        "forceful",
+        "delicate"
+      ],
+      "reason": "誘答 forceful、delicate 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0093-X1": {
+      "words": [
+        "influence"
+      ],
+      "reason": "誘答 influence 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0094-X3": {
+      "words": [
+        "stress"
+      ],
+      "reason": "誘答 stress 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0121-X2": {
+      "words": [
+        "sincerity"
+      ],
+      "reason": "誘答 sincerity 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0136-X2": {
+      "words": [
+        "generous"
+      ],
+      "reason": "誘答 generous 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0150-O": {
+      "words": [
+        "consequence"
+      ],
+      "reason": "誘答 consequence 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0150-X2": {
+      "words": [
+        "consequence"
+      ],
+      "reason": "誘答 consequence 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0178-X1": {
+      "words": [
+        "diligent"
+      ],
+      "reason": "誘答 diligent 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0206-O": {
+      "words": [
+        "ancestral"
+      ],
+      "reason": "誘答 ancestral 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "cloze-choice:R115-0231-O": {
+      "words": [
+        "operate"
+      ],
+      "reason": "誘答 operate 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+    },
+    "listening:R112-0115-O": {
+      "words": [
+        "apparent"
+      ],
+      "reason": "聽音題沒有語境；plain 也有「明顯的」意思，與誘答 apparent 的字義重疊（Phase 8.2 人工審查）"
+    },
+    "listening:R112-0160-X3": {
+      "words": [
+        "station"
+      ],
+      "reason": "聽音題沒有語境；post 也有「派駐」意思，與誘答 station 的字義重疊（Phase 8.2 人工審查）"
+    },
+    "listening:R113-0143-O": {
+      "words": [
+        "long-lived"
+      ],
+      "reason": "聽音題沒有語境；durable 與 long-lived 都有「持久的」意思（Phase 8.2 人工審查）"
+    },
+    "listening:R114-0058-O": {
+      "words": [
+        "besides"
+      ],
+      "reason": "聽音題沒有語境；also 也可表示「此外」，與誘答 besides 的字義重疊（Phase 8.2 人工審查）"
+    },
+    "meaning-choice:R112-0160-X3": {
+      "words": [
+        "station"
+      ],
+      "reason": "post 也有「派駐」意思，與誘答 station 的字義重疊；雖然題目附例句，仍一併更換（Phase 8.2 人工審查）"
+    },
+    "word-choice:R113-0078-X1": {
+      "words": [
+        "switch"
+      ],
+      "reason": "change 與 switch 都有「轉換、交換」意思，可能兩個選項都對（Phase 8.2 人工審查）"
+    },
+    "word-choice:R113-0140-O": {
+      "words": [
+        "bound"
+      ],
+      "reason": "bound 是 bind 的過去式／過去分詞，學生可能誤以為也是正解（Phase 8.2 人工審查）"
+    },
+    "word-choice:R113-0140-X1": {
+      "words": [
+        "bound"
+      ],
+      "reason": "bound 是 bind 的過去式／過去分詞，學生可能誤以為也是正解（Phase 8.2 人工審查）"
+    },
+    "word-choice:R113-0140-X3": {
+      "words": [
+        "bound"
+      ],
+      "reason": "bound 是 bind 的過去式／過去分詞，學生可能誤以為也是正解（Phase 8.2 人工審查）"
+    },
+    "word-choice:R114-0049-X2": {
+      "words": [
+        "distribute"
+      ],
+      "reason": "「流傳（消息）」與 distribute（散布、分發）意思相近，可能兩個選項都對（Phase 8.2 人工審查）"
+    },
+    "word-choice:R114-0083-O": {
+      "words": [
+        "intimate"
+      ],
+      "reason": "intimate 也有「熟悉的、深入了解的」用法，與題幹「熟悉的」可能重疊（Phase 8.2 人工審查）"
+    }
+  },
+  "acceptAnswers": {
+    "spelling:R113-0085-O": {
+      "answers": [
+        "deceased"
+      ],
+      "reason": "「已故的」同首字母、同字母數的同義字 deceased 也正確"
+    },
+    "spelling:R115-0175-X2": {
+      "answers": [
+        "hamper"
+      ],
+      "reason": "「阻礙」同首字母、同字母數的同義字 hamper 也正確"
+    },
+    "spelling:R112-0001-X2": {
+      "answers": [
+        "steamy",
+        "sultry"
+      ],
+      "reason": "「悶熱潮濕的（天氣）」同首字母、同字母數的 steamy、sultry 也正確"
+    },
+    "spelling:R115-0031-X2": {
+      "answers": [
+        "overrule",
+        "override"
+      ],
+      "reason": "「推翻（判決、決定）」同首字母、同字母數的 overrule、override 也正確"
+    },
+    "spelling:R113-0140-O": {
+      "answers": [
+        "bond"
+      ],
+      "reason": "「綁、結合」同首字母、同字母數的 bond（黏合、結合）也正確"
+    }
+  },
+  "explanationNotes": {
+    "cloze-typing:R113-0047-X1": {
+      "note": "口語常說 the reason why；本題考正式關係詞組（介系詞＋關係代名詞），依提示 f＋w 應填 for which。",
+      "reason": "自然的口語說法（why／where／介系詞放句尾）不是本題答案，於解析說明"
+    },
+    "cloze-typing:R113-0048-O": {
+      "note": "口語也可說 the stores where…；本題考正式關係詞組（介系詞＋關係代名詞），依提示 t＋w 應填 to which。",
+      "reason": "自然的口語說法（why／where／介系詞放句尾）不是本題答案，於解析說明"
+    },
+    "cloze-typing:R113-0048-X1": {
+      "note": "口語也可說 the person I owe my success to；本題考正式關係詞組（介系詞＋關係代名詞），依提示 t＋w 應填 to whom。",
+      "reason": "自然的口語說法（why／where／介系詞放句尾）不是本題答案，於解析說明"
+    },
+    "cloze-typing:R113-0046-O": {
+      "note": "本題考正式關係詞組（介系詞＋關係代名詞），依提示 w＋w 應填 with which。",
+      "reason": "自然的口語說法（why／where／介系詞放句尾）不是本題答案，於解析說明"
+    },
+    "cloze-typing:R113-0046-X1": {
+      "note": "口語也可說 the colleague she works with；本題考正式關係詞組（介系詞＋關係代名詞），依提示 w＋w 應填 with whom。",
+      "reason": "自然的口語說法（why／where／介系詞放句尾）不是本題答案，於解析說明"
+    }
+  },
+  "exampleFixes": {
+    "R111-0138-O": {
+      "from": "patterned cloth that reflect their personal style and are suitable",
+      "to": "patterned cloth that reflects their personal style and is suitable",
+      "reason": "主詞 cloth（不可數名詞）與動詞不一致：reflect→reflects、are→is。只修正題庫中的題目文字，字庫與原始 HTML 保留原文（Howard 審查）"
+    }
+  },
+  "matchingConflicts": [
+    {
+      "words": [
+        "also",
+        "besides"
+      ],
+      "reason": "also 與 besides 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "alternative",
+        "option"
+      ],
+      "reason": "alternative 與 option 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "apparent",
+        "plain"
+      ],
+      "reason": "apparent 與 plain 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "so far",
+        "thus far"
+      ],
+      "reason": "so far 與 thus far 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "cease",
+        "end"
+      ],
+      "reason": "cease 與 end 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "circulate",
+        "distribute"
+      ],
+      "reason": "circulate 與 distribute 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "accommodate",
+        "adapt"
+      ],
+      "reason": "accommodate 與 adapt 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "change",
+        "switch"
+      ],
+      "reason": "change 與 switch 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "change",
+        "transfer"
+      ],
+      "reason": "change 與 transfer 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "demonstrate",
+        "present"
+      ],
+      "reason": "demonstrate 與 present 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "depict",
+        "draw"
+      ],
+      "reason": "depict 與 draw 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "portray",
+        "present"
+      ],
+      "reason": "portray 與 present 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "picture",
+        "render"
+      ],
+      "reason": "picture 與 render 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "dismiss",
+        "drop"
+      ],
+      "reason": "dismiss 與 drop 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "dismiss",
+        "fire"
+      ],
+      "reason": "dismiss 與 fire 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "drift",
+        "wander"
+      ],
+      "reason": "drift 與 wander 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "drift",
+        "roam"
+      ],
+      "reason": "drift 與 roam 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "durable",
+        "long-lived"
+      ],
+      "reason": "durable 與 long-lived 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "enclose",
+        "wrap"
+      ],
+      "reason": "enclose 與 wrap 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "evoke",
+        "fire"
+      ],
+      "reason": "evoke 與 fire 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "familiar",
+        "intimate"
+      ],
+      "reason": "familiar 與 intimate 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "fatal",
+        "fateful"
+      ],
+      "reason": "fatal 與 fateful 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "fixed",
+        "rigid"
+      ],
+      "reason": "fixed 與 rigid 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "fulfill",
+        "meet"
+      ],
+      "reason": "fulfill 與 meet 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "honor",
+        "observe"
+      ],
+      "reason": "honor 與 observe 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "inherent",
+        "underlying"
+      ],
+      "reason": "inherent 與 underlying 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "maintain",
+        "sustain"
+      ],
+      "reason": "maintain 與 sustain 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "manifestation",
+        "reflection"
+      ],
+      "reason": "manifestation 與 reflection 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "observe",
+        "remark"
+      ],
+      "reason": "observe 與 remark 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "perspective",
+        "position"
+      ],
+      "reason": "perspective 與 position 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "post",
+        "station"
+      ],
+      "reason": "post 與 station 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "regenerate",
+        "restore"
+      ],
+      "reason": "regenerate 與 restore 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "rush",
+        "speed"
+      ],
+      "reason": "rush 與 speed 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "silent",
+        "still"
+      ],
+      "reason": "silent 與 still 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    },
+    {
+      "words": [
+        "transfer",
+        "transmit"
+      ],
+      "reason": "transfer 與 transmit 有相近的常見字義，放在同一組配對可能有兩種合理配法（Phase 8.2 WordNet 同義詞掃描後人工確認）"
+    }
+  ]
+}

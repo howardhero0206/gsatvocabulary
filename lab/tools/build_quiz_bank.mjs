@@ -19,6 +19,7 @@ const { buildData } = await mod('js/data.js');
 const G = await mod('js/quiz/generate.js');
 const V = await mod('js/quiz/validate.js');
 const T = await mod('js/quiz/types.js');
+const L = await mod('js/quiz/lang.js');
 
 const CHECK = process.argv.includes('--check');
 const lexPath = resolve(lab, 'data/lexicon.json');
@@ -67,6 +68,58 @@ const overridesPath = resolve(lab, 'data/quiz/review-overrides.json');
 const overrides = existsSync(overridesPath) ? (JSON.parse(readFileSync(overridesPath, 'utf8')).decisions || {}) : {};
 const withReview = q => (overrides[q.questionId] && ['approved', 'rejected', 'pending'].includes(overrides[q.questionId].reviewStatus) ? { ...q, reviewStatus: overrides[q.questionId].reviewStatus } : q);
 
+/*
+  Phase 8.2：題目品質修正（data/quiz/quality-fixes.json，經 GitHub PR 更新）。只在這裡套用，不修改字庫：
+    excludeDistractors：{ questionId: { words:[…] } } 這一題不使用指定的誘答（其他題目不受影響）
+    acceptAnswers：{ questionId: { answers:[…] } } 拼字題另外接受的同義字
+    explanationNotes：{ questionId: { note } } 附加在解析後的說明
+    exampleFixes：{ senseId: { from, to } } 題庫題目使用修正後的例句（字庫原文保留）；from 必須出現在字庫例句中
+    matchingConflicts：[{ words:[a, b] }] 字義相近的字詞不放在同一組配對（寫入配對資料的 avoidWith）
+*/
+const fixesPath = resolve(lab, 'data/quiz/quality-fixes.json');
+const fixes = existsSync(fixesPath) ? JSON.parse(readFileSync(fixesPath, 'utf8')) : {};
+const FX = { exclude: fixes.excludeDistractors || {}, accept: fixes.acceptAnswers || {}, notes: fixes.explanationNotes || {}, examples: fixes.exampleFixes || {} };
+const fixUsed = { exclude: new Set(), accept: new Set(), notes: new Set(), examples: new Set(), conflicts: new Set() };
+const AVOID = new Map();   // 正規化英文 → Set(不可同組的正規化英文)
+(fixes.matchingConflicts || []).forEach(({ words }) => {
+  const [a, b] = words.map(L.normEn);
+  if (!AVOID.has(a)) AVOID.set(a, new Set()); if (!AVOID.has(b)) AVOID.set(b, new Set());
+  AVOID.get(a).add(b); AVOID.get(b).add(a);
+});
+const fixedInfo = new Map();
+function infoFor(info) {
+  const f = FX.examples[info.senseId];
+  if (!f) return info;
+  if (fixedInfo.has(info.senseId)) return fixedInfo.get(info.senseId);
+  const en = info.s.example && info.s.example.en;
+  if (!en || !en.includes(f.from)) throw new Error(`quality-fixes.json exampleFixes.${info.senseId}：字庫例句中找不到「${f.from}」`);
+  const fixed = { ...info, s: { ...info.s, example: { ...info.s.example, en: en.replace(f.from, f.to) } } };
+  fixedInfo.set(info.senseId, fixed);
+  return fixed;
+}
+function applyFixes(q, type) {
+  const id = q.questionId, kinds = [];
+  if (FX.exclude[id]) {
+    const bad = new Set(FX.exclude[id].words.map(L.normEn));
+    const hit = (q.options || []).slice(1).filter(o => bad.has(L.normEn(o.text)) || (o.senseId && bad.has(L.normEn(ix.byId.get(o.senseId)?.target || ''))));
+    if (hit.length) throw new Error(`${id}：誘答仍含被排除的字 ${hit.map(o => o.text).join(', ')}`);
+    fixUsed.exclude.add(id); kinds.push('distractors');
+  }
+  if (FX.accept[id]) {
+    q.acceptedAnswers = [...new Set(q.acceptedAnswers.concat(FX.accept[id].answers))];
+    q.explanation += `同義字 ${FX.accept[id].answers.join('、')} 也算正確。`;
+    fixUsed.accept.add(id); kinds.push('accepted');
+  }
+  if (FX.notes[id]) { q.explanation += FX.notes[id].note; fixUsed.notes.add(id); kinds.push('note'); }
+  if (type === 'matching') {
+    const t = L.normEn(q.questionText);
+    if (AVOID.has(t)) { q.avoidWith = [...AVOID.get(t)].sort(); fixUsed.conflicts.add(t); kinds.push('matching-conflict'); }
+  }
+  if (FX.examples[q.senseId] && (q.source === 'example-auto' || q.context)) { fixUsed.examples.add(q.senseId); kinds.push('example'); }
+  if (kinds.length) q.qualityFix = kinds;
+  return q;
+}
+
 const files = {};
 const index = { format: 'gsat-vocabulary-lab/question-bank-index', version: 1, generator: G.GENERATOR_VERSION, lexiconSha256: lexSha, types: T.AUTO_TYPES.slice(), senses: {}, pending: {} };
 const manifest = {
@@ -82,10 +135,12 @@ for (const type of T.AUTO_TYPES) {
   const questions = [];
   const reasons = {};
   const vstat = { passed: 0, warning: 0, failed: 0 };
-  for (const info of ix.infos) {
-    const r = gen(ix, info);
+  for (const info0 of ix.infos) {
+    const info = infoFor(info0);
+    const fx = FX.exclude[`${type}:${info.senseId}`];
+    const r = gen(ix, info, fx ? { exclude: new Set(fx.words.map(L.normEn)) } : {});
     if (!r.ok) { reasons[r.reason] = (reasons[r.reason] || 0) + 1; continue; }
-    const q = r.q;
+    const q = applyFixes(r.q, type);
     const v = V.validateQuestion(q, { data, seenIds });
     if (q.validationStatus !== 'warning' || v.status === 'failed') q.validationStatus = v.status;
     if (v.errors.length || v.warnings.length) q.validation = { errors: v.errors, warnings: v.warnings };
@@ -133,6 +188,19 @@ if (existsSync(mockPath)) {
 
 manifest.index = { file: 'data/quiz/index.json' };
 manifest.reviewOverrides = { file: 'data/quiz/review-overrides.json', decisions: Object.keys(overrides).length };
+// 每一筆修正都必須套用到題目上；找不到（題目已不存在或拼錯 ID）就停止，避免修正悄悄失效
+for (const k of ['exclude', 'accept', 'notes', 'examples']) {
+  const miss = Object.keys(FX[k]).filter(id => !fixUsed[k].has(id));
+  if (miss.length) { console.error(`quality-fixes.json 有 ${miss.length} 筆 ${k} 沒有套用：${miss.join(', ')}`); process.exit(1); }
+}
+{
+  const miss = [...AVOID.keys()].filter(t => !fixUsed.conflicts.has(t));
+  if (miss.length) { console.error(`quality-fixes.json matchingConflicts 有 ${miss.length} 個字不在配對題庫中：${miss.join(', ')}`); process.exit(1); }
+}
+if (Object.keys(fixes).length) manifest.qualityFixes = {
+  file: 'data/quiz/quality-fixes.json', excludeDistractors: fixUsed.exclude.size, acceptAnswers: fixUsed.accept.size,
+  explanationNotes: fixUsed.notes.size, exampleFixes: fixUsed.examples.size, matchingConflicts: (fixes.matchingConflicts || []).length,
+};
 const manifestText = JSON.stringify(manifest, null, 2) + '\n';
 const indexText = JSON.stringify(index) + '\n';
 
@@ -147,6 +215,10 @@ report.forEach(r => {
   lines.push(`| ${r.def.no}. ${r.def.label}（\`${r.type}\`） | ${r.questions.length} | ${r.usable} | ${r.pending} | ${m.senses} | ${r.vstat.passed}／${r.vstat.warning}／${r.vstat.failed} | ${(m.bytes / 1024).toFixed(0)} KB |`);
 });
 if (mockInfo) lines.push(`| 13. 學測詞彙模擬（\`gsat-mock\`） | ${mockInfo.total} | ${mockInfo.usable} | ${mockInfo.pending} | — | 未通過 ${mockInfo.failed}、提醒 ${mockInfo.warning} | — |`);
+if (manifest.qualityFixes) {
+  const qf = manifest.qualityFixes;
+  lines.push('', `題目品質修正（\`data/quiz/quality-fixes.json\`，Phase 8.2 起）：更換誘答 ${qf.excludeDistractors} 題、拼字題另外接受同義字 ${qf.acceptAnswers} 題、解析補充 ${qf.explanationNotes} 題、題庫使用修正後例句 ${qf.exampleFixes} 個字義（字庫原文保留）、配對題不同組的相近字 ${qf.matchingConflicts} 對。已發布審查決定 ${Object.keys(overrides).length} 筆（\`review-overrides.json\`）。`);
+}
 lines.push('', '學生可用＝自動檢查未失敗，且為自動練習題（reviewStatus＝auto）或已通過人工審查（approved）。熟字僻義與學測模擬題需教師審查通過後才會出現在學生測驗中。', '');
 lines.push('## 略過原因（每個字義、每種題型各計一次）', '');
 report.forEach(r => {

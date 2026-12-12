@@ -2,6 +2,37 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
+## [Phase 8.2] — 2026-12-12　正式發布前最後修正（feature/phase-8.2-final-release）｜網站版本 v8.2.0（Beta）
+
+只做必要修改，不新增功能。字庫（868 詞條／2,616 字義）、原始 111～115 HTML、所有 questionId／entryId／senseId、IndexedDB 版本（1）、localStorage 鍵名與學生紀錄都沒有改變；
+熟字僻義 140 題與學測模擬 40 題仍是待審，不會出題。Howard 對 Phase 8.1 八項待確認的決定見 `docs/phase8.2-notes.md` 第 1 節。
+
+### 題目品質（只在題庫層修正，不改字庫）
+- 新增 `data/quiz/quality-fixes.json`，由 `tools/build_quiz_bank.mjs` 建置題庫時套用；任一修正沒有被用到、或被排除的字仍出現在選項中，建置會失敗。
+  - **更換誘答 94 題**（克漏字 83、中翻英 6、聽音辨義 4、英翻中 1）：人工逐題審閱 1,995 題已開放克漏字與相關題型，放進句中也可能成立的誘答改用其他選項。
+    包含 Howard 指出的 retain（obtain、recall 不再當誘答）與 patent（slight、transparent 不再當誘答）。
+  - **拼字題接受同義字 5 題**（deceased、hamper、steamy／sultry、overrule／override、bond）：首字母與字母數都符合提示、意思相同的字也算對。
+  - **解析補充 5 題**：for which、to which、to whom、with which、with whom 題目說明口語的 why／where 不是本題答案。
+  - **題庫例句修正 1 句**：opt for 例句 cloth that reflect … and are → reflects … is（填空題與介系詞題 2 題）；字庫保留原文。
+  - **配對題相近字 35 組**（also／besides、dismiss／drop、transfer／transmit 等）：WordNet 同義詞掃描後人工確認，不會出現在同一組。修正前 15,000 組配對中有 8 組同時出現，修正後 0。
+- `review-overrides.json` 新增 **33 題停用**（questionId 保留）：current、sling、commute、difficulty 的例句題，in that case 的填空題，以及中文字義只是文法說明的 for which（正式關係詞組）、gain worldwide recognition（較自然搭配）、redistributed（過去式／過去分詞）、redistributing（現在分詞／動名詞）的字義題。同一字義的其他題型照常出題。
+
+### 修正
+- **例句填空多字答案的提示原本顯示 null**（`js/quiz/qview.js`）：改為「共 N 個字，每個字的第一個字母依序是 f、w（3＋5 個字母）」；「介系詞＋關係代名詞」題目另外註明要填正式關係詞組。
+- **同一次測驗不再出現相同的例句題幹**（`js/quiz/builder.js` `stemKey`）：同一個例句（或同一題目文字）只出一次；熟字僻義 140 題日後開放時，8 組相同題幹也只會出現其中一題（140 題最多出 128 題）。
+
+### 調整
+- 共用電腦提醒改為 Howard 指定文字：「建議使用自己的手機、平板或個人電腦累積學習紀錄。學校共用電腦上的同一個瀏覽器設定檔可能會共用學習紀錄，因此建議只用來臨時查詢單字。」
+  （設定頁「資料與隱私」、`docs/STUDENT-GUIDE.md`、`docs/STUDENT-GUIDE-LINE.md`），不再建議在共用電腦上清除紀錄；7 天備份提醒、網頁與 App 資料可能獨立、沒有自動跨裝置同步的說明保留。
+
+### 驗證（沒有改程式）
+- 選項打亂：題庫檔把正解放在第一個是內部格式；學生作答時每題重新排列，正解在 A～D 平均分布，判分、成績頁、歷史測驗與錯題本都使用當時的實際選項順序（`tests/unit-phase8-2.mjs` K08、`tests/e2e-phase8-2.js` X01～X04）。
+
+### 文件與工具
+- `docs/phase8.2-notes.md`、`docs/reports/phase8.2-test-report.md`；`docs/review/phase8.2/`（修改前後對照、停用題目、配對組卷樣本 200 組、配對相近字；Excel／CSV／JSON）。
+- `tools/export_matching_samples.mjs`：以學生端相同的出題程式匯出配對組卷樣本。
+- 測試：新增 `tests/unit-phase8-2.mjs`（K01～K12）、`tests/e2e-phase8-2.js`（X01～X07）；舊測試依題庫修正更新：`unit-phase5.mjs` Q06、Q24，`unit-phase7.mjs` U25，`unit-phase8.mjs` U816、U819，`e2e-phase6.js` S25（改為只要求待審題庫不變、沒有任何批准決定），`e2e-phase8-1.js` W17（不寫死版本）。
+
 ## [Phase 8.1] — 2026-12-12　全高三正式發布前的品質與穩定性強化（feature/phase-8.1-release-readiness）｜網站版本 v8.1.0（Beta）
 
 不新增學習功能；字庫（868 詞條／2,616 字義）、所有 ID、題庫、原始 111～115 HTML、IndexedDB 版本（1）與 localStorage 鍵名都沒有改變。

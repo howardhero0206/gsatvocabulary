@@ -76,13 +76,25 @@ export function lexiconGlossOf(data, word, lookups) {
   return gl && gl.length ? [...new Set(gl)].slice(0, 3).join('；') : null;
 }
 
+/* 「介系詞＋關係代名詞」的正式關係詞組（for which、to whom…）：口語常用 why／where 或把介系詞放句尾，提示要說清楚 */
+const REL_PHRASE = /^(about|across|after|against|among|at|before|behind|beneath|beside|between|beyond|by|during|for|from|in|into|of|on|over|through|throughout|to|toward|towards|under|upon|with|within|without) (which|whom|whose)$/i;
+export function isRelativePhrase(answer) { return REL_PHRASE.test(String(answer || '').trim().replace(/\s+/g, ' ')); }
+
 /* 聽力、拼字題的提示文字 */
 export function hintHTML(q) {
   const h = q.hint;
   if (!h) return '';
   if (q.type === 'cloze-typing') {
-    const words = h.words > 1 ? `，共 ${h.words} 個字` : '';
-    return `<p class="qz-hint">提示：第一個字母是 <strong class="qz-letter">${esc(h.first)}</strong>${esc(words)}（${h.length} 個字母${h.words > 1 ? '，不含空白' : ''}）</p>`;
+    // 多字答案：由標準答案算出每個字的首字母與字母數（題庫的 hint.length 只記錄單字答案，舊的作答快照也適用）
+    const words = String(q.correctAnswer || '').trim().split(/\s+/).filter(Boolean);
+    if (words.length > 1) {
+      const firsts = words.map(w => `<strong class="qz-letter">${esc(w.charAt(0))}</strong>`).join('、');
+      const lens = words.map(w => w.length).join('＋');
+      const rel = isRelativePhrase(words.join(' ')) ? '；要填「介系詞＋關係代名詞」的正式關係詞組' : '';
+      return `<p class="qz-hint">提示：共 ${words.length} 個字，每個字的第一個字母依序是 ${firsts}（${lens} 個字母${rel}）</p>`;
+    }
+    const len = h.length || String(q.correctAnswer || '').length;
+    return `<p class="qz-hint">提示：第一個字母是 <strong class="qz-letter">${esc(h.first)}</strong>（${len} 個字母）</p>`;
   }
   const slots = Array.from({ length: h.length }, (_, i) => (i === 0 ? esc(h.first) : '_')).join(' ');
   return `<p class="qz-hint">提示：<span class="qz-slots" aria-label="第一個字母 ${esc(h.first)}，共 ${h.length} 個字母">${slots}</span>（${h.length} 個字母）</p>`;

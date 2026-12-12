@@ -201,13 +201,13 @@ await check('U815', '沒有打包開發者的學習紀錄：網站檔案中沒�
   return { ok: !suspicious.length && /homeTools: null/.test(settings) && /motion: 'system'/.test(settings) && !lexHasState, detail: `可疑檔案 ${suspicious.length}；字庫沒有熟悉度或收藏欄位` };
 });
 /* ---------------------------------------------------------------- U816 */
-await check('U816', '待審題庫維持待審：熟字僻義 140 題、學測模擬題 40 題皆未開放；審查決定為空', () => {
+await check('U816', '待審題庫維持待審：熟字僻義 140 題、學測模擬題 40 題皆未開放；沒有任何通過的審查決定（Phase 8.2 起有停用決定）', () => {
   const m = JSON.parse(read('data/quiz/manifest.json'));
   const ov = JSON.parse(read('data/quiz/review-overrides.json'));
   const rs = m.types['rare-sense'];
   const gsat = read('js/views/gsat.js');
-  return { ok: rs.total === 140 && rs.usable === 0 && rs.pending === 140 && m.mock.pending === 40 && m.mock.usable === 0 && Object.keys(ov.decisions || {}).length === 0 && !/reviewStatus\s*=|status\s*=\s*'approved'|decisions\[/.test(gsat),
-    detail: `rare-sense ${rs.pending} 待審／${rs.usable} 可用；mock ${m.mock.pending} 待審；decisions ${Object.keys(ov.decisions || {}).length}` };
+  return { ok: rs.total === 140 && rs.usable === 0 && rs.pending === 140 && m.mock.pending === 40 && m.mock.usable === 0 && !Object.values(ov.decisions || {}).some(d => d && d.reviewStatus === 'approved') && !/reviewStatus\s*=|status\s*=\s*'approved'|decisions\[/.test(gsat),
+    detail: `rare-sense ${rs.pending} 待審／${rs.usable} 可用；mock ${m.mock.pending} 待審；decisions ${Object.keys(ov.decisions || {}).length}（通過 ${Object.values(ov.decisions || {}).filter(d => d && d.reviewStatus === 'approved').length}）` };
 });
 /* ---------------------------------------------------------------- U817 */
 await check('U817', '功能定義：列印 10 種版型、10 個智慧單字本、新手指南 11 個主題、高頻＝2 個年度以上、多義字＝3 個以上字義', () => {
@@ -226,8 +226,8 @@ await check('U818', '意見回饋未設定時不顯示連結；只接受 Google 
   return { ok: /feedbackUrl: ''/.test(site) && /docs\\\.google\\\.com\\\/forms/.test(set) && /forms\\\.gle/.test(set) && /意見回饋表單尚未開放/.test(set), detail: 'SITE.feedbackUrl 為空；設定頁顯示「尚未開放」' };
 });
 /* ---------------------------------------------------------------- U819 */
-await check('U819', '字庫、題庫與 111～115 原始 HTML 未修改（與 ' + BASE_REF + ' 的 SHA-256 相同）；868 詞條、2,616 字義', () => {
-  const files = ['lab/data/lexicon.json', 'lab/data/manifest.json', 'lab/data/quiz/manifest.json', 'lab/data/quiz/review-overrides.json', 'lab/data/quiz/mock-gsat.json', ...[111, 112, 113, 114, 115].map(y => `${y}gsat.html`)];
+await check('U819', '字庫、待審題庫與 111～115 原始 HTML 未修改（與 ' + BASE_REF + ' 的 SHA-256 相同；Phase 8.2 起已開放題型可經 PR 修正）；868 詞條、2,616 字義', () => {
+  const files = ['lab/data/lexicon.json', 'lab/data/manifest.json', 'lab/data/quiz/auto/rare-sense.json', 'lab/data/quiz/mock-gsat.json', ...[111, 112, 113, 114, 115].map(y => `${y}gsat.html`)];
   let ok = true, skipped = false;
   const det = [];
   files.forEach(f => {

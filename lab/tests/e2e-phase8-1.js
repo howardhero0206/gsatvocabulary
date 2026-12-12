@@ -571,7 +571,7 @@ function faultInit() {
     const sw = fs.readFileSync(path.join(labDir, 'sw.js'), 'utf8');
     const cl = JSON.parse(fs.readFileSync(path.join(labDir, 'data/changelog.json'), 'utf8'));
     await c.close();
-    const ok = SITE_VERSION === '8.1.0' && body.includes(`v${SITE_VERSION}`) && sw.includes(`const VERSION = '${SITE_VERSION}'`) && cl.versions[0].version === SITE_VERSION
+    const ok = /^\d+\.\d+\.\d+$/.test(SITE_VERSION) && body.includes(`v${SITE_VERSION}`) && sw.includes(`const VERSION = '${SITE_VERSION}'`) && cl.versions[0].version === SITE_VERSION
       && body.includes('Designed & Developed by') && body.includes('Howard Chang') && body.includes("Kaohsiung Girls' Senior High School") && body.includes('Every word brings you one step closer.');
     return { ok, detail: `site.js ${SITE_VERSION}、sw.js、changelog ${cl.versions[0].version}、關於本站含版本與署名` };
   });

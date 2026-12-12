@@ -1,0 +1,201 @@
+﻿組號,出題種子,英文 1,英文 2,英文 3,英文 4,中文 A,中文 B,中文 C,中文 D,正確配對,字義 ID 1,字義 ID 2,字義 ID 3,字義 ID 4
+1,matching-sample-0,purchase（vt.）,hollow（adj.）,post（n.）,motion（n.）,職位,運動、移動,中空的,購買,1→D、2→C、3→A、4→B,R113-0094-O,R112-0015-O,R112-0160-X2,R114-0106-O
+2,matching-sample-0,mental（adj.）,possibility（n.）,settlement（n.）,significant（adj.）,可能性,和解、協議,心智的、心理的,重要的,1→C、2→A、3→B、4→D,R112-0067-O,R111-0081-X1,R115-0163-X2,R111-0139-X1
+3,matching-sample-0,sustain（vt.）,reference（n.）,influence（vt.）,break down,影響,參考資料,故障、崩潰,遭受,1→D、2→B、3→A、4→C,R112-0114-X1,R115-0180-X3,R111-0006-X1,R111-0105-X1
+4,matching-sample-0,wrap（n.）,display（n.）,before long,obtainable（adj.）,捲餅,可取得的,不久,展示、陳列,1→A、2→D、3→C、4→B,R111-0137-X2,R114-0168-X2,R112-0063-X1,R111-0080-X1
+5,matching-sample-0,balance（n.）,by no means（phr.）,shoot（vt.）,absolutely（adv.）,絕不、一點也不,平衡,完全地,拍攝,1→B、2→A、3→D、4→C,R114-0112-O,R115-0127-O,R111-0114-O,R111-0030-X1
+6,matching-sample-0,legitimately（adv.）,integrity（n.）,stained glass（n.）,inquiry（n.）,完整性,合法地、合理地,調查,彩色玻璃,1→B、2→A、3→D、4→C,R114-0039-O,R112-0019-X1,R114-0117-O,R113-0095-X1
+7,matching-sample-0,fluid（n.）,fundamentally（adv.）,redistribute（vt./vi.）,enormous（adj.）,液體,巨大的,重新分配(原形),根本上、基本上,1→A、2→D、3→C、4→B,R112-0108-O,R115-0016-O,R112-0069-O,R114-0028-O
+8,matching-sample-0,vary（vt.）,bring forth（phr.）,triumph（vi.）,bottled-up（adj.）,產生、提出,改變、使多樣化,壓抑的,戰勝,1→B、2→A、3→D、4→C,R114-0121-X2,R113-0090-X2,R113-0160-X1,R114-0152-O
+9,matching-sample-0,present（adj.）,bounce（vi.）,drain（vt./vi.）,associate（n.）,同事、夥伴,(支票)因存款不足而退票,在場的,排出、耗盡,1→C、2→B、3→D、4→A,R111-0126-X1,R111-0037-X3,R112-0146-X1,R115-0154-X2
+10,matching-sample-0,retain（vt.）,recall（n.）,slender（adj.）,manipulate（vt.）,商品召回,微小的、渺茫的,操作(物體、工具),記住(資訊),1→D、2→A、3→B、4→C,R111-0135-X2,R112-0024-X2,R113-0002-X1,R115-0048-X3
+11,matching-sample-0,gigantic（adj.）,dramatic（adj.）,feature（vt.）,apt（adj.）,戲劇性的、令人印象深刻的,以…為特色、由…主演,恰當的,巨大的,1→D、2→A、3→B、4→C,R114-0025-O,R115-0089-X2,R112-0141-X3,R113-0009-X1
+12,matching-sample-0,acknowledge（vt.）,anonymous（adj.）,overturn（vt.）,combat（vt.）,對抗、防止,推翻(判決、決定),匿名的,承認、確認,1→D、2→C、3→B、4→A,R111-0043-O,R113-0056-O,R115-0031-X2,R112-0084-O
+13,matching-sample-0,disturb（vt.）,engage（vt.）,chemical（n.）,cripple（vt.）,使無法正常運作,吸引、聘用,化學物質,打擾、使不安,1→D、2→B、3→C、4→A,R112-0034-O,R113-0044-X1,R115-0106-O,R112-0029-X2
+14,matching-sample-0,counterpart（n.）,twist（vt.）,offensive（adj.）,mechanism（n.）,冒犯的,曲解(事實、話語),相對應的人事物,機制、方法,1→C、2→B、3→A、4→D,R111-0154-O,R113-0125-X3,R114-0015-O,R113-0086-O
+15,matching-sample-0,reinforce（vt.）,condemn（vt.）,survey（vt.）,text（n.）,文字、文本,宣告(建築)不宜使用,調查、俯瞰,增援,1→D、2→B、3→C、4→A,R115-0064-X2,R115-0032-X2,R113-0153-X1,R114-0017-O
+16,matching-sample-0,practice（n.）,arise（vi.）,picture（vt.）,subsequent（adj.）,起身(正式),想像,隨後的,慣例,1→D、2→A、3→B、4→C,R113-0113-O,R115-0198-X2,R113-0156-X1,R114-0102-O
+17,matching-sample-0,text（vt./vi.）,function（vi.）,flash（vi./vt.）,emphasis（n.）,強調、重視,運作、充當,傳簡訊,閃光,1→C、2→B、3→D、4→A,R114-0017-X2,R112-0118-X1,R113-0006-O,R115-0028-O
+18,matching-sample-0,content（adj.）,evolve（vi.）,precaution（n.）,bring up,提起、養育,預防措施,滿足的,演化,1→C、2→D、3→B、4→A,R114-0157-X1,R112-0107-O,R112-0154-O,R112-0078-X1
+19,matching-sample-0,interpretation（n.）,roughly（adv.）,network（n.）,possible（adj.）,粗暴地,可能的、可行的,網絡,演繹(藝術作品),1→D、2→A、3→C、4→B,R115-0153-X2,R112-0038-X1,R112-0093-O,R111-0081-O
+20,matching-sample-0,dismiss（vt.）,pull（n.）,vessel（n.）,model（vi.）,擔任模特兒,拉力、引力,駁回、拒絕考慮,容器(正式),1→C、2→B、3→D、4→A,R113-0074-X2,R112-0106-O,R115-0158-X2,R111-0095-X3
+21,matching-sample-0,station（vt.）,float（vt.）,taste（vt./vi.）,instant（adj.）,派駐,即食的、速溶的,品嚐、嚐起來,提出(想法、計畫供討論),1→A、2→D、3→C、4→B,R114-0136-O,R113-0008-X2,R111-0117-X1,R115-0006-X2
+22,matching-sample-0,genuinely（adv.）,pour（vi.）,accompanied by（phr.）,craze（n.）,狂熱、風潮,真誠地、真正地,湧入(人群、訊息),伴隨著,1→B、2→C、3→D、4→A,R115-0014-O,R114-0095-X2,R112-0080-O,R112-0140-O
+23,matching-sample-0,quiz（n.）,slippery（adj.）,serve（vt.）,inspiration（n.）,送達(法律文件),狡猾的、難以掌握的,靈感、鼓舞,小考、問答競賽,1→D、2→B、3→A、4→C,R111-0010-O,R113-0004-X1,R113-0115-X3,R115-0012-O
+24,matching-sample-0,queer（adj.）,active（adj.）,consistency（n.）,roam（vi./vt.）,奇怪的(較舊用法),一致性,活動量大的、活躍的,漫遊,1→A、2→C、3→B、4→D,R112-0016-O,R112-0082-O,R112-0091-O,R112-0144-O
+25,matching-sample-0,term（n.）,rendering（n.）,distribution（n.）,confirm（vt.）,確認預約,譯文、翻譯版本,分布、分配,術語、詞語,1→D、2→B、3→C、4→A,R112-0135-O,R113-0154-X2,R112-0071-X1,R113-0032-X1
+26,matching-sample-0,sway（vt.）,draft（n.）,therapy（n.）,revenue（n.）,草稿,治療,收入、歲入,影響、說服,1→D、2→A、3→B、4→C,R112-0097-X1,R114-0019-O,R114-0151-X1,R114-0165-O
+27,matching-sample-0,productive（adj.）,last（adj.）,soothe（vt.）,suspension（n.）,有成效的、生產的,暫停、停職,最後的、上一個,緩解(疼痛、不適),1→A、2→C、3→D、4→B,R112-0046-O,R111-0124-X1,R115-0142-X2,R111-0142-X1
+28,matching-sample-0,handle（vt.）,reunite（vt./vi.）,but not quite（phr.）,assignment（n.）,作業、任務,團聚,處理,但還差一點,1→C、2→B、3→D、4→A,R113-0167-O,R111-0092-X1,R112-0043-O,R113-0098-X1
+29,matching-sample-0,crawl（vi.）,constant（n.）,realism（n.）,meant to be（phr.）,常數,緩慢行進(車輛等),注定會…、命中注定,寫實、務實,1→B、2→A、3→D、4→C,R114-0124-X2,R113-0055-X2,R113-0022-X1,R115-0072-X2
+30,matching-sample-0,progress（vi.）,productive（adj.）,signal（vt.）,minimal（adj.）,示意,極少的,進展、推進,有成效的,1→C、2→D、3→A、4→B,R114-0107-X2,R113-0129-X1,R114-0108-X1,R114-0126-X1
+31,matching-sample-0,slight（adj.）,contribute to（phr.）,fixed（adj.）,splendid（adj.）,固定的,促成、有助於,壯麗的、極佳的,輕微的、少量的,1→D、2→B、3→A、4→C,R113-0003-O,R115-0091-O,R113-0172-O,R113-0149-X1
+32,matching-sample-0,not at all,fatigue（n.）,procedure（n.）,overturn（vt.）,金屬疲勞,一點也不,手術、醫療處置,推翻、翻倒,1→B、2→A、3→C、4→D,R114-0080-X1,R115-0139-X2,R113-0099-X1,R115-0031-O
+33,matching-sample-0,support（vt.）,insight into,boom（vi.）,assign（vt.）,深入了解,發出低沉巨響,指派、分配,扶養、維持生計,1→D、2→A、3→B、4→C,R111-0160-X2,R114-0098-X1,R112-0161-X3,R113-0098-X2
+34,matching-sample-0,represent（vt.）,concerned（adj.）,feature（vi.）,break apart（phr.）,相當於、構成,解體、分裂,有關的、涉及的,佔重要地位,1→A、2→C、3→D、4→B,R111-0042-X2,R115-0210-X2,R112-0141-O,R111-0105-O
+35,matching-sample-0,tap（n.）,float（n.）,exclusive（adj.）,communicate（vt.）,獨有的、排他的,水龍頭(英式),花車,傳達(情感、訊息),1→B、2→C、3→A、4→D,R113-0110-X3,R113-0008-X3,R114-0026-O,R115-0047-X2
+36,matching-sample-0,assistant（n.）,contain（vt.）,wander（vi.）,enrichment（n.）,助理,包含、容納,充實、豐富,漫遊、走神,1→A、2→B、3→D、4→C,R111-0005-O,R113-0030-O,R115-0023-O,R114-0101-X1
+37,matching-sample-0,hardship（n.）,render（vt.）,stand for（phr.）,pick up,接人、撿起,代表,艱辛,呈現、描繪,1→C、2→D、3→B、4→A,R113-0050-X1,R112-0031-X3,R111-0140-O,R114-0150-X1
+38,matching-sample-0,stunt（n.）,ride（vt./vi.）,dial（vt.）,consult with,騎乘,商議,特技,撥打電話,1→C、2→A、3→D、4→B,R111-0112-O,R114-0113-X1,R113-0120-X1,R113-0130-X1
+39,matching-sample-0,fashion（n.）,trigger（n.）,available（adj.）,in perspective,正確衡量,扳機,流行、時尚,單身的(非正式),1→C、2→B、3→D、4→A,R114-0006-O,R114-0153-X2,R111-0027-X2,R114-0147-X1
+40,matching-sample-0,address（vt.）,replace（vt.）,suspension（n.）,stand（vt.）,忍受,向…致詞,懸吊裝置,補充、替代,1→B、2→D、3→C、4→A,R114-0035-O,R112-0116-O,R111-0142-O,R111-0131-X1
+41,matching-sample-0,house（vt.）,honor（vt.）,acceleration（n.）,fire（vt.）,履行(承諾、協議),收容、存放,加速,解僱,1→B、2→A、3→C、4→D,R113-0087-X2,R111-0122-X2,R112-0030-X1,R113-0155-X1
+42,matching-sample-0,landmark（n.）,inclination（n.）,stand（n.）,insight（n.）,攤位、架子,傾向,洞見,地標,1→D、2→B、3→A、4→C,R112-0148-O,R114-0160-O,R111-0131-X3,R114-0098-O
+43,matching-sample-0,crash（vi.）,all in all（phr.）,regain confidence,vacant（adj.）,茫然的,暫住、借宿(非正式),總而言之,恢復自信,1→B、2→C、3→D、4→A,R114-0061-X3,R115-0044-O,R111-0153-X1,R114-0024-X1
+44,matching-sample-0,try out（phr.）,regenerate（vt./vi.）,intricacy（n.）,associate（vt.）,再生,試用、試驗,聯想、連結,複雜性,1→B、2→A、3→D、4→C,R111-0088-O,R111-0155-O,R114-0116-X1,R112-0133-O
+45,matching-sample-0,acquire（vt.）,passed on to（phr.）,not in the least,trace（vt.）,描摹(圖形),一點也不,傳承、傳遞,收購(企業),1→D、2→C、3→B、4→A,R112-0131-X2,R115-0069-X2,R114-0177-X1,R112-0137-X3
+46,matching-sample-0,pick up（phr.）,pioneering（adj.）,emerge（vi.）,density（n.）,浮現,學會、取得,密度,開創性的,1→B、2→D、3→A、4→C,R114-0150-O,R113-0161-O,R114-0100-O,R113-0013-O
+47,matching-sample-0,spectacles（n.）,mount（vt.）,chain（vt.）,spicy（adj.）,刺激的、帶有爭議性或挑逗性的,眼鏡(英式),用鏈條拴住,安裝,1→B、2→D、3→C、4→A,R114-0143-X1,R114-0118-O,R114-0127-X2,R113-0001-X2
+48,matching-sample-0,swell（vt./vi.）,compel（vt.）,grade（vt.）,venture（n.）,冒險事業、合資企業,增加,強迫,評定等級、評分,1→B、2→C、3→D、4→A,R112-0110-X1,R113-0023-X1,R113-0097-X3,R112-0032-X1
+49,matching-sample-0,preserve（n.）,count（vi./vt.）,spicy（adj.）,exclusive（n.）,果醬；保護區,辛辣的,計數；重要,獨家新聞,1→A、2→C、3→B、4→D,R114-0052-X1,R111-0050-O,R113-0001-O,R114-0026-X1
+50,matching-sample-0,conclude（vt.）,still（adj.）,share（n.）,picturesque（adj.）,如畫的,股份,推論、下結論,靜止的,1→C、2→D、3→B、4→A,R111-0091-X1,R114-0057-X1,R115-0102-X2,R113-0156-O
+51,matching-sample-1,official（adj.）,constant（adj.）,balance（vt.）,state（vt.）,陳述,官方的、正式的,持續的、不變的,權衡、使兼顧,1→B、2→C、3→D、4→A,R115-0005-O,R113-0055-O,R114-0112-X3,R113-0121-O
+52,matching-sample-1,grave（n.）,engineer（n.）,survey（vt.）,encounter（vt.）,測量(土地),墳墓,遭遇,工程師,1→B、2→D、3→A、4→C,R115-0040-X2,R112-0094-X1,R113-0153-X3,R114-0173-X1
+53,matching-sample-1,variety（n.）,rock（vi.）,stand for（phr.）,landmark（n.）,多樣,搖晃,代表,里程碑、重大事件,1→A、2→B、3→C、4→D,R114-0121-X1,R114-0105-O,R111-0140-O,R112-0148-X2
+54,matching-sample-1,overturn（vt.）,settle on（phr.）,for（prep.）,hollow（n.）,凹處、洞穴,支持、贊成,選定,推翻、翻倒,1→D、2→C、3→B、4→A,R115-0031-O,R113-0142-O,R112-0057-X2,R112-0015-X2
+55,matching-sample-1,circulation（n.）,swift（n.）,remarkable（adj.）,propose（vt.）,非凡的、顯著的,雨燕(鳥類),提出,循環、流通,1→D、2→B、3→A、4→C,R113-0015-O,R115-0037-X2,R111-0028-O,R112-0096-O
+56,matching-sample-1,emphasis（n.）,concrete（n.）,distribute（vt.）,exhibit（vt.）,重音、重讀,混凝土,表現(症狀、特質),分發,1→A、2→B、3→D、4→C,R115-0028-X2,R115-0190-O,R113-0057-X1,R115-0207-X2
+57,matching-sample-1,mighty（adj.）,productive（adj.）,twirl（n.）,remedy（vt.）,補救,強大的,有成效的、生產的,旋轉動作,1→B、2→C、3→D、4→A,R112-0004-O,R112-0046-O,R112-0136-X2,R113-0027-X1
+58,matching-sample-1,commit（vt.）,be confronted with,cope（vi.）,crew（n.）,面臨,工作團隊,應付,犯罪、承諾,1→D、2→A、3→C、4→B,R111-0168-X1,R111-0071-X1,R113-0124-X1,R115-0162-X2
+59,matching-sample-1,navigate（vt.）,commercial（adj.）,convention（n.）,total（vt.）,以營利為目的的,慣例、大會,總計,成功應對,1→D、2→A、3→B、4→C,R112-0149-X1,R111-0104-X2,R112-0047-X1,R111-0149-O
+60,matching-sample-1,spirit（n.）,manipulate（vt.）,varied with（phr.）,promise（n.）,靈魂,隨…變化,承諾、潛力,操縱(數據、結果),1→A、2→D、3→B、4→C,R111-0123-O,R115-0048-X2,R112-0077-O,R113-0031-X1
+61,matching-sample-1,fashion（n.）,promising（adj.）,get rid of（phr.）,verbally（adv.）,有希望的,去除,流行、時尚,口頭上、以言語,1→C、2→A、3→B、4→D,R114-0006-O,R111-0031-O,R112-0117-O,R114-0037-O
+62,matching-sample-1,inherit（vt.）,support（vt.）,confirm（vt.）,duck（vt.）,逃避(問題、責任),證實,支持、援助,繼承財產,1→D、2→C、3→B、4→A,R112-0130-X1,R111-0160-O,R113-0032-O,R115-0217-X2
+63,matching-sample-1,immigrate（vi.）,counter（vt.）,for that（prep. + pron.）,icon（n.）,圖示、象徵人物,反駁,移入外國定居,為了那件事(非此題關係詞),1→C、2→B、3→D、4→A,R115-0046-O,R113-0092-X1,R113-0047-O,R115-0050-O
+64,matching-sample-1,treasury（n.）,maintain（vt.）,doubt（vt.）,contribution（n.）,保養(設備、建築),懷疑、不相信,財政部、國庫,貢獻,1→C、2→A、3→B、4→D,R114-0164-X2,R112-0098-X2,R115-0049-X2,R111-0007-O
+65,matching-sample-1,clumsy（adj.）,embrace（vt.）,survival（n.）,fluid（adj.）,欣然接受(觀念、改變),設計笨重、不便使用的,生存,流暢的、易變的,1→B、2→A、3→C、4→D,R112-0003-X2,R114-0091-X2,R114-0086-X1,R112-0108-X1
+66,matching-sample-1,if so（phr.）,accompanied by（phr.）,sticky（adj.）,grant（vt.）,伴隨著,黏的,授予,如果是這樣,1→D、2→A、3→B、4→C,R115-0073-O,R112-0080-O,R112-0001-O,R111-0170-O
+67,matching-sample-1,evolve（vt.）,queer（adj.）,agreeable（adj.）,appeal（vi.）,逐步發展出,吸引、上訴,奇怪的(較舊用法),討人喜歡的、宜人的,1→A、2→C、3→D、4→B,R111-0145-X2,R112-0016-O,R111-0023-O,R113-0033-X1
+68,matching-sample-1,inherit（vt.）,assistant（n.）,strike（n.）,manipulate（vt.）,操控、操縱,罷工、打擊,接手(問題、責任),助理,1→C、2→D、3→B、4→A,R112-0130-X2,R111-0005-O,R111-0035-O,R115-0048-O
+69,matching-sample-1,expose（vt.）,conclude（vt.）,match（vt.）,revenue（n.）,揭露、暴露,推論、下結論,(政府)稅收,媲美、比得上,1→A、2→B、3→D、4→C,R112-0027-O,R111-0091-X1,R113-0079-X3,R114-0165-X2
+70,matching-sample-1,trial（n.）,stand for（phr.）,plot（vt./vi.）,decay（n.）,密謀、策劃,試驗,衰退、衰敗,容忍(常否定),1→B、2→D、3→A、4→C,R111-0159-O,R111-0140-X2,R114-0020-X3,R115-0148-X2
+71,matching-sample-1,elementary（adj.）,crawl（vi.）,transact（vt.）,compensate（vt./vi.）,初級的、基本的,辦理、交易,緩慢行進,補償、彌補,1→A、2→C、3→B、4→D,R115-0008-O,R114-0124-X1,R112-0163-X1,R115-0062-O
+72,matching-sample-1,trial（n.）,spirit（n.）,professional（adj.）,inquiry（n.）,專業的,調查,試驗、審判,烈酒(常複數),1→C、2→D、3→A、4→B,R111-0033-O,R111-0123-X2,R111-0086-O,R113-0095-X1
+73,matching-sample-1,boom（vi.）,reach a consensus,restoration（n.）,by no means（phr.）,絕不、一點也不,達成共識,復辟、恢復(制度),快速繁榮,1→D、2→B、3→C、4→A,R112-0161-O,R112-0103-X1,R114-0088-X2,R115-0127-O
+74,matching-sample-1,faithful（adj.）,management（n.）,access（vt.）,multiple（adj.）,忠於原著的,管理階層,多個的、多重的,存取、使用,1→A、2→B、3→D、4→C,R114-0085-X1,R113-0060-X2,R112-0158-X2,R114-0027-O
+75,matching-sample-1,file（vt.）,effective（adj.）,justification（n.）,end up with,最後得到,正當理由,提交、申請,有效的,1→C、2→D、3→B、4→A,R114-0140-O,R112-0086-O,R111-0079-X1,R113-0091-X1
+76,matching-sample-1,commute（vi.）,understand（vt.）,survey（n.）,mark（vt.）,標記、評分,通勤、往返,勘查,聽說、得知,1→B、2→D、3→C、4→A,R113-0171-O,R111-0070-X1,R113-0153-O,R114-0004-X1
+77,matching-sample-1,content（n.）,reach（vt.）,confront（vt.）,reservation（n.）,保留地(北美),面對、對抗,達到(程度、目標),含量,1→D、2→C、3→B、4→A,R114-0157-O,R112-0090-X2,R111-0071-O,R114-0130-X2
+78,matching-sample-1,honor（vt.）,resource（n.）,spectacle（n.）,breakthrough（n.）,尊敬、紀念,突破(困境、僵局),資源、手段,眼鏡(複數，較正式),1→A、2→C、3→D、4→B,R111-0122-O,R115-0025-O,R114-0143-X2,R114-0141-X2
+79,matching-sample-1,feature（vt.）,motion（vt./vi.）,cease（vt.）,switch（n.）,打手勢示意,以…為特色、由…主演,開關,停止(營運、活動),1→B、2→A、3→D、4→C,R114-0128-X3,R114-0106-X3,R115-0202-X2,R114-0099-X2
+80,matching-sample-1,untangle（vt.）,circulate（vt.）,bridge（n.）,aimed at（phr.）,瞄準、以…為目標,傳閱(文件),解開、釐清,橋梁、連結,1→C、2→B、3→D、4→A,R114-0144-O,R114-0049-X3,R113-0082-O,R113-0065-O
+81,matching-sample-1,cripple（vt.）,compulsory（adj.）,before long,fulfill a requirement,滿足要求,不久,強制的、必修的,嚴重損害、使癱瘓,1→D、2→C、3→B、4→A,R112-0029-O,R113-0023-O,R112-0063-X1,R114-0048-X1
+82,matching-sample-1,look out for（phr.）,ground（adj.）,due（adj.）,end（vi./vt.）,留心尋找(機會或事物),預定到達的、到期的,結束,磨碎的,1→A、2→D、3→B、4→C,R114-0056-X2,R112-0176-O,R113-0010-O,R111-0051-O
+83,matching-sample-1,rehearse（vt.）,matter（vi.）,station（vt.）,sustainable（adj.）,排練、預演,有關係、重要,永續的,派駐,1→A、2→B、3→D、4→C,R114-0148-O,R111-0052-O,R114-0136-O,R111-0096-O
+84,matching-sample-1,break down,rigid（adj.）,condemn（vt.）,struggle（n.）,堅硬的、僵硬的,競爭、奮鬥,故障、崩潰,譴責、判刑,1→C、2→A、3→D、4→B,R111-0105-X1,R114-0125-O,R115-0032-O,R112-0100-O
+85,matching-sample-1,break into（phr.）,blank（adj.）,undoubted（adj.）,reflection（n.）,倒影、反映,闖入,空白的,無可置疑的,1→B、2→C、3→D、4→A,R114-0097-X1,R112-0013-O,R112-0037-X1,R112-0056-X1
+86,matching-sample-1,concerning（prep.）,urge（n.）,casual（adj.）,process（vt.）,隨意的、非正式的,關於,衝動,處理(資料、申請),1→B、2→C、3→A、4→D,R112-0060-O,R111-0134-X1,R114-0021-O,R112-0172-X2
+87,matching-sample-1,be familiar with,practice（n.）,distribute（vt.）,absorption（n.）,熟悉…,慣例,分散、分配,吸收,1→A、2→B、3→C、4→D,R114-0083-X1,R113-0113-O,R111-0109-O,R112-0081-O
+88,matching-sample-1,realism（n.）,perceptual（adj.）,randomly（adv.）,more of（phr.）,寫實、務實,知覺的,更多的、較像,隨機地,1→A、2→B、3→D、4→C,R113-0022-X1,R112-0066-O,R113-0038-O,R111-0063-O
+89,matching-sample-1,familiar（adj.）,get over（phr.）,run counter to（phr.）,bear（vt.）,帶有(標記、名字),與…相反,克服、康復,熟悉的,1→D、2→C、3→B、4→A,R114-0083-O,R112-0049-O,R113-0092-O,R114-0082-X3
+90,matching-sample-1,inherent in,text（vt.）,captivate（vt.）,make up（phr.）,編造,傳簡訊,迷住、吸引,內在於,1→D、2→B、3→C、4→A,R114-0156-X1,R114-0017-X1,R113-0152-O,R112-0134-O
+91,matching-sample-1,sensation（n.）,redistribution（n.）,bind（vt.）,course（n.）,感覺、刺激感,裝訂(書籍),課程、一道菜,重新分配,1→A、2→D、3→B、4→C,R111-0082-O,R112-0069-X1,R113-0140-X3,R114-0103-X1
+92,matching-sample-1,pour（vt.）,shift（n.）,trace（n.）,vessel（n.）,微量、痕跡,容器(正式),輪班、轉變,倒、傾注,1→D、2→C、3→A、4→B,R114-0095-X1,R112-0109-X1,R112-0137-X2,R115-0158-X2
+93,matching-sample-1,accumulation（n.）,sling（n.）,professional（adj.）,support（vt.）,吊帶,扶養、維持生計,專業得體的,累積,1→D、2→A、3→C、4→B,R112-0147-X1,R112-0138-X1,R111-0086-X2,R111-0160-X2
+94,matching-sample-1,understand（vt.）,stick to（phr.）,navigate（vt.）,marker（n.）,堅持,理解,標記物、麥克筆,導航,1→B、2→A、3→D、4→C,R111-0070-O,R112-0175-O,R113-0118-X1,R114-0004-O
+95,matching-sample-1,plant（vt.）,die off（phr.）,treasury（n.）,stay（vt.）,暫緩、停止(法律程序),安插、故意放置,國庫,逐漸消失、相繼死亡,1→B、2→D、3→C、4→A,R113-0145-X2,R111-0121-O,R114-0164-O,R113-0017-X3
+96,matching-sample-1,confirm（vt.）,transparent（adj.）,halt（vt./vi.）,populate（vt.）,公開透明的,停止,使確信(信念、感受),填入資料(資訊),1→C、2→A、3→B、4→D,R113-0032-X2,R111-0152-X1,R114-0029-O,R115-0228-X2
+97,matching-sample-1,inherent（adj.）,occupy（vt.）,charm（vt.）,improve（vi.）,使著迷,使忙碌,固有的,康復、好轉,1→C、2→B、3→A、4→D,R114-0156-O,R114-0166-X1,R112-0166-X3,R111-0078-X2
+98,matching-sample-1,physical（adj.）,alternatively（adv.）,portray（vt.）,sincere（adj.）,真誠的,或者、作為另一選擇,涉及肢體接觸的,描繪,1→C、2→B、3→D、4→A,R112-0065-X2,R115-0015-O,R114-0155-O,R112-0020-X1
+99,matching-sample-1,district（n.）,deem（vt.）,mentally（adv.）,communicate（vt.）,行政區、選區,心理上,認為,傳達(情感、訊息),1→A、2→C、3→B、4→D,R114-0123-X2,R114-0138-O,R112-0067-X1,R115-0047-X2
+100,matching-sample-1,multiple（n.）,tolerate（vt.）,provision（n.）,landmark（n.）,糧食、物資(常複數),耐受、容忍,地標,倍數,1→D、2→B、3→A、4→C,R114-0027-X1,R111-0077-O,R115-0019-X3,R112-0148-O
+101,matching-sample-2,despite（prep.）,stick（vi.）,see to,resist（vt.）,處理,耐受、不受…侵害,儘管,卡住,1→C、2→D、3→A、4→B,R112-0059-O,R113-0136-X3,R111-0130-X1,R111-0110-X2
+102,matching-sample-2,active（adj.）,resource（n.）,trial（n.）,mandatory（adj.）,磨難、考驗,財力、資源(常複數),強制的,活動量大的、活躍的,1→D、2→B、3→A、4→C,R112-0082-O,R115-0025-X2,R111-0159-X2,R111-0144-O
+103,matching-sample-2,district（n.）,rehearsal（n.）,integrity（n.）,intimate（vt.）,行政區、選區,完整性,排練,暗示(較正式),1→A、2→C、3→B、4→D,R114-0123-X2,R114-0148-X1,R112-0019-X1,R111-0022-X1
+104,matching-sample-2,acknowledge（vt.）,handle（vt.）,exclusive（n.）,trend（vi.）,獨家新聞,處理,成為熱門話題,承認、確認,1→D、2→B、3→A、4→C,R111-0043-O,R113-0167-O,R114-0026-X1,R114-0008-X2
+105,matching-sample-2,look out for（phr.）,abuse（vt.）,undoubtedly（adv.）,brought up as（phr.）,以某種身分或方式養育,辱罵,留意、照顧,無疑地,1→C、2→B、3→D、4→A,R114-0056-O,R111-0169-X2,R112-0037-O,R115-0070-X2
+106,matching-sample-2,consult with,desperate（adj.）,stand（n.）,moderate（adj.）,商議,適度的、中等的,攤位、架子,極嚴重的、危急的,1→A、2→D、3→C、4→B,R113-0130-X1,R111-0116-X2,R111-0131-X3,R111-0029-O
+107,matching-sample-2,stay（n.）,icon（n.）,market（vt.）,pick up（phr.）,行銷,學會、取得,停留、住宿,代表性人物,1→C、2→D、3→A、4→B,R113-0017-X1,R115-0050-X2,R112-0142-O,R114-0150-O
+108,matching-sample-2,single-handedly（adv.）,pass on（phr.）,string（n.）,absorb（vt.）,獨力地,吸收、使專注,拒絕、放棄機會,(樂器)弦,1→A、2→C、3→D、4→B,R111-0136-O,R113-0081-X2,R111-0128-X3,R112-0081-X1
+109,matching-sample-2,besides（prep.）,emergence（n.）,shoot（vi./vt.）,adapt（vi./vt.）,射擊、迅速移動,出現,除…之外(還有),適應,1→C、2→B、3→A、4→D,R112-0058-O,R114-0100-X1,R111-0114-X1,R113-0177-O
+110,matching-sample-2,recover（vt.）,rot（n.）,enclose（vt.）,haunt（n.）,取回、尋回(失物),腐敗,常去的地方,隨函附上,1→A、2→B、3→D、4→C,R114-0051-X2,R112-0170-X1,R112-0035-X1,R114-0175-X1
+111,matching-sample-2,conclude（vt.）,flush（vi.）,picture（vt.）,give way to（phr.）,推論、下結論,想像,臉紅,讓路、被…取代,1→A、2→C、3→B、4→D,R111-0091-X1,R114-0062-X3,R113-0156-X1,R112-0051-O
+112,matching-sample-2,trend（n.）,fragile（adj.）,influence（vt.）,survey（vt.）,調查、俯瞰,趨勢,影響,脆弱的、不穩定的(關係、經濟),1→B、2→D、3→C、4→A,R114-0008-O,R114-0022-X2,R111-0006-X1,R113-0153-X1
+113,matching-sample-2,bring about（phr.）,preserve（vt.）,distraction（n.）,abuse（vt.）,虐待,干擾、分心事物,保存、保護,引起、帶來,1→D、2→C、3→B、4→A,R115-0140-O,R114-0052-O,R115-0141-O,R111-0169-O
+114,matching-sample-2,drainage（n.）,lay down（phr.）,support（vt.）,peak（vi.）,留下、放下,排水,扶養、維持生計,達到最高點,1→B、2→A、3→C、4→D,R112-0146-O,R113-0174-O,R111-0160-X2,R115-0199-X2
+115,matching-sample-2,opt for（phr.）,transfer（vt./vi.）,elementary（adj.）,overlook（vt.）,選擇,轉移、轉乘,基本的、初步的,俯瞰,1→A、2→B、3→C、4→D,R111-0138-O,R111-0040-O,R115-0008-X2,R113-0114-O
+116,matching-sample-2,signal（vt.）,remarkable（adj.）,ride（n.）,intense（adj.）,熱切的、專注的,表明、預示,非凡的、顯著的,乘車、遊樂設施,1→B、2→C、3→D、4→A,R114-0108-X2,R111-0028-O,R114-0113-O,R112-0099-X2
+117,matching-sample-2,make a case for（phr.）,routine（adj.）,run（vt.）,take on（phr.）,提出支持…的理由,例行的、常規的,刊登、播放(廣告、新聞),聘用,1→A、2→B、3→C、4→D,R114-0180-O,R115-0004-O,R111-0098-X3,R115-0201-X2
+118,matching-sample-2,host（n.）,matter（n.）,strive（vi.）,rendering（n.）,描繪、呈現,寄主、宿主,物質(物理),努力,1→B、2→C、3→D、4→A,R111-0099-X2,R111-0052-X2,R113-0162-O,R113-0154-O
+119,matching-sample-2,retreat（vi.）,stand for（phr.）,flock（vi.）,circulation（n.）,後退、撤退,群聚、蜂擁,代表,血液循環、發行量,1→A、2→C、3→B、4→D,R115-0185-O,R111-0140-O,R111-0018-O,R114-0049-X1
+120,matching-sample-2,twist（n.）,trend（vi.）,engage（vt.）,counterpart（n.）,吸引、聘用,相對應的人事物,轉折,成為熱門話題,1→C、2→D、3→A、4→B,R113-0125-X1,R111-0053-X2,R113-0044-X1,R111-0154-O
+121,matching-sample-2,drain（vt./vi.）,significant（adj.）,possibility（n.）,take（vt.）,可能性,顯著的、有意義的,排出、流乾,拿取、接受,1→C、2→B、3→A、4→D,R114-0011-O,R114-0076-X1,R111-0081-X1,R113-0018-O
+122,matching-sample-2,agonizing（adj.）,blast（n.）,by then（phr.）,dominant（adj.）,佔優勢的,到那時為止,強勁氣流、冷風,極痛苦的,1→D、2→C、3→B、4→A,R113-0126-O,R113-0111-X2,R115-0075-O,R114-0038-X1
+123,matching-sample-2,proceed（vi.）,universal（adj.）,match（n.）,aggression（n.）,繼續前進,攻擊行為,比賽、相配的人事物,普遍的、全體的,1→A、2→D、3→C、4→B,R114-0142-O,R112-0045-O,R115-0051-O,R112-0076-X1
+124,matching-sample-2,remark（vt.）,suspension（n.）,intersection（n.）,note（n.）,音符,交集(不同領域相交處),懸浮液(科學),評論、說道,1→D、2→C、3→B、4→A,R111-0132-O,R111-0142-X2,R114-0131-X2,R114-0089-X3
+125,matching-sample-2,boom（vi.）,bear（vt.）,gesture（n.）,inquiry（n.）,帶有、承載,調查,手勢、表情動作,快速繁榮,1→D、2→A、3→C、4→B,R112-0161-O,R114-0082-O,R115-0143-O,R113-0095-X1
+126,matching-sample-2,inevitable（adj.）,tolerate（vt.）,agenda（n.）,appoint（vt.）,議程,約定(時間、地點),不可避免的,耐受、容忍,1→C、2→D、3→A、4→B,R114-0176-X1,R111-0077-O,R111-0055-O,R113-0151-X2
+127,matching-sample-2,serve as（phr.）,evoke（vt.）,single-handed（adj.）,facility（n.）,獨自完成的,設施,充當,喚起(記憶或情緒),1→C、2→D、3→A、4→B,R112-0139-O,R112-0125-X2,R111-0136-X1,R114-0045-X1
+128,matching-sample-2,expose（vt.）,remains（n.）,district（n.）,navigate（vt.）,遺跡、遺體,設法應付(困難處境),使接觸(新觀念、文化),區域,1→C、2→A、3→D、4→B,R112-0027-X2,R113-0073-X1,R114-0123-O,R112-0149-X2
+129,matching-sample-2,catch（vt.）,circulate（vi./vt.）,reunite（vt./vi.）,bind（vt.）,流通、傳播,約束,團聚,抓住、趕上、感染,1→D、2→A、3→C、4→B,R113-0164-X1,R114-0049-O,R111-0092-X1,R113-0140-X1
+130,matching-sample-2,liability（n.）,blush（n.）,identify with,mentally（adv.）,不利因素、累贅,心理上,認同,腮紅(化妝品),1→A、2→D、3→C、4→B,R112-0017-X1,R111-0038-X2,R113-0102-X1,R112-0067-X1
+131,matching-sample-2,die off（phr.）,matter（n.）,triumph（vi.）,engineer（vt.）,精心設計,戰勝,事情、物質,逐漸消失、相繼死亡,1→D、2→C、3→B、4→A,R111-0121-O,R111-0052-X1,R113-0160-X1,R112-0094-O
+132,matching-sample-2,mechanism（n.）,reference（n.）,obtain（vt.）,scent（vt.）,機制、方法,使帶有香味,取得,推薦人、推薦信,1→A、2→D、3→C、4→B,R113-0086-O,R114-0081-X2,R111-0080-O,R112-0165-O
+133,matching-sample-2,arise（vi.）,break into（phr.）,make up for（phr.）,slender（adj.）,微小的、渺茫的,彌補,發生、產生,分成(小組),1→C、2→D、3→B、4→A,R113-0169-O,R114-0097-O,R114-0053-O,R113-0002-X1
+134,matching-sample-2,embrace（vt.）,haunt（n.）,bring forth（phr.）,sensitive（adj.）,常去的地方,敏感的,產生、提出,欣然接受,1→D、2→A、3→C、4→B,R114-0091-O,R114-0175-X2,R113-0090-X2,R112-0055-X1
+135,matching-sample-2,pull（vt.）,end up with,accessory（n.）,specialist（n.）,取消、撤下(廣告、商品),最後得到,配件、裝飾品,專家,1→A、2→B、3→C、4→D,R112-0106-X3,R113-0091-X1,R115-0224-O,R114-0133-X1
+136,matching-sample-2,aggressive（adj.）,effective（adj.）,portray（vt.）,if so（phr.）,有效的,如果是這樣,扮演(角色),積極強勢的(策略、行銷),1→D、2→A、3→C、4→B,R112-0076-X2,R112-0086-O,R114-0155-X2,R115-0073-O
+137,matching-sample-2,duck（vt.）,signify（vt.）,indulge in（phr.）,clap（n.）,拍手聲,象徵,沉溺於,逃避(問題、責任),1→D、2→B、3→C、4→A,R115-0217-X2,R111-0139-O,R114-0161-O,R112-0005-O
+138,matching-sample-2,vessel（n.）,supposedly（adv.）,honor（n.）,fixed（adj.）,固定的,據稱、據說,榮譽,船隻,1→D、2→B、3→C、4→A,R115-0158-O,R112-0040-O,R111-0122-X1,R113-0172-O
+139,matching-sample-2,present（vt.）,furious（adj.）,for（conj.）,tap（vi./vt.）,輕敲,激烈的,因為,獻上,1→D、2→B、3→C、4→A,R111-0126-O,R114-0014-X1,R112-0057-X1,R113-0110-O
+140,matching-sample-2,carry（vt.）,break apart（phr.）,breed（n.）,generosity（n.）,品種,刊載(新聞、報導),(關係、群體)瓦解,慷慨,1→B、2→C、3→A、4→D,R115-0110-X2,R111-0105-X2,R111-0151-X1,R112-0018-O
+141,matching-sample-2,caution（n.）,transmit（vt.）,revise（vi.）,utilize（vt.）,小心,複習(英式),傳輸,利用,1→A、2→C、3→B、4→D,R113-0131-X1,R112-0102-X1,R113-0075-X1,R113-0163-X1
+142,matching-sample-2,detect（vt.）,spread（n.）,adapt（vi.）,glare（n.）,偵測、察覺,擴散、傳播,刺眼的光,適應,1→A、2→B、3→D、4→C,R114-0111-O,R112-0101-O,R114-0134-X1,R114-0012-X1
+143,matching-sample-2,reinforce（vt.）,duck（n.）,retain（vt.）,take precedence over（phr.）,記住(資訊),鴨、鴨肉,優先於、比…重要,加深觀念,1→D、2→B、3→A、4→C,R114-0032-X1,R115-0217-O,R114-0084-X2,R115-0155-O
+144,matching-sample-2,position（n.）,swell（vi.）,severe（adj.）,distribute（vt.）,腫脹,職位,嚴重的、嚴厲的,分發,1→B、2→A、3→C、4→D,R113-0119-X2,R112-0110-O,R112-0075-O,R112-0070-X1
+145,matching-sample-2,stick（vi./vt.）,casual（adj.）,operation（n.）,in one go（phr.）,隨意的、非正式的,運作、行動、手術,一次、一口氣,黏住,1→D、2→A、3→B、4→C,R113-0136-O,R114-0021-O,R113-0035-O,R112-0122-O
+146,matching-sample-2,haunt（vt.）,compel（vt.）,naked truth,trained for（phr.）,強迫,萦繞、使困擾,為…接受訓練,赤裸的事實,1→B、2→A、3→D、4→C,R114-0175-O,R113-0023-X1,R113-0138-X1,R113-0066-O
+147,matching-sample-2,breed（vt.）,immigrate（vi.）,display（vt.）,destination（n.）,引起、滋生,移入外國定居,表現(情緒、特質),目的地,1→A、2→B、3→C、4→D,R111-0151-X2,R115-0046-O,R114-0168-X3,R112-0157-O
+148,matching-sample-2,intricacy（n.）,accompany（vt.）,optional（adj.）,compassionate（adj.）,非必要的,複雜性,陪伴,有同情心的,1→B、2→C、3→A、4→D,R114-0116-X1,R111-0127-O,R112-0085-X1,R114-0179-O
+149,matching-sample-2,grieve（vi.）,feature（n.）,route（n.）,retain（vt.）,專題報導,聘請、保持,悲傷,路線,1→C、2→A、3→D、4→B,R113-0117-O,R114-0128-X2,R111-0034-O,R114-0084-X1
+150,matching-sample-2,debut（vt.）,sticky（adj.）,scan（n.）,rule（n.）,悶熱潮濕的(天氣),掃描影像,統治,首次推出(產品、作品),1→D、2→A、3→B、4→C,R111-0172-X2,R112-0001-X2,R112-0128-O,R112-0164-O
+151,matching-sample-3,gigantic（adj.）,hidden agenda,intimate（vt.）,stage（vt.）,舉辦、上演,隱藏的動機,暗示(較正式),巨大的,1→D、2→B、3→C、4→A,R114-0025-O,R112-0104-X1,R111-0022-X1,R113-0150-X1
+152,matching-sample-3,mate（vi.）,break new ground,to say the least（idiom）,replace（vt.）,至少可以這麼說,補充、替代,交配,開拓新領域,1→C、2→D、3→A、4→B,R115-0111-O,R113-0165-X1,R114-0177-O,R112-0116-O
+153,matching-sample-3,universal（adj.）,severe（adj.）,enormous（adj.）,break into（phr.）,巨大的,普遍的、全體的,闖入,嚴重的、嚴厲的,1→B、2→D、3→A、4→C,R112-0045-O,R112-0075-O,R114-0028-O,R114-0097-X1
+154,matching-sample-3,dedicated（adj.）,emerge（vi.）,provocation（n.）,slender（adj.）,專門的、投入的,微小的、渺茫的,顯露、得知,挑釁,1→A、2→C、3→D、4→B,R111-0118-O,R113-0005-X1,R112-0025-X1,R113-0002-X1
+155,matching-sample-3,resource（n.）,indulge in（phr.）,naked truth,course（vi.）,奔流、流動,赤裸的事實,財力、資源(常複數),沉溺於、放縱自己享受,1→C、2→D、3→B、4→A,R115-0025-X2,R114-0161-X2,R113-0138-X1,R114-0103-X3
+156,matching-sample-3,survey（vt.）,inevitability（n.）,silent（adj.）,replica（n.）,無聲的、沉默的,測量(土地),不可避免的事,複製品,1→B、2→C、3→A、4→D,R113-0153-X3,R114-0176-O,R114-0090-O,R111-0156-X1
+157,matching-sample-3,politician（n.）,practice（n.）,drainage（n.）,toss（n.）,排水,拋擲,政治人物,慣例,1→C、2→D、3→A、4→B,R111-0008-O,R113-0113-O,R112-0146-O,R112-0006-O
+158,matching-sample-3,improve（vt./vi.）,rot（n.）,dial（n.）,arise（vi.）,改善,撥號盤,腐敗、腐朽,起身(正式),1→A、2→C、3→B、4→D,R111-0078-O,R112-0170-X2,R113-0120-O,R115-0198-X2
+159,matching-sample-3,boom（n.）,diligent（adj.）,agenda（n.）,container（n.）,勤勉的,容器,議程、優先事項,繁榮、巨響,1→D、2→A、3→C、4→B,R112-0161-X1,R115-0003-O,R112-0104-O,R114-0003-O
+160,matching-sample-3,present（vt.）,urge（vt.）,distinctive（adj.）,inherit（vt.）,敦促,呈現、頒發,接手(問題、責任),獨特的,1→B、2→A、3→D、4→C,R111-0120-X1,R111-0134-O,R113-0024-O,R112-0130-X2
+161,matching-sample-3,subject（vt.）,station（n.）,genuinely（adv.）,vacancy（n.）,真誠地、真正地,空房,使遭受,車站、電台,1→C、2→D、3→A、4→B,R111-0150-X1,R114-0136-X1,R115-0014-O,R115-0010-X2
+162,matching-sample-3,scent（n.）,wind（n.）,handle（n.）,subject（n.）,實驗對象,風,氣味,把手,1→C、2→B、3→D、4→A,R112-0165-X1,R115-0177-X2,R113-0167-X1,R111-0150-O
+163,matching-sample-3,pick up（phr.）,tap（n.）,transparent（adj.）,influence（vt.）,透明的,好轉、回升,水龍頭(英式),影響,1→B、2→C、3→A、4→D,R114-0150-X3,R113-0110-X3,R111-0152-O,R111-0006-X1
+164,matching-sample-3,form（n.）,distraction（n.）,swift（adj.）,possess（vt.）,消遣、讓人轉移注意力的事物,擁有,迅速的,表格、形式,1→D、2→A、3→C、4→B,R111-0049-X1,R115-0141-X2,R115-0037-O,R114-0031-O
+165,matching-sample-3,destination（n.）,disclose（vt.）,grade（vt.）,flash（vi./vt.）,評分,目的地,閃光,揭露、公開,1→B、2→D、3→A、4→C,R112-0157-O,R114-0047-O,R113-0097-O,R113-0006-O
+166,matching-sample-3,grant（vt.）,thus far,improve on,keen（adj.）,熱衷、敏銳,到目前為止,超越、改進,授予,1→D、2→B、3→C、4→A,R111-0170-O,R114-0060-X1,R113-0059-X1,R113-0049-X1
+167,matching-sample-3,customary（adj.）,pick up,navigate（vt.）,current（n.）,接人、撿起,電流,導航,慣常的,1→D、2→A、3→C、4→B,R115-0125-O,R114-0150-X1,R113-0118-X1,R113-0157-O
+168,matching-sample-3,trigger（n.）,innovative（adj.）,render（vt.）,insight（n.）,觸發因素,創新的,使成為、使處於某狀態,洞見,1→A、2→B、3→C、4→D,R112-0124-X1,R114-0094-X1,R112-0031-O,R114-0098-O
+169,matching-sample-3,slight（adj.）,tag（vt.）,contribute to（phr.）,alert（vt.）,促成、有助於,在社群媒體標註某人,輕微的、少量的,提醒、使警覺,1→C、2→B、3→A、4→D,R113-0003-O,R111-0017-X2,R115-0091-O,R112-0083-O
+170,matching-sample-3,ice（vt.）,vicarious（adj.）,conclude（vt.）,commitment（n.）,冰敷,推論、下結論,投入、承諾,間接體驗的,1→A、2→D、3→B、4→C,R113-0127-X2,R114-0149-X1,R111-0091-X1,R111-0168-O
+171,matching-sample-3,evolve（vi.）,identical（adj.）,necessity（n.）,exclusive（adj.）,獨有的、排他的,完全相同的,必要性,演變,1→D、2→B、3→C、4→A,R111-0145-O,R111-0025-O,R111-0089-O,R114-0026-O
+172,matching-sample-3,turn up（phr.）,distraction（n.）,stand（n.）,meet（vt.）,被找到、出現,干擾、分心事物,應付、支付(費用),攤位、架子,1→A、2→B、3→D、4→C,R115-0129-X2,R115-0141-O,R111-0131-X3,R115-0220-X2
+173,matching-sample-3,shift（vi.）,justify（vt.）,revolve around（phr.）,familiar（adj.）,移動、轉移,證明合理,熟悉的,圍繞、以…為中心,1→A、2→B、3→D、4→C,R112-0109-O,R111-0079-O,R114-0145-O,R114-0083-O
+174,matching-sample-3,close（n.）,commuter（n.）,fare（vi.）,matter（n.）,結束,表現、進展,通勤者,事情、物質,1→A、2→C、3→B、4→D,R112-0162-O,R112-0010-O,R113-0146-O,R111-0052-X1
+175,matching-sample-3,flock（vi.）,circulation（n.）,transfer（n.）,detect（vt.）,群聚、蜂擁,轉移,發行量(報刊),偵測、察覺,1→A、2→C、3→B、4→D,R111-0018-O,R113-0015-X2,R112-0079-X1,R114-0111-O
+176,matching-sample-3,commercial（adj.）,trace（n.）,distribute（vt.）,fad（n.）,痕跡、微量,一時風尚,以營利為目的的,經銷(商品),1→C、2→A、3→D、4→B,R111-0104-X2,R112-0137-X1,R111-0109-X2,R112-0143-O
+177,matching-sample-3,physical（adj.）,detection（n.）,bounce（vi.）,evolve（vt./vi.）,逐漸發展,(支票)因存款不足而退票,偵測,身體的、物理的,1→D、2→C、3→B、4→A,R112-0065-O,R114-0111-X1,R111-0037-X3,R112-0107-X1
+178,matching-sample-3,dominantly（adv.）,untangle（vt.）,active（adj.）,reinforce（vt.）,解開、釐清,增援,活動量大的、活躍的,佔主導地位地(較少用),1→D、2→A、3→C、4→B,R114-0038-O,R114-0144-O,R112-0082-O,R115-0064-X2
+179,matching-sample-3,figure out（phr.）,date back（phr.）,inclined（adj.）,displaced（adj.）,流離失所的,弄懂、找出,追溯至,傾向的,1→B、2→C、3→D、4→A,R112-0112-O,R114-0120-O,R114-0160-X1,R111-0166-O
+180,matching-sample-3,debut（vt.）,eligible（adj.）,generous（adj.）,captivity（n.）,首次推出(產品、作品),圈養、囚禁,符合資格的,慷慨的、充足的,1→A、2→C、3→D、4→B,R111-0172-X2,R113-0037-X1,R112-0018-X1,R114-0167-O
+181,matching-sample-3,figure（n.）,end（vi./vt.）,ground（n.）,atmosphere（n.）,地面、理由,結束,大氣層,數字、人物,1→D、2→B、3→A、4→C,R112-0112-X1,R111-0051-O,R112-0176-X1,R115-0083-X2
+182,matching-sample-3,adjustable（adj.）,rush（vi./vt.）,constant（adj.）,sway（vt.）,持續的、不變的,影響、說服,急衝、匆忙,可調整的,1→D、2→C、3→A、4→B,R113-0108-O,R113-0007-O,R113-0055-O,R112-0097-X1
+183,matching-sample-3,take advantage of,marker（n.）,wrap up,commute（vi.）,結束,標記物、麥克筆,利用,通勤、往返,1→C、2→B、3→A、4→D,R113-0025-X1,R114-0004-O,R111-0137-X1,R113-0171-O
+184,matching-sample-3,chemical（n.）,remain（vi.）,fateful（adj.）,delicate（adj.）,脆弱的、棘手的,剩下、尚待處理,化學物質,影響深遠的、關鍵的,1→C、2→B、3→D、4→A,R115-0106-O,R113-0073-X2,R113-0089-O,R111-0014-X1
+185,matching-sample-3,deem（vt.）,progress（vi.）,stick（vi.）,spring（n.）,卡住,泉水、彈簧,進展、推進,認為,1→D、2→C、3→A、4→B,R114-0138-O,R114-0107-X2,R113-0136-X3,R111-0045-X1
+186,matching-sample-3,retain（vt.）,firm（n.）,fatal（adj.）,vague（adj.）,致命的、造成失敗的,聘用,含糊的,公司,1→B、2→D、3→A、4→C,R111-0135-X1,R112-0169-X2,R113-0159-X2,R113-0071-X1
+187,matching-sample-3,layer（vt.）,switch（vt.）,faithful（adj.）,steer（vt.）,操控方向,交換、轉換,忠於原著的,分層堆疊,1→D、2→B、3→C、4→A,R113-0158-X2,R114-0099-O,R114-0085-X1,R111-0097-X1
+188,matching-sample-3,draw（vt.）,meet（vt.）,smother（vt.）,flush（vi.）,吸引、畫,滿足,過度保護、抑制,臉紅,1→A、2→B、3→C、4→D,R114-0146-X1,R111-0146-O,R112-0151-X1,R114-0062-X3
+189,matching-sample-3,promise（vt.）,trend（vi.）,greasy（adj.）,announcement（n.）,公告、宣布,預示、可望提供,油膩的,成為熱門話題,1→B、2→D、3→C、4→A,R113-0031-O,R114-0008-X2,R112-0002-O,R111-0056-O
+190,matching-sample-3,intimate（adj.）,for（conj.）,blush（n.）,text（n.）,親密的、私密的,腮紅(化妝品),文字、文本,因為,1→A、2→D、3→B、4→C,R111-0022-O,R112-0057-X1,R111-0038-X2,R114-0017-O
+191,matching-sample-3,pour（vi.）,course（n.）,pose as（phr.）,indicate（vt.）,顯示、指出,假扮成,下大雨,課程、一道菜,1→C、2→D、3→B、4→A,R114-0095-O,R114-0103-X1,R113-0042-O,R115-0104-O
+192,matching-sample-3,career（vi.）,functional（adj.）,trim（vt.）,content（adj.）,猛衝,滿足的,削減(預算、開支),可正常運作的,1→A、2→D、3→C、4→B,R111-0090-X1,R112-0118-X2,R114-0010-X3,R114-0157-X1
+193,matching-sample-3,combat（n.）,density（n.）,therapy（n.）,regeneration（n.）,治療,再生、振興,戰鬥,密度,1→C、2→D、3→A、4→B,R112-0084-X1,R113-0013-O,R114-0151-X1,R111-0155-X1
+194,matching-sample-3,physical（adj.）,by no means（phr.）,stick（vi./vt.）,toil（vi.）,絕不、一點也不,黏住,涉及肢體接觸的,辛勤工作,1→C、2→A、3→B、4→D,R112-0065-X2,R115-0127-O,R113-0136-O,R113-0107-O
+195,matching-sample-3,trend（vi.）,present（adj.）,stunt（vt.）,celebration（n.）,阻礙生長,慶祝活動,成為熱門話題,在場的,1→C、2→D、3→A、4→B,R111-0053-X2,R111-0126-X1,R111-0112-X1,R114-0087-O
+196,matching-sample-3,be confronted with,atmosphere（n.）,expose（vt.）,manipulate（vt.）,面臨,使接觸(新觀念、文化),操縱(數據、結果),氣氛、大氣,1→A、2→D、3→B、4→C,R111-0071-X1,R113-0016-O,R112-0027-X2,R111-0044-X2
+197,matching-sample-3,die out,pose（vt.）,approach（n.）,reference（n.）,造成,參考資料,方法、接近,滅絕、消失,1→D、2→A、3→C、4→B,R111-0121-X1,R112-0155-O,R113-0034-O,R115-0180-X3
+198,matching-sample-3,forget（vt.）,spread（n.）,sensitivity to（n.）,haunt（vt.）,萦繞、使困擾,忘記,體察、顧及(感受),抹醬、塗抹食品,1→B、2→D、3→C、4→A,R113-0077-O,R112-0101-X2,R112-0055-X2,R114-0175-O
+199,matching-sample-3,overturn（vt.）,adoption（n.）,accumulation（n.）,linger（vi.）,累積,推翻(判決、決定),採用、接受,逗留,1→B、2→C、3→A、4→D,R115-0031-X2,R114-0158-O,R112-0147-X1,R112-0152-O
+200,matching-sample-3,consistency（n.）,plant（vt.）,flee（vt./vi.）,due to,一致性,逃離,安插、故意放置,由於,1→A、2→C、3→B、4→D,R113-0101-O,R113-0145-X2,R111-0162-O,R113-0010-X1

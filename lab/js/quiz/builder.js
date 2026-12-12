@@ -198,6 +198,28 @@ let IX = null;
 function ixFor(data) { if (!IX || IX.data !== data) IX = buildIndex(data); return IX; }
 
 /*
+  題幹比對鍵（Phase 8.2）：字庫中有 68 組字義共用完全相同的例句（多半是同一詞條在不同年度重複收錄，
+  熟字僻義 140 題也只有 128 個不同題幹）。同一次測驗裡，會顯示例句的題目不可出現相同的例句；
+  學測模擬題與匯入的教師題以題目文字比對。不顯示例句的題型（中翻英、拼字、聽音、配對）不受限制。
+*/
+const SENTENCE_TYPES = new Set(['cloze-choice', 'cloze-typing', 'pos-choice', 'preposition', 'polysemy', 'rare-sense']);
+const normStem = s => String(s || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9']+/g, ' ').trim();
+export function stemKey(q, data) {
+  const type = q.type || q.questionType;
+  if (!type || type === 'matching') return null;
+  if (q.source === 'mock-authored' || q.source === 'teacher-import' || type === 'gsat-mock') {
+    const t = normStem(q.questionText);
+    return t ? 'tx:' + t : null;
+  }
+  if (SENTENCE_TYPES.has(type) || (q.context && q.context.sentence)) {
+    const s = data && data.senseById ? data.senseById.get(q.senseId) : null;
+    const en = (s && s.example && s.example.en) || (q.context && q.context.sentence) || '';
+    return en ? 'ex:' + normStem(en) : null;
+  }
+  return null;
+}
+
+/*
   出題。plan：{ data, cfg, scope, avail, seed, senseOrder?:[senseId]（重測／弱點測驗的優先順序）, preferType?:Map<senseId,type> }
   回傳 { questions:[snap], skipped, types }
 */
@@ -207,7 +229,7 @@ export function buildQuiz(plan) {
   const rnd = rngFor('quiz:' + seed);
   const types = typesFor(cfg, avail);
   const target = Math.min(sizeOf(cfg), capacity(cfg, avail, scope));
-  const used = new Set(), usedEntries = new Set();
+  const used = new Set(), usedEntries = new Set(), usedStems = new Set();
   const out = [];
   if (!types.length || !target) return { questions: [], types, target: 0 };
   const scopeIds = new Set(scope.map(x => x.s.senseId));
@@ -222,11 +244,14 @@ export function buildQuiz(plan) {
     if (plan.onlyOrdered) order = pri;
   }
 
+  const stemOf = (type, q) => stemKey({ ...q, type }, data);
+  const stemTaken = (type, q) => { const k = stemOf(type, q); return !!k && usedStems.has(k); };
   const make = (type, q) => {
     const snap = snapshot(q);
     snap.type = type;
     out.push(snap);
     used.add(q.senseId); usedEntries.add(q.entryId || entryOf(q.senseId));
+    const k = stemOf(type, q); if (k) usedStems.add(k);
   };
   // 題型配額：可用題數少的題型先分配，剩餘題數再平均分給其他題型
   const cap = Object.fromEntries(types.map(t => [t, avail.byType[t].questions]));
@@ -249,6 +274,7 @@ export function buildQuiz(plan) {
         if (got >= n) return got;
         if (used.has(q.senseId) || out.some(x => x.questionId === q.questionId)) continue;
         if (pass === 0 && usedEntries.has(q.entryId)) continue;
+        if (stemTaken(type, q)) continue;
         make(type, q); got++;
       }
       return got;
@@ -283,12 +309,14 @@ export function buildQuiz(plan) {
         if (!bank.hasAuto(sid, type)) continue;
         const q = bank.autoQuestion(type, sid);
         if (!q || !bank.usable(q)) continue;
+        if (stemTaken(type, q)) continue;
         make(type, q); got++;
       }
       for (const q of teacher) {
         if (got >= n) return got;
         if (used.has(q.senseId)) continue;
         if (pass === 0 && usedEntries.has(q.entryId)) continue;
+        if (stemTaken(type, q)) continue;
         make(type, q); got++;
       }
     }
@@ -303,6 +331,7 @@ export function buildQuiz(plan) {
       if (!bank.hasAuto(sid, t)) continue;
       const q = bank.autoQuestion(t, sid);
       if (!q || !bank.usable(q)) continue;
+      if (stemTaken(t, q)) continue;
       make(t, q); quota[t]--;
     }
   }

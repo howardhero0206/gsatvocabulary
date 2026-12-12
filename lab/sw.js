@@ -12,8 +12,8 @@
 
 const PREFIX = 'gsat-vocab-lab-';
 /* ---- BEGIN GENERATED（node lab/tools/build_offline.mjs；請勿手動修改） ---- */
-const VERSION = '8.1.0';
-const BUILD = '42595abdba34';
+const VERSION = '8.2.0';
+const BUILD = '60a62b5bddee';
 const CORE = [
   ["assets/favicon.svg","edc7a418a0a7fa3e1cf66d60eb81fe46584b919a50596696cb5674a44ead7d5a",265],
   ["assets/icons/apple-touch-icon-180.png","461e7a08fe5ddb0410ee8fb51ae481cecf2b2f33371c1770b1f8dc36746d2670",3431],
@@ -29,13 +29,13 @@ const CORE = [
   ["css/quiz.css","c71bda4720554f1192f7e36ca65e57f9fd98f49d7bac5a985a42cfdce41d60c1",31428],
   ["css/review.css","8980b65bc9f96f9d6c3f3b03a88dbb649d5b2803059e68cb9fbc09769db0944f",22898],
   ["css/tools.css","54e176bb0bb314366f2e64926c7f3552e881ddcf744c6a1b0a851121bc3fcdc5",12132],
-  ["data/changelog.json","10a3f273ae862f3b47213a40599028bff07d6c0b33846bc8e04771c87f5508c6",4053],
+  ["data/changelog.json","2dc88017f57d396fbd39bbd84b5506c2b673b18a10a960ee44f48256010fecb0",4932],
   ["data/lexicon.json","72f5b02a97fb731d4ff333981d63b4fb1c02d2f759443333c75932f78ed31396",2593167],
   ["data/manifest.json","9577df43e53d6738c69fa1d1db3360d8d3fbffe0a487a4dda02894ebb3a1230a",2973],
-  ["data/quiz/index.json","ee1c504605e52dcfba5aa406b3906bfecef9a8116d346a6df0223ac19f9bcaa3",50121],
-  ["data/quiz/manifest.json","3ec69df035f268c60f65ce6a03822cb5a59affc63a5faa4c127314306d4a2d75",7413],
+  ["data/quiz/index.json","df0809309b6ba547c40a18221d85383bfee69584309507c5e888ad4644316239",50080],
+  ["data/quiz/manifest.json","446759891cc2b3b3ff9476e38cd9a3176c939fc50c410b923ea8e7f4921f1ade",7615],
   ["data/quiz/mock-gsat.json","28dc85b06b9b2b8dcba2ef5626da4ce53f1801f4559217d1de58cf8b71311b76",47333],
-  ["data/quiz/review-overrides.json","4a4c3b8bb8948a32eff67e759098db8ce5b8705672e0a998a86d97e5ce2fa29b",346],
+  ["data/quiz/review-overrides.json","faf8766f2721decd9209b51be2d965642bc99841c3cc8545e0588437e166734b",11221],
   ["data/quiz/templates/question-bank-template.csv","ee3140c5656698e8e309c34abfe5b6dad293e108b8c6a1d1d59520cef3ca3045",778],
   ["data/quiz/templates/question-bank-template.json","9b746efdaa55e575eb2e8df690f5452157ec86352ebcf4fcc38a01f1e55de279",1389],
   ["index.html","e272540a52a307e7e663fa476b6bbb05de3e7c50665164b1de8dc00c8cee3d6d",14544],
@@ -80,14 +80,14 @@ const CORE = [
   ["js/pwa.js","3d686291a1a28f24c561c2447df18a2234410d211f611a5d57ee019516e4458c",16738],
   ["js/quiz/answer.js","96d2e1cb8baa0d14a4c78fe3cc921cd01963f36949946980bfd2878103a427d2",9473],
   ["js/quiz/bank.js","fab3d9b62de17945e814e4a982be7ba359252da35cd2e196847fd7e14eff7a0e",6901],
-  ["js/quiz/builder.js","5f3d305fa5c69ac1edea18c0c3840a98eee6cf1ae30da59618b61ae1a06b3dd0",17773],
-  ["js/quiz/generate.js","cc0375eeca4c856b19c7154d940882d542ccdf7a63a87014b8512152aa930252",39918],
+  ["js/quiz/builder.js","c7cbe56e5e892db403e877173f1383ae2fd6b319cd083778fb6982a2b19e789a",19436],
+  ["js/quiz/generate.js","ae79343dadefb6a1fe3f435b40b71021627ad0937d73e4bc6225e9270f9ee967",40956],
   ["js/quiz/inflect.js","c7972a6a599739ecf77b2508e823bdaf38bd144029e4d4ca1726ac4de3471d5b",9171],
   ["js/quiz/lang.js","96af365d3f12ec6a522a8f0f8fa4ea13ac1dde29c82a1c4e8d69ebdffd65ca54",10044],
   ["js/quiz/notebook.js","fe32087ee534701361f0ce530b30e907555382f053dfb7f10ee0a6de3753ad8e",10105],
   ["js/quiz/qsettings.js","07f53915b580b2d335ae7e57a20af20771152454bb93333d6fb5c92734c57881",3481],
   ["js/quiz/qstore.js","5c8af857ed19738b20f2051d051b8ebebee34847ac34e5855a6836da529d0ae4",24560],
-  ["js/quiz/qview.js","ce3f37991c0bf73b8899ebc821a0c2ea3b4a492f73b5940e83427c45f8ff9e34",4997],
+  ["js/quiz/qview.js","b64d3d69d5eb641763e6504efc30f44a0115a7cae8959717b9318ca026e26687",6173],
   ["js/quiz/render.js","1a8a15269fbd3a15f826804f7c2d09f9b7819d160a143834fcbd3bebd4915f85",12498],
   ["js/quiz/results.js","856445a0ded7763a883a93d8bc769eec51f3a24ad178e48e41495b0b4a20c838",16922],
   ["js/quiz/runner.js","fd4dda10f0daca98afc51022fea59271a300edf19f5ebfbf44d45f9cfaee5d1c",31725],
@@ -98,7 +98,7 @@ const CORE = [
   ["js/reviewlog.js","73ad3961ae6351a02e819235a4c4054431099d4bb07603cf16c96d91fe205d8e",8100],
   ["js/search.js","e9707a64105ccb6e05ce12843eb7da39aa3568d6ef16ba82c8fe715450c9b80b",10059],
   ["js/settings.js","2dce1bacf77d89515cf5b6c3825ceb3d466d94ed4febfa4a76664e6363bb822a",6586],
-  ["js/site.js","d8fc1350ad6553ffcb7c6caac36f911712b1187fcbe84e0c7f6a120aeb4755b3",2557],
+  ["js/site.js","dd7b4bcff174e04a482451cb20839e19bfa94e27c9e5ee3b71b7ecebbf9359c3",2579],
   ["js/srs/engine.js","8d42218f4c1730678c2d73a9218af9331c35584fd0b116a4d34938db8b10f396",26660],
   ["js/srs/evidence.js","e1c5f759a21760a329c89e773f5cf35c83bbda0c56b579a18025f323f934df79",3774],
   ["js/srs/fsrs.js","bf32940a8fb0ae261cbd6c1d1104d58d7f7035eb293d4d24f60bf07cf7298b42",6392],
@@ -122,25 +122,25 @@ const CORE = [
   ["js/views/planner.js","5a29a4e1f62c6a9fa1473e56bec35d69d3a9d1b0e0e98ae993bdacab2e040dab",64772],
   ["js/views/quiz.js","4f928e699e7ce03ded8fbd9ed0b2c2a123f105a0e6297e3f438c01700343c4be",57247],
   ["js/views/review.js","7b9af80840b2067b436ad4d0bc503c3eec263ec668d27c0b02c35eb5c40f8bd0",108204],
-  ["js/views/settings.js","84600edaa7d306c75aa772e9794ea0c90a7f222a1962c93db998f1fb01e0b80e",52866],
+  ["js/views/settings.js","659f605f9853a7c1d94ff364d90e363efa5b40355f8097e5f9f465c4612631e7",52809],
   ["js/views/tools.js","c969c124973aea57be56998ee5488a3967bb9cac1302bdec00c16c54abfc010e",41928],
   ["js/voice.js","c710141497c58aaa80c82bf267daf43c679d07e7a7c309a0869d7163649e6a24",2664],
   ["manifest.webmanifest","cef8ed087dc34609db38d22a96760bb5375cc8a8cfae9af28b0f53843832cbd3",969],
   ["vendor/ts-fsrs-5.4.2/index.mjs","ad4a4b3b7e259fcbf02764454c8f9db4ea3bf5aae2f473198129ecb7728f1a19",61245],
 ];
 const EXTRA = [
-  ["data/quiz/auto/cloze-choice.json","23287229963b5714679879d27af7b410f6389ecaa21c8d1943227f11cf534b89",1923761],
-  ["data/quiz/auto/cloze-typing.json","56cd2bd3a743e5e6b981b592dc31a7a2a6044f8c0f04b4d62de81e4223c672b9",1725372],
+  ["data/quiz/auto/cloze-choice.json","7fa39cedf8970fd14bfdadc047311540cc89ddf8c53b71bd325b2c7bc2d606d1",1926189],
+  ["data/quiz/auto/cloze-typing.json","cd0173b8e4fa2a05223090b38e9afe550a0930f1d8bba38979ce9daa64c84ef0",1726159],
   ["data/quiz/auto/listen-spell.json","b4847babca0b064bcf53015a6dc66be0830df1c0aa6b4b79da1ca00ce1358d54",709747],
-  ["data/quiz/auto/listening.json","e38a14adc76513fa293e4a9f37b09d721d80c6f28ec014d14864fd8585bd35a6",1269136],
-  ["data/quiz/auto/matching.json","aa7eb71f7def20370a378b8d19b5661dd3a863a74ed22efd83af7d22c08a55d6",646385],
-  ["data/quiz/auto/meaning-choice.json","78de48728de83a8da1682a98378b266960a03779326eacbfd45c5de88922eb2c",1593405],
+  ["data/quiz/auto/listening.json","0c8d30f12377948acfc00475c25e068aa57ff670ef5f99a4cca850ef783e5c19",1269253],
+  ["data/quiz/auto/matching.json","c0957489a8ee85274a3747a644a9a4ed59b70d12147af698b1cb263a1126bce5",655226],
+  ["data/quiz/auto/meaning-choice.json","3263a309e47913703612005544652f79d3556bfb8e55a90ed72ce308aeaac4ea",1593430],
   ["data/quiz/auto/polysemy.json","2b213d0848c31eafd2efa815ddd8d7f62948b887d71ecc5d19f74ea9a32f5683",322719],
   ["data/quiz/auto/pos-choice.json","3990300bbce46271d38fb98c8770196286dd6cb5df24bc0c438dd60f21bc8bab",1687172],
-  ["data/quiz/auto/preposition.json","53cb027606b18a33838c75c80d458005ec10668781c06d1c2de6d40b2db22822",119805],
+  ["data/quiz/auto/preposition.json","4ec64d7981fe924edd96d68739dbf2666b2d3a98b35cf32b1703a2ba0a1b6b43",119830],
   ["data/quiz/auto/rare-sense.json","c9b6298cd4983073b10ec60a1c9d0a7dc4776e432d5b051ad89e91f586d41f84",163849],
-  ["data/quiz/auto/spelling.json","f0c072bb06aa1d379443508721fd3dc1ef9e23053d79f81223ec969b42ce7c5f",536793],
-  ["data/quiz/auto/word-choice.json","554e7db80b91d41b7881fe74678e52bcb25fb0893e771e98faa11b8245a03d4d",1187385],
+  ["data/quiz/auto/spelling.json","b7554b2dff884513c3fb2f39e79857a25487ffd33590491df3307c3551d4779b",537172],
+  ["data/quiz/auto/word-choice.json","574abcafc80fdb90eed8fea8185fb59bf0b0ae51c7c89c9d9953e466b6e5ad84",1187587],
 ];
 /* ---- END GENERATED ---- */
 

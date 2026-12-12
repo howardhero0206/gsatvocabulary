@@ -208,7 +208,7 @@ function baseRecord(type, info, extra = {}) {
 const optOfInfo = (info, text) => ({ text, senseId: info.senseId });
 
 /* ------------------------------ 1. 英翻中 ／ 6. 聽音辨義 ------------------------------ */
-function meaningCandidates(ix, info, { listening = false } = {}) {
+function meaningCandidates(ix, info, { listening = false, exclude = null } = {}) {
   const T = info.tnorm;
   const knownS = unionSig(knownGlosses(ix, info.target).concat(info.e.headword ? knownGlosses(ix, info.e.headword) : []));
   const len = coreLen(info.gloss);
@@ -219,6 +219,7 @@ function meaningCandidates(ix, info, { listening = false } = {}) {
     if (sigOverlap(glossSig(c.gloss), knownS)) continue;
     if (sameFamily(c.target, info.target)) continue;
     if (listening && homophones(c.target, info.target)) continue;
+    if (exclude && exclude.has(c.tnorm)) continue;
     const cl = coreLen(c.gloss);
     if (cl > Math.max(len * 2, len + 4) || cl < Math.min(len / 2, len - 4)) continue;
     let score = -Math.abs(cl - len) * 0.35;
@@ -234,14 +235,14 @@ function meaningCandidates(ix, info, { listening = false } = {}) {
 const glossMutual = (a, b) => !zhOverlap(a.gloss, b.gloss) && a.tnorm !== b.tnorm && !sameFamily(a.target, b.target) && meaningText(a) !== meaningText(b);
 const meaningText = i => i.gloss.trim();
 
-export function genMeaningChoice(ix, info, { listening = false } = {}) {
+export function genMeaningChoice(ix, info, { listening = false, exclude = null } = {}) {
   const type = listening ? 'listening' : 'meaning-choice';
   if (!info.clean) return { ok: false, reason: 'gloss-not-clean' };
   if (!info.cleanTarget) return { ok: false, reason: 'target-not-clean' };
   if (!info.group) return { ok: false, reason: 'pos-ambiguous' };
   if (listening && info.target.split(' ').length > 3) return { ok: false, reason: 'too-long-for-listening' };
   const rnd = rngFor(type + info.senseId);
-  const cands = meaningCandidates(ix, info, { listening });
+  const cands = meaningCandidates(ix, info, { listening, exclude });
   // 形近字最多一個
   const lookA = cands.filter(c => lookAlike(c.target, info.target));
   const rest = cands.filter(c => !lookAlike(c.target, info.target));
@@ -275,7 +276,7 @@ function contextOf(info) {
 }
 
 /* ------------------------------ 2. 中翻英 ------------------------------ */
-export function genWordChoice(ix, info) {
+export function genWordChoice(ix, info, { exclude = null } = {}) {
   const type = 'word-choice';
   if (!info.clean) return { ok: false, reason: 'gloss-not-clean' };
   if (!info.cleanTarget) return { ok: false, reason: 'target-not-clean' };
@@ -292,6 +293,7 @@ export function genWordChoice(ix, info) {
     if (!c.clean) continue;
     if (overlapsWord(ix, info.gloss, c.target)) continue;
     if (sameFamily(c.target, info.target)) continue;
+    if (exclude && exclude.has(c.tnorm)) continue;
     seen.add(c.tnorm);
     let score = -Math.abs(c.tnorm.length - tLen) * 0.3;
     if (lookAlike(c.target, info.target)) score += 2.2;
@@ -372,7 +374,7 @@ function prevToken(sentence, start) {
 function capLike(word, surface) { return /^[A-Z]/.test(surface) ? word.charAt(0).toUpperCase() + word.slice(1) : word; }
 
 /* ------------------------------ 4. 英文例句克漏字 ------------------------------ */
-export function genClozeChoice(ix, info) {
+export function genClozeChoice(ix, info, { exclude = null } = {}) {
   const type = 'cloze-choice';
   if (!info.single || !info.cleanTarget) return { ok: false, reason: 'not-single-word' };
   if (!['n', 'v', 'adj', 'adv'].includes(info.group)) return { ok: false, reason: 'pos-ambiguous' };
@@ -400,6 +402,7 @@ export function genClozeChoice(ix, info) {
     // 動詞須同為及物／不及物；其他詞性同群組即可
     if (info.group === 'v' && !(c.s.pos || []).includes(tPos)) continue;
     if (sameFamily(c.target, info.target)) continue;
+    if (exclude && exclude.has(c.tnorm)) continue;
     const form = inflect(c.tnorm, tag, info.group);
     if (!form) continue;
     // 名詞複數：只用字庫例句中實際出現過的複數形，避免把不可數名詞變成複數
@@ -582,9 +585,12 @@ export function composeMatching(ix, items, rnd, size = 4) {
   for (const it of items) {
     const info = ix.byId.get(it.senseId);
     if (!info) continue;
+    // avoidWith（Phase 8.2，建置題庫時由 quality-fixes.json 的 matchingConflicts 加入）：字義相近、不可放在同一組的字詞
+    const avoid = it.avoidWith || [];
     const ok = chosen.every(c => c.info.entryId !== info.entryId && c.info.tnorm !== info.tnorm && !sameFamily(c.info.target, info.target)
       && !zhOverlap(c.info.gloss, info.gloss)
-      && !overlapsWord(ix, info.gloss, c.info.target) && !overlapsWord(ix, c.info.gloss, info.target));
+      && !overlapsWord(ix, info.gloss, c.info.target) && !overlapsWord(ix, c.info.gloss, info.target)
+      && !avoid.includes(c.info.tnorm) && !(c.it.avoidWith || []).includes(info.tnorm));
     if (ok) chosen.push({ it, info });
     if (chosen.length >= size) break;
   }
@@ -651,13 +657,18 @@ export function genPreposition(ix, info) {
 }
 
 /* ------------------------------ 全部題型 ------------------------------ */
+/*
+  opts（只有建置題庫時由 data/quiz/quality-fixes.json 提供）：
+    exclude：Set<正規化英文>，這一題不可使用的誘答（Phase 8.2 人工審查發現「誘答在句中也可能成立」時使用）。
+  其他題目不受影響：每題的隨機種子仍是「題型＋字義 ID」，候選清單只在被指定的那一題改變。
+*/
 export const GENERATORS = {
-  'meaning-choice': (ix, i) => genMeaningChoice(ix, i),
-  'word-choice': (ix, i) => genWordChoice(ix, i),
+  'meaning-choice': (ix, i, o = {}) => genMeaningChoice(ix, i, { exclude: o.exclude || null }),
+  'word-choice': (ix, i, o = {}) => genWordChoice(ix, i, { exclude: o.exclude || null }),
   'spelling': (ix, i) => genSpelling(ix, i),
-  'cloze-choice': (ix, i) => genClozeChoice(ix, i),
+  'cloze-choice': (ix, i, o = {}) => genClozeChoice(ix, i, { exclude: o.exclude || null }),
   'cloze-typing': (ix, i) => genClozeTyping(ix, i),
-  'listening': (ix, i) => genMeaningChoice(ix, i, { listening: true }),
+  'listening': (ix, i, o = {}) => genMeaningChoice(ix, i, { listening: true, exclude: o.exclude || null }),
   'listen-spell': (ix, i) => genSpelling(ix, i, { listening: true }),
   'pos-choice': (ix, i) => genPosChoice(ix, i),
   'polysemy': (ix, i) => genPolysemy(ix, i),

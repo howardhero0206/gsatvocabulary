@@ -303,6 +303,7 @@ GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/bui
 | `quiz/auto/<題型>.json` | 12 種自動題型的題目（共 16,023 題） | 依選擇的題型載入 |
 | `quiz/mock-gsat.json` | 學測詞彙模擬題（獨立撰寫，40 題，待審） | ✅ |
 | `quiz/review-overrides.json` | 已發布的教師審查決定（經 PR 更新） | ✅ |
+| `quiz/quality-fixes.json` | 題目品質修正：更換誘答、拼字同義字、解析補充、題庫例句修正、配對相近字（Phase 8.2 起，建置題庫時套用，格式見 QUESTION-BANK.md 7.1） | ❌ 只供建置 |
 | `quiz/templates/question-bank-template.{json,csv}` | 教師題庫匯入範本 | ❌ 下載用 |
 
 每題欄位（需求指定的 15 個欄位）：
@@ -323,6 +324,7 @@ GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/bui
 | `reviewStatus` | `auto`／`pending`／`approved`／`rejected` |
 
 另有題型專用的輔助欄位，例如 `hint`（拼字提示）、`audio`（聽力題要念的字）、`context`（提示例句）、`highlight`／`spans`（詞性與多義字題標示的位置）、`form`／`lemma`／`group`（詞形與詞性分類）、`phrase`（介系詞片語）。
+Phase 8.2 起：`qualityFix`（這題套用過哪些品質修正）、`avoidWith`（配對題：不可同組的相近字詞，已正規化為小寫）。
 
 學生作答資料（`quizResults` 與 `meta` 的 `quizAttempt:*` 等）只存在瀏覽器，格式見 [STORAGE.md](STORAGE.md) 第 7 節。
 
