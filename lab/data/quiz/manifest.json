@@ -14,7 +14,7 @@
       "label": "英翻中四選一",
       "file": "data/quiz/auto/meaning-choice.json",
       "total": 1630,
-      "usable": 1623,
+      "usable": 1621,
       "pending": 0,
       "validation": {
         "passed": 1617,
@@ -34,7 +34,7 @@
       "label": "中翻英四選一",
       "file": "data/quiz/auto/word-choice.json",
       "total": 1618,
-      "usable": 1615,
+      "usable": 1613,
       "pending": 0,
       "validation": {
         "passed": 1618,
@@ -55,7 +55,7 @@
       "label": "英文拼字",
       "file": "data/quiz/auto/spelling.json",
       "total": 1052,
-      "usable": 1051,
+      "usable": 1049,
       "pending": 0,
       "validation": {
         "passed": 1052,
@@ -77,7 +77,7 @@
       "label": "英文例句克漏字",
       "file": "data/quiz/auto/cloze-choice.json",
       "total": 1995,
-      "usable": 1987,
+      "usable": 1985,
       "pending": 0,
       "validation": {
         "passed": 1995,
@@ -101,7 +101,7 @@
       "label": "英文例句填空",
       "file": "data/quiz/auto/cloze-typing.json",
       "total": 2445,
-      "usable": 2439,
+      "usable": 2437,
       "pending": 0,
       "validation": {
         "passed": 2445,
@@ -123,7 +123,7 @@
       "label": "聽音辨義",
       "file": "data/quiz/auto/listening.json",
       "total": 1623,
-      "usable": 1619,
+      "usable": 1617,
       "pending": 0,
       "validation": {
         "passed": 1609,
@@ -144,7 +144,7 @@
       "label": "聽音拼字",
       "file": "data/quiz/auto/listen-spell.json",
       "total": 1409,
-      "usable": 1407,
+      "usable": 1405,
       "pending": 0,
       "validation": {
         "passed": 1409,
@@ -165,7 +165,7 @@
       "label": "詞性辨識",
       "file": "data/quiz/auto/pos-choice.json",
       "total": 2001,
-      "usable": 1996,
+      "usable": 1994,
       "pending": 0,
       "validation": {
         "passed": 2001,
@@ -189,11 +189,11 @@
       "label": "多義字辨識",
       "file": "data/quiz/auto/polysemy.json",
       "total": 318,
-      "usable": 317,
+      "usable": 315,
       "pending": 0,
       "validation": {
-        "passed": 311,
-        "warning": 7,
+        "passed": 313,
+        "warning": 5,
         "failed": 0
       },
       "skipped": {
@@ -203,15 +203,15 @@
         "cloze-compound": 2
       },
       "senses": 318,
-      "sha256": "c96597aab4a0d8d82e2ac6086f8a9e4ce4db4ea8eaedbdeaa086c2a0a558bab7",
-      "bytes": 322748
+      "sha256": "b92d0521d6d8e2014ae94c7aad0676ac812e12f62b43ea2df7883357c4e2794c",
+      "bytes": 334724
     },
     "rare-sense": {
       "label": "熟字僻義測驗",
       "file": "data/quiz/auto/rare-sense.json",
       "total": 140,
-      "usable": 0,
-      "pending": 140,
+      "usable": 75,
+      "pending": 2,
       "validation": {
         "passed": 140,
         "warning": 0,
@@ -225,14 +225,14 @@
         "cloze-compound": 2
       },
       "senses": 140,
-      "sha256": "6e22287a22db02093c8d3d4bc72af8b508e9ebb59e5c72aaa2d9a9a59f9ace89",
-      "bytes": 166280
+      "sha256": "1dcf7a57cb3b19dbe586ec37e6f0f7bd83947d6c8f406f0bbb4db85567ee4956",
+      "bytes": 168922
     },
     "matching": {
       "label": "英文與中文配對",
       "file": "data/quiz/auto/matching.json",
       "total": 1629,
-      "usable": 1622,
+      "usable": 1620,
       "pending": 0,
       "validation": {
         "passed": 1629,
@@ -273,18 +273,18 @@
   "mock": {
     "file": "data/quiz/mock-gsat.json",
     "total": 40,
-    "approved": 0,
-    "pending": 40,
+    "approved": 40,
+    "pending": 0,
     "rejected": 0,
     "failed": 0,
-    "usable": 0
+    "usable": 40
   },
   "index": {
     "file": "data/quiz/index.json"
   },
   "reviewOverrides": {
     "file": "data/quiz/review-overrides.json",
-    "decisions": 44
+    "decisions": 305
   },
   "qualityFixes": {
     "file": "data/quiz/quality-fixes.json",
@@ -304,6 +304,6 @@
       "polysemy": 63,
       "hold": 2
     },
-    "polysemyApplied": 0
+    "polysemyApplied": 63
   }
 }

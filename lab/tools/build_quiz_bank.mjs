@@ -353,8 +353,8 @@ report.forEach(r => {
 });
 if (mockInfo) {
   lines.push('## 學測模擬題自動檢查結果', '');
-  lines.push('| questionId | 審查狀態 | 自動檢查 | 錯誤／提醒 |', '|---|---|---|---|');
-  mockInfo.res.forEach(({ q, v }) => lines.push(`| \`${q.questionId}\` | ${q.reviewStatus} | ${v.status} | ${[...v.errors, ...v.warnings].join('；') || '—'} |`));
+  lines.push('| questionId | 審查狀態（含已發布審查決定） | 自動檢查 | 錯誤／提醒 |', '|---|---|---|---|');
+  mockInfo.res.forEach(({ q, v }) => lines.push(`| \`${q.questionId}\` | ${withReview(q).reviewStatus} | ${v.status} | ${[...v.errors, ...v.warnings].join('；') || '—'} |`));
   lines.push('');
 }
 const reportText = lines.join('\n') + '\n';

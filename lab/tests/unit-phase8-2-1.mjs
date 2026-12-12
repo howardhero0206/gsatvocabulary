@@ -2,11 +2,12 @@
    Phase 8.2.1 單元測試：最終題庫品質修正與 180 題審查修訂稿整合（純 Node.js 20+，不需瀏覽器）
    用法（在 repo 根目錄）：node lab/tests/unit-phase8-2-1.mjs [lab/data/lexicon.json]
    範圍：
-     L01～L15 分支上的題庫（教師核准前）：21 題複核修正、文法教學註記誘答、字義與詞形顯示修正、聽音拼字同音字、
-              解析格式、140 題修訂稿完整性與分類、40 題模擬題、待審題隔離、舊版相容、離線清單、字庫與原始 HTML。
-     L16～L22 模擬核准（在暫存副本套用 docs/review/phase8.2.1/approval-proposal.json，分支上的審查狀態不變）：
+     L01～L15 分支上的題庫：21 題複核修正、文法教學註記誘答、字義與詞形顯示修正、聽音拼字同音字、
+              解析格式、140 題修訂稿完整性與分類、40 題模擬題、暫緩與停用題隔離、舊版相容、離線清單、字庫與原始 HTML。
+     L16～L22 核准重現（在暫存副本依 docs/review/phase8.2.1/approval-proposal.json 重新套用核准，結果須與分支相同）：
               題庫重建、熟字僻義／多義字辨識／學測模擬／混合／錯題重測／弱點測驗組卷、同字義不重複、
               選項打亂與判分、題數不足時不補題、未核准題目不出題。
+     L23 品牌名稱；L24 Howard 最終審查 33 題修正（docs/review/phase8.2.1/final-review-patch.json）已套用、暫緩題不出題。
    需要 git（比對 origin/main）。ONLY=L01,L05 只跑指定項目（L17～L22 需要 L16）。
    ========================================================================== */
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
@@ -208,24 +209,33 @@ await check('L09', '140 題修訂稿完整性：ID 與字庫對應、正解唯�
 });
 
 /* ================================================================ L10 */
-await check('L10', '分類：熟字僻義 75、一般多義字辨識 63（secure 由熟字僻義改列）、資料關聯待確認 2（spring up）；熟字僻義題庫使用修訂稿且全部待審；多義字辨識題在核准前維持原本的自動題', () => {
+await check('L10', '分類與正式核准（Howard Chang 2026-12-12）：熟字僻義 75 題可出題、一般多義字辨識 63 題改用修訂稿（保留 questionId，對應的熟字僻義候選題停用）、spring up 2 題維持待審不出題；secure 改列多義字', () => {
   const cnt = k => CUR.items.filter(it => it.category === k).length;
   const rare = autoBank('rare-sense');
-  const allCur = rare.every(q => q.source === 'curated' && status(q) === 'pending' && !bank.usable(q) && q.category && q.dedupeGroup);
+  const cat = new Map(CUR.items.map(it => [it.questionId, it.category]));
+  const want = { 'rare-sense': 'approved', polysemy: 'rejected', hold: 'pending' };
+  const rareOk = rare.every(q => q.source === 'curated' && q.reviewStatus === 'pending' && q.category && q.dedupeGroup && status(q) === want[cat.get(q.questionId)]
+    && bank.usable(q) === (cat.get(q.questionId) === 'rare-sense'));
+  const notes = rare.filter(q => status(q) !== 'pending').every(q => /Howard Chang 已確認/.test(PUB[q.questionId].note || ''));
   const hold = CUR.items.filter(it => it.category === 'hold').map(it => it.questionId).sort().join(',');
   const secure = CUR.items.find(it => it.senseId === 'R113-0168-X3');
   const poly = autoBank('polysemy');
-  const polyAuto = poly.every(q => q.source !== 'curated');
-  const polyMainSame = CUR.items.filter(it => it.category === 'polysemy').every(it => {
+  const polyCur = CUR.items.filter(it => it.category === 'polysemy');
+  const polyApplied = polyCur.every(it => {
     const a = poly.find(q => q.senseId === it.senseId), b = mainById.get(`polysemy:${it.senseId}`);
-    return a && b && a.questionText === b.questionText && a.source === b.source;
+    return a && b && a.questionId === b.questionId && a.source === 'curated' && a.questionText === it.question.questionText && a.revisedFrom === it.questionId
+      && status(a) === 'approved' && bank.usable(a);
   });
-  return { ok: cnt('rare-sense') === 75 && cnt('polysemy') === 63 && cnt('hold') === 2 && allCur && hold === 'rare-sense:R115-0116-X2,rare-sense:R115-0208-X2' && secure.category === 'polysemy' && polyAuto && polyMainSame,
-    detail: `熟字僻義 ${cnt('rare-sense')}／多義字 ${cnt('polysemy')}／待確認 ${cnt('hold')}；熟字僻義 140 題使用修訂稿且待審 ${allCur}；secure → ${secure.category}；多義字辨識題維持自動題 ${polyAuto}（63 題與 main 相同 ${polyMainSame}）` };
+  const curIds = new Set(polyCur.map(it => it.senseId));
+  const polyOthers = poly.filter(q => !curIds.has(q.senseId));
+  const othersSame = polyOthers.every(q => q.source !== 'curated' && mainById.get(q.questionId) && mainById.get(q.questionId).questionText === q.questionText);
+  const ok = cnt('rare-sense') === 75 && cnt('polysemy') === 63 && cnt('hold') === 2 && rareOk && notes && hold === 'rare-sense:R115-0116-X2,rare-sense:R115-0208-X2'
+    && secure.category === 'polysemy' && polyApplied && othersSame && poly.length === mainBank('polysemy').length;
+  return { ok, detail: `熟字僻義 ${cnt('rare-sense')}／多義字 ${cnt('polysemy')}／暫緩 ${cnt('hold')}；140 題審查狀態與分類一致 ${rareOk}（備註註明 Howard 確認 ${notes}）；secure → ${secure.category}；多義字 63 題改用修訂稿且可出題 ${polyApplied}；其他 ${polyOthers.length} 題維持自動題 ${othersSame}；多義字題數 ${poly.length}（與 main 相同）` };
 });
 
 /* ================================================================ L11 */
-await check('L11', '學測模擬 40 題修訂稿：ID 不變、全部待審、題幹 20～25 字、一個空格、4 個不重複選項、答案唯一、自動檢查沒有失敗、翻譯、解析與審查備註使用「妳」', () => {
+await check('L11', '學測模擬 40 題：ID 不變、題目檔維持待審且由 Howard Chang 核准決定開放、題幹 20～25 字、一個空格、4 個不重複選項、答案唯一、自動檢查沒有失敗、翻譯、解析與審查備註使用「妳」', () => {
   const main = JSON.parse(git('show', 'origin/main:lab/data/quiz/mock-gsat.json')).questions;
   const sameIds = main.map(q => `${q.questionId}|${q.entryId}|${q.senseId}`).join(',') === MOCK.questions.map(q => `${q.questionId}|${q.entryId}|${q.senseId}`).join(',');
   const lk = V.lexiconLookups(data);
@@ -235,33 +245,44 @@ await check('L11', '學測模擬 40 題修訂稿：ID 不變、全部待審、�
     const wc = V.countWords(q.questionText);
     const opts = q.options.map(o => o.text);
     if (v.status === 'failed' || v.status !== q.validationStatus || wc < 20 || wc > 25 || new Set(opts).size !== 4 || opts.filter(o => o === q.correctAnswer).length !== 1
-      || status(q) !== 'pending' || /[你您]/.test(q.translation + q.explanation + (q.reviewNote || '')) || !/正解 /.test(q.explanation) || q.source !== 'mock-authored') bad.push(q.questionId);
+      || q.reviewStatus !== 'pending' || status(q) !== 'approved' || !/Howard Chang 已確認/.test(PUB[q.questionId].note || '') || !V.isUsable({ ...q, reviewStatus: status(q) })
+      || /[你您]/.test(q.translation + q.explanation + (q.reviewNote || '')) || !q.explanation.includes(q.correctAnswer) || q.source !== 'mock-authored') bad.push(q.questionId);
   }
   const m22 = MOCK.questions.find(q => q.questionId === 'MOCK-022'), m33 = MOCK.questions.find(q => q.questionId === 'MOCK-033');
+  const wcs = MOCK.questions.map(q => V.countWords(q.questionText));
   return { ok: sameIds && !bad.length && MOCK.questions.length === 40 && !/rather than just one/.test(m22.questionText) && !/doubt/.test(m33.questionText.replace(/undoubtedly/g, '')),
-    detail: `ID 與 main 相同 ${sameIds}；有問題 ${bad.length} ${bad.join(',')}；MOCK-022：${m22.questionText}` };
+    detail: `ID 與 main 相同 ${sameIds}；40 題字數 ${Math.min(...wcs)}～${Math.max(...wcs)}；有問題 ${bad.length} ${bad.join(',')}；MOCK-022：${m22.questionText}` };
 });
 
 /* ================================================================ L12 */
-await check('L12', '待審題隔離（核准前）：熟字僻義、學測模擬、spring up 兩題與所有停用題，在混合、自訂、錯題重測、弱點測驗都不會出現', () => {
+const HOLD_SIDS = new Set(['R115-0116-X2', 'R115-0208-X2']);
+await check('L12', '暫緩與停用題隔離（正式核准後）：spring up 2 題、改列多義字的 63 題熟字僻義候選題、所有停用題（含 spring up「彈簧」字義的其他 10 種題型），在混合、自訂、錯題重測、弱點測驗都不會出現；已核准熟字僻義 75、學測模擬 40 可出題', () => {
   const scope = scopeOf(data, B);
   const avail = B.availability(scope, { speech: true });
-  const rareSids = CUR.items.map(it => it.senseId);
-  const blocked = new Set([...autoBank('rare-sense').map(q => q.questionId), ...MOCK.questions.map(q => q.questionId), ...Object.keys(PUB).filter(k => PUB[k].reviewStatus === 'rejected')]);
-  let leaked = 0, n = 0;
+  const curSids = CUR.items.map(it => it.senseId);
+  const holdSids = [...HOLD_SIDS];
+  const blocked = new Set([...autoBank('rare-sense').filter(q => status(q) !== 'approved').map(q => q.questionId), ...Object.keys(PUB).filter(k => PUB[k].reviewStatus === 'rejected')]);
+  // spring up 兩個「彈簧」字義：每一種自動題型都有停用決定
+  const holdAll = holdSids.every(sid => T.AUTO_TYPES.every(t => !byId.has(`${t}:${sid}`) || status(byId.get(`${t}:${sid}`)) !== 'approved' && !bank.hasAuto(sid, t)));
+  let leaked = 0, holdLeak = 0, n = 0, rareN = 0, mockN = 0;
+  const pref = sids => new Map(sids.map(s => [s, 'rare-sense']));
   const cfgs = [
     { cfg: { mode: 'mixed', size: 50 } },
     { cfg: { mode: 'custom', types: ['rare-sense', 'polysemy', 'gsat-mock'], size: 'custom', customSize: 60 } },
-    { cfg: { mode: 'retest', size: 30 }, plan: { senseOrder: rareSids, preferType: new Map(rareSids.map(s => [s, 'rare-sense'])), onlyOrdered: true } },
-    { cfg: { mode: 'weakness', size: 30 }, plan: { senseOrder: rareSids.slice().reverse(), preferType: new Map(rareSids.map(s => [s, 'rare-sense'])) } },
+    { cfg: { mode: 'retest', size: 30 }, plan: { senseOrder: curSids, preferType: pref(curSids), onlyOrdered: true } },
+    { cfg: { mode: 'weakness', size: 30 }, plan: { senseOrder: curSids.slice().reverse(), preferType: pref(curSids) } },
+    { cfg: { mode: 'retest', size: 20 }, plan: { senseOrder: holdSids, preferType: pref(holdSids), onlyOrdered: true } },
+    { cfg: { mode: 'weakness', size: 20 }, plan: { senseOrder: holdSids.concat(curSids.slice(0, 10)) } },
   ];
-  for (const { cfg, plan } of cfgs) for (let k = 0; k < 15; k++) {
+  for (const { cfg, plan } of cfgs) for (let k = 0; k < 10; k++) {
     const { questions } = B.buildQuiz({ data, cfg: B.sanitizeConfig(cfg), scope, avail, seed: 'iso' + k, ...(plan || {}) });
     n += questions.length;
-    leaked += questions.filter(q => blocked.has(q.questionId) || q.type === 'rare-sense' || q.type === 'gsat-mock').length;
+    rareN += questions.filter(q => q.type === 'rare-sense').length; mockN += questions.filter(q => q.type === 'gsat-mock').length;
+    leaked += questions.filter(q => blocked.has(q.questionId)).length;
+    holdLeak += questions.filter(q => (q.type === 'matching' ? q.pairs.map(p => p.senseId) : [q.senseId]).some(sid => HOLD_SIDS.has(sid))).length;
   }
-  return { ok: !leaked && n > 0 && avail.byType['rare-sense'].questions === 0 && avail.byType['gsat-mock'].questions === 0,
-    detail: `60 份測驗 ${n} 題、出現待審或停用題 ${leaked}；可用熟字僻義 ${avail.byType['rare-sense'].questions}、學測模擬 ${avail.byType['gsat-mock'].questions}` };
+  return { ok: !leaked && !holdLeak && holdAll && n > 0 && rareN > 0 && mockN > 0 && avail.byType['rare-sense'].questions === 75 && avail.byType['gsat-mock'].questions === 40,
+    detail: `60 份測驗 ${n} 題（熟字僻義 ${rareN}、學測模擬 ${mockN}）、出現暫緩或停用題 ${leaked}、出現 spring up「彈簧」字義 ${holdLeak}；彈簧字義各題型皆停用 ${holdAll}；可用熟字僻義 ${avail.byType['rare-sense'].questions}、學測模擬 ${avail.byType['gsat-mock'].questions}` };
 });
 
 /* ================================================================ L13 */
@@ -310,7 +331,7 @@ await check('L15', '字庫與原始 111～115 HTML 未修改（SHA-256 與 origi
 
 /* ================================================================ 模擬核准（暫存副本） */
 let SIM = null;
-await check('L16', '模擬核准：在暫存副本套用建議核准清單（熟字僻義 75、多義字辨識 63、學測模擬 40；spring up 2 題不核准）後重建題庫成功', async () => {
+await check('L16', '核准重現：在暫存副本依核准清單重新套用（熟字僻義 75、多義字辨識 63、學測模擬 40；spring up 2 題不核准）後重建題庫，題數與分支上的題庫相同', async () => {
   const tmp = mkdtempSync(join(tmpdir(), 'p821-sim-'));
   const simLab = join(tmp, 'lab');
   cpSync(lab, simLab, { recursive: true, filter: s => !/[\\/](docs[\\/]screenshots|tests[\\/]out)/.test(s) });
@@ -326,8 +347,11 @@ await check('L16', '模擬核准：在暫存副本套用建議核准清單（熟
   SIM = { tmp, simLab, bank: sb, B: await modAt(simLab, 'js/quiz/builder.js'), S: await modAt(simLab, 'js/quiz/scoring.js'), T: sT,
     data: (await modAt(simLab, 'js/data.js')).buildData(lex, null), R: await modAt(simLab, 'js/quiz/render.js') };
   const man = readAt(simLab, 'data/quiz/manifest.json');
-  const ok = man.types['rare-sense'].usable === 75 && man.curated.polysemyApplied === 63 && man.mock.usable === 40 && man.types.polysemy.usable === 317;
-  return { ok, detail: `熟字僻義可用 ${man.types['rare-sense'].usable}、待審 ${man.types['rare-sense'].pending}；多義字辨識改用修訂稿 ${man.curated.polysemyApplied}（可用 ${man.types.polysemy.usable}）；學測模擬可用 ${man.mock.usable}` };
+  const branch = readAt(lab, 'data/quiz/manifest.json');
+  const same = Object.keys(branch.types).every(t => branch.types[t].usable === man.types[t].usable && branch.types[t].pending === man.types[t].pending);
+  const polyRejected = Object.entries(ov.decisions).filter(([k, d]) => k.startsWith('polysemy:') && d.reviewStatus === 'rejected').length;
+  const ok = man.types['rare-sense'].usable === 75 && man.curated.polysemyApplied === 63 && man.mock.usable === 40 && man.types.polysemy.usable === man.types.polysemy.total - polyRejected && same;
+  return { ok, detail: `熟字僻義可用 ${man.types['rare-sense'].usable}、待審 ${man.types['rare-sense'].pending}；多義字辨識改用修訂稿 ${man.curated.polysemyApplied}（可用 ${man.types.polysemy.usable}，停用 ${polyRejected}）；學測模擬可用 ${man.mock.usable}；12 種題型可用／待審題數與分支相同 ${same}` };
 });
 
 await check('L17', '模擬核准：多義字辨識 63 題改用修訂稿（保留 questionId，revisedFrom 指向原熟字僻義題），提示文字不同；熟字僻義只出 75 題；spring up 與改列題不出熟字僻義', () => {
@@ -430,12 +454,12 @@ await check('L21', '模擬核准：解析與來源——審查修訂題顯示「
   return { ok: curN > 0 && curOk === curN && mockN > 0 && mockOk === mockN && rareNote === rareN, detail: `審查修訂題 ${curOk}/${curN}、學測模擬 ${mockOk}/${mockN}、熟字僻義附原題字義 ${rareNote}/${rareN}` };
 });
 
-await check('L22', '模擬結束：暫存副本刪除；分支上的審查決定沒有任何通過（Howard 確認前不開放）', () => {
+await check('L22', '重現結束：暫存副本刪除；分支上的通過決定全部註明 Howard Chang 確認，核准清單狀態為 confirmed', () => {
   if (SIM) rmSync(SIM.tmp, { recursive: true, force: true });
   ROOT = lab;
   const approved = Object.values(readAt(lab, 'data/quiz/review-overrides.json').decisions).filter(d => d.reviewStatus === 'approved').length;
   const unconfirmed = Object.values(readAt(lab, 'data/quiz/review-overrides.json').decisions).filter(d => d.reviewStatus === 'approved' && !/Howard/.test(d.note || '')).length;
-  return { ok: !unconfirmed && (approved === 0 || PROPOSAL.status === 'confirmed'), detail: `分支上的通過決定 ${approved}（未註明 Howard 確認 ${unconfirmed}）；建議清單狀態 ${PROPOSAL.status}` };
+  return { ok: !unconfirmed && approved === 178 && PROPOSAL.status === 'confirmed' && PROPOSAL.confirmedBy === 'Howard Chang', detail: `分支上的通過決定 ${approved}（未註明 Howard 確認 ${unconfirmed}）；建議清單狀態 ${PROPOSAL.status}` };
 });
 
 await check('L23', '品牌名稱（Howard 2026-12-12）：中文統一為「學測英文字彙學習平台」——site.js、頁面標題、Open Graph、PWA 說明、README、學生指南；側邊欄中文在上（粗體）、英文在下（較小）、各自一行；英文名稱、署名、PWA 識別不變', async () => {
@@ -458,6 +482,40 @@ await check('L23', '品牌名稱（Howard 2026-12-12）：中文統一為「學�
   const creditOk = SITE.name === 'GSAT Vocabulary Lab' && SITE.nameZh === NEW && CREDIT.author === 'Howard Chang' && CREDIT.school === "Kaohsiung Girls' Senior High School" && CREDIT.motto === 'Every word brings you one step closer.';
   return { ok: !oldLeft.length && order && style && metaOk && pwaSame && creditOk,
     detail: `舊名稱殘留 ${oldLeft.length ? oldLeft.join('、') : '無'}；側邊欄中上英下 ${order}；樣式（粗體、各一行、英文較小）${style}；Metadata ${metaOk}；PWA 識別與 main 相同 ${pwaSame}；英文名稱與署名 ${creditOk}` };
+});
+
+/* ================================================================ L24 */
+await check('L24', 'Howard 最終審查 33 題修正：ID 對應正確，只改 changedFields（題幹、正解、誘答、翻譯、解析），acceptedAnswers 與標示位置同步，新誘答不連結 senseId；暫緩 2 題不核准、ID 保留', () => {
+  const P = readAt(lab, 'docs/review/phase8.2.1/final-review-patch.json');
+  const C = new Map(CUR.items.map(it => [it.questionId, it]));
+  const M = new Map(MOCK.questions.map(q => [q.questionId, q]));
+  const bad = [];
+  let fields = 0;
+  for (const x of P.patches) {
+    const it = C.get(x.questionId), q = it ? it.question : M.get(x.questionId);
+    if (!q || (it || q).entryId !== x.entryId || (it ? it.senseId : q.senseId) !== x.senseId) { bad.push(x.questionId + ':id'); continue; }
+    const f = x.final, cur = { stem: q.questionText, correct: q.correctAnswer, distractors: q.options.map(o => o.text).filter(t => t !== q.correctAnswer), translation: q.translation, explanation: q.explanation };
+    const exp = e => (e.trim().endsWith('。') ? e.trim() : e.trim() + '。');
+    for (const k of ['stem', 'correct', 'translation']) if (cur[k] !== f[k]) bad.push(`${x.questionId}:${k}`);
+    if (JSON.stringify(cur.distractors) !== JSON.stringify(f.distractors)) bad.push(x.questionId + ':distractors');
+    // 熟字僻義的解析在最終文字後附上統一的「學測原題字義」說明（與其他熟字僻義題相同）
+    const e0 = exp(f.explanation);
+    if (!(cur.explanation === e0 || (it && it.category === 'rare-sense' && cur.explanation.startsWith(e0) && /的學測原題字義是「[^」]+」，本題考的是較少見的延伸字義。$/.test(cur.explanation)))) bad.push(x.questionId + ':explanation');
+    if (JSON.stringify(q.acceptedAnswers) !== JSON.stringify([q.correctAnswer])) bad.push(x.questionId + ':accepted');
+    if (it) {
+      const main = q.options[0];
+      if (main.text !== q.correctAnswer || main.senseId !== it.senseId || q.options.slice(1).some(o => o.senseId)) bad.push(x.questionId + ':senseLink');
+      if (x.spans.length && (JSON.stringify(q.spans) !== JSON.stringify(x.spans) || q.highlight !== x.targetHighlight || x.spans.some(([a, b]) => q.questionText.slice(a, b) !== q.highlight))) bad.push(x.questionId + ':spans');
+      const built = byId.get(x.questionId.startsWith('rare-sense:') && it.category === 'polysemy' ? `polysemy:${it.senseId}` : x.questionId);
+      if (!built || built.questionText !== q.questionText || built.translation !== q.translation) bad.push(x.questionId + ':built');
+    }
+    if (!/Howard Chang 最終審查修訂（2026-12-12）/.test((it || q).reviewNote || '')) bad.push(x.questionId + ':note');
+    if (status(it ? byId.get(it.category === 'polysemy' ? `polysemy:${it.senseId}` : x.questionId) : q) !== 'approved') bad.push(x.questionId + ':status');
+    fields += x.changedFields.length;
+  }
+  const held = P.held.every(h => C.has(h.questionId) && C.get(h.questionId).category === 'hold' && status(byId.get(h.questionId)) === 'pending' && !bank.usable(byId.get(h.questionId)) && mainById.has(h.questionId));
+  const nRare = P.patches.filter(x => C.has(x.questionId)).length, nMock = P.patches.filter(x => M.has(x.questionId)).length;
+  return { ok: P.patches.length === 33 && !bad.length && held, detail: `33 題（修訂稿 ${nRare}、學測模擬 ${nMock}）共 ${fields} 個欄位；不一致 ${bad.length ? bad.join('、') : '無'}；暫緩 2 題維持待審、不出題、ID 與 main 相同 ${held}` };
 });
 
 const pass = results.filter(r => r.ok).length;

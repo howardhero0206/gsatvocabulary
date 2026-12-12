@@ -7,7 +7,7 @@
 > Kaohsiung Girls' Senior High School
 > *Every word brings you one step closer.*
 
-目前網站版本：**v8.2.0**（Phase 8.2，Beta）。可安裝到主畫面（PWA），離線也能使用。
+目前網站版本：**v8.2.1**（Phase 8.2.1，Beta）。可安裝到主畫面（PWA），離線也能使用。
 
 > 學習紀錄只存在學生自己的瀏覽器，不需要登入、沒有雲端同步。iPhone／iPad 的 Safari 網頁版和主畫面 App 是分開的兩份紀錄，請用「匯出備份 → 匯入」搬移。學生說明：`lab/docs/STUDENT-GUIDE.md`（LINE 精簡版 `STUDENT-GUIDE-LINE.md`）。
 
@@ -26,6 +26,7 @@
 | Phase 8 | 進階功能、PWA 與介面優化：首頁學習功能收合、我的單字本（10 個智慧單字本＋自訂單字本）、個人筆記、標籤、學測專區、學習工具（10 種 A4 列印版型、自動朗讀、CSV／JSON 匯出）、語音與顯示設定、PWA（安裝、離線、版本化快取、更新提示、修復）、資料與隱私、新手指南、意見回饋、關於與更新紀錄、備份 v6 | ✅ 完成（已合併） |
 | Phase 8.1 | 全高三正式發布前的品質與穩定性強化：核查 AUD-01～10、修正匯入資料保護 3 項與報告 CSV 公式注入、Service Worker 首次開啟不再重複下載（2.38 → 1.28 MB）、首次使用匯入入口、安裝前備份與 7 天備份提醒、共用電腦與 iPhone Safari 提醒、300～2,000 人流量評估、待審題與字庫 warning 匯出、學生指南 | ✅ 完成（PR 審核中） |
 | Phase 8.2 | 正式發布前最後修正（只做必要修改）：人工逐題審閱已開放題目，94 題更換可能成立的誘答、33 題（不自然例句、中文只是文法說明）停用、opt for 例句在題庫中修正、35 組相近字不放同一組配對；填空題多字答案提示（原本顯示 null）、同一次測驗不重複題幹、5 題拼字接受同義字；共用電腦提醒改為 Howard 指定文字；選項打亂與配對題驗證、配對組卷樣本 | ✅ 完成（待 Howard 審查 PR） |
+| Phase 8.2.1 | 最終題庫品質修正與教師核准：Howard Chang 核准 178 題審查修訂題（熟字僻義 75、改列多義字辨識 63、學測模擬 40；spring up 2 題維持停用）；21 題已開放題目複核（換誘答、例句修正、停用 4 題）、spectacles、文法說明不當選項、同音異義字說明、英式拼法；題數不足提示；中文品牌名稱改為「學測英文字彙學習平台」、側邊欄中英兩行；之後進入功能凍結 | 已完成 |
 | 未來 | Google 登入、教師後台等（Phase 8 保持模組化，未建立任何假登入或後台） | 尚未開始 |
 
 網站入口：`lab/index.html`（部署到 GitHub Pages 後為 `https://howardhero0206.github.io/gsatvocabulary/lab/`）。
@@ -113,6 +114,8 @@ Every word brings you one step closer.
     ├── tests/e2e-phase8-1.js      Phase 8.1 端對端測試（W01～W18）：匯入失敗保護、空白覆蓋、舊版／損毀備份、儲存失敗、多分頁、XSS、CSV、待審題隔離、首次匯入、備份提醒、兩個獨立環境、離線下載量、斷網更新、長時間使用
     ├── tests/measure-phase8-1.js  Phase 8.1 傳輸量與開啟時間量測（本機模擬 GitHub Pages：gzip、ETag／304）
     ├── tests/unit-phase8-2.mjs    Phase 8.2 單元測試（K01～K12）：題目 ID 不變、更換誘答、停用題、填空提示、同題幹不重複、選項打亂與判分、拼字同義字、共用電腦提醒、配對相近字
+    ├── tests/unit-phase8-2-1.mjs  Phase 8.2.1 單元測試（L01～L23）：21 題複核、spectacles、文法註記、同音字、180 題修訂稿完整性、分類、待審隔離、舊版相容、模擬核准後出題、品牌名稱
+    ├── tests/e2e-phase8-2-1.js    Phase 8.2.1 端對端測試（Y01～Y10）：熟字僻義／多義字／學測模擬實際作答、題數不足提示、錯題本與弱點、離線、v8.2.0 紀錄升級
     ├── tests/e2e-phase8-2.js      Phase 8.2 端對端測試（X01～X07）：瀏覽器中實際作答，驗證選項打亂、正解同步、歷史與錯題本保留選項順序、重做與立即重練、填空提示
     ├── data/                      字庫（由轉換程式產生，請勿手動修改）
     │   ├── lexicon.json           整合字庫：868 個整合詞條、941 個出處、2,616 個字義與例句
@@ -125,7 +128,8 @@ Every word brings you one step closer.
     │       ├── auto/<題型>.json   依字庫自動產生的練習題（由 tools/build_quiz_bank.mjs 產生，請勿手動修改）
     │       ├── index.json         每個字義可用題型的索引（開啟測驗頁時讀取）
     │       ├── manifest.json      題庫版本、各題型題數、略過原因、雜湊
-    │       ├── mock-gsat.json     另行撰寫的學測詞彙模擬題（40 題，全部待教師審查）
+    │       ├── mock-gsat.json     另行撰寫的學測詞彙模擬題（40 題，Phase 8.2.1 經 Howard Chang 審查核准）
+    │       ├── curated/rare-sense-revised.json  熟字僻義 140 題的審查修訂稿（Phase 8.2.1；建置題庫時套用，網站不載入）
     │       ├── review-overrides.json  已發布的教師審查決定（以 PR 更新）
     │       ├── quality-fixes.json     題目品質修正：更換誘答、拼字同義字、解析補充、題庫例句修正、配對相近字（Phase 8.2，建置題庫時套用，不改字庫）
     │       └── templates/         教師題庫匯入範本（JSON、CSV）
@@ -164,10 +168,12 @@ Every word brings you one step closer.
         ├── EXTENSION-DATA.md      衍生字、搭配詞、大考中心級別的預留結構（目前沒有資料）
         ├── phase8.1-notes.md      Phase 8.1 修改說明、待確認事項、修改檔案、接續紀錄
         ├── phase8.2-notes.md      Phase 8.2 必要修改清單、題目品質審查結果、測試證據、修改檔案
-        ├── STUDENT-GUIDE.md       學生使用指南（v8.2.0，14 項）
+        ├── phase8.2.1-notes.md    Phase 8.2.1 修改說明：21 題複核、180 題修訂稿整合與核准、品牌名稱、修改檔案
+        ├── STUDENT-GUIDE.md       學生使用指南（v8.2.1，14 項）
         ├── STUDENT-GUIDE-LINE.md  LINE 公告精簡版
         ├── review/phase8.1/       教師審查用匯出（待審 180 題、題型抽樣、16 個字庫 warning；Excel／CSV／JSON）
         ├── review/phase8.2/       Phase 8.2 題目品質審查表：修改前後對照 106 題、停用 33 題、配對組卷樣本 200 組、配對相近字 35 組（Excel／CSV／JSON）
+        ├── review/phase8.2.1/     Phase 8.2.1 核准清單（Excel／CSV／JSON；Howard Chang 已確認）
         ├── RELEASE-CHECKLIST.md   正式上線前檢查清單
         └── reports/
             ├── count-report.md    原始資料與轉換後資料的數量核對報告
@@ -189,6 +195,7 @@ Every word brings you one step closer.
             ├── phase8.1-device-verification.md  實機與人工確認項目
             ├── phase8.1-test-report.md  Phase 8.1 測試與回歸報告
             ├── phase8.2-test-report.md  Phase 8.2 測試與回歸報告（含 v8.1.0 對照）
+            ├── phase8.2.1-test-report.md  Phase 8.2.1 測試報告（自動化／模擬／英文複核／實機分開標示）
             ├── quiz-bank-report.md    題庫產生報告（各題型題數、略過原因、自動檢查提醒）
             ├── verification.md    驗證程式輸出
             └── build-report.json  機器可讀的完整檢查結果
@@ -566,7 +573,7 @@ Phase 8.2 起，人工審查發現的題目品質問題記在 `data/quiz/quality
 - **熟悉度**：環形圖、各分類堆疊橫條（原題／延伸、詞條、年度、大題、詞性），點任一分類可在字庫查看、用單字卡練習或測驗；熟悉度變化依每日熟悉度快照（Phase 7 起記錄，之前的日子標示資料不足，不推算）。
 - **年度與大題**：111～115 各年度與六大題的詞條、字義、已學習、已熟練、尚未掌握、原題／延伸掌握率、測驗正確率與最常答錯；同一詞條出現在多個年度時各年度各算一次，全站唯一詞條只算一次。
 - **多義字**：多義字與多詞性字的掌握情形、「部分字義已熟悉但其他字義仍弱」、原題熟練但延伸未掌握、多義字題答錯、歷屆重複出現但尚未掌握；可一鍵建立多義字練習清單。
-  熟字僻義只採用已通過教師審查的題目（目前 140 題仍待審，因此只顯示待審數量），不把延伸字義當成熟字僻義。
+  熟字僻義只採用已通過教師審查的題目（v8.2.1 起 75 題，另 2 題維持待審），不把延伸字義當成熟字僻義。
 - **學習趨勢**：日／週／月的新學字義、評價與作答、測驗正確率（單一時段少於 5 筆不畫）、有效學習時間、熟悉度升降、錯題新增與改善；
   **熱力圖**（30／90 天、半年、一年；指標可切換），點日期或用日期選擇器查看當天紀錄；沒有紀錄的日子標示「休息日」，不視為缺失。
 - **測驗表現**：依題型、年度、大題、詞性、原題／延伸的正確率（附作答筆數，樣本不足標示「僅供參考」）、分數趨勢、平均作答時間、答錯與未作答比例、最常答錯 20 個字義、錯誤原因、錯題重測改善；與單字卡自評分開呈現。
@@ -606,6 +613,7 @@ node lab/tools/build_offline.mjs          # 重建 sw.js 的離線清單（必�
 node lab/tools/build_offline.mjs --check  # 確認已重建
 node lab/tests/unit-phase8.mjs            # Phase 8 單元測試
 node lab/tests/unit-phase8-2.mjs          # Phase 8.2 單元測試（ONLY=K05,K08 只跑指定項目）
+node lab/tests/unit-phase8-2-1.mjs        # Phase 8.2.1 單元測試（L01～L23）
 ```
 發布新版本時：改 `lab/js/site.js` 的 `SITE.version`，在 `lab/data/changelog.json` 最上方新增同版本紀錄，再重建 `sw.js`。
 

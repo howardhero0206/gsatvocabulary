@@ -159,8 +159,14 @@ await check('K06', '同一次測驗不出現相同題幹：全範圍 100 題 × 
 });
 
 /* ---------------------------------------------------------------- K07 */
-await check('K07', '熟字僻義若日後審查通過：140 題組卷時同題幹、同字義（Phase 8.2.1 dedupeGroup）不重複；測試後撤回，仍全部待審', async () => {
-  const rare = autoBank('rare-sense');
+await check('K07', '熟字僻義審查通過後組卷：同題幹、同字義（Phase 8.2.1 dedupeGroup）不重複；已發布為不通過（改列多義字）的題目不會因本機核准而出題；測試後撤回，回到已發布的審查狀態', async () => {
+  const all = autoBank('rare-sense');
+  const ixq = JSON.parse(readFileSync(resolve(lab, 'data/quiz/index.json'), 'utf8'));
+  const bit = 1 << ixq.types.indexOf('rare-sense');
+  const pend = new Set(ixq.pending['rare-sense'] || []);
+  // 可以出題的熟字僻義：已發布核准（索引位元）或仍待審（本機審查可開放）；已發布不通過的 63 題不算
+  const rare = all.filter(q => ((ixq.senses[q.senseId] || 0) & bit) || pend.has(q.senseId));
+  const pubApproved = new Set(all.filter(q => (ixq.senses[q.senseId] || 0) & bit).map(q => q.senseId));
   // 去重單位：共用任何比對鍵（字庫例句、修訂題幹、dedupeGroup）的題目算同一組，同一次測驗最多一題
   const keysOf = q => B.stemKeys({ ...q, type: 'rare-sense' }, data);
   const parent = rare.map((_, i) => i);
@@ -168,8 +174,8 @@ await check('K07', '熟字僻義若日後審查通過：140 題組卷時同題�
   const firstOf = new Map();
   rare.forEach((q, i) => keysOf(q).forEach(k => { if (firstOf.has(k)) parent[find(i)] = find(firstOf.get(k)); else firstOf.set(k, i); }));
   const units = new Set(rare.map((_, i) => find(i))).size;
-  for (const q of rare) await qstore.setReview(q.questionId, { reviewStatus: 'approved', note: 'unit test' });
-  const sids = new Set(rare.map(q => q.senseId));
+  for (const q of all) await qstore.setReview(q.questionId, { reviewStatus: 'approved', note: 'unit test' });
+  const sids = new Set(all.map(q => q.senseId));
   const scope = fullScope().filter(x => sids.has(x.s.senseId));
   const cfg = B.sanitizeConfig({ mode: 'custom', types: ['rare-sense'], size: 'custom', customSize: Math.min(B.CUSTOM_SIZE_MAX || 100, 140) });
   const avail = B.availability(scope, { speech: true });
@@ -180,9 +186,12 @@ await check('K07', '熟字僻義若日後審查通過：140 題組卷時同題�
     dup += s.length - new Set(s).size; maxN = Math.max(maxN, questions.length);
     other += questions.filter(q => q.type !== 'rare-sense').length;
   }
-  for (const q of rare) await qstore.setReview(q.questionId, null);
-  const back = rare.every(q => !bank.hasAuto(q.senseId, 'rare-sense'));
-  return { ok: !dup && !other && maxN <= units && maxN >= Math.min(cfg.customSize, units) - 2 && back, detail: `去重單位 ${units}、設定 ${cfg.customSize} 題時一次最多出 ${maxN} 題、重複 ${dup}、非熟字僻義題 ${other}、撤回後仍待審 ${back}` };
+  const servedIds = new Set();
+  for (let k = 0; k < 5; k++) B.buildQuiz({ data, cfg, scope, avail, seed: 'rare-ids' + k }).questions.forEach(q => servedIds.add(q.senseId));
+  const leaked = [...servedIds].filter(sid => !rare.some(q => q.senseId === sid)).length;
+  for (const q of all) await qstore.setReview(q.questionId, null);
+  const back = all.every(q => bank.hasAuto(q.senseId, 'rare-sense') === pubApproved.has(q.senseId));
+  return { ok: !dup && !other && !leaked && maxN <= units && maxN >= Math.min(cfg.customSize, units) - 2 && back, detail: `可出題 ${rare.length}／140（已發布核准 ${pubApproved.size}、待審 ${pend.size}）、去重單位 ${units}、設定 ${cfg.customSize} 題時一次最多出 ${maxN} 題、重複 ${dup}、非熟字僻義題 ${other}、已發布不通過卻出題 ${leaked}、撤回後回到已發布狀態 ${back}` };
 });
 
 /* ---------------------------------------------------------------- K08 */

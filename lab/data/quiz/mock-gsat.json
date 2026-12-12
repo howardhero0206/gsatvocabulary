@@ -3,7 +3,7 @@
  "formatVersion": 1,
  "bankId": "mock-gsat",
  "title": "學測詞彙模擬題（另行撰寫）",
- "description": "另行撰寫的學測詞彙模擬題，不是學測原題。reviewStatus 為 pending 的題目不會出現在學生測驗中；教師在「教師題庫工具」審查通過後，匯出 JSON 並以 GitHub PR 更新本檔。 Phase 8.2.1：40 題依審查建議修訂（題幹 CEFR B2 為主、20～25 字、四個選項同詞性同字形、答案唯一）；仍全部待審。 Phase 8.2.1：40 題依審查建議修訂（題幹 CEFR B2 為主、20～25 字、四個選項同詞性同字形、答案唯一）；仍全部待審。",
+ "description": "另行撰寫的學測詞彙模擬題，不是學測原題。reviewStatus 為 pending 的題目不會出現在學生測驗中；教師在「教師題庫工具」審查通過後，匯出 JSON 並以 GitHub PR 更新本檔。 Phase 8.2.1：40 題依審查建議修訂（題幹 CEFR B2 為主、20～25 字、四個選項同詞性同字形、答案唯一），其中 13 題依 Howard Chang 最終審查再修訂；審查決定見 review-overrides.json。",
  "updatedAt": "2026-12-12",
  "count": 40,
  "questions": [
@@ -38,10 +38,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-002",
@@ -74,10 +74,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-003",
@@ -110,10 +110,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-004",
@@ -146,10 +146,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-005",
@@ -182,17 +182,17 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-006",
    "entryId": "E00349",
    "senseId": "R114-0022-O",
    "questionType": "gsat-mock",
-   "questionText": "Please handle the box carefully because it contains ___ glass vases that could easily break if they are dropped or shaken.",
+   "questionText": "Please handle the box carefully because it contains ___ glass vases that could easily break if they strike each other during transport.",
    "options": [
     {
      "text": "durable"
@@ -211,17 +211,17 @@
    "acceptedAnswers": [
     "fragile"
    ],
-   "explanation": "could easily break if they are dropped or shaken 表示玻璃花瓶容易破碎。正解 fragile（易碎的）；其餘選項：durable（耐用的）、flexible（有彈性的）、shatterproof（防碎的），皆不符合此處語意。",
-   "translation": "請小心搬運這個箱子，因為裡面有易碎的玻璃花瓶，掉落或搖晃時很容易破裂。",
+   "explanation": "could easily break if they strike each other 說明花瓶容易碎裂。fragile（易碎的）符合語境；durable（耐用的）、flexible（有彈性的）、shatterproof（防碎的）均不表示易碎。",
+   "translation": "請小心搬運這個箱子，因為裡面有易碎的玻璃花瓶，運送途中若彼此碰撞就可能破裂。",
    "partOfSpeech": "adj.",
    "difficulty": "B2",
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。Howard Chang 最終審查修訂（2026-12-12）：玻璃本身被搖晃不一定破裂；改為運輸碰撞情境，fragile 明確。"
   },
   {
    "questionId": "MOCK-007",
@@ -254,10 +254,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-008",
@@ -290,10 +290,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-009",
@@ -326,10 +326,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-010",
@@ -362,10 +362,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-011",
@@ -398,10 +398,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-012",
@@ -434,10 +434,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-013",
@@ -470,46 +470,46 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-014",
    "entryId": "E00074",
    "senseId": "R111-0027-O",
    "questionType": "gsat-mock",
-   "questionText": "The manager would gladly speak with you, but she is not ___ to take calls until her current meeting ends this afternoon.",
+   "questionText": "The manager's schedule is full this afternoon, but she will be ___ for a phone call once her final meeting ends.",
    "options": [
     {
      "text": "available"
     },
     {
-     "text": "authorized"
+     "text": "reluctant"
     },
     {
-     "text": "unwilling"
+     "text": "occupied"
     },
     {
-     "text": "qualified"
+     "text": "absent"
     }
    ],
    "correctAnswer": "available",
    "acceptedAnswers": [
     "available"
    ],
-   "explanation": "would gladly speak with you 表示經理願意談話，until her current meeting ends 表示只是時間上「沒有空」。正解 available（有空的）；其餘選項：authorized（獲授權的）、unwilling（不情願的）、qualified（符合資格的），皆不符合此處語意。",
-   "translation": "經理很樂意與妳談話，但她今天下午的會議結束前都沒有空接電話。",
+   "explanation": "行程已滿與最後一場會議結束後的時間形成對比，故選 available（有空的）。reluctant（不情願的）、occupied（忙碌的）、absent（不在場的）都不表示有空接電話。",
+   "translation": "經理今天下午的行程已滿，但最後一場會議結束後，她就有空接電話。",
    "partOfSpeech": "adj.",
    "difficulty": "B1",
    "source": "mock-authored",
-   "validationStatus": "passed",
+   "validationStatus": "warning",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。複核修改：翻譯的第二人稱敬稱改為網站一律使用的「妳」。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。複核修改：翻譯的第二人稱敬稱改為網站一律使用的「妳」。Howard Chang 最終審查修訂（2026-12-12）：authorized 可能受會議期間規則限制；換為更明確排除的選項，保留可用時間語境。"
   },
   {
    "questionId": "MOCK-015",
@@ -542,10 +542,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-016",
@@ -578,10 +578,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-017",
@@ -591,33 +591,33 @@
    "questionText": "Under the new law, education is ___ for all children under sixteen, and parents who ignore this requirement may face penalties.",
    "options": [
     {
-     "text": "optional"
+     "text": "compulsory"
     },
     {
-     "text": "compulsory"
+     "text": "optional"
     },
     {
      "text": "voluntary"
     },
     {
-     "text": "discretionary"
+     "text": "recommended"
     }
    ],
    "correctAnswer": "compulsory",
    "acceptedAnswers": [
     "compulsory"
    ],
-   "explanation": "Under the new law、requirement、may face penalties 表示受教育是「強制的」。正解 compulsory（強制的）；其餘選項：optional（選擇性的）、voluntary（自願的）、discretionary（自行決定的），皆不符合此處語意。",
+   "explanation": "法律規定及罰則表明教育是 compulsory（強制的）；optional（可選擇的）、voluntary（自願的）、recommended（受推薦的）均不表示法律上的強制要求。",
    "translation": "依新法規定，未滿十六歲的兒童都必須接受教育，忽視此規定的家長可能受到處罰。",
    "partOfSpeech": "adj.",
    "difficulty": "B2",
    "source": "mock-authored",
    "validationStatus": "warning",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。Howard Chang 最終審查修訂（2026-12-12）：法律、義務、罰則已排除 optional、voluntary；discretionary 改成較常見且同詞性選項。"
   },
   {
    "questionId": "MOCK-018",
@@ -650,10 +650,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-019",
@@ -686,53 +686,53 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-020",
    "entryId": "E00428",
    "senseId": "R115-0013-O",
    "questionType": "gsat-mock",
-   "questionText": "The project was ___ planned to take three months, but it lasted almost a year because of unexpected problems with the equipment.",
+   "questionText": "The original schedule shows that the project was ___ expected to last three months, but later estimates extended it to a year.",
    "options": [
     {
-     "text": "ultimately"
+     "text": "initially"
     },
     {
      "text": "subsequently"
     },
     {
-     "text": "initially"
+     "text": "eventually"
     },
     {
-     "text": "repeatedly"
+     "text": "indefinitely"
     }
    ],
    "correctAnswer": "initially",
    "acceptedAnswers": [
     "initially"
    ],
-   "explanation": "but it lasted almost a year 與「原本計畫三個月」形成對比，需要表示「起初」的副詞。正解 initially（起初）；其餘選項：ultimately（最終）、subsequently（隨後）、repeatedly（反覆地），皆不符合此處語意。",
-   "translation": "這項計畫原先預計三個月完成，卻因設備發生意外問題而持續了將近一年。",
+   "explanation": "original schedule 與 later estimates 形成時間先後對比，故選 initially（起初）。subsequently（隨後）、eventually（最終）指後續階段；indefinitely（無限期地）與三個月的明確期間不符。",
+   "translation": "原始時程顯示，這項計畫起初預計持續三個月，但後來的估算將它延長到一年。",
    "partOfSpeech": "adv.",
    "difficulty": "B2",
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。Howard Chang 最終審查修訂（2026-12-12）：原句 repeatedly planned 仍可能成立；明示原時程與後續修訂並更換誘答。"
   },
   {
    "questionId": "MOCK-021",
    "entryId": "E00444",
    "senseId": "R111-0022-O",
    "questionType": "gsat-mock",
-   "questionText": "Only a few ___ friends who knew the couple's deepest secrets were invited to the wedding in the family's private garden.",
+   "questionText": "Only a few ___ friends who had remained close to the couple for years and earned their deepest trust received wedding invitations.",
    "options": [
     {
      "text": "distant"
@@ -751,17 +751,17 @@
    "acceptedAnswers": [
     "intimate"
    ],
-   "explanation": "who knew the couple's deepest secrets 表示是「親密的」朋友。正解 intimate（親密的）；其餘選項：distant（疏遠的）、casual（泛泛之交的）、estranged（關係疏離的），皆不符合此處語意。",
-   "translation": "只有幾位知悉這對新人最私密心事的親密朋友受邀到家中的私人花園參加婚禮。",
+   "explanation": "remained close 與 earned their deepest trust 說明彼此關係親密，intimate（親密的）正確；distant（疏遠的）、casual（泛泛之交的）、estranged（已疏離的）均不符。",
+   "translation": "只有少數多年來與這對新人始終親近、深受他們信任的親密朋友收到婚禮邀請。",
    "partOfSpeech": "adj.",
    "difficulty": "B1",
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。Howard Chang 最終審查修訂（2026-12-12）：知道秘密不一定仍為親密朋友；補長期信任且關係維持的線索。"
   },
   {
    "questionId": "MOCK-022",
@@ -771,10 +771,10 @@
    "questionText": "The test contains ___ sections, including listening, reading, and writing, and every student must complete all of them in one morning.",
    "options": [
     {
-     "text": "single"
+     "text": "multiple"
     },
     {
-     "text": "multiple"
+     "text": "oral"
     },
     {
      "text": "identical"
@@ -787,17 +787,17 @@
    "acceptedAnswers": [
     "multiple"
    ],
-   "explanation": "including listening, reading, and writing 表示測驗不只一個部分；must complete all of them 排除 optional（選修的）；聽、讀、寫是不同的部分，也排除 identical（完全相同的）；single（單一的）與後面列出的三個部分矛盾。正解 multiple（多個的）；其餘選項：single（單一的）、identical（完全相同的）、optional（選修的），皆不符合此處語意。",
+   "explanation": "listening、reading、writing 是數個不同且必須完成的部分，故選 multiple（多個的）。oral（口頭的）不能涵蓋閱讀與寫作，identical（完全相同的）與不同測驗內容不合，optional（非必須的）與 must 矛盾。",
    "translation": "這項測驗包含聽力、閱讀和寫作等多個部分，每位學生都必須在一個上午內全部完成。",
    "partOfSpeech": "adj.",
    "difficulty": "B1",
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。複核修改：修訂稿 rather than just one 直接提示答案，且 complete the different tasks 語意重複；改寫題幹。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。複核修改：修訂稿 rather than just one 直接提示答案，且 complete the different tasks 語意重複；改寫題幹。Howard Chang 最終審查修訂（2026-12-12）：聽讀寫各部分支持 multiple；single 可僅靠複數判斷，換為同詞性且形式相容的 oral。"
   },
   {
    "questionId": "MOCK-023",
@@ -830,10 +830,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-024",
@@ -843,33 +843,33 @@
    "questionText": "The doctor traveled for two days to reach a ___ village in the mountains, where there was no hospital and only one small road.",
    "options": [
     {
+     "text": "remote"
+    },
+    {
      "text": "urban"
     },
     {
      "text": "central"
     },
     {
-     "text": "remote"
-    },
-    {
-     "text": "accessible"
+     "text": "nearby"
     }
    ],
    "correctAnswer": "remote",
    "acceptedAnswers": [
     "remote"
    ],
-   "explanation": "traveled for two days 與 no hospital and only one small road 表示這個山村很「偏遠」。正解 remote（偏遠的）；其餘選項：urban（都市的）、central（位於中心的）、accessible（交通便利的），皆不符合此處語意。",
+   "explanation": "traveled for two days、in the mountains 及 only one small road 表明村莊偏遠，故選 remote（偏遠的）；urban（都市的）、central（居於中心的）、nearby（附近的）均不符合此行程語境。",
    "translation": "醫師花了兩天才抵達山中一座偏遠的村莊，那裡沒有醫院，只有一條小路。",
    "partOfSpeech": "adj.",
    "difficulty": "B2",
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。Howard Chang 最終審查修訂（2026-12-12）：accessible 與 remote 可同時成立；改為 nearby，補偏遠地理線索。"
   },
   {
    "questionId": "MOCK-025",
@@ -902,17 +902,17 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-026",
    "entryId": "E00836",
    "senseId": "R115-0010-O",
    "questionType": "gsat-mock",
-   "questionText": "After the manager retired, the company announced a ___ in its management team and invited experienced applicants to send their résumés.",
+   "questionText": "After the manager retired, the company advertised a ___ in its management team and invited qualified candidates to apply for the position.",
    "options": [
     {
      "text": "promotion"
@@ -931,17 +931,17 @@
    "acceptedAnswers": [
     "vacancy"
    ],
-   "explanation": "After the manager retired 與 invited experienced applicants 表示管理團隊出現「職缺」。正解 vacancy（職缺）；其餘選項：promotion（升遷）、transfer（調任）、dismissal（解雇），皆不符合此處語意。",
-   "translation": "經理退休後，公司公布管理團隊的一個職缺，並邀請有經驗的求職者寄送履歷。",
+   "explanation": "advertised 與 apply for the position 說明公司徵求接任者，vacancy（職缺）正確；promotion（升遷）、transfer（調任）、dismissal（解雇）均不是等待應徵者填補的職缺。",
+   "translation": "經理退休後，公司刊登管理團隊的職缺廣告，並邀請符合資格的求職者申請該職位。",
    "partOfSpeech": "n.",
    "difficulty": "B2",
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。Howard Chang 最終審查修訂（2026-12-12）：職缺和升遷公告可同時發生；改為 advertised 並補填補職位目的。"
   },
   {
    "questionId": "MOCK-027",
@@ -974,10 +974,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-028",
@@ -1010,17 +1010,17 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-029",
    "entryId": "E00630",
    "senseId": "R111-0028-O",
    "questionType": "gsat-mock",
-   "questionText": "The young pianist made ___ progress this year; she can now play pieces that she could not even read twelve months ago.",
+   "questionText": "The young pianist made ___ progress this year: she advanced from simple exercises to full concert pieces and won a national competition.",
    "options": [
     {
      "text": "remarkable"
@@ -1029,27 +1029,27 @@
      "text": "negligible"
     },
     {
-     "text": "limited"
+     "text": "illusory"
     },
     {
-     "text": "insufficient"
+     "text": "imperceptible"
     }
    ],
    "correctAnswer": "remarkable",
    "acceptedAnswers": [
     "remarkable"
    ],
-   "explanation": "現在能彈一年前連讀都讀不懂的曲子，表示進步「顯著」。正解 remarkable（顯著的）；其餘選項：negligible（微不足道的）、limited（有限的）、insufficient（不足的），皆不符合此處語意。",
-   "translation": "這位年輕鋼琴家今年進步顯著；她現在能彈奏一年前甚至看不懂的樂曲。",
+   "explanation": "從基礎練習進階至完整曲目，且贏得全國比賽，提供可觀察的大幅進步證據。remarkable（顯著的）符合；negligible（微不足道的）、illusory（不真實的）、imperceptible（難以察覺的）都與成果矛盾。",
+   "translation": "這位年輕鋼琴家今年進步顯著：她從簡單練習進階到完整的音樂會曲目，並贏得全國比賽。",
    "partOfSpeech": "adj.",
    "difficulty": "B2",
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。Howard Chang 最終審查修訂（2026-12-12）：limited/insufficient 可依標準而定，改為明確的大幅進步線索與不重疊誘答。"
   },
   {
    "questionId": "MOCK-030",
@@ -1082,17 +1082,17 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-031",
    "entryId": "E00703",
    "senseId": "R112-0009-O",
    "questionType": "gsat-mock",
-   "questionText": "Tom often argues with his younger brother, but like most ___, they still help each other when one of them is in trouble.",
+   "questionText": "Tom has two ___, an older sister and a younger brother, and the three of them often help each other with schoolwork.",
    "options": [
     {
      "text": "siblings"
@@ -1111,17 +1111,17 @@
    "acceptedAnswers": [
     "siblings"
    ],
-   "explanation": "Tom 和弟弟是兄弟，like most ___ 要填他們所屬的關係「兄弟姊妹」；吵架後仍互相幫忙是兄弟姊妹常見的情形。正解 siblings（兄弟姊妹）；其餘選項：cousins（堂表兄弟姊妹）、spouses（配偶）、classmates（同班同學），皆不符合此處語意。",
-   "translation": "湯姆常和弟弟吵架，但就像大多數的兄弟姊妹一樣，當其中一人遇到麻煩時，他們還是會互相幫忙。",
+   "explanation": "an older sister and a younger brother 明確指出 Tom 的兄弟姊妹。siblings（兄弟姊妹）正確；cousins（堂表兄弟姊妹）、spouses（配偶）、classmates（同班同學）不符合所列家庭關係。",
+   "translation": "湯姆有兩位兄弟姊妹，一位姊姊和一位弟弟，三人經常在課業上互相幫忙。",
    "partOfSpeech": "n.",
    "difficulty": "B1",
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。複核修改：修訂稿 are ___ who share the same parents 等於直接給出 siblings 的定義（同義反覆），although 子句與前句也沒有邏輯關係；恢復原題幹並採用修訂稿的新選項。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。複核修改：修訂稿 are ___ who share the same parents 等於直接給出 siblings 的定義（同義反覆），although 子句與前句也沒有邏輯關係；恢復原題幹並採用修訂稿的新選項。Howard Chang 最終審查修訂（2026-12-12）：like most cousins/spouses 類比並非邏輯錯誤；改為直接家庭關係語境。"
   },
   {
    "questionId": "MOCK-032",
@@ -1154,53 +1154,53 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-033",
    "entryId": "E00828",
    "senseId": "R112-0037-O",
    "questionType": "gsat-mock",
-   "questionText": "All the judges agreed without hesitation: with the highest scores in every category, she is ___ the best candidate for the position.",
+   "questionText": "The judges confirmed their final decision after checking all the scores twice: she is ___ the best candidate for the position.",
    "options": [
     {
-     "text": "arguably"
-    },
-    {
-     "text": "possibly"
-    },
-    {
-     "text": "presumably"
-    },
-    {
      "text": "undoubtedly"
+    },
+    {
+     "text": "tentatively"
+    },
+    {
+     "text": "provisionally"
+    },
+    {
+     "text": "hypothetically"
     }
    ],
    "correctAnswer": "undoubtedly",
    "acceptedAnswers": [
     "undoubtedly"
    ],
-   "explanation": "All the judges agreed without hesitation 與 the highest scores in every category 表示她「無疑」是最佳人選。正解 undoubtedly（無疑地）；其餘選項：arguably（可以說地）、possibly（可能）、presumably（推測上），皆不符合此處語意。",
-   "translation": "所有評審都毫不猶豫地同意：她在每個項目都拿到最高分，無疑是這個職位的最佳人選。",
+   "explanation": "confirmed their final decision 表示評審已作出確定且最終的判斷，故選 undoubtedly（無疑地）。tentatively（暫定地）、provisionally（臨時地）、hypothetically（假設性地）均與最終確認的決定不符。",
+   "translation": "評審將所有分數核對兩次後，確認了最終決定：她無疑是這個職位的最佳人選。",
    "partOfSpeech": "adv.",
    "difficulty": "B2",
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。複核修改：修訂稿 leaves no room for doubt 與答案 undoubtedly 同詞族（doubt），會直接提示答案；改寫題幹。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。複核修改：修訂稿 leaves no room for doubt 與答案 undoubtedly 同詞族（doubt），會直接提示答案；改寫題幹。Howard Chang 最終審查修訂（2026-12-12）：arguably 仍可表示有理由認為，presumably 也可推測；換掉有重疊的誘答。"
   },
   {
    "questionId": "MOCK-034",
    "entryId": "E00841",
    "senseId": "R111-0012-O",
    "questionType": "gsat-mock",
-   "questionText": "The night market offers a wide ___ of snacks, from stinky tofu to bubble tea, so visitors can always find something they like.",
+   "questionText": "The night market offers a wide ___ of snacks and drinks, from stinky tofu to bubble tea, so visitors can always find something they like.",
    "options": [
     {
      "text": "shortage"
@@ -1219,17 +1219,17 @@
    "acceptedAnswers": [
     "variety"
    ],
-   "explanation": "from stinky tofu to bubble tea 與 can always find something they like 表示小吃種類「多樣」；a wide variety of 是固定搭配。正解 variety（種類多樣）；其餘選項：shortage（短缺）、surplus（過剩）、uniformity（一致性），皆不符合此處語意。",
-   "translation": "夜市提供各式各樣的小吃，從臭豆腐到珍珠奶茶都有，因此遊客總能找到自己喜歡的食物。",
+   "explanation": "from stinky tofu to bubble tea 顯示食物和飲料種類豐富；a wide variety of 是自然搭配，故選 variety（種類多樣）。shortage（短缺）、surplus（過剩）、uniformity（一致性）不符合此處的多樣性。",
+   "translation": "夜市提供各式各樣的小吃和飲料，從臭豆腐到珍珠奶茶應有盡有，因此遊客總能找到喜歡的東西。",
    "partOfSpeech": "n.",
    "difficulty": "B1",
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。Howard Chang 最終審查修訂（2026-12-12）：bubble tea 是飲料，調整 snacks and drinks 使類別正確。"
   },
   {
    "questionId": "MOCK-035",
@@ -1262,10 +1262,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-036",
@@ -1298,10 +1298,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-037",
@@ -1334,10 +1334,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   },
   {
    "questionId": "MOCK-038",
@@ -1370,10 +1370,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。複核修改：誘答 quelled 超出學測常用字彙，改為 calmed（意思相同）。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。複核修改：誘答 quelled 超出學測常用字彙，改為 calmed（意思相同）。"
   },
   {
    "questionId": "MOCK-039",
@@ -1383,13 +1383,13 @@
    "questionText": "The young scientist's research on cheap solar panels looks ___ because early tests have succeeded, and investors expect further improvements soon.",
    "options": [
     {
-     "text": "outdated"
+     "text": "promising"
+    },
+    {
+     "text": "futile"
     },
     {
      "text": "unproductive"
-    },
-    {
-     "text": "promising"
     },
     {
      "text": "hopeless"
@@ -1399,17 +1399,17 @@
    "acceptedAnswers": [
     "promising"
    ],
-   "explanation": "early tests have succeeded 與 investors expect further improvements 表示這項研究「有前景」。正解 promising（有前景的）；其餘選項：outdated（過時的）、unproductive（沒有成果的）、hopeless（無望的），皆不符合此處語意。",
+   "explanation": "early tests have succeeded 與 investors expect further improvements 顯示研究有發展前景。promising（有希望的）正確；futile（徒勞的）、unproductive（無成果的）、hopeless（無望的）皆與題幹的正向成果與期待不符。",
    "translation": "這位年輕科學家對平價太陽能板的研究很有前景，因為初步測試已成功，投資者預期很快會有進一步改善。",
    "partOfSpeech": "adj.",
    "difficulty": "B2",
    "source": "mock-authored",
    "validationStatus": "warning",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。複核修改：誘答 unviable 超出學測常用字彙，改為 outdated。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。複核修改：誘答 unviable 超出學測常用字彙，改為 outdated。Howard Chang 最終審查修訂（2026-12-12）：outdated 與 promising 非互斥；改為 futile，並保留成功測試與未來期待線索。"
   },
   {
    "questionId": "MOCK-040",
@@ -1442,10 +1442,10 @@
    "source": "mock-authored",
    "validationStatus": "passed",
    "reviewStatus": "pending",
-   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂並經 Claude 英文複核，待 Howard 審查",
+   "author": "Claude（AI 草稿）；Phase 8.2.1 依 AI 審查建議修訂、經 Claude 英文複核與 Howard Chang 最終審查（2026-12-12）",
    "createdAt": "2026-12-10",
    "revisedAt": "2026-12-12",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。另行撰寫的模擬題，不是學測原題；難度為命題者預估，非官方 CEFR 分級。"
   }
  ]
 }

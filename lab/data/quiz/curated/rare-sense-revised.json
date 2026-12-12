@@ -3,7 +3,7 @@
  "formatVersion": 1,
  "updatedAt": "2026-12-12",
  "description": "Phase 8.2.1 教師審查用修訂題（經 GitHub Pull Request 更新）。只在 tools/build_quiz_bank.mjs 建置題庫時使用，網站不載入此檔。原本 140 題熟字僻義候選題逐題改用修訂稿：保留 questionId／entryId／senseId，正確選項連結目標 senseId，新撰誘答為純文字（不虛構 senseId）。是否出題一律由 review-overrides.json 的教師審查決定（未核准＝不出題）。這些題目是依字庫例句修訂的練習題，不是學測原題。",
- "source": "AI 審查建議（GSAT_rare-sense-140_revised.json、GSAT_180題_教師審查及修訂.xlsx）＋ Claude 英文複核",
+ "source": "AI 審查建議（GSAT_rare-sense-140_revised.json、GSAT_180題_教師審查及修訂.xlsx）＋ Claude 英文複核 ＋ Howard Chang 最終審查（GSAT_v8.2.1_content_patch.json，20 題修訂）",
  "categories": {
   "rare-sense": "熟字僻義：題目在「熟字僻義」題型出題",
   "polysemy": "一般多義字辨識：教師核准 polysemy:<senseId> 後，改用此修訂稿出「多義字辨識」題",
@@ -23,7 +23,7 @@
    "word": "associate",
    "category": "rare-sense",
    "dedupeGroup": "E00068 / 事業夥伴",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。Howard Chang 最終審查修訂（2026-12-12）：business associate 專指業務往來對象；同事範圍過廣，縮窄為事業夥伴。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -39,7 +39,7 @@
     "highlight": "associate",
     "options": [
      {
-      "text": "n. 同事、事業夥伴",
+      "text": "n. 事業夥伴",
       "senseId": "R112-0133-X1"
      },
      {
@@ -52,12 +52,12 @@
       "text": "n. 投資人"
      }
     ],
-    "correctAnswer": "n. 同事、事業夥伴",
+    "correctAnswer": "n. 事業夥伴",
     "acceptedAnswers": [
-     "n. 同事、事業夥伴"
+     "n. 事業夥伴"
     ],
-    "explanation": "business associate of mine 指與自己有業務往來的人。正解為「同事、事業夥伴」。其他選項「顧客」、「競爭對手」、「投資人」與此處字詞的語境義不同。associate 的學測原題字義是「聯想、連結」，本題考的是較少見的延伸字義。",
-    "translation": "他是我的生意夥伴，曾幫我們公司在好幾個歐洲國家找到新客戶。"
+    "explanation": "business associate 指有業務往來的事業夥伴，不一定是同一公司的同事。顧客、競爭對手與投資人並非此處所指的關係。associate 的學測原題字義是「聯想、連結」，本題考的是較少見的延伸字義。",
+    "translation": "他是我的事業夥伴，曾幫我們公司在好幾個歐洲國家找到新客戶。"
    }
   },
   {
@@ -67,7 +67,7 @@
    "word": "associate",
    "category": "rare-sense",
    "dedupeGroup": "E00068 / 事業夥伴",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -111,7 +111,7 @@
    "word": "associate",
    "category": "rare-sense",
    "dedupeGroup": "E00068 / 事業夥伴",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": true,
    "question": {
@@ -155,7 +155,7 @@
    "word": "blank",
    "category": "rare-sense",
    "dedupeGroup": "E00084 / 故意不理睬",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -199,7 +199,7 @@
    "word": "blast",
    "category": "polysemy",
    "dedupeGroup": "E00085 / 一股強勁氣流",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -243,17 +243,17 @@
    "word": "board",
    "category": "rare-sense",
    "dedupeGroup": "E00090 / 董事會",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。Howard Chang 最終審查修訂（2026-12-12）：board 也可指委員會，原句未限定董事會；加入 company’s directors 的線索。",
    "aiSuggestion": "熟字僻義候選",
-   "stemChanged": false,
+   "stemChanged": true,
    "question": {
     "entryId": "E00090",
     "senseId": "R111-0163-X1",
-    "questionText": "The board approved the proposal after several members asked questions about the costs and possible risks of the new plan.",
+    "questionText": "The company's board approved the proposal after its directors reviewed the costs and discussed the possible risks of the new plan.",
     "spans": [
      [
-      4,
-      9
+      14,
+      19
      ]
     ],
     "highlight": "board",
@@ -276,8 +276,8 @@
     "acceptedAnswers": [
      "n. 董事會"
     ],
-    "explanation": "members、approved the proposal 指董事會作決策；不是「板子」的意思。正解為「董事會」。其他選項「私人顧問」、「股東大會」、「行政部門」與此處字詞的語境義不同。board 的學測原題字義是「登上交通工具」，本題考的是較少見的延伸字義。",
-    "translation": "董事會在幾位成員詢問新計畫的成本與可能風險之後，通過了這項提案。"
+    "explanation": "company’s board 與 directors 指由董事組成的決策機構，即董事會；不是私人顧問、股東大會或行政部門。board 的學測原題字義是「登上交通工具」，本題考的是較少見的延伸字義。",
+    "translation": "公司的董事會在董事們審視成本並討論新計畫可能的風險後，通過了這項提案。"
    }
   },
   {
@@ -287,7 +287,7 @@
    "word": "bound",
    "category": "rare-sense",
    "dedupeGroup": "E00097 / 蹦跳",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -331,7 +331,7 @@
    "word": "brand",
    "category": "rare-sense",
    "dedupeGroup": "E00098 / 給…貼上標籤",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -375,7 +375,7 @@
    "word": "breed",
    "category": "polysemy",
    "dedupeGroup": "E00104 / 品種",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -419,7 +419,7 @@
    "word": "brush",
    "category": "rare-sense",
    "dedupeGroup": "E00110 / 輕拂、掠過",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -463,7 +463,7 @@
    "word": "career",
    "category": "rare-sense",
    "dedupeGroup": "E00123 / 失控猛衝",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -507,7 +507,7 @@
    "word": "catch",
    "category": "polysemy",
    "dedupeGroup": "E00128 / 染上疾病",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -551,7 +551,7 @@
    "word": "catch",
    "category": "polysemy",
    "dedupeGroup": "E00128 / 染上疾病",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": true,
    "question": {
@@ -595,7 +595,7 @@
    "word": "caution",
    "category": "polysemy",
    "dedupeGroup": "E00130 / 小心、謹慎",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -639,7 +639,7 @@
    "word": "chain",
    "category": "polysemy",
    "dedupeGroup": "E00134 / 用鏈條拴住",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -683,7 +683,7 @@
    "word": "chain",
    "category": "polysemy",
    "dedupeGroup": "E00134 / 用鏈條拴住",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -727,7 +727,7 @@
    "word": "change",
    "category": "polysemy",
    "dedupeGroup": "E00135 / 找回的零錢",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -771,7 +771,7 @@
    "word": "charm",
    "category": "polysemy",
    "dedupeGroup": "E00137 / 使著迷",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。複核修改：修訂稿翻譯「他們對她親切地把他們迎進家門印象深刻」語句不通，重新翻譯。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。複核修改：修訂稿翻譯「他們對她親切地把他們迎進家門印象深刻」語句不通，重新翻譯。Howard Chang 最終審查修訂（2026-12-12）：charm the visitors 指使人喜愛；著迷略強，改為使喜愛、吸引。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -787,7 +787,7 @@
     "highlight": "charmed",
     "options": [
      {
-      "text": "vt. 使著迷",
+      "text": "vt. 使喜愛、吸引",
       "senseId": "R112-0166-X1"
      },
      {
@@ -800,12 +800,12 @@
       "text": "vt. 使警覺"
      }
     ],
-    "correctAnswer": "vt. 使著迷",
+    "correctAnswer": "vt. 使喜愛、吸引",
     "acceptedAnswers": [
-     "vt. 使著迷"
+     "vt. 使喜愛、吸引"
     ],
-    "explanation": "kindness 及 impressed 說明訪客受她的善意吸引。正解為「使著迷」。其他選項「使沮喪」、「使尷尬」、「使警覺」與此處字詞的語境義不同。",
-    "translation": "她的善意讓訪客著迷，她親切地把他們迎進家門，令他們印象深刻。"
+    "explanation": "charm sb 指以親切或迷人的特質吸引某人、使人喜愛。此處的 kindness 和 impressed 說明訪客對她產生好感。",
+    "translation": "她的善意讓訪客對她產生好感；她親切地迎接他們進家門，令他們印象深刻。"
    }
   },
   {
@@ -815,7 +815,7 @@
    "word": "charm",
    "category": "polysemy",
    "dedupeGroup": "E00137 / 使著迷",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。Howard Chang 最終審查修訂（2026-12-12）：笑容與趣事使賓客喜愛；同步修正中文義，保留原同義去重組別。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -831,7 +831,7 @@
     "highlight": "charmed",
     "options": [
      {
-      "text": "vt. 使著迷",
+      "text": "vt. 使喜愛、吸引",
       "senseId": "R112-0166-X3"
      },
      {
@@ -844,12 +844,12 @@
       "text": "vt. 使緊張"
      }
     ],
-    "correctAnswer": "vt. 使著迷",
+    "correctAnswer": "vt. 使喜愛、吸引",
     "acceptedAnswers": [
-     "vt. 使著迷"
+     "vt. 使喜愛、吸引"
     ],
-    "explanation": "cheerful smile、funny stories 說明賓客被吸引。正解為「使著迷」。其他選項「使困惑」、「使厭煩」、「使緊張」與此處字詞的語境義不同。",
-    "translation": "這個小男孩用開朗的笑容和晚餐時講的趣事迷住了在場的賓客。"
+    "explanation": "charm the guests 指以笑容和趣事贏得賓客喜愛，並非使人困惑、厭煩或緊張。",
+    "translation": "這個小男孩用開朗的笑容和晚餐時講的趣事贏得了在場賓客的喜愛。"
    }
   },
   {
@@ -859,7 +859,7 @@
    "word": "combat",
    "category": "polysemy",
    "dedupeGroup": "E00151 / 戰鬥",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": true,
    "question": {
@@ -903,7 +903,7 @@
    "word": "command",
    "category": "rare-sense",
    "dedupeGroup": "E00152 / 熟練掌握",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -947,7 +947,7 @@
    "word": "commercial",
    "category": "polysemy",
    "dedupeGroup": "E00153 / 電視廣告",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -991,7 +991,7 @@
    "word": "concerning",
    "category": "polysemy",
    "dedupeGroup": "E00168 / 令人擔憂的",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -1035,13 +1035,13 @@
    "word": "constant",
    "category": "rare-sense",
    "dedupeGroup": "E00185 / 常數",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。Howard Chang 最終審查修訂（2026-12-12）：方程式與固定值支持常數；明示數值不隨變數改變以排除未知數。",
    "aiSuggestion": "熟字僻義候選",
-   "stemChanged": false,
+   "stemChanged": true,
    "question": {
     "entryId": "E00185",
     "senseId": "R113-0055-X1",
-    "questionText": "The value of this constant is three in the equation that we used to calculate the total cost.",
+    "questionText": "The value of this constant is always three in the equation, even when the value of every other variable changes.",
     "spans": [
      [
       18,
@@ -1068,8 +1068,8 @@
     "acceptedAnswers": [
      "n. 常數"
     ],
-    "explanation": "equation 中值固定為三的量是常數。正解為「常數」。其他選項「變數」、「算式」、「餘數」與此處字詞的語境義不同。constant 的學測原題字義是「持續的、不變的」，本題考的是較少見的延伸字義。",
-    "translation": "在我們用來計算總成本的那個方程式裡，這個常數的值是三。"
+    "explanation": "constant 在數學中指固定不變的量；即使其他變數改變，其值仍為三，因此是常數。constant 的學測原題字義是「持續的、不變的」，本題考的是較少見的延伸字義。",
+    "translation": "在這個方程式中，即使其他每個變數的值都改變，這個常數的值始終是三。"
    }
   },
   {
@@ -1079,7 +1079,7 @@
    "word": "constant",
    "category": "rare-sense",
    "dedupeGroup": "E00185 / 常數",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -1123,7 +1123,7 @@
    "word": "content",
    "category": "rare-sense",
    "dedupeGroup": "E00191 / 滿足的",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -1167,7 +1167,7 @@
    "word": "crash",
    "category": "rare-sense",
    "dedupeGroup": "E00208 / 股市崩盤",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -1211,7 +1211,7 @@
    "word": "credit",
    "category": "rare-sense",
    "dedupeGroup": "E00212 / 學分",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -1255,7 +1255,7 @@
    "word": "credit",
    "category": "rare-sense",
    "dedupeGroup": "E00212 / 學分",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": true,
    "question": {
@@ -1299,7 +1299,7 @@
    "word": "credit",
    "category": "rare-sense",
    "dedupeGroup": "E00212 / 學分",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": true,
    "question": {
@@ -1343,7 +1343,7 @@
    "word": "deal",
    "category": "rare-sense",
    "dedupeGroup": "E00220 / 發牌",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -1387,7 +1387,7 @@
    "word": "document",
    "category": "polysemy",
    "dedupeGroup": "E00264 / 文件",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。Howard Chang 最終審查修訂（2026-12-12）：sign the document 確認條件，文件義正確；翻譯人稱一致。 中文題庫顯示層人稱統一為「妳」，原字庫不變。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -1421,7 +1421,7 @@
      "n. 文件"
     ],
     "explanation": "簽署並確認條件的 document 是文件。正解為「文件」。其他選項「收據」、「邀請函」、「名片」與此處字詞的語境義不同。",
-    "translation": "請在這份文件上簽名，確認你已讀過說明並同意上面列出的條件。"
+    "translation": "請在這份文件上簽名，確認妳已讀過說明並同意上面列出的條件。"
    }
   },
   {
@@ -1431,7 +1431,7 @@
    "word": "draft",
    "category": "rare-sense",
    "dedupeGroup": "E00269 / 桶裝現拉的",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": true,
    "question": {
@@ -1475,7 +1475,7 @@
    "word": "drop",
    "category": "polysemy",
    "dedupeGroup": "E00276 / 下降",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -1519,7 +1519,7 @@
    "word": "drop",
    "category": "polysemy",
    "dedupeGroup": "E00276 / 下降",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -1563,7 +1563,7 @@
    "word": "duck",
    "category": "rare-sense",
    "dedupeGroup": "E00277 / 逃避、迴避",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -1607,7 +1607,7 @@
    "word": "engineer",
    "category": "polysemy",
    "dedupeGroup": "E00297 / 工程師",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": true,
    "question": {
@@ -1651,7 +1651,7 @@
    "word": "escape",
    "category": "rare-sense",
    "dedupeGroup": "E00301 / 暫時解脫",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -1695,7 +1695,7 @@
    "word": "fare",
    "category": "polysemy",
    "dedupeGroup": "E00323 / 車資、票價",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -1739,7 +1739,7 @@
    "word": "fashion",
    "category": "rare-sense",
    "dedupeGroup": "E00324 / 製作、塑造",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -1783,7 +1783,7 @@
    "word": "feature",
    "category": "rare-sense",
    "dedupeGroup": "E00329 / 專題報導",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -1827,7 +1827,7 @@
    "word": "feature",
    "category": "polysemy",
    "dedupeGroup": "E00329 / 特徵、特色",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -1871,7 +1871,7 @@
    "word": "feature",
    "category": "rare-sense",
    "dedupeGroup": "E00329 / 專題報導",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": true,
    "question": {
@@ -1915,7 +1915,7 @@
    "word": "feature",
    "category": "rare-sense",
    "dedupeGroup": "E00329 / 專題報導",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": true,
    "question": {
@@ -1959,7 +1959,7 @@
    "word": "feature",
    "category": "rare-sense",
    "dedupeGroup": "E00329 / 專題報導",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": true,
    "question": {
@@ -2003,7 +2003,7 @@
    "word": "firm",
    "category": "polysemy",
    "dedupeGroup": "E00334 / 公司",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。複核修改：正解「公司、事務所」比三個誘答（法院、公會、學院）長很多，容易被猜中；誘答改為同樣兩個詞的長度。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。複核修改：正解「公司、事務所」比三個誘答（法院、公會、學院）長很多，容易被猜中；誘答改為同樣兩個詞的長度。Howard Chang 最終審查修訂（2026-12-12）：law firm 是法律事務所，Claude 的同長度誘答可保留；正解限縮事務所。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -2019,7 +2019,7 @@
     "highlight": "firm",
     "options": [
      {
-      "text": "n. 公司、事務所",
+      "text": "n. 事務所",
       "senseId": "R112-0169-X1"
      },
      {
@@ -2032,11 +2032,11 @@
       "text": "n. 學院、學系"
      }
     ],
-    "correctAnswer": "n. 公司、事務所",
+    "correctAnswer": "n. 事務所",
     "acceptedAnswers": [
-     "n. 公司、事務所"
+     "n. 事務所"
     ],
-    "explanation": "law firm 指法律事務所。正解為「公司、事務所」。其他選項「法院、法庭」、「公會、協會」、「學院、學系」與此處字詞的語境義不同。",
+    "explanation": "law firm 指提供法律服務的事務所，與法院、公會或學院不同。",
     "translation": "她在一家法律事務所工作，為市內的小公司與家庭提供法律諮詢。"
    }
   },
@@ -2047,7 +2047,7 @@
    "word": "firm",
    "category": "polysemy",
    "dedupeGroup": "E00334 / 公司",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。Howard Chang 最終審查修訂（2026-12-12）：design firm 為設計公司；刊物誘答不夠平行，改為設計展覽或研究機構。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -2070,7 +2070,7 @@
       "text": "n. 學校"
      },
      {
-      "text": "n. 出版社的刊物"
+      "text": "n. 展覽"
      },
      {
       "text": "n. 政府機關"
@@ -2080,7 +2080,7 @@
     "acceptedAnswers": [
      "n. 公司"
     ],
-    "explanation": "design firm 指提供設計服務的公司。正解為「公司」。其他選項「學校」、「出版社的刊物」、「政府機關」與此處字詞的語境義不同。",
+    "explanation": "design firm 指提供設計服務的公司；不是學校、展覽或政府機關。",
     "translation": "她在一家小型設計公司工作，為全國各地的學校與語言中心製作教材。"
    }
   },
@@ -2091,7 +2091,7 @@
    "word": "float",
    "category": "rare-sense",
    "dedupeGroup": "E00338 / 遊行花車",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -2135,7 +2135,7 @@
    "word": "fluid",
    "category": "rare-sense",
    "dedupeGroup": "E00340 / 變動不定的",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。複核修改：修訂稿 check for regular updates 搭配不自然（regular 應修飾查看的頻率），改為 check regularly for updates。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。複核修改：修訂稿 check for regular updates 搭配不自然（regular 應修飾查看的頻率），改為 check regularly for updates。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": true,
    "question": {
@@ -2179,7 +2179,7 @@
    "word": "grade",
    "category": "polysemy",
    "dedupeGroup": "E00370 / 成績、分數",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -2223,7 +2223,7 @@
    "word": "grade",
    "category": "polysemy",
    "dedupeGroup": "E00370 / 年級",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -2267,7 +2267,7 @@
    "word": "grant",
    "category": "rare-sense",
    "dedupeGroup": "E00371 / 補助金",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -2311,7 +2311,7 @@
    "word": "ground",
    "category": "rare-sense",
    "dedupeGroup": "E00377 / 理由、根據",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -2355,7 +2355,7 @@
    "word": "ground",
    "category": "rare-sense",
    "dedupeGroup": "E00377 / 罰…不得外出",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -2399,7 +2399,7 @@
    "word": "handle",
    "category": "polysemy",
    "dedupeGroup": "E00389 / 把手",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -2443,7 +2443,7 @@
    "word": "handle",
    "category": "polysemy",
    "dedupeGroup": "E00389 / 把手",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -2487,7 +2487,7 @@
    "word": "hatch",
    "category": "rare-sense",
    "dedupeGroup": "E00393 / 供出入的小門",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。Howard Chang 最終審查修訂（2026-12-12）：天花板可開啟的小門是 hatch；翻譯改為檢修口較貼切。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -2521,7 +2521,7 @@
      "n. 供出入的小門"
     ],
     "explanation": "opened a hatch in the ceiling 指可開啟的檢修小門。正解為「供出入的小門」。其他選項「支撐樑」、「通風扇」、「照明燈」與此處字詞的語境義不同。hatch 的學測原題字義是「孵化」，本題考的是較少見的延伸字義。",
-    "translation": "工人打開天花板上的艙口，查看上方的水管是否漏水到這個房間。"
+    "translation": "工人打開天花板上的檢修口，查看房間上方的水管是否漏水。"
    }
   },
   {
@@ -2531,7 +2531,7 @@
    "word": "haunt",
    "category": "rare-sense",
    "dedupeGroup": "E00394 / 常去的地方",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -2575,7 +2575,7 @@
    "word": "haunt",
    "category": "rare-sense",
    "dedupeGroup": "E00394 / 常去的地方",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -2619,7 +2619,7 @@
    "word": "highlight",
    "category": "polysemy",
    "dedupeGroup": "E00397 / 最精彩的部分",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -2663,7 +2663,7 @@
    "word": "hollow",
    "category": "rare-sense",
    "dedupeGroup": "E00401 / 凹洞、空洞",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -2707,7 +2707,7 @@
    "word": "honor",
    "category": "polysemy",
    "dedupeGroup": "E00402 / 榮幸",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。Howard Chang 最終審查修訂（2026-12-12）：It is an honor to meet you 表榮幸，例句翻譯人稱統一。 中文題庫顯示層人稱統一為「妳」，原字庫不變。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -2741,7 +2741,7 @@
      "n. 榮幸"
     ],
     "explanation": "It is an honor to meet you 表示見面的榮幸。正解為「榮幸」。其他選項「責任」、「負擔」、「冒犯」與此處字詞的語境義不同。",
-    "translation": "能見到您是我的榮幸，因為您的著作啟發我成為一位老師去幫助別人。"
+    "translation": "能見到妳是我的榮幸，因為妳的著作啟發我成為一位老師去幫助別人。"
    }
   },
   {
@@ -2751,7 +2751,7 @@
    "word": "house",
    "category": "rare-sense",
    "dedupeGroup": "E00405 / 出版機構",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -2795,7 +2795,7 @@
    "word": "initiate",
    "category": "rare-sense",
    "dedupeGroup": "E00429 / 新入會者",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -2839,7 +2839,7 @@
    "word": "intimate",
    "category": "rare-sense",
    "dedupeGroup": "E00444 / 暗示",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -2883,7 +2883,7 @@
    "word": "landmark",
    "category": "rare-sense",
    "dedupeGroup": "E00452 / 具有里程碑意義的",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -2927,7 +2927,7 @@
    "word": "last",
    "category": "polysemy",
    "dedupeGroup": "E00453 / 最後的",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -2971,7 +2971,7 @@
    "word": "market",
    "category": "polysemy",
    "dedupeGroup": "E00482 / 市場",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -3015,7 +3015,7 @@
    "word": "match",
    "category": "polysemy",
    "dedupeGroup": "E00483 / 火柴",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -3059,7 +3059,7 @@
    "word": "match",
    "category": "polysemy",
    "dedupeGroup": "E00483 / 火柴",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": true,
    "question": {
@@ -3103,7 +3103,7 @@
    "word": "mate",
    "category": "polysemy",
    "dedupeGroup": "E00484 / 朋友、夥伴",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -3147,7 +3147,7 @@
    "word": "matter",
    "category": "polysemy",
    "dedupeGroup": "E00485 / 事情、議題",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -3191,7 +3191,7 @@
    "word": "matter",
    "category": "rare-sense",
    "dedupeGroup": "E00485 / 物質",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -3235,7 +3235,7 @@
    "word": "mighty",
    "category": "rare-sense",
    "dedupeGroup": "E00491 / 非常",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。Howard Chang 最終審查修訂（2026-12-12）：mighty kind 是口語強調副詞，翻譯採中性人稱規範。 中文題庫顯示層人稱統一為「妳」，原字庫不變。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -3269,7 +3269,7 @@
      "adv. 非常"
     ],
     "explanation": "mighty kind 指非常好心；口語副詞。正解為「非常」。其他選項「勉強地」、「偶爾」、「表面上」與此處字詞的語境義不同。mighty 的學測原題字義是「強大的」，本題考的是較少見的延伸字義。",
-    "translation": "你昨天幫我把那些重箱子搬上樓，真是太好心了。"
+    "translation": "妳昨天幫我把那些重箱子搬上樓，真是太好心了。"
    }
   },
   {
@@ -3279,7 +3279,7 @@
    "word": "moderate",
    "category": "rare-sense",
    "dedupeGroup": "E00497 / 主持",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -3323,7 +3323,7 @@
    "word": "moderate",
    "category": "rare-sense",
    "dedupeGroup": "E00497 / 溫和派人士",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -3367,7 +3367,7 @@
    "word": "motion",
    "category": "rare-sense",
    "dedupeGroup": "E00501 / 打手勢示意",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。Howard Chang 最終審查修訂（2026-12-12）：motion for sb to do sth 為不及物用法；解析補充本句實際詞性 vi.，選項保留原字庫詞性標籤。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -3400,7 +3400,7 @@
     "acceptedAnswers": [
      "vt./vi. 打手勢示意"
     ],
-    "explanation": "motion for someone to follow 指用手勢示意跟隨。正解為「打手勢示意」。其他選項「低聲抱怨」、「公開宣布」、「書面通知」與此處字詞的語境義不同。motion 的學測原題字義是「運動、移動」，本題考的是較少見的延伸字義。",
+    "explanation": "motion for sb to do sth 指打手勢示意某人做某事，此處 motioned 為不及物用法。motion 的學測原題字義是「運動、移動」，本題考的是較少見的延伸字義。",
     "translation": "導覽員打手勢示意我們跟她進入下一個房間，那裡展出好幾幅很有意思的畫作。"
    }
   },
@@ -3411,7 +3411,7 @@
    "word": "multiple",
    "category": "rare-sense",
    "dedupeGroup": "E00503 / 倍數",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -3455,13 +3455,13 @@
    "word": "multiple",
    "category": "rare-sense",
    "dedupeGroup": "E00503 / 倍數",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。Howard Chang 最終審查修訂（2026-12-12）：九可被三整除，正解倍數；刪除 redundant behind 使句子精簡。",
    "aiSuggestion": "熟字僻義候選",
-   "stemChanged": false,
+   "stemChanged": true,
    "question": {
     "entryId": "E00503",
     "senseId": "R114-0027-X1",
-    "questionText": "Nine is a multiple of three because you can divide it by three without leaving a remainder behind.",
+    "questionText": "Nine is a multiple of three because you can divide it by three without leaving a remainder.",
     "spans": [
      [
       10,
@@ -3489,7 +3489,7 @@
      "n. 倍數"
     ],
     "explanation": "九可被三整除，九為三的倍數。正解為「倍數」。其他選項「約數」、「餘數」、「平方根」與此處字詞的語境義不同。multiple 的學測原題字義是「多重的」，本題考的是較少見的延伸字義。",
-    "translation": "九是三的倍數，因為你可以用三整除它而沒有餘數。"
+    "translation": "九是三的倍數，因為九除以三沒有餘數。"
    }
   },
   {
@@ -3499,7 +3499,7 @@
    "word": "network",
    "category": "rare-sense",
    "dedupeGroup": "E00510 / 建立人脈",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -3543,7 +3543,7 @@
    "word": "plant",
    "category": "polysemy",
    "dedupeGroup": "E00556 / 種植",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -3587,7 +3587,7 @@
    "word": "plant",
    "category": "rare-sense",
    "dedupeGroup": "E00556 / 故意放置、栽贓",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。Howard Chang 最終審查修訂（2026-12-12）：刻意把皮夾放入包內是栽贓；改譯安插為偷偷放入。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -3621,7 +3621,7 @@
      "vt. 故意放置、栽贓"
     ],
     "explanation": "把皮夾放入他人包內使其看似有罪，指故意栽贓。正解為「故意放置、栽贓」。其他選項「合法歸還」、「公開展示」、「仔細檢查」與此處字詞的語境義不同。plant 的學測原題字義是「工廠」，本題考的是較少見的延伸字義。",
-    "translation": "這位偵探懷疑有人把那只不見的皮夾安插在這名男子的包包裡，好讓他看起來有嫌疑。"
+    "translation": "偵探懷疑有人把遺失的皮夾偷偷放進這名男子的包包裡，好讓他看起來像是犯人。"
    }
   },
   {
@@ -3631,7 +3631,7 @@
    "word": "plot",
    "category": "rare-sense",
    "dedupeGroup": "E00557 / 密謀、策劃",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -3675,7 +3675,7 @@
    "word": "pose",
    "category": "polysemy",
    "dedupeGroup": "E00564 / 姿勢",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -3719,7 +3719,7 @@
    "word": "position",
    "category": "polysemy",
    "dedupeGroup": "E00566 / 職位",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。複核修改：誘答「位置」可被理解為職務上的位置（a teaching position＝教學崗位），與正解「職位」太接近，改為「課程」。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。複核修改：誘答「位置」可被理解為職務上的位置（a teaching position＝教學崗位），與正解「職位」太接近，改為「課程」。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -3763,7 +3763,7 @@
    "word": "position",
    "category": "polysemy",
    "dedupeGroup": "E00566 / 職位",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -3807,7 +3807,7 @@
    "word": "post",
    "category": "polysemy",
    "dedupeGroup": "E00569 / 張貼、公布",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -3851,7 +3851,7 @@
    "word": "present",
    "category": "polysemy",
    "dedupeGroup": "E00577 / 在場的",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -3895,7 +3895,7 @@
    "word": "process",
    "category": "polysemy",
    "dedupeGroup": "E00583 / 過程",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -3939,7 +3939,7 @@
    "word": "promise",
    "category": "rare-sense",
    "dedupeGroup": "E00589 / 潛力",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -3983,7 +3983,7 @@
    "word": "pull",
    "category": "rare-sense",
    "dedupeGroup": "E00595 / 撤下、取消",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -4027,7 +4027,7 @@
    "word": "reserve",
    "category": "rare-sense",
    "dedupeGroup": "E00640 / 儲量、儲備",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -4071,7 +4071,7 @@
    "word": "scan",
    "category": "polysemy",
    "dedupeGroup": "E00677 / 快速瀏覽",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -4115,7 +4115,7 @@
    "word": "secure",
    "category": "polysemy",
    "dedupeGroup": "E00683 / 安全、安心的",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。複核修改：secure 的「安全、安心的」是這個字最常見的意思，不符合「熟字僻義」；改列一般多義字辨識（AI 審查表原列熟字僻義）。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。複核修改：secure 的「安全、安心的」是這個字最常見的意思，不符合「熟字僻義」；改列一般多義字辨識（AI 審查表原列熟字僻義）。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -4159,7 +4159,7 @@
    "word": "share",
    "category": "rare-sense",
    "dedupeGroup": "E00696 / 股份",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -4203,7 +4203,7 @@
    "word": "shoot",
    "category": "rare-sense",
    "dedupeGroup": "E00699 / 嫩芽、新枝",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -4247,7 +4247,7 @@
    "word": "signal",
    "category": "polysemy",
    "dedupeGroup": "E00704 / 示意",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": true,
    "question": {
@@ -4291,7 +4291,7 @@
    "word": "signal",
    "category": "rare-sense",
    "dedupeGroup": "E00704 / 表明、預示",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -4335,7 +4335,7 @@
    "word": "sling",
    "category": "rare-sense",
    "dedupeGroup": "E00714 / 手臂吊帶",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -4379,7 +4379,7 @@
    "word": "sling",
    "category": "rare-sense",
    "dedupeGroup": "E00714 / 手臂吊帶",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -4423,7 +4423,7 @@
    "word": "snap",
    "category": "rare-sense",
    "dedupeGroup": "E00718 / 突然折斷",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。Howard Chang 最終審查修訂（2026-12-12）：snapped and fell 指突然折斷；本句為不及物，於解析說明，保留原字庫詞性標籤。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -4456,7 +4456,7 @@
     "acceptedAnswers": [
      "vt./vi. 突然折斷"
     ],
-    "explanation": "branch snapped and fell 指樹枝突然折斷。正解為「突然折斷」。其他選項「逐漸枯萎」、「輕微晃動」、「彎曲未斷」與此處字詞的語境義不同。snap 的學測原題字義是「快照；啪的一聲」，本題考的是較少見的延伸字義。",
+    "explanation": "The branch snapped 中 snap 為不及物動詞，指樹枝突然折斷，而非僅僅晃動或彎曲。snap 的學測原題字義是「快照；啪的一聲」，本題考的是較少見的延伸字義。",
     "translation": "那根樹枝在風中應聲折斷，掉在路邊一棟房子的屋頂上。"
    }
   },
@@ -4467,7 +4467,7 @@
    "word": "speed",
    "category": "polysemy",
    "dedupeGroup": "E00725 / 速度",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -4511,7 +4511,7 @@
    "word": "spot",
    "category": "polysemy",
    "dedupeGroup": "E00731 / 發現、認出",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -4555,7 +4555,7 @@
    "word": "spread",
    "category": "polysemy",
    "dedupeGroup": "E00734 / 塗抹",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -4599,7 +4599,7 @@
    "word": "spring",
    "category": "rare-sense",
    "dedupeGroup": "E00735 / 泉水",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -4643,7 +4643,7 @@
    "word": "spring",
    "category": "polysemy",
    "dedupeGroup": "E00735 / 春天",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -4687,7 +4687,7 @@
    "word": "spring up",
    "category": "hold",
    "dedupeGroup": "E00736 / 彈簧",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：資料關聯待確認（維持停用）。詞條為 spring up，但題目考的是 spring「彈簧」，詞頭與字義的對應待確認，維持停用；ID 保留。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：資料關聯待確認（維持停用）。詞條為 spring up，但題目考的是 spring「彈簧」，詞頭與字義的對應待確認，維持停用；ID 保留。",
    "aiSuggestion": "暫緩：詞頭關聯待核對",
    "stemChanged": false,
    "question": {
@@ -4731,7 +4731,7 @@
    "word": "spring up",
    "category": "hold",
    "dedupeGroup": "E00736 / 彈簧",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：資料關聯待確認（維持停用）。詞條為 spring up，但題目考的是 spring「彈簧」，詞頭與字義的對應待確認，維持停用；ID 保留。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：資料關聯待確認（維持停用）。詞條為 spring up，但題目考的是 spring「彈簧」，詞頭與字義的對應待確認，維持停用；ID 保留。",
    "aiSuggestion": "暫緩：詞頭關聯待核對",
    "stemChanged": true,
    "question": {
@@ -4775,7 +4775,7 @@
    "word": "state",
    "category": "polysemy",
    "dedupeGroup": "E00742 / 狀態",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -4819,7 +4819,7 @@
    "word": "state",
    "category": "polysemy",
    "dedupeGroup": "E00742 / 州",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -4863,7 +4863,7 @@
    "word": "state",
    "category": "polysemy",
    "dedupeGroup": "E00742 / 州",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": true,
    "question": {
@@ -4907,7 +4907,7 @@
    "word": "station",
    "category": "polysemy",
    "dedupeGroup": "E00743 / 車站",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -4951,7 +4951,7 @@
    "word": "still",
    "category": "polysemy",
    "dedupeGroup": "E00752 / 靜止的",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -4995,7 +4995,7 @@
    "word": "still",
    "category": "rare-sense",
    "dedupeGroup": "E00752 / 電影劇照",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -5039,7 +5039,7 @@
    "word": "still",
    "category": "rare-sense",
    "dedupeGroup": "E00752 / 使平靜、平息",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -5083,7 +5083,7 @@
    "word": "struggle",
    "category": "polysemy",
    "dedupeGroup": "E00760 / 努力、掙扎",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。Howard Chang 最終審查修訂（2026-12-12）：struggled to understand 為費力理解；正解縮窄為吃力地嘗試。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -5099,7 +5099,7 @@
     "highlight": "struggled",
     "options": [
      {
-      "text": "vi. 努力、掙扎",
+      "text": "vi. 吃力地嘗試",
       "senseId": "R112-0100-X1"
      },
      {
@@ -5112,11 +5112,11 @@
       "text": "vi. 立即理解"
      }
     ],
-    "correctAnswer": "vi. 努力、掙扎",
+    "correctAnswer": "vi. 吃力地嘗試",
     "acceptedAnswers": [
-     "vi. 努力、掙扎"
+     "vi. 吃力地嘗試"
     ],
-    "explanation": "struggle to understand 指費力理解。正解為「努力、掙扎」。其他選項「輕鬆完成」、「拒絕嘗試」、「立即理解」與此處字詞的語境義不同。",
+    "explanation": "struggle to understand 指理解上有困難，仍努力嘗試；不是輕鬆完成、拒絕嘗試或立即理解。",
     "translation": "他怎麼也看不懂那些說明，直到老師一步一步示範怎麼完成這項任務。"
    }
   },
@@ -5127,7 +5127,7 @@
    "word": "stunt",
    "category": "rare-sense",
    "dedupeGroup": "E00763 / 阻礙生長",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -5171,7 +5171,7 @@
    "word": "subject",
    "category": "rare-sense",
    "dedupeGroup": "E00764 / 使遭受、經受",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -5215,7 +5215,7 @@
    "word": "survey",
    "category": "rare-sense",
    "dedupeGroup": "E00771 / 掃視、審視",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -5259,7 +5259,7 @@
    "word": "survey",
    "category": "rare-sense",
    "dedupeGroup": "E00771 / 測量土地",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -5303,7 +5303,7 @@
    "word": "swell",
    "category": "rare-sense",
    "dedupeGroup": "E00777 / 海上湧浪",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -5347,7 +5347,7 @@
    "word": "swift",
    "category": "rare-sense",
    "dedupeGroup": "E00778 / 雨燕",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": true,
    "question": {
@@ -5391,7 +5391,7 @@
    "word": "switch",
    "category": "polysemy",
    "dedupeGroup": "E00779 / 開關",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": true,
    "question": {
@@ -5435,7 +5435,7 @@
    "word": "switch",
    "category": "polysemy",
    "dedupeGroup": "E00779 / 開關",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -5479,7 +5479,7 @@
    "word": "tap",
    "category": "polysemy",
    "dedupeGroup": "E00784 / 水龍頭",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -5523,7 +5523,7 @@
    "word": "taste",
    "category": "polysemy",
    "dedupeGroup": "E00785 / 嚐起來",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。Howard Chang 最終審查修訂（2026-12-12）：taste delicious 為連綴動詞，不是品嚐；解析說明連綴動詞用法，選項保留原字庫詞性標籤。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -5556,7 +5556,7 @@
     "acceptedAnswers": [
      "vt./vi. 嚐起來"
     ],
-    "explanation": "tastes delicious 中 taste 是連綴動詞，指味道；不是「品嚐」的動作。正解為「嚐起來」。其他選項「聞起來」、「看起來」、「摸起來」與此處字詞的語境義不同。",
+    "explanation": "taste delicious 中 taste 是連綴動詞，後接形容詞，描述湯的味道，而不是主動品嚐的動作。",
     "translation": "這道湯很好喝，儘管我只用了幾樣簡單的蔬菜和花園裡的一些香草。"
    }
   },
@@ -5567,7 +5567,7 @@
    "word": "text",
    "category": "polysemy",
    "dedupeGroup": "E00788 / 傳簡訊",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。Howard Chang 最終審查修訂（2026-12-12）：text me 為傳文字訊息；原譯人稱統一。 中文題庫顯示層人稱統一為「妳」，原字庫不變。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -5601,7 +5601,7 @@
      "vt. 傳簡訊"
     ],
     "explanation": "text me 指傳送文字訊息。正解為「傳簡訊」。其他選項「寄紙本信」、「當面告知」、「寄送包裹」與此處字詞的語境義不同。",
-    "translation": "你到車站時請傳簡訊給我，這樣我才知道什麼時候出門去接你。"
+    "translation": "妳到車站時請傳簡訊給我，這樣我才知道什麼時候出門去接妳。"
    }
   },
   {
@@ -5611,7 +5611,7 @@
    "word": "text",
    "category": "polysemy",
    "dedupeGroup": "E00788 / 傳簡訊",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。Howard Chang 最終審查修訂（2026-12-12）：text me 此處及物，解析說明及物用法，保留原字庫詞性標籤及去重組別。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -5644,8 +5644,8 @@
     "acceptedAnswers": [
      "vt./vi. 傳簡訊"
     ],
-    "explanation": "text me 指傳簡訊。正解為「傳簡訊」。其他選項「寄紙本信」、「當面告知」、「寄送包裹」與此處字詞的語境義不同。",
-    "translation": "你到車站時請傳簡訊給我，我好在正門附近接你。"
+    "explanation": "text me 中 text 為及物動詞，意思是傳文字訊息給我。",
+    "translation": "妳到車站時請傳簡訊給我，我好在正門附近接妳。"
    }
   },
   {
@@ -5655,7 +5655,7 @@
    "word": "trace",
    "category": "polysemy",
    "dedupeGroup": "E00802 / 蹤跡",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -5699,7 +5699,7 @@
    "word": "trace",
    "category": "polysemy",
    "dedupeGroup": "E00802 / 蹤跡",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。複核修改：missing bicycle 是「不見的腳踏車」，修訂稿「失蹤」用於物品不自然，字庫原譯「失竊」又多加了被偷的意思，改為「遺失」。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。複核修改：missing bicycle 是「不見的腳踏車」，修訂稿「失蹤」用於物品不自然，字庫原譯「失竊」又多加了被偷的意思，改為「遺失」。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -5743,7 +5743,7 @@
    "word": "trend",
    "category": "rare-sense",
    "dedupeGroup": "E00812 / 成為熱門話題",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -5787,7 +5787,7 @@
    "word": "trend",
    "category": "rare-sense",
    "dedupeGroup": "E00812 / 成為熱門話題",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": true,
    "question": {
@@ -5831,7 +5831,7 @@
    "word": "trigger",
    "category": "rare-sense",
    "dedupeGroup": "E00814 / 扳機式按柄",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": true,
    "question": {
@@ -5875,13 +5875,13 @@
    "word": "trigger",
    "category": "rare-sense",
    "dedupeGroup": "E00814 / 扳機式按柄",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。Howard Chang 最終審查修訂（2026-12-12）：清潔噴瓶細霧顯示 trigger 指扣動部件；cleaning bottle 改為 spray bottle。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": true,
    "question": {
     "entryId": "E00814",
     "senseId": "R112-0124-X2",
-    "questionText": "She squeezed the trigger of the cleaning bottle, and a fine mist appeared on the window before she wiped it with a cloth.",
+    "questionText": "She squeezed the trigger of the spray bottle, and a fine mist appeared on the window before she wiped it with a cloth.",
     "spans": [
      [
       17,
@@ -5908,8 +5908,8 @@
     "acceptedAnswers": [
      "n. 扳機式按柄"
     ],
-    "explanation": "squeezed the trigger 與 a fine mist 說明是噴瓶的扳機式按柄。正解為「扳機式按柄」。其他選項「握把」、「刻度盤」、「外殼」與此處字詞的語境義不同。trigger 的學測原題字義是「引發」，本題考的是較少見的延伸字義。",
-    "translation": "她按壓清潔噴瓶的扳機，窗戶上便出現一層細霧，接著她用布將它擦乾淨。"
+    "explanation": "trigger 指噴霧瓶上扣動後可噴出液體的按柄，不是供手握持的握把、刻度盤或外殼。trigger 的學測原題字義是「引發」，本題考的是較少見的延伸字義。",
+    "translation": "她扣動噴霧瓶的扳機，窗戶上出現一層細霧，接著她用布擦拭窗戶。"
    }
   },
   {
@@ -5919,7 +5919,7 @@
    "word": "trigger",
    "category": "rare-sense",
    "dedupeGroup": "E00814 / 扳機式按柄",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": true,
    "question": {
@@ -5963,7 +5963,7 @@
    "word": "triumph",
    "category": "rare-sense",
    "dedupeGroup": "E00816 / 戰勝",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -6007,7 +6007,7 @@
    "word": "twist",
    "category": "rare-sense",
    "dedupeGroup": "E00822 / 轉折",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -6051,7 +6051,7 @@
    "word": "twist",
    "category": "rare-sense",
    "dedupeGroup": "E00822 / 轉折",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：熟字僻義。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：熟字僻義。",
    "aiSuggestion": "熟字僻義候選",
    "stemChanged": false,
    "question": {
@@ -6095,7 +6095,7 @@
    "word": "urge",
    "category": "polysemy",
    "dedupeGroup": "E00833 / 衝動、強烈欲望",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。複核修改：正解「衝動、強烈欲望」比三個誘答（義務、許可、指令）長很多，容易被猜中；誘答改為同樣兩個詞的長度。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。複核修改：正解「衝動、強烈欲望」比三個誘答（義務、許可、指令）長很多，容易被猜中；誘答改為同樣兩個詞的長度。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -6139,7 +6139,7 @@
    "word": "wrap",
    "category": "polysemy",
    "dedupeGroup": "E00868 / 捲餅",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核與 Howard Chang 最終審查）。分類：一般多義字辨識。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": true,
    "question": {

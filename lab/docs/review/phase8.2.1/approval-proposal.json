@@ -2,8 +2,8 @@
  "format": "gsat-vocabulary-lab/approval-proposal",
  "formatVersion": 1,
  "createdAt": "2026-12-12",
- "status": "proposal",
- "description": "Phase 8.2.1 建議核准清單（AI 審查建議＋Claude 英文複核）。這不是教師核准：Howard 確認後，才會轉成 data/quiz/review-overrides.json 的審查決定（備註註明 Howard 確認）。網站不載入此檔。",
+ "status": "confirmed",
+ "description": "Phase 8.2.1 核准清單。Howard Chang 已於 2026-12-12 確認；決定已寫入 data/quiz/review-overrides.json（備註註明 Howard Chang 已確認）。網站不載入此檔。",
  "counts": {
   "approveRareSense": 75,
   "approvePolysemy": 63,
@@ -1462,5 +1462,8 @@
    "word": "resource",
    "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
   }
- }
+ },
+ "confirmedBy": "Howard Chang",
+ "confirmedAt": "2026-12-12",
+ "confirmation": "Howard Chang 於 2026-12-12 在專案中明確核准 178 題（依 GSAT_v8.2.1_final_review_proposal.json 與 GSAT_v8.2.1_content_patch.json 的最終內容；145 題直接核准、33 題修訂後核准），spring up 2 題維持停用。決定已寫入 data/quiz/review-overrides.json。"
 }
