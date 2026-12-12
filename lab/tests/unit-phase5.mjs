@@ -96,7 +96,9 @@ await check('Q03', '全部題目重新驗證：欄位齊全、ID 唯一、字義
     if (v.status === 'failed') { failed++; if (bad.length < 3) bad.push(q.questionId + ':' + v.errors[0]); }
     if (V.FIELDS.some(f => !(f in q))) { missing++; if (bad.length < 3) bad.push(q.questionId + ': 缺欄位'); }
     const auto = T.AUTO_TYPES.includes(q.questionType);
-    if (auto && !['lexicon-auto', 'example-auto'].includes(q.source)) wrongSource++;
+    // Phase 8.2.1：熟字僻義（以及教師核准後的多義字辨識）改用審查修訂題，來源標示 curated
+    const curatedOk = q.source === 'curated' && ['rare-sense', 'polysemy'].includes(q.questionType);
+    if (auto && !['lexicon-auto', 'example-auto'].includes(q.source) && !curatedOk) wrongSource++;
     if (!auto && q.source !== 'mock-authored') wrongSource++;
     if (v.status === 'failed' && q.validationStatus !== 'failed') usableFailed++;
   });
@@ -153,14 +155,27 @@ await check('Q05', '答案位置：balancedPositions 各位置次數相差 ≤1�
 });
 
 /* ---------------------------------------------------------------- Q06 */
-await check('Q06', '例句未改寫：克漏字／填空／詞性／多義字／僻義／介系詞題把答案填回後與字庫例句完全相同（Phase 8.2 起，quality-fixes.json 明列的例句修正除外）；答案不外洩', () => {
+await check('Q06', '例句未改寫：克漏字／填空／詞性／多義字／僻義／介系詞題把答案填回後與字庫例句完全相同（Phase 8.2 起，quality-fixes.json 明列的例句修正除外；Phase 8.2.1 審查修訂題與修訂稿相同）；答案不外洩', () => {
   const types = ['cloze-choice', 'cloze-typing', 'pos-choice', 'polysemy', 'rare-sense', 'preposition'];
   let n = 0, diff = 0, leak = 0, blanks = 0, fixed = 0;
   const ex = [];
   const apos = s => s.replace(/[’‘]/g, "'");
   const exFix = existsSync(resolve(lab, 'data/quiz/quality-fixes.json')) ? (readJSON('data/quiz/quality-fixes.json').exampleFixes || {}) : {};
+  // Phase 8.2.1：審查修訂題（source＝curated）以 data/quiz/curated/ 修訂稿為準：題幹必須與修訂稿相同，
+  // 與字庫例句不同的題目必須在修訂稿標記 stemChanged（字庫原文保留）
+  const curPath = resolve(lab, 'data/quiz/curated/rare-sense-revised.json');
+  const CUR = new Map((existsSync(curPath) ? readJSON('data/quiz/curated/rare-sense-revised.json').items : []).map(it => [it.questionId, it]));
+  let curated = 0, curChanged = 0;
   types.forEach(t => autoBank(t).questions.forEach(q => {
     n++;
+    if (q.source === 'curated') {
+      const it = CUR.get(q.revisedFrom || q.questionId);
+      curated++;
+      const lexEn = senseRaw.get(q.senseId).s.example.en;
+      if (!it || it.question.questionText !== q.questionText || (apos(q.questionText) !== apos(lexEn)) !== it.stemChanged) { diff++; if (ex.length < 3) ex.push('curated ' + q.questionId); }
+      if (it && it.stemChanged) curChanged++;
+      return;
+    }
     let orig = senseRaw.get(q.senseId).s.example.en;
     if (exFix[q.senseId]) { orig = orig.replace(exFix[q.senseId].from, exFix[q.senseId].to); fixed++; }
     const hasBlank = /_{3,}/.test(q.questionText);
@@ -185,7 +200,7 @@ await check('Q06', '例句未改寫：克漏字／填空／詞性／多義字／
     n++;
     if (q.questionText.toLowerCase().includes(q.correctAnswer.toLowerCase())) { leak++; if (ex.length < 3) ex.push('leak ' + q.questionId); }
   }));
-  return { ok: !diff && !leak && !blanks, detail: `${n} 題：與原例句不同 ${diff}、答案外洩 ${leak}、空格數錯誤 ${blanks}；依 quality-fixes.json 修正例句的題目 ${fixed} ${ex.join(',')}` };
+  return { ok: !diff && !leak && !blanks, detail: `${n} 題：與原例句不同 ${diff}、答案外洩 ${leak}、空格數錯誤 ${blanks}；依 quality-fixes.json 修正例句的題目 ${fixed}；審查修訂題 ${curated}（修訂稿改寫題幹 ${curChanged}） ${ex.join(',')}` };
 });
 
 /* ---------------------------------------------------------------- Q07 */
@@ -452,24 +467,34 @@ await check('Q16', '測驗與 SRS 隔離：SCHEDULE_FROM_QUIZ=false；測驗模�
 });
 
 /* ---------------------------------------------------------------- Q17 */
-await check('Q17', '學測模擬題：40 題皆為「待審」不會出題；題幹 20～25 字、一個空格、標示命題者預估難度；本機審查通過後才開放', async () => {
+await check('Q17', '學測模擬題：題目檔 40 題皆為「待審」，只有已發布的教師審查決定（Phase 8.2.1 起 Howard 核准）或本機審查才會開放；題幹 20～25 字、一個空格、標示命題者預估難度', async () => {
   const qs = MOCK.questions;
   const words = qs.map(q => V.countWords(q.questionText));
   const shape = qs.length === 40 && qs.every(q => q.reviewStatus === 'pending' && q.source === 'mock-authored' && (q.questionText.match(V.BLANK_RE) || []).length === 1 && ['B1', 'B2', 'C1'].includes(q.difficulty) && q.options.length === 4 && q.explanation && q.translation)
     && words.every(w => w >= 20 && w <= 25);
   const b2 = qs.filter(q => q.difficulty === 'B2').length;
+  // 已發布的審查決定（review-overrides.json）：只有註明 Howard 確認的通過決定才算教師核准
+  const pub = readJSON('data/quiz/review-overrides.json').decisions || {};
+  const pubOk = qs.filter(q => pub[q.questionId] && pub[q.questionId].reviewStatus === 'approved');
+  const pubNoted = pubOk.every(q => /Howard Chang/.test(pub[q.questionId].note || ''));
+  const P = pubOk.length;
   const before = bank.mockPool('mixed').length;
   const scope = B.scopeSenses(data, B.sanitizeConfig({}), { level: () => 0, senseFav: () => false, entryFav: () => false });
   const av0 = B.availability(scope, {}).byType['gsat-mock'];
-  await qstore.setReview(qs[0].questionId, { reviewStatus: 'approved', note: 'unit test' });
+  // 本機審查：已開放時本機標記不通過會少 1 題；尚未開放時本機通過會多 1 題
+  const q0 = qs[0], wasOpen = P > 0 && pub[q0.questionId] && pub[q0.questionId].reviewStatus === 'approved';
+  await qstore.setReview(q0.questionId, { reviewStatus: wasOpen ? 'rejected' : 'approved', note: 'unit test' });
   const after = bank.mockPool('mixed').length;
   const av1 = B.availability(scope, {}).byType['gsat-mock'];
-  const diffPool = bank.mockPool(qs[0].difficulty).length;
-  await qstore.setReview(qs[0].questionId, null);
+  const diffPool = bank.mockPool(q0.difficulty).length;
+  const diffAll = qs.filter(q => q.difficulty === q0.difficulty && (q === q0 ? !wasOpen : (pub[q.questionId] || {}).reviewStatus === 'approved')).length;
+  await qstore.setReview(q0.questionId, null);
   const back = bank.mockPool('mixed').length;
   const noWrite = !readFileSync(resolve(lab, 'js/quiz/bank.js'), 'utf8').includes('lexicon.json\'');
-  return { ok: shape && b2 >= 20 && before === 0 && av0.reason === 'not-reviewed' && after === 1 && av1.questions === 1 && diffPool === 1 && back === 0 && noWrite,
-    detail: `40 題字數 ${Math.min(...words)}～${Math.max(...words)}、B2 ${b2} 題；審查前可出 ${before}（${av0.reason}）→ 本機通過 1 題後 ${after} → 撤銷 ${back}` };
+  const beforeOk = before === P && (P === 0 ? av0.reason === 'not-reviewed' : av0.questions === P);
+  const afterOk = after === (wasOpen ? P - 1 : P + 1) && av1.questions === after && diffPool === diffAll;
+  return { ok: shape && b2 >= 20 && pubNoted && beforeOk && afterOk && back === P && noWrite,
+    detail: `40 題字數 ${Math.min(...words)}～${Math.max(...words)}、B2 ${b2} 題；已發布教師核准 ${P} 題（註明 Howard 確認 ${pubNoted}）；可出 ${before}（${av0.reason}）→ 本機${wasOpen ? '不通過' : '通過'} 1 題後 ${after} → 撤銷 ${back}` };
 });
 
 /* ---------------------------------------------------------------- Q18 */
@@ -588,7 +613,7 @@ await check('Q23', '儲存版本：IndexedDB 仍為 v1（不升級）、匯出�
 });
 
 /* ---------------------------------------------------------------- Q24 */
-await check('Q24', '題庫索引與實際題目一致：index.json 每個字義的題型位元與 auto 題庫中可用題目（套用已發布的審查決定）相同；熟字僻義全部待審', () => {
+await check('Q24', '題庫索引與實際題目一致：index.json 每個字義的題型位元與 auto 題庫中可用題目（套用已發布的審查決定）相同；熟字僻義題目檔維持待審，待審清單＝沒有教師核准的題目', () => {
   const ix = readJSON('data/quiz/index.json');
   let mismatch = 0, n = 0;
   const want = new Map();
@@ -598,8 +623,11 @@ await check('Q24', '題庫索引與實際題目一致：index.json 每個字義�
   const keys = new Set([...want.keys(), ...Object.keys(ix.senses)]);
   keys.forEach(sid => { n++; if ((want.get(sid) || 0) !== (ix.senses[sid] || 0)) mismatch++; });
   const rare = autoBank('rare-sense').questions;
-  const rareOk = rare.length === (ix.pending['rare-sense'] || []).length && rare.every(q => q.reviewStatus === 'pending');
-  return { ok: !mismatch && rareOk, detail: `${n} 個字義、不一致 ${mismatch}；熟字僻義 ${rare.length} 題待審` };
+  const effPending = rare.map(withPub).filter(q => q.reviewStatus === 'pending' && q.validationStatus !== 'failed').map(q => q.senseId).sort();
+  const listed = (ix.pending['rare-sense'] || []).slice().sort();
+  const rareOk = JSON.stringify(effPending) === JSON.stringify(listed) && rare.every(q => q.reviewStatus === 'pending');
+  const usableRare = rare.filter(q => V.isUsable(withPub(q))).length;
+  return { ok: !mismatch && rareOk, detail: `${n} 個字義、不一致 ${mismatch}；熟字僻義 ${rare.length} 題（題目檔皆待審）：已發布核准後可用 ${usableRare}、待審清單 ${listed.length}（${listed.join('、') || '無'}）` };
 });
 
 /* ---------------------------------------------------------------- Q25 */

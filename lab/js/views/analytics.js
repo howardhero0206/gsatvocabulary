@@ -444,6 +444,8 @@ export function createAnalyticsView(root) {
         pend.add(x.senseId);
         if (bank.reviewOf({ questionId: x.questionId, reviewStatus: 'pending' }).status === 'approved') ap.add(x.senseId);
       });
+      /* 已發布核准的熟字僻義題（Phase 8.2.1 起）建置時已列入可出題索引、不在待審清單，也要算進「已通過教師審查」 */
+      dims.list.forEach(d => { if (bank.hasAuto(d.sid, 'rare-sense')) ap.add(d.sid); });
       rareInfo = { pending: pend, approved: ap, v: Date.now() };
       if (!destroyed && tab === 'poly') renderBody();
     }).catch(() => { rareInfo = { pending: new Set(), approved: new Set(), v: -1, failed: true }; if (!destroyed && tab === 'poly') renderBody(); });

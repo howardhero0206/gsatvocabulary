@@ -51,7 +51,7 @@ export function blankHTML(text, fill = null, ok = null) {
 export function typeLabel(t) { return (TYPE_BY_KEY[t] || {}).label || t; }
 export function sourceBadge(q) {
   const src = SOURCE_LABEL[q.source] || '自動練習題';
-  const rv = q.source === 'mock-authored' || q.source === 'teacher-import'
+  const rv = q.source === 'mock-authored' || q.source === 'teacher-import' || q.source === 'curated'
     ? (REVIEW_LABEL[q.reviewStatus] || '') + (q.reviewBy === 'local' ? '（本機審查）' : '')
     : '';
   return `<span class="badge outline qz-src" title="${esc(src)}">${esc(src)}</span>${rv ? `<span class="badge ${q.reviewStatus === 'approved' ? 'accent' : ''}">${esc(rv)}</span>` : ''}`;

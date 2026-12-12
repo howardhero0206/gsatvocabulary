@@ -1,15 +1,16 @@
 {
   "format": "gsat-vocabulary-lab/quiz-quality-fixes",
   "formatVersion": 1,
-  "description": "題目品質修正（Phase 8.2 起，經 GitHub Pull Request 更新）。只在 tools/build_quiz_bank.mjs 建置題庫時套用：不修改 data/lexicon.json、原始 111～115 HTML 與任何 questionId／entryId／senseId。要停用整題請改用 review-overrides.json。",
+  "description": "題目品質修正（Phase 8.2 起，8.2.1 增補，經 GitHub Pull Request 更新）。只在 tools/build_quiz_bank.mjs 建置題庫時套用：不修改 data/lexicon.json、原始 111～115 HTML 與任何 questionId／entryId／senseId。要停用整題請改用 review-overrides.json。",
   "updatedAt": "2026-12-12",
   "excludeDistractors": {
     "cloze-choice:R111-0006-X1": {
       "words": [
         "confirm",
-        "reinforce"
+        "reinforce",
+        "accelerate"
       ],
-      "reason": "誘答 confirm、reinforce 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+      "reason": "誘答 confirm、reinforce 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）；accelerated my decision（加速我做決定）也說得通（Phase 8.2.1 複核）"
     },
     "cloze-choice:R111-0013-O": {
       "words": [
@@ -32,9 +33,10 @@
         "enormously",
         "extremely",
         "highly",
-        "severely"
+        "severely",
+        "consequently"
       ],
-      "reason": "誘答 apparently、undoubtedly、supposedly、absolutely、genuinely、fundamentally、enormously、extremely、highly、severely 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+      "reason": "誘答 apparently、undoubtedly、supposedly、absolutely、genuinely、fundamentally、enormously、extremely、highly、severely 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）；consequently 在有前因的情境中也可接 harmful，排除容易混淆的選項（Phase 8.2.1 複核）"
     },
     "cloze-choice:R111-0022-X2": {
       "words": [
@@ -151,9 +153,10 @@
     },
     "cloze-choice:R112-0032-X2": {
       "words": [
-        "wander"
+        "wander",
+        "emerge"
       ],
-      "reason": "誘答 wander 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+      "reason": "誘答 wander 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）；emerge into this remote valley（進入山谷）與地形語境相容（Phase 8.2.1 複核）"
     },
     "cloze-choice:R112-0039-O": {
       "words": [
@@ -177,9 +180,12 @@
     },
     "cloze-choice:R112-0086-X2": {
       "words": [
-        "excessive"
+        "excessive",
+        "legitimate",
+        "remarkable",
+        "undoubted"
       ],
-      "reason": "誘答 excessive 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+      "reason": "誘答 excessive 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）；remarkable／undoubted control 語意可通；legitimate control 與 effective（實際上的）在「雖非正式主管」的語境下有爭議（Phase 8.2.1 複核）"
     },
     "cloze-choice:R112-0097-O": {
       "words": [
@@ -213,9 +219,10 @@
     },
     "cloze-choice:R113-0074-X1": {
       "words": [
-        "address"
+        "address",
+        "confirm"
       ],
-      "reason": "誘答 address 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+      "reason": "誘答 address 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）；confirm her concerns（證實她的疑慮有根據）在 before you understand… 的語境中也說得通（Phase 8.2.1 複核）"
     },
     "cloze-choice:R113-0098-X2": {
       "words": [
@@ -238,9 +245,10 @@
     "cloze-choice:R113-0144-X2": {
       "words": [
         "slight",
-        "transparent"
+        "transparent",
+        "brutal"
       ],
-      "reason": "a slight lie 語意上也可能成立；transparent（a transparent lie）同理，一併排除（Howard 審查）"
+      "reason": "a slight lie 語意上也可能成立；transparent（a transparent lie）同理，一併排除（Howard 審查）；a brutal lie（殘酷的謊言）也可能成立，證人證詞只說明謊言明顯（Phase 8.2.1 複核）"
     },
     "cloze-choice:R113-0152-X1": {
       "words": [
@@ -256,9 +264,12 @@
     },
     "cloze-choice:R113-0161-O": {
       "words": [
-        "remarkable"
+        "remarkable",
+        "legitimate",
+        "realistic",
+        "promising"
       ],
-      "reason": "誘答 remarkable 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+      "reason": "誘答 remarkable 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）；a promising／realistic／legitimate procedure 放進句中都說得通（Phase 8.2.1 複核）"
     },
     "cloze-choice:R113-0163-X1": {
       "words": [
@@ -318,9 +329,10 @@
       "words": [
         "accelerate",
         "influence",
-        "reinforce"
+        "reinforce",
+        "intensify"
       ],
-      "reason": "誘答 accelerate、influence、reinforce 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+      "reason": "誘答 accelerate、influence、reinforce 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）；intensifies communication（加強溝通）也說得通（Phase 8.2.1 複核）"
     },
     "cloze-choice:R114-0045-X2": {
       "words": [
@@ -363,9 +375,10 @@
     "cloze-choice:R114-0084-X2": {
       "words": [
         "obtain",
-        "recall"
+        "recall",
+        "stress"
       ],
-      "reason": "與 cloze-choice:R111-0135-X2 同一例句：obtain、recall 放進句中也可能成立（Howard 審查）"
+      "reason": "與 cloze-choice:R111-0135-X2 同一例句：obtain、recall 放進句中也可能成立（Howard 審查）；stress new information（強調新資訊）可能被認為說得通，提高答案唯一性（Phase 8.2.1 複核）"
     },
     "cloze-choice:R114-0092-O": {
       "words": [
@@ -382,9 +395,10 @@
     },
     "cloze-choice:R114-0094-X1": {
       "words": [
-        "agreeable"
+        "agreeable",
+        "elementary"
       ],
-      "reason": "誘答 agreeable 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+      "reason": "誘答 agreeable 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）；an elementary solution（簡單的方法）也可能減少等待時間，語境無法排除（Phase 8.2.1 複核）"
     },
     "cloze-choice:R114-0101-O": {
       "words": [
@@ -424,9 +438,10 @@
     },
     "cloze-choice:R114-0159-X1": {
       "words": [
-        "overturn"
+        "overturn",
+        "address"
       ],
-      "reason": "誘答 overturn 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+      "reason": "誘答 overturn 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）；addresses his claim（回應他的說法）放進句中也合乎文法與語意；例句另補結果子句 so nobody believed him，讓「相牴觸」成為唯一合理答案（Phase 8.2.1 複核）"
     },
     "cloze-choice:R114-0176-X1": {
       "words": [
@@ -449,9 +464,12 @@
     },
     "cloze-choice:R115-0016-O": {
       "words": [
-        "undoubtedly"
+        "undoubtedly",
+        "understandably",
+        "legitimately",
+        "potentially"
       ],
-      "reason": "誘答 undoubtedly 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+      "reason": "誘答 undoubtedly 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）；understandably／potentially／legitimately different 放進句中都說得通（Phase 8.2.1 複核）"
     },
     "cloze-choice:R115-0031-X2": {
       "words": [
@@ -499,15 +517,17 @@
     },
     "cloze-choice:R115-0094-X3": {
       "words": [
-        "stress"
+        "stress",
+        "influence"
       ],
-      "reason": "誘答 stress 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+      "reason": "誘答 stress 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）；The news influenced her 文法與語意都說得通；本題以 had been hoping（期望落空）判斷 distressed，不另改寫例句（Phase 8.2.1 複核）"
     },
     "cloze-choice:R115-0121-X2": {
       "words": [
-        "sincerity"
+        "sincerity",
+        "moderate"
       ],
-      "reason": "誘答 sincerity 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+      "reason": "誘答 sincerity 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）；moderate 在此通常是形容詞，不能自然接在 with great 之後；學生也容易聯想到 moderation（適度），改用其他名詞誘答（Phase 8.2.1 複核）"
     },
     "cloze-choice:R115-0136-X2": {
       "words": [
@@ -535,9 +555,11 @@
     },
     "cloze-choice:R115-0206-O": {
       "words": [
-        "ancestral"
+        "ancestral",
+        "official",
+        "eligible"
       ],
-      "reason": "誘答 ancestral 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）"
+      "reason": "誘答 ancestral 放進句中也可能成立，改用其他誘答（Phase 8.2 人工審查）；an official district、an eligible district 放進句中也可能成立；例句另將不自然的 indigenous district 改為 indigenous community（Phase 8.2.1 複核）"
     },
     "cloze-choice:R115-0231-O": {
       "words": [
@@ -610,6 +632,312 @@
         "intimate"
       ],
       "reason": "intimate 也有「熟悉的、深入了解的」用法，與題幹「熟悉的」可能重疊（Phase 8.2 人工審查）"
+    },
+    "listening:R111-0043-X1": {
+      "words": [
+        "redistributed",
+        "for which",
+        "gain worldwide recognition",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "listening:R112-0043-O": {
+      "words": [
+        "gain worldwide recognition",
+        "for which",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "listening:R113-0164-X1": {
+      "words": [
+        "redistributing",
+        "for which",
+        "gain worldwide recognition",
+        "redistributed"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "listening:R111-0058-X1": {
+      "words": [
+        "gain worldwide recognition",
+        "for which",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "listening:R112-0141-X3": {
+      "words": [
+        "redistributing",
+        "for which",
+        "gain worldwide recognition",
+        "redistributed"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "listening:R114-0128-X3": {
+      "words": [
+        "redistributed",
+        "for which",
+        "gain worldwide recognition",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "listening:R112-0041-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "listening:R112-0122-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "listening:R115-0043-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "listening:R113-0045-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "listening:R113-0045-X1": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "listening:R115-0076-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "listening:R115-0022-O": {
+      "words": [
+        "redistributing",
+        "for which",
+        "gain worldwide recognition",
+        "redistributed"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R115-0174-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R114-0078-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R115-0075-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R113-0164-X1": {
+      "words": [
+        "redistributing",
+        "for which",
+        "gain worldwide recognition",
+        "redistributed"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R112-0050-O": {
+      "words": [
+        "gain worldwide recognition",
+        "for which",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R115-0059-O": {
+      "words": [
+        "gain worldwide recognition",
+        "for which",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R113-0074-X2": {
+      "words": [
+        "redistributed",
+        "for which",
+        "gain worldwide recognition",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R114-0128-X3": {
+      "words": [
+        "redistributing",
+        "for which",
+        "gain worldwide recognition",
+        "redistributed"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R112-0041-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R112-0122-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R113-0045-X1": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R114-0056-O": {
+      "words": [
+        "gain worldwide recognition",
+        "for which",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R114-0166-X3": {
+      "words": [
+        "redistributed",
+        "for which",
+        "gain worldwide recognition",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R111-0017-X2": {
+      "words": [
+        "redistributed",
+        "for which",
+        "gain worldwide recognition",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R114-0177-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "meaning-choice:R113-0066-O": {
+      "words": [
+        "gain worldwide recognition",
+        "for which",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "polysemy:R112-0008-X1": {
+      "words": [
+        "redistributing",
+        "for which",
+        "gain worldwide recognition",
+        "redistributed"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "polysemy:R113-0153-X3": {
+      "words": [
+        "redistributed",
+        "for which",
+        "gain worldwide recognition",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "word-choice:R114-0080-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "word-choice:R112-0061-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
+    },
+    "word-choice:R115-0075-O": {
+      "words": [
+        "for which",
+        "gain worldwide recognition",
+        "redistributed",
+        "redistributing"
+      ],
+      "reason": "字庫中 for which、gain worldwide recognition、redistributed、redistributing 的中文（正式關係詞組、較自然搭配、過去式／過去分詞、現在分詞／動名詞）是文法教學註記，不是字義，不可當作誘答（Phase 8.2.1 複核）"
     }
   },
   "acceptAnswers": {
@@ -644,6 +972,20 @@
         "bond"
       ],
       "reason": "「綁、結合」同首字母、同字母數的 bond（黏合、結合）也正確"
+    },
+    "listen-spell:R114-0019-X3": {
+      "answers": [
+        "draught"
+      ],
+      "note": "英式拼法 draught（draught beer 生啤酒）發音相同、意思相同，也算正確。",
+      "reason": "聽音拼字只能聽到發音；「生啤的」英式拼法 draught 與 draft 同音同義，不應判錯（Phase 8.2.1 複核）"
+    },
+    "listen-spell:R113-0095-O": {
+      "answers": [
+        "enquiry"
+      ],
+      "note": "英式拼法 enquiry 發音相同，在「詢問」的意思上也算正確。",
+      "reason": "聽音拼字只能聽到發音；「詢問」的英式拼法 enquiry 與 inquiry 同音同義，不應判錯（Phase 8.2.1 複核）"
     }
   },
   "explanationNotes": {
@@ -673,6 +1015,63 @@
       "from": "patterned cloth that reflect their personal style and are suitable",
       "to": "patterned cloth that reflects their personal style and is suitable",
       "reason": "主詞 cloth（不可數名詞）與動詞不一致：reflect→reflects、are→is。只修正題庫中的題目文字，字庫與原始 HTML 保留原文（Howard 審查）"
+    },
+    "R114-0159-X1": {
+      "from": "before the end of the previous month.",
+      "to": "before the end of the previous month, so nobody believed him.",
+      "zh": "這項證據與他聲稱自己在上個月底前就完成所有工作的說法相牴觸，所以沒有人相信他。",
+      "reason": "原句沒有線索排除 addresses 等選項；補上結果子句 so nobody believed him，並同步修改中文翻譯。只修正題庫中的題目文字，字庫與原始 HTML 保留原文（Phase 8.2.1 複核）"
+    },
+    "R114-0062-X1": {
+      "from": "to remove the dirt inside it and prevented water from flowing freely.",
+      "to": "to remove the dirt inside it that had been preventing water from flowing freely.",
+      "reason": "原句 and prevented 與 flushed 並列，變成「工人阻止水流」，語意錯誤；改為關係子句修飾 dirt（中文翻譯原本就是這個意思）。只修正題庫中的題目文字，字庫與原始 HTML 保留原文（Phase 8.2.1 複核）"
+    },
+    "R115-0206-O": {
+      "from": "an indigenous district where",
+      "to": "an indigenous community where",
+      "reason": "indigenous district 搭配不自然，改為 indigenous community（原住民族聚落，與中文翻譯一致）。只修正題庫中的題目文字，字庫與原始 HTML 保留原文（Phase 8.2.1 複核）"
+    }
+  },
+  "glossFixes": {
+    "R113-0047-O": {
+      "from": "為了那件事(非此題關係詞)",
+      "to": "為了那件事",
+      "reason": "「(非此題關係詞)」是教學註記，不是字義；題目與選項只顯示「為了那件事」。字庫原文保留（Phase 8.2.1 複核）"
+    },
+    "R114-0109-X1": {
+      "from": "文具(拼字辨析)",
+      "to": "文具",
+      "reason": "「(拼字辨析)」是教學註記，不是字義；題目與選項只顯示「文具」。字庫原文保留（Phase 8.2.1 複核）"
+    }
+  },
+  "targetFixes": {
+    "R114-0143-X2": {
+      "from": "spectacle",
+      "to": "spectacles",
+      "types": [
+        "meaning-choice",
+        "listening",
+        "word-choice",
+        "spelling",
+        "listen-spell"
+      ],
+      "note": "「眼鏡」要用複數 spectacles；單數 spectacle 是「壯觀的場面、奇觀」。",
+      "reason": "spectacle 作「眼鏡」時必須用複數 spectacles，題目、發音與答案改用 spectacles；寫成單數會判為「不適當詞形」。字庫原文保留（Phase 8.2.1 複核）"
+    }
+  },
+  "noteOnlySenses": {
+    "R113-0047-X1": {
+      "reason": "for which 的中文「正式關係詞組」是文法教學註記"
+    },
+    "R111-0057-X1": {
+      "reason": "gain worldwide recognition 的中文「較自然搭配」是文法教學註記"
+    },
+    "R112-0070-O": {
+      "reason": "redistributed 的中文「過去式／過去分詞」是文法教學註記"
+    },
+    "R112-0071-O": {
+      "reason": "redistributing 的中文「現在分詞／動名詞」是文法教學註記"
     }
   },
   "matchingConflicts": [

@@ -88,7 +88,7 @@ function typedHTML(q, ans, mode, ctx) {
   const g = ans && ans.result;
   const verdict = g ? g.verdict : 'empty';
   // 只有「接近正確」的答案（拼錯幾個字母、詞形、連字號、英美拼法、大小寫）才顯示字母差異；完全不同的答案顯示差異沒有意義
-  const close = ['spelling', 'hyphen', 'wrong-form', 'variant-off', 'case'].includes(verdict);
+  const close = ['spelling', 'hyphen', 'wrong-form', 'variant-off', 'case', 'homophone'].includes(verdict);
   const diff = g && !g.correct && v && close ? diffChars(v.trim().toLowerCase(), String(q.correctAnswer).toLowerCase()) : null;
   return `<div class="qz-typed-result">
     <div class="qz-kv"><span class="k">妳的答案</span><span class="v ${g && g.correct ? 'ok' : 'bad'}" lang="en">${v ? esc(v) : '（未作答）'}</span><span class="badge ${g && g.correct ? 'accent' : ''}">${esc(VERDICT_LABEL[verdict] || '')}</span></div>
@@ -147,5 +147,6 @@ export function explainHTML(q, ans, ctx, opts = {}) {
   }
   if (q.type === 'gsat-mock') parts.push(`<p class="qz-src-line">本題為另行撰寫的學測詞彙模擬題，不是學測原題${q.difficulty ? `；目標難度 ${esc(q.difficulty)} 為命題者預估，非官方 CEFR 分級` : ''}。</p>`);
   else if (q.source === 'lexicon-auto' || q.source === 'example-auto') parts.push(`<p class="qz-src-line">本題為依字庫${q.source === 'example-auto' ? '例句' : '字義'}自動產生的練習題，不是學測原題。</p>`);
+  else if (q.source === 'curated') parts.push('<p class="qz-src-line">本題為依字庫例句修訂、經教師審查的練習題，不是學測原題。</p>');
   return `<div class="qz-explain">${parts.join('')}</div>`;
 }

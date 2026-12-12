@@ -6,11 +6,12 @@
      3. 美式／英式拼法：只接受下方對照表與 -ize／-ise、-yze／-yse 規則產生的變體；可在設定中關閉。
      4. 大小寫：預設不分大小寫；開啟「區分大小寫」後，只有大小寫不同會判為錯誤並註明。
      5. 同一個字的其他詞形（例：答案 abused，寫成 abuse／abusing）→ 不適當詞形。
+     5b. 同音異義字（stationary／stationery）→ 同音異義字（Phase 8.2.1；發音相同但意思不同，依中文字義判斷拼法）。
      6. 只差連字號或空白（well known／well-known）→ 拼字錯誤（連字號）。
      7. 與答案或其詞形的編輯距離很小 → 拼字錯誤，並顯示差異。
      8. 其他 → 答錯。
    ========================================================================== */
-import { normEn, editDistance } from './lang.js';
+import { normEn, editDistance, homophones } from './lang.js';
 import { allForms } from './inflect.js';
 
 /* 經確認的美式／英式拼法對照（美式 英式；多個以空白分隔，第一個為美式） */
@@ -34,6 +35,23 @@ US_UK.split('|').map(x => x.trim()).filter(Boolean).forEach(row => {
   const ws = row.split(/\s+/);
   ws.forEach(w => { const s = VARIANT.get(w) || new Set(); ws.forEach(o => { if (o !== w) s.add(o); }); VARIANT.set(w, s); });
 });
+/*
+  同音異義字（Phase 8.2.1）：lang.js 的對照表（也用於聽力題選項）之外，拼字判定另外認得的同音字。
+  只用來說明「為什麼錯」，不會因此判為正確；同音同義的英美拼法（draft／draught）在題庫中逐題列為可接受答案。
+*/
+const EXTRA_HOMOPHONES = `border boarder|flea flee|pore pour|praise prays preys|chute shoot|sleight slight|dew due|cellar seller|
+coarse course|peak peek|scene seen|sent scent cent|whole hole|wrap rap|weigh way|straight strait|stationary stationery`;
+const HOMO2 = new Map();
+EXTRA_HOMOPHONES.split('|').map(x => x.trim()).filter(Boolean).forEach(row => {
+  const ws = row.split(/\s+/);
+  ws.forEach(w => { const s = HOMO2.get(w) || new Set(); ws.forEach(o => { if (o !== w) s.add(o); }); HOMO2.set(w, s); });
+});
+export function isHomophone(a, b) {
+  const x = normEn(a), y = normEn(b);
+  if (x === y) return false;
+  return homophones(x, y) || !!(HOMO2.get(x) && HOMO2.get(x).has(y));
+}
+
 /* -ize 系列字可寫成 -ise（英式）；反向不成立（advertise、surprise 只能寫 -ise） */
 const IZE = /(iz)(e|es|ed|ing|ation|ations|er|ers)$/;
 
@@ -98,6 +116,9 @@ export function checkTyped(input, accepted, opts = {}) {
       return { verdict: 'wrong-form', correct: false, matched: accs[0], note: `拼字正確，但詞形不適當：這裡需要「${accs[0]}」。`, diff: diffChars(lower, accLower[0]) };
     }
   }
+  // 同音異義字：發音相同、意思不同（聽音拼字題要依中文字義判斷拼法）
+  const hm = accLower.findIndex(a => isHomophone(lower, a));
+  if (hm >= 0) return { verdict: 'homophone', correct: false, matched: accs[hm], note: `妳寫的 ${raw} 和正確答案 ${accs[hm]} 發音相同，但意思不同（同音異義字）；請依題目的中文字義判斷拼法。`, diff: diffChars(lower, accLower[hm]) };
   // 只差連字號或空白
   const squash = s => s.replace(/[-\s']/g, '');
   const hy = accLower.findIndex(a => squash(a) === squash(lower));
@@ -122,7 +143,7 @@ export function checkTyped(input, accepted, opts = {}) {
 
 export const VERDICT_LABEL = {
   correct: '完全正確', variant: '正確（英美拼法）', case: '大小寫不同', 'variant-off': '英美拼法（未接受）',
-  'wrong-form': '不適當詞形', hyphen: '拼字錯誤（連字號）', spelling: '拼字錯誤', wrong: '答錯', empty: '未作答',
+  'wrong-form': '不適當詞形', hyphen: '拼字錯誤（連字號）', spelling: '拼字錯誤', homophone: '同音異義字', wrong: '答錯', empty: '未作答',
 };
 
 /*

@@ -34,7 +34,7 @@ export function grade(q, a, opts = {}) {
     let autoReason = null;
     if (!r.correct) {
       if (r.verdict === 'wrong-form') autoReason = 'form';
-      else if (r.verdict === 'spelling' || r.verdict === 'hyphen') autoReason = 'spelling';
+      else if (r.verdict === 'spelling' || r.verdict === 'hyphen' || r.verdict === 'homophone') autoReason = 'spelling';
     }
     return { points: r.correct ? 1 : 0, correct: r.correct, outcome: r.correct ? 'correct' : 'wrong', verdict: r.verdict, note: r.note || '', diff: r.diff || null, autoReason };
   }

@@ -1,0 +1,1469 @@
+{
+ "format": "gsat-vocabulary-lab/approval-proposal",
+ "formatVersion": 1,
+ "createdAt": "2026-12-12",
+ "status": "confirmed",
+ "description": "Phase 8.2.1 核准清單。Howard Chang 已於 2026-12-12 確認；決定已寫入 data/quiz/review-overrides.json（備註註明 Howard Chang 已確認）。網站不載入此檔。",
+ "counts": {
+  "approveRareSense": 75,
+  "approvePolysemy": 63,
+  "approveMock": 40,
+  "rejectRareSenseMovedToPolysemy": 63,
+  "keepPending": 2
+ },
+ "keepPending": {
+  "rare-sense:R115-0116-X2": "詞條 spring up 與題目考的 spring「彈簧」字義對應待確認，維持停用",
+  "rare-sense:R115-0208-X2": "詞條 spring up 與題目考的 spring「彈簧」字義對應待確認，維持停用"
+ },
+ "decisions": {
+  "rare-sense:R112-0133-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "associate",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0133-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "associate",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R115-0154-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "associate",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0013-X3": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "blank",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0111-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "blast",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0111-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "blast",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0111-X2）"
+  },
+  "rare-sense:R111-0163-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "board",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0011-X3": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "bound",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0007-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "brand",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0151-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "breed",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R111-0151-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "breed",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R111-0151-X1）"
+  },
+  "rare-sense:R114-0018-X3": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "brush",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0090-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "career",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0164-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "catch",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0164-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "catch",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0164-X1）"
+  },
+  "rare-sense:R113-0164-X3": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "catch",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0164-X3": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "catch",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0164-X3）"
+  },
+  "rare-sense:R113-0131-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "caution",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0131-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "caution",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0131-X1）"
+  },
+  "rare-sense:R114-0127-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "chain",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R114-0127-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "chain",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R114-0127-X1）"
+  },
+  "rare-sense:R114-0127-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "chain",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R114-0127-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "chain",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R114-0127-X2）"
+  },
+  "rare-sense:R113-0078-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "change",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0078-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "change",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0078-X2）"
+  },
+  "rare-sense:R112-0166-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "charm",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0166-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "charm",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0166-X1）"
+  },
+  "rare-sense:R112-0166-X3": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "charm",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0166-X3": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "charm",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0166-X3）"
+  },
+  "rare-sense:R112-0084-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "combat",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0084-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "combat",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0084-X1）"
+  },
+  "rare-sense:R114-0135-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "command",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0104-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "commercial",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R111-0104-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "commercial",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R111-0104-X1）"
+  },
+  "rare-sense:R112-0060-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "concerning",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0060-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "concerning",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0060-X2）"
+  },
+  "rare-sense:R113-0055-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "constant",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0055-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "constant",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0157-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "content",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0061-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "crash",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0028-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "credit",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0036-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "credit",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0132-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "credit",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0174-X3": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "deal",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0119-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "document",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R114-0119-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "document",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R114-0119-X1）"
+  },
+  "rare-sense:R114-0019-X3": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "draft",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0139-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "drop",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R114-0139-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "drop",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R114-0139-X1）"
+  },
+  "rare-sense:R114-0139-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "drop",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R114-0139-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "drop",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R114-0139-X2）"
+  },
+  "rare-sense:R115-0217-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "duck",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0094-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "engineer",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0094-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "engineer",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0094-X1）"
+  },
+  "rare-sense:R115-0024-X3": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "escape",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0146-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "fare",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0146-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "fare",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0146-X1）"
+  },
+  "rare-sense:R114-0006-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "fashion",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0141-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "feature",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0128-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "feature",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R114-0128-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "feature",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R114-0128-X1）"
+  },
+  "rare-sense:R114-0128-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "feature",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R115-0182-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "feature",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R115-0223-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "feature",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0169-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "firm",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0169-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "firm",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0169-X1）"
+  },
+  "rare-sense:R112-0169-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "firm",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0169-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "firm",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0169-X2）"
+  },
+  "rare-sense:R113-0008-X3": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "float",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0108-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "fluid",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0097-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "grade",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0097-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "grade",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0097-X1）"
+  },
+  "rare-sense:R113-0097-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "grade",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0097-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "grade",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0097-X2）"
+  },
+  "rare-sense:R111-0170-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "grant",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0176-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "ground",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0176-X3": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "ground",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0167-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "handle",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0167-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "handle",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0167-X1）"
+  },
+  "rare-sense:R113-0167-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "handle",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0167-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "handle",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0167-X2）"
+  },
+  "rare-sense:R114-0030-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "hatch",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0175-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "haunt",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0175-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "haunt",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0100-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "highlight",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R111-0100-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "highlight",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R111-0100-X1）"
+  },
+  "rare-sense:R112-0015-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "hollow",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0122-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "honor",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R111-0122-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "honor",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R111-0122-X1）"
+  },
+  "rare-sense:R113-0087-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "house",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0041-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "initiate",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0022-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "intimate",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0148-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "landmark",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0124-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "last",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R111-0124-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "last",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R111-0124-X1）"
+  },
+  "rare-sense:R112-0142-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "market",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0142-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "market",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0142-X1）"
+  },
+  "rare-sense:R113-0079-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "match",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0079-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "match",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0079-X2）"
+  },
+  "rare-sense:R115-0051-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "match",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R115-0051-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "match",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R115-0051-X2）"
+  },
+  "rare-sense:R115-0111-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "mate",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R115-0111-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "mate",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R115-0111-X2）"
+  },
+  "rare-sense:R111-0052-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "matter",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R111-0052-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "matter",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R111-0052-X1）"
+  },
+  "rare-sense:R111-0052-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "matter",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0004-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "mighty",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0029-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "moderate",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0029-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "moderate",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0106-X3": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "motion",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0048-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "multiple",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0027-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "multiple",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0093-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "network",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0145-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "plant",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0145-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "plant",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0145-X1）"
+  },
+  "rare-sense:R113-0145-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "plant",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0020-X3": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "plot",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0155-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "pose",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0155-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "pose",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0155-X1）"
+  },
+  "rare-sense:R113-0119-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "position",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0119-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "position",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0119-X1）"
+  },
+  "rare-sense:R113-0119-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "position",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0119-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "position",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0119-X2）"
+  },
+  "rare-sense:R112-0160-X3": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "post",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0160-X3": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "post",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0160-X3）"
+  },
+  "rare-sense:R111-0126-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "present",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R111-0126-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "present",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R111-0126-X1）"
+  },
+  "rare-sense:R112-0172-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "process",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0172-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "process",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0172-X1）"
+  },
+  "rare-sense:R113-0031-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "promise",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0106-X3": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "pull",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0114-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "reserve",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0128-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "scan",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0128-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "scan",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0128-X2）"
+  },
+  "rare-sense:R113-0168-X3": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "secure",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0168-X3": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "secure",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0168-X3）"
+  },
+  "rare-sense:R115-0102-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "share",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0114-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "shoot",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0108-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "signal",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R114-0108-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "signal",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R114-0108-X1）"
+  },
+  "rare-sense:R114-0108-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "signal",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0138-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "sling",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0138-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "sling",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0008-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "snap",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0133-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "speed",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0133-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "speed",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0133-X1）"
+  },
+  "rare-sense:R111-0106-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "spot",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R111-0106-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "spot",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R111-0106-X1）"
+  },
+  "rare-sense:R112-0101-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "spread",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0101-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "spread",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0101-X1）"
+  },
+  "rare-sense:R111-0045-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "spring",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0045-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "spring",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R111-0045-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "spring",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R111-0045-X2）"
+  },
+  "rare-sense:R113-0121-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "state",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0121-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "state",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0121-X1）"
+  },
+  "rare-sense:R113-0121-X3": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "state",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0121-X3": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "state",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0121-X3）"
+  },
+  "rare-sense:R115-0221-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "state",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R115-0221-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "state",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R115-0221-X2）"
+  },
+  "rare-sense:R114-0136-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "station",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R114-0136-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "station",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R114-0136-X1）"
+  },
+  "rare-sense:R114-0057-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "still",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R114-0057-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "still",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R114-0057-X1）"
+  },
+  "rare-sense:R114-0057-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "still",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0057-X3": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "still",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0100-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "struggle",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0100-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "struggle",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0100-X1）"
+  },
+  "rare-sense:R111-0112-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "stunt",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0150-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "subject",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0153-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "survey",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0153-X3": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "survey",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0110-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "swell",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R115-0037-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "swift",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0099-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "switch",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R114-0099-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "switch",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R114-0099-X1）"
+  },
+  "rare-sense:R114-0099-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "switch",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R114-0099-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "switch",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R114-0099-X2）"
+  },
+  "rare-sense:R113-0110-X3": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "tap",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R113-0110-X3": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "tap",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R113-0110-X3）"
+  },
+  "rare-sense:R111-0117-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "taste",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R111-0117-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "taste",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R111-0117-X1）"
+  },
+  "rare-sense:R114-0017-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "text",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R114-0017-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "text",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R114-0017-X1）"
+  },
+  "rare-sense:R114-0017-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "text",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R114-0017-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "text",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R114-0017-X2）"
+  },
+  "rare-sense:R112-0137-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "trace",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0137-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "trace",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0137-X1）"
+  },
+  "rare-sense:R112-0137-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "trace",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R112-0137-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "trace",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R112-0137-X2）"
+  },
+  "rare-sense:R111-0053-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "trend",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0008-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "trend",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0157-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "trigger",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R112-0124-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "trigger",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R114-0153-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "trigger",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0160-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "triumph",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0125-X1": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "twist",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R113-0125-X2": {
+   "reviewStatus": "approved",
+   "category": "rare-sense",
+   "word": "twist",
+   "note": "熟字僻義：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "rare-sense:R111-0134-X1": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "urge",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R111-0134-X1": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "urge",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R111-0134-X1）"
+  },
+  "rare-sense:R111-0137-X2": {
+   "reviewStatus": "rejected",
+   "category": "polysemy",
+   "word": "wrap",
+   "note": "改列一般多義字辨識（不是熟字僻義），熟字僻義題不出題"
+  },
+  "polysemy:R111-0137-X2": {
+   "reviewStatus": "approved",
+   "category": "polysemy",
+   "word": "wrap",
+   "note": "一般多義字辨識：改用 Phase 8.2.1 審查修訂稿（rare-sense:R111-0137-X2）"
+  },
+  "MOCK-001": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "accelerate",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-002": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "diligent",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-003": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "enormous",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-004": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "confirm",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-005": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "consequently",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-006": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "fragile",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-007": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "halt",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-008": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "excessive",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-009": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "emerge",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-010": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "genuinely",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-011": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "inspiration",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-012": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "identical",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-013": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "dread",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-014": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "available",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-015": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "border",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-016": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "commuter",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-017": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "compulsory",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-018": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "escape",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-019": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "impact",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-020": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "initially",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-021": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "intimate",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-022": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "multiple",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-023": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "observation",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-024": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "remote",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-025": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "slippery",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-026": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "vacancy",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-027": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "praised",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-028": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "possess",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-029": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "remarkable",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-030": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "routine",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-031": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "siblings",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-032": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "stubborn",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-033": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "undoubtedly",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-034": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "variety",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-035": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "wander",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-036": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "visible",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-037": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "shattered",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-038": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "provoked",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-039": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "promising",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  },
+  "MOCK-040": {
+   "reviewStatus": "approved",
+   "category": "gsat-mock",
+   "word": "resource",
+   "note": "學測詞彙模擬題：使用 Phase 8.2.1 審查修訂稿"
+  }
+ },
+ "confirmedBy": "Howard Chang",
+ "confirmedAt": "2026-12-12",
+ "confirmation": "Howard Chang 於 2026-12-12 在專案中明確核准 178 題（依 GSAT_v8.2.1_final_review_proposal.json 與 GSAT_v8.2.1_content_patch.json 的最終內容；145 題直接核准、33 題修訂後核准），spring up 2 題維持停用。決定已寫入 data/quiz/review-overrides.json。"
+}

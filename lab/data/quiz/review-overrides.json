@@ -2,7 +2,7 @@
   "format": "gsat-vocabulary-lab/review-decisions",
   "formatVersion": 1,
   "description": "教師人工審查決定（已發布）。由「自我測驗 → 教師題庫 → 匯出審查決定」產生，經 GitHub Pull Request 審查後更新；只決定題目是否可用，不改寫題目內容。",
-  "updatedAt": "2026-12-12T00:00:00.000Z",
+  "updatedAt": "2026-12-12T07:12:44.000Z",
   "decisions": {
     "cloze-choice:R112-0138-O": {
       "reviewStatus": "rejected",
@@ -168,6 +168,1366 @@
       "reviewStatus": "rejected",
       "note": "Phase 8.2 人工審查：for which 的字庫中文為文法說明「正式關係詞組」而不是字義，考字義的題型無法作答或不自然，停用此題；例句題型照常出題，字庫原文與 ID 保留",
       "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-choice:R113-0152-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：She told a _____ story that held the attention of every child… 的語境太開放，換過多組誘答後 distinctive、realistic、significant、devastating 等形容詞放進句中仍說得通，無法保證唯一答案；停用此題（同例句的填空拼字題有首字母與字數提示，保留）",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-choice:R115-0136-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：A _____ stranger helped me… 的語境太開放，換過多組誘答後 sincere、slender、gigantic 等形容詞放進句中仍合乎文法與語意，無法保證唯一答案；停用此題（填空拼字題保留）",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-choice:R115-0178-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：She is a _____ scientist whose research… 的語境太開放，換過多組誘答後 realistic、concerned、sorrowful 等形容詞放進句中仍可能成立，無法保證唯一答案；停用此題（填空拼字題保留）",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-choice:R113-0037-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：例句 Applicants must be eligibly enrolled… 中 eligibly enrolled 是極少見的搭配，不適合當作高中生練習的例句；停用使用此例句的題目（字義題保留），字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "cloze-typing:R113-0037-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：例句 Applicants must be eligibly enrolled… 中 eligibly enrolled 是極少見的搭配，不適合當作高中生練習的例句；停用使用此例句的題目（字義題保留），字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "pos-choice:R113-0037-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：例句 Applicants must be eligibly enrolled… 中 eligibly enrolled 是極少見的搭配，不適合當作高中生練習的例句；停用使用此例句的題目（字義題保留），字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "matching:R114-0143-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：spectacle 作「眼鏡」時必須用複數 spectacles；配對題在網站上直接顯示字庫的單數字形，無法套用題庫修正，停用此配對題（其他題型已改用 spectacles）",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "matching:R113-0047-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：字庫中文「為了那件事(非此題關係詞)」含教學註記；配對題在網站上直接顯示字庫中文，無法套用題庫修正，停用此配對題（其他題型已改顯示「為了那件事」）",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "matching:R114-0109-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：字庫中文「文具(拼字辨析)」含教學註記；配對題在網站上直接顯示字庫中文，無法套用題庫修正，停用此配對題（其他題型已改顯示「文具」）",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "listen-spell:R112-0070-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：redistributed 的字庫中文為文法說明「過去式／過去分詞」而不是字義，聽音拼字題的中文提示不自然（與 Phase 8.2 停用的英文拼字題同理），停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "listen-spell:R112-0071-O": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 複核：redistributing 的字庫中文為文法說明「現在分詞／動名詞」而不是字義，聽音拼字題的中文提示不自然（與 Phase 8.2 停用的英文拼字題同理），停用此題；例句題型照常出題，字庫原文與 ID 保留",
+      "reviewedAt": "2026-12-12T00:00:00.000Z"
+    },
+    "rare-sense:R112-0133-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿（依最終審查修訂後核准）",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0133-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R115-0154-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0013-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0111-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0111-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0111-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0111-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0163-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿（依最終審查修訂後核准）",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0011-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0007-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0151-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R111-0151-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R111-0151-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R111-0151-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0018-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0090-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0164-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0164-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0164-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0164-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0164-X3": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0164-X3 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0164-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0164-X3）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0131-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0131-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0131-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0131-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0127-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R114-0127-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R114-0127-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R114-0127-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0127-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R114-0127-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R114-0127-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R114-0127-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0078-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0078-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0078-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0078-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0166-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0166-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0166-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0166-X1）出多義字辨識題（依最終審查修訂後核准），取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0166-X3": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0166-X3 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0166-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0166-X3）出多義字辨識題（依最終審查修訂後核准），取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0084-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0084-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0084-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0084-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0135-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0104-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R111-0104-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R111-0104-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R111-0104-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0060-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0060-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0060-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0060-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0055-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿（依最終審查修訂後核准）",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0055-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0157-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0061-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0028-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0036-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0132-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0174-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0119-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R114-0119-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R114-0119-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R114-0119-X1）出多義字辨識題（依最終審查修訂後核准），取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0019-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0139-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R114-0139-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R114-0139-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R114-0139-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0139-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R114-0139-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R114-0139-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R114-0139-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R115-0217-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0094-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0094-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0094-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0094-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R115-0024-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0146-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0146-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0146-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0146-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0006-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0141-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0128-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R114-0128-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R114-0128-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R114-0128-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0128-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R115-0182-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R115-0223-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0169-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0169-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0169-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0169-X1）出多義字辨識題（依最終審查修訂後核准），取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0169-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0169-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0169-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0169-X2）出多義字辨識題（依最終審查修訂後核准），取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0008-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0108-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0097-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0097-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0097-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0097-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0097-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0097-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0097-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0097-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0170-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0176-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0176-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0167-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0167-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0167-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0167-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0167-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0167-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0167-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0167-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0030-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿（依最終審查修訂後核准）",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0175-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0175-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0100-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R111-0100-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R111-0100-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R111-0100-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0015-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0122-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R111-0122-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R111-0122-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R111-0122-X1）出多義字辨識題（依最終審查修訂後核准），取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0087-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0041-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0022-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0148-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0124-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R111-0124-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R111-0124-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R111-0124-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0142-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0142-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0142-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0142-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0079-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0079-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0079-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0079-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R115-0051-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R115-0051-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R115-0051-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R115-0051-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R115-0111-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R115-0111-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R115-0111-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R115-0111-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0052-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R111-0052-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R111-0052-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R111-0052-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0052-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0004-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿（依最終審查修訂後核准）",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0029-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0029-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0106-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿（依最終審查修訂後核准）",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0048-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0027-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿（依最終審查修訂後核准）",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0093-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0145-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0145-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0145-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0145-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0145-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿（依最終審查修訂後核准）",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0020-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0155-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0155-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0155-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0155-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0119-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0119-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0119-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0119-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0119-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0119-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0119-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0119-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0160-X3": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0160-X3 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0160-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0160-X3）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0126-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R111-0126-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R111-0126-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R111-0126-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0172-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0172-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0172-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0172-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0031-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0106-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0114-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0128-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0128-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0128-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0128-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0168-X3": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0168-X3 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0168-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0168-X3）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R115-0102-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0114-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0108-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R114-0108-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R114-0108-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R114-0108-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0108-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0138-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0138-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0008-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿（依最終審查修訂後核准）",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0133-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0133-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0133-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0133-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0106-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R111-0106-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R111-0106-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R111-0106-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0101-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0101-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0101-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0101-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0045-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0045-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R111-0045-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R111-0045-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R111-0045-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0121-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0121-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0121-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0121-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0121-X3": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0121-X3 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0121-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0121-X3）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R115-0221-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R115-0221-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R115-0221-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R115-0221-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0136-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R114-0136-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R114-0136-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R114-0136-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0057-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R114-0057-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R114-0057-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R114-0057-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0057-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0057-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0100-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0100-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0100-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0100-X1）出多義字辨識題（依最終審查修訂後核准），取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0112-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0150-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0153-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0153-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0110-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R115-0037-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0099-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R114-0099-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R114-0099-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R114-0099-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0099-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R114-0099-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R114-0099-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R114-0099-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0110-X3": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R113-0110-X3 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R113-0110-X3": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R113-0110-X3）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0117-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R111-0117-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R111-0117-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R111-0117-X1）出多義字辨識題（依最終審查修訂後核准），取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0017-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R114-0017-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R114-0017-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R114-0017-X1）出多義字辨識題（依最終審查修訂後核准），取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0017-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R114-0017-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R114-0017-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R114-0017-X2）出多義字辨識題（依最終審查修訂後核准），取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0137-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0137-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0137-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0137-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0137-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R112-0137-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R112-0137-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R112-0137-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0053-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0008-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0157-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R112-0124-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿（依最終審查修訂後核准）",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R114-0153-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0160-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0125-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R113-0125-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。熟字僻義審查修訂稿",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0134-X1": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R111-0134-X1 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R111-0134-X1": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R111-0134-X1）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "rare-sense:R111-0137-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 教師審查：Howard Chang 已確認（2026-12-12）。改列一般多義字辨識（polysemy:R111-0137-X2 使用修訂稿），不在熟字僻義題型出題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R111-0137-X2": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。改用審查修訂稿（curated，原 rare-sense:R111-0137-X2）出多義字辨識題，取代同一字義的自動題，不增加題數",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-001": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-002": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-003": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-004": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-005": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-006": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題（依最終審查修訂後核准），另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-007": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-008": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-009": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-010": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-011": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-012": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-013": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-014": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題（依最終審查修訂後核准），另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-015": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-016": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-017": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題（依最終審查修訂後核准），另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-018": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-019": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-020": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題（依最終審查修訂後核准），另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-021": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題（依最終審查修訂後核准），另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-022": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題（依最終審查修訂後核准），另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-023": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-024": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題（依最終審查修訂後核准），另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-025": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-026": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題（依最終審查修訂後核准），另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-027": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-028": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-029": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題（依最終審查修訂後核准），另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-030": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-031": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題（依最終審查修訂後核准），另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-032": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-033": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題（依最終審查修訂後核准），另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-034": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題（依最終審查修訂後核准），另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-035": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-036": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-037": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-038": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-039": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題（依最終審查修訂後核准），另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "MOCK-040": {
+      "reviewStatus": "approved",
+      "note": "Phase 8.2.1 教師核准：Howard Chang 已確認（2026-12-12）。學測詞彙模擬題，另行撰寫，不是學測原題",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "meaning-choice:R115-0116-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "word-choice:R115-0116-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "spelling:R115-0116-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "cloze-choice:R115-0116-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "cloze-typing:R115-0116-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "listening:R115-0116-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "listen-spell:R115-0116-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "pos-choice:R115-0116-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R115-0116-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "matching:R115-0116-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "meaning-choice:R115-0208-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "word-choice:R115-0208-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "spelling:R115-0208-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "cloze-choice:R115-0208-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "cloze-typing:R115-0208-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "listening:R115-0208-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "listen-spell:R115-0208-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "pos-choice:R115-0208-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "polysemy:R115-0208-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
+    },
+    "matching:R115-0208-X2": {
+      "reviewStatus": "rejected",
+      "note": "Phase 8.2.1 暫緩（Howard Chang 指示，2026-12-12）：spring up 的「彈簧」字義詞頭關聯待確認，熟字僻義 2 題維持停用，也不得透過其他題型出題；字庫原文與 ID 保留，確認關聯後再撤回此決定",
+      "reviewedAt": "2026-12-12T07:12:44.000Z"
     }
   }
 }

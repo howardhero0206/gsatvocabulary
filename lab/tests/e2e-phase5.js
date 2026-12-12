@@ -254,10 +254,15 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
   });
 
   /* ============================================================ Z04 */
-  await step('Z04', '題型', '每種題型都能出題、作答與判定（目前開放的 11 種題型）；熟字僻義與學測模擬題未審查時停用並說明原因', async () => {
+  await step('Z04', '題型', '每種題型都能出題、作答與判定（11 種自動題型，加上已發布教師核准的熟字僻義與學測模擬題）；沒有教師核准時這兩種題型停用並說明原因', async () => {
     const { c, p } = await fresh();
     const done = [], bad = [];
-    const open = ['meaning-choice', 'word-choice', 'spelling', 'cloze-choice', 'cloze-typing', 'listening', 'listen-spell', 'pos-choice', 'polysemy', 'matching', 'preposition'];
+    // Phase 8.2.1 起熟字僻義與學測模擬題由 Howard 核准（review-overrides.json）；沒有核准的版本維持停用
+    const PUBD = JSON.parse(fs.readFileSync(path.join(labDir, 'data/quiz/review-overrides.json'), 'utf8')).decisions || {};
+    const pubOpen = pre => Object.entries(PUBD).some(([k, d]) => k.startsWith(pre) && d.reviewStatus === 'approved');
+    const rareOpen = pubOpen('rare-sense:'), mockOpen = pubOpen('MOCK-');
+    const open = ['meaning-choice', 'word-choice', 'spelling', 'cloze-choice', 'cloze-typing', 'listening', 'listen-spell', 'pos-choice', 'polysemy', 'matching', 'preposition']
+      .concat(rareOpen ? ['rare-sense'] : [], mockOpen ? ['gsat-mock'] : []);
     for (const t of open) {
       await goQuiz(p);
       await p.click('[data-qa="reset"]');
@@ -278,8 +283,9 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     const rareText = await p.textContent(cfgBtn('types', 'rare-sense'));
     const mockText = await p.textContent(cfgBtn('types', 'gsat-mock'));
     await c.close();
-    return { ok: !bad.length && done.length === open.length && rare === 'true' && mockDis === 'true' && /審查/.test(rareText) && /審查/.test(mockText),
-      detail: `可作答 ${done.length}/${open.length}${bad.length ? '；問題 ' + bad.join('；') : ''}；熟字僻義、學測模擬題停用並顯示「需教師審查」` };
+    const stateOk = (rareOpen ? rare !== 'true' : rare === 'true' && /審查/.test(rareText)) && (mockOpen ? mockDis !== 'true' : mockDis === 'true' && /審查/.test(mockText));
+    return { ok: !bad.length && done.length === open.length && stateOk,
+      detail: `可作答 ${done.length}/${open.length}${bad.length ? '；問題 ' + bad.join('；') : ''}；熟字僻義${rareOpen ? '已核准開放' : '停用並顯示「需教師審查」'}、學測模擬題${mockOpen ? '已核准開放' : '停用並顯示「需教師審查」'}` };
   });
 
   /* ============================================================ Z05 */
@@ -642,13 +648,18 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
   });
 
   /* ============================================================ Z18 */
-  await step('Z18', '教師工具', '教師題庫：審查通過一題學測模擬題後才能出題；匯入 CSV 預覽檢查、略過錯誤列；匯出審查決定；不修改網站題庫檔', async () => {
+  await step('Z18', '教師工具', '教師題庫：本機審查決定會改變學測模擬題能否出題（尚未發布核准時：通過一題後才能出題；Phase 8.2.1 起已發布核准：本機標記不通過的題目不再出題）；匯入 CSV 預覽檢查、略過錯誤列；匯出審查決定；不修改網站題庫檔', async () => {
     const before = sha(path.join(dataDir, 'quiz/mock-gsat.json'));
+    const PUBD = JSON.parse(fs.readFileSync(path.join(dataDir, 'quiz/review-overrides.json'), 'utf8')).decisions || {};
+    const qid = mock.questions[0].questionId;
+    const pubOk = mock.questions.filter(q => PUBD[q.questionId] && PUBD[q.questionId].reviewStatus === 'approved').length;
+    const opened = !!(PUBD[qid] && PUBD[qid].reviewStatus === 'approved');
+    const decide = opened ? 'rejected' : 'approved';
     const { c, p } = await fresh();
     await goQuiz(p, '?tab=bank');
     await p.waitForSelector('.qz-rv-list');
-    const qid = mock.questions[0].questionId;
-    await p.click(`[data-rv="approved"][data-qid="${qid}"]`);
+    if (opened) { await p.click('[data-rvf="approved"]'); await p.waitForSelector(`[data-rv="rejected"][data-qid="${qid}"]`); }
+    await p.click(`[data-rv="${decide}"][data-qid="${qid}"]`);
     await p.waitForTimeout(400);
     const [dl] = await Promise.all([p.waitForEvent('download'), (async () => { await p.click('[data-bsec="export"]'); await p.click('[data-bact="export-reviews"]'); })()]);
     const rv = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
@@ -673,9 +684,11 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     const d = await draftOf(p);
     await c.close();
     const after = sha(path.join(dataDir, 'quiz/mock-gsat.json'));
-    return { ok: rv.decisions[qid] && rv.decisions[qid].reviewStatus === 'approved' && /E2E-2/.test(prevText) && banks && banks.value.length === 1 && banks.value[0].questions.length === 1
-      && mockDis !== 'true' && n === 1 && d.questions.length === 1 && d.questions[0].questionId === qid && before === after,
-      detail: `匯出審查決定 ${Object.keys(rv.decisions).length} 筆；CSV 2 列→匯入 1 題（錯誤列略過）；學測模擬題可出 ${n} 題（${d.questions[0] && d.questions[0].questionId}）；網站題庫檔未變更 ${before === after}` };
+    const served = opened ? n === Math.min(5, pubOk - 1) && d.questions.length === n && !d.questions.some(q => q.questionId === qid)
+      : n === 1 && d.questions.length === 1 && d.questions[0].questionId === qid;
+    return { ok: rv.decisions[qid] && rv.decisions[qid].reviewStatus === decide && /E2E-2/.test(prevText) && banks && banks.value.length === 1 && banks.value[0].questions.length === 1
+      && mockDis !== 'true' && served && before === after,
+      detail: `已發布核准 ${pubOk} 題；本機把 ${qid} 標記為${decide === 'approved' ? '通過' : '不通過'}；匯出審查決定 ${Object.keys(rv.decisions).length} 筆；CSV 2 列→匯入 1 題（錯誤列略過）；學測模擬題可出 ${n} 題（含 ${qid} ${d.questions.some(q => q.questionId === qid)}）；網站題庫檔未變更 ${before === after}` };
   });
 
   /* ============================================================ Z19 */
@@ -756,13 +769,16 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await p.click('.modal-actions .btn.primary');
     await p.waitForTimeout(500);
     const lists = (await idbAll(p, 'meta')).find(m => m.key === 'quizLists');
+    // Phase 8.2.1：答錯 3 題，但隨機抽到配對題時一題包含 4 個字義（配對錯一組就會多出字義），
+    // 所以預期字義數改由這次的作答紀錄計算（答錯或未作答的不同字義），不再寫死 3（原本偶發失敗的原因）
+    const expected = new Set((await idbAll(p, 'quizResults')).filter(r => r.outcome !== 'correct').map(r => r.senseId)).size;
     await goQuiz(p);
     await p.click('[data-qa="reset"]');
     await p.click(cfgBtn('source', 'list'));
     const n = await summaryNum(p, 'senses');
     await c.close();
-    return { ok: !miss.length && lists && lists.value.length === 1 && lists.value[0].senseIds.length === 3 && n === 3,
-      detail: `缺少欄位 ${miss.join('、') || '無'}；複習清單 ${lists && lists.value[0].senseIds.length} 個字義；以清單出題範圍 ${n}` };
+    return { ok: !miss.length && lists && lists.value.length === 1 && expected >= 3 && lists.value[0].senseIds.length === expected && n === expected,
+      detail: `缺少欄位 ${miss.join('、') || '無'}；答錯／未作答字義 ${expected}；複習清單 ${lists && lists.value[0].senseIds.length} 個字義；以清單出題範圍 ${n}` };
   });
 
   /* ============================================================ Z22 */

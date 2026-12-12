@@ -199,7 +199,7 @@ function mount() {
   else if (r.key === 'quiz') current = createQuizView(main);
   else if (r.key === 'planner') current = createPlannerView(main);
   else if (r.key === 'analytics') current = createAnalyticsView(main);
-  document.title = (r.key !== 'home' ? r.label + '｜' : '') + 'GSAT Vocabulary Lab｜學測英文字彙個人化學習平台';
+  document.title = (r.key !== 'home' ? r.label + '｜' : '') + `${SITE.name}｜${SITE.nameZh}`;
   renderNav();
   window.scrollTo(0, 0);
   if (back && back.y > 0 && r.key !== 'library' && r.key !== 'my') requestAnimationFrame(() => { if (lastHash === back.hash) window.scrollTo(0, back.y); });

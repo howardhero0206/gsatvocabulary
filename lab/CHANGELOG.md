@@ -2,6 +2,36 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
+## [Phase 8.2.1] — 2026-12-12　最終題庫品質修正與教師核准（feature/phase-8.2.1-quiz-quality-patch）｜網站版本 v8.2.1（Beta）
+
+只做必要修改，之後進入功能凍結。字庫（868 詞條／2,616 字義）、原始 111～115 HTML、所有 questionId／entryId／senseId、IndexedDB 版本（1）、localStorage 鍵名與學生紀錄都沒有改變；
+沒有加入 Firebase、Google 登入、後端、付費 API 或追蹤工具。修改說明見 `docs/phase8.2.1-notes.md`，測試見 `docs/reports/phase8.2.1-test-report.md`。
+
+### 教師核准（Howard Chang，2026-12-12）
+- 熟字僻義 140 題改用審查修訂稿（新檔 `data/quiz/curated/rare-sense-revised.json`，來源 `curated`；建置時套用，網站不載入），保留所有 ID。
+- 核准 **178 題**：熟字僻義 **75**、改列一般多義字辨識 **63**（改用修訂稿取代同一字義的自動題，不增加題數；對應的熟字僻義候選題設為不出題）、學測詞彙模擬 **40**。其中 145 題直接核准、33 題依 Howard 最終審查修訂後核准。
+- spring up（E00736）的 R115-0116-X2、R115-0208-X2 **維持停用**，不刪除、不合併、不重新產生 ID；這兩個「彈簧」字義在其他 10 種題型的 20 題也一併停用（不得透過其他題型出題）。
+- 33 題依 Howard 最終審查修正（修訂稿 20、模擬題 13，只改 changedFields），原檔保存在 `docs/review/phase8.2.1/final-review-patch.json`；正式題庫仍由 `tools/build_quiz_bank.mjs` 產生。
+- 審查決定寫在 `data/quiz/review-overrides.json`（備註註明 Howard Chang 已確認）；核准清單在 `docs/review/phase8.2.1/`。
+
+### 題目品質（題庫層）
+- Phase 8.2 複核表 21 題：15 題換誘答、3 題修正題庫例句（contradict、flush、indigenous）、4 題停用（captivating、perfect、prominent 克漏字；eligibly 例句）、relevantly 維持。
+- spectacle「眼鏡」5 種題型改用 spectacles；4 個中文只是文法說明的字義不再當任何題目的選項（34 題 → 0）；「(非此題關係詞)」「(拼字辨析)」不顯示在題目中；配對題停用 3 個字義；聽音拼字停用 2 題。
+- `quality-fixes.json` 新增 `glossFixes`、`targetFixes`、`noteOnlySenses`，`exampleFixes` 可同步修改中文、`acceptAnswers` 可加說明；解析的空括號「（）」移除。
+
+### 修正與調整
+- 聽音拼字寫成同音異義字（如 stationary／stationery）時，判錯並標示「同音異義字」說明；英式拼法 draught、enquiry 判為正確。
+- 錯題重測、弱點測驗、學習計畫與單字本的測驗只出指定字義：學測模擬題與本機教師題原本以整個範圍篩選，模擬題開放後會混入指定以外的題目，已修正（`js/quiz/builder.js`）。
+- 學習分析「熟字僻義」統計原本只從待審清單找已通過的題目，已發布核准的 75 題不會列入，畫面會顯示「暫不提供熟字僻義統計」；改為一併採用已發布的核准（`js/views/analytics.js`）。
+- 「版本更新紀錄」不重複出現開發者姓名（同一畫面署名只出現一次）。
+- 同一字義或同一例句不能在同一次測驗重複；實際題數比預估少時，開始測驗會提示「本次實際出 N 題」，不會補題。熟字僻義 75 題共 60 組，一次最多 60 題。
+- 審查修訂題顯示「本題為依字庫例句修訂、經教師審查的練習題，不是學測原題」；學測專區顯示已核准與改列題數。
+- **品牌名稱**：中文名稱統一為「學測英文字彙學習平台」（頁面標題、Open Graph、PWA 說明、關於本站、README、學生指南）；電腦版側邊欄改為中文粗體在上、英文 GSAT Vocabulary Lab 較小在下，各自一行。英文名稱、署名三行、PWA 識別不變。
+
+### 測試
+- 新增 `tests/unit-phase8-2-1.mjs`（L01～L25）、`tests/e2e-phase8-2-1.js`（Y01～Y10）。
+- 依本階段更新的舊測試（改為依已發布的審查決定判斷，不再假設全部待審）：`unit-phase5.mjs` Q03、Q06、Q17、Q24，`unit-phase7.mjs` U25，`unit-phase8.mjs` U816、U819，`unit-phase8-2.mjs` K03、K07、K09，`e2e-phase5.js` Z04、Z18、Z21（偶發失敗：配對題一題含 4 個字義），`e2e-phase6.js` S25，`e2e-phase8.js` V12，`e2e-phase8-1.js` W09，`e2e-phase7.js` A26，`e2e-phase4.js` R23（版本號允許三段），`e2e-phase8-2.js` X03（等錯題本展開），`e2e-phase2.js`、`e2e-phase2-1.js`（品牌名稱）。
+
 ## [Phase 8.2] — 2026-12-12　正式發布前最後修正（feature/phase-8.2-final-release）｜網站版本 v8.2.0（Beta）
 
 只做必要修改，不新增功能。字庫（868 詞條／2,616 字義）、原始 111～115 HTML、所有 questionId／entryId／senseId、IndexedDB 版本（1）、localStorage 鍵名與學生紀錄都沒有改變；

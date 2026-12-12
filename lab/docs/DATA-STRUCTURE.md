@@ -319,7 +319,7 @@ GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/bui
 | `explanation`、`translation` | 解析（只寫可由字庫資料支持的內容）；例句中文翻譯（直接取自字庫） |
 | `partOfSpeech` | 字庫標示的詞性 |
 | `difficulty` | 自動題一律 `null`（字庫沒有可靠 CEFR 資料）；模擬題為命題者預估的 B1／B2／C1 |
-| `source` | `lexicon-auto`（依字義產生）、`example-auto`（依字庫例句產生）、`mock-authored`（另行撰寫的模擬題）、`teacher-import`（教師匯入） |
+| `source` | `lexicon-auto`（依字義產生）、`example-auto`（依字庫例句產生）、`mock-authored`（另行撰寫的模擬題）、`teacher-import`（教師匯入）、`curated`（Phase 8.2.1 審查修訂題，必須教師核准；另有 `category`：`rare-sense`／`polysemy`／`hold`，與 `dedupeGroup`：同一組的題目一次測驗只出一題） |
 | `validationStatus` | `passed`／`warning`／`failed`（failed 的題目不會出題；目前自動題庫 failed 為 0） |
 | `reviewStatus` | `auto`／`pending`／`approved`／`rejected` |
 
@@ -348,7 +348,7 @@ Phase 7 **沒有新增或修改 `lab/data/` 下的任何檔案**；字庫、索�
   `senses[].pos`（詞性，歸為名詞、動詞、形容詞、副詞、片語、多詞性、其他）、`entries[].type`（`phrase` 歸入片語）、詞條字義數（多義字＝3 個以上字義，與 Phase 4 智慧清單相同）、詞條出現的年度數（歷屆高頻＝2 個以上年度）。
 - 每個字義只屬於一個年度與一個大題，所以各年度、各大題的字義數加總＝2,616；同一個詞條出現在多個年度時各年度各算一次（加總 930），全站唯一詞條只算一次（868）。
 - **不提供大考中心字彙級別（Level 1～6）**：字庫沒有可靠的級別資料，不推測；日後匯入官方級別表後才能加入。
-- **熟字僻義**：只採用 `data/quiz/` 題庫中已通過教師審查（`review-overrides.json` 或本機審查決定為 approved）的熟字僻義題對應的字義；目前 140 題全部待審，因此只顯示待審數量。延伸字義不等於熟字僻義。
+- **熟字僻義**：只採用 `data/quiz/` 題庫中已通過教師審查（`review-overrides.json` 或本機審查決定為 approved）的熟字僻義題對應的字義；Phase 8.2.1 起 140 題中 75 題經 Howard Chang 核准（其餘 63 題改列多義字辨識、2 題暫緩），待審題只顯示數量。延伸字義不等於熟字僻義。
 - 每日熟悉度快照以字義 ID 的排序作為固定順序並記錄雜湊（`analyticsOrder:*`），字庫新增字義時舊快照仍可正確對應；格式見 [`STORAGE.md`](STORAGE.md) 第 9 節。
 
 ## 13. Phase 8 使用的資料（我的單字本、學測專區、學習工具、PWA）

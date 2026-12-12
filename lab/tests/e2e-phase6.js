@@ -916,19 +916,25 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
   });
 
   /* ============================================================ S25 */
-  // Phase 8.2 起：已開放題型可經 PR 修正或停用（review-overrides.json、index.json 會變），只要求待審題庫（學測模擬、熟字僻義）不變
-  await step('S25', '原始檔案', '原始 111～115 HTML、字庫與待審題庫（學測模擬、熟字僻義）與 main 分支逐位元組相同', async () => {
-    const files = ['111gsat.html', '112gsat.html', '113gsat.html', '114gsat.html', '115gsat.html', 'lab/data/lexicon.json', 'lab/data/quiz/mock-gsat.json', 'lab/data/quiz/auto/rare-sense.json'];
+  // Phase 8.2 起：已開放題型可經 PR 修正或停用。Phase 8.2.1 起：待審題庫（學測模擬、熟字僻義）改用審查修訂稿，內容可變，
+  // 但 questionId／entryId／senseId 不可變；通過審查的決定必須註明 Howard 確認（不可把 AI 審查結果當成教師核准）
+  await step('S25', '原始檔案', '原始 111～115 HTML 與字庫與 main 分支逐位元組相同；待審題庫（學測模擬、熟字僻義）的題目 ID 不變，通過審查的決定都註明 Howard 確認', async () => {
+    const files = ['111gsat.html', '112gsat.html', '113gsat.html', '114gsat.html', '115gsat.html', 'lab/data/lexicon.json'];
     const git = spawnSync('git', ['-C', repoRoot, 'rev-parse', '--verify', 'origin/main'], { encoding: 'utf8' });
     if (git.status !== 0) return { ok: false, detail: '沒有 origin/main 可比對' };
+    const show = f => spawnSync('git', ['-C', repoRoot, 'show', `origin/main:${f}`], { maxBuffer: 1 << 28 }).stdout;
     const diff = [], hashes = [];
     for (const f of files) {
-      const m = spawnSync('git', ['-C', repoRoot, 'show', `origin/main:${f}`], { maxBuffer: 1 << 28 }).stdout;
       const cur = fs.readFileSync(path.join(repoRoot, f));
-      if (sha(m) !== sha(cur)) diff.push(f);
+      if (sha(show(f)) !== sha(cur)) diff.push(f);
       hashes.push(`${path.basename(f)} ${sha(cur).slice(0, 10)}`);
     }
-    return { ok: !diff.length, detail: diff.length ? `不同：${diff.join('、')}` : `${files.length} 個檔案相同（${hashes.slice(0, 6).join('；')}…）` };
+    const ids = buf => JSON.parse(buf).questions.map(q => `${q.questionId}|${q.entryId}|${q.senseId}`).join(',');
+    for (const f of ['lab/data/quiz/mock-gsat.json', 'lab/data/quiz/auto/rare-sense.json']) if (ids(show(f)) !== ids(fs.readFileSync(path.join(repoRoot, f)))) diff.push(f + '（題目 ID）');
+    const dec = JSON.parse(fs.readFileSync(path.join(repoRoot, 'lab/data/quiz/review-overrides.json'))).decisions;
+    const badApproved = Object.entries(dec).filter(([, d]) => d.reviewStatus === 'approved' && !/Howard/.test(d.note || '')).map(([k]) => k);
+    const approved = Object.values(dec).filter(d => d.reviewStatus === 'approved').length;
+    return { ok: !diff.length && !badApproved.length, detail: diff.length || badApproved.length ? `不同：${diff.join('、')}；未註明 Howard 的通過決定 ${badApproved.length}` : `${files.length} 個檔案相同（${hashes.slice(0, 6).join('；')}）；待審題庫 ID 相同；通過審查 ${approved} 題（都註明 Howard 確認）` };
   });
 
   /* ============================================================ S26 */
@@ -954,7 +960,10 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
   });
 
   /* ============================================================ S27 */
-  await step('S27', 'Phase 5 待審題', 'Phase 5 待審的熟字僻義與學測模擬題仍停用；計畫的測驗任務不會出這兩種題型，也不會產生任何審查決定', async () => {
+  await step('S27', 'Phase 5 待審題', '熟字僻義與學測模擬題只依已發布的教師審查決定開放（Phase 8.2.1 起 Howard 核准 75＋40 題；沒有核准時停用）；計畫的測驗任務不會出未核准或停用的題目，也不會產生任何審查決定', async () => {
+    const PUBD = JSON.parse(fs.readFileSync(path.join(dataDir, 'quiz/review-overrides.json'), 'utf8')).decisions || {};
+    const approvedIds = new Set(Object.keys(PUBD).filter(k => PUBD[k].reviewStatus === 'approved'));
+    const rareOpen = [...approvedIds].some(k => k.startsWith('rare-sense:')), mockOpen = [...approvedIds].some(k => k.startsWith('MOCK-'));
     const { c, p } = await fresh();
     await importBackup(p, backup({ logs: dueLogs(MC.slice(0, 40)) }));
     await quickPlan(p, 'gsat');
@@ -962,6 +971,9 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     await startTask(p, 'quiz'); await p.waitForSelector('.qz-card', { timeout: 20000 });
     const d = await draftOf(p);
     const types = [...new Set(d.questions.map(q => q.type))];
+    // 熟字僻義與學測模擬題：只能出已核准的題目；任何題型都不能出已發布為不通過的題目
+    const notApproved = d.questions.filter(q => (q.type === 'rare-sense' || q.type === 'gsat-mock') && !approvedIds.has(q.questionId)).length;
+    const rejected = d.questions.filter(q => PUBD[q.questionId] && PUBD[q.questionId].reviewStatus === 'rejected').length;
     await p.goto(base + '#/'); await p.waitForSelector('.stats');
     await p.evaluate(async () => { const m = await import(new URL('js/quiz/qstore.js', location.href).href); await m.clearDraft(); });
     await p.goto(base + '#/quiz'); await p.waitForSelector('.qz-setup');
@@ -970,8 +982,9 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const mock = await p.getAttribute('.qz-setup [data-cfg="types"][data-v="gsat-mock"]', 'aria-disabled');
     const reviews = (await idbAll(p, 'meta')).find(m => m.key === 'quizReviews');
     await c.close();
-    const ok = rare === 'true' && mock === 'true' && !types.includes('rare-sense') && !types.includes('gsat-mock') && (!reviews || !reviews.value || !Object.keys(reviews.value).length);
-    return { ok, detail: `熟字僻義停用 ${rare}、學測模擬題停用 ${mock}；計畫測驗題型：${types.join('、')}；審查決定 ${reviews && reviews.value ? Object.keys(reviews.value).length : 0} 筆` };
+    const stateOk = (rareOpen ? rare !== 'true' : rare === 'true' && !types.includes('rare-sense')) && (mockOpen ? mock !== 'true' : mock === 'true' && !types.includes('gsat-mock'));
+    const ok = stateOk && !notApproved && !rejected && (!reviews || !reviews.value || !Object.keys(reviews.value).length);
+    return { ok, detail: `熟字僻義${rareOpen ? '已核准開放' : '停用'}（aria-disabled ${rare}）、學測模擬題${mockOpen ? '已核准開放' : '停用'}（${mock}）；計畫測驗題型：${types.join('、')}；未核准 ${notApproved}、停用題 ${rejected}；本機審查決定 ${reviews && reviews.value ? Object.keys(reviews.value).length : 0} 筆` };
   });
 
   /* ============================================================ S28（第 5 個參數給同網域的 Phase 5 舊版網址時才執行） */

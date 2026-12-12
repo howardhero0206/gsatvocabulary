@@ -332,7 +332,7 @@ function faultInit() {
   });
 
   /* ------------------------------ AUD-05：待審題庫隔離 ------------------------------ */
-  await step('W09', '測驗', '待審 180 題不會出題：所有題型 × 自訂／混合／錯題重測／弱點／學習計畫（並刻意把待審字義排在最優先）組卷 0 題待審；學測模擬題池 0；熟字僻義 hasAuto 全為 false', async () => {
+  await step('W09', '測驗', '待審與停用題不會出題（Phase 8.2.1 起熟字僻義 75、學測模擬 40 由教師核准開放）：所有題型 × 自訂／混合／錯題重測／弱點／學習計畫（並刻意把待審字義排在最優先）組卷，待審 0、停用 0、未核准的模擬題 0；待審熟字僻義 hasAuto 全為 false', async () => {
     const { c, p } = await fresh();
     const r = await p.evaluate(async () => {
       const u = x => new URL(x, location.href).href;
@@ -340,12 +340,19 @@ function faultInit() {
       const data = D.getData();
       await bank.loadBase(); await bank.loadTypes(T.AUTO_TYPES);
       const pend = bank.pendingAuto(); const pendIds = new Set(pend.map(x => x.senseId));
-      const mockIds = new Set(bank.mockAll().map(q => q.questionId));
+      const rareAll = bank.autoQuestionsOf('rare-sense');
+      const rareOk = new Set(rareAll.filter(q => bank.hasAuto(q.senseId, 'rare-sense')).map(q => q.senseId));
+      const mockOk = new Set(bank.mockPool('mixed').map(q => q.questionId));
       const scope = data.entries.flatMap(e => e.senses.map(s => ({ s, e })));
       const avail = B.availability(scope, { speech: true });
-      const order = [...pendIds];
-      let total = 0, badRare = 0, badMock = 0, runs = 0;
-      const check = qs => { qs.forEach(q => { total++; if (q.type === 'rare-sense' || q.questionType === 'rare-sense') badRare++; if (q.type === 'gsat-mock' || mockIds.has(q.questionId)) badMock++; }); };
+      const order = [...pendIds].concat(rareAll.filter(q => !rareOk.has(q.senseId) && !pendIds.has(q.senseId)).map(q => q.senseId));
+      let total = 0, badRare = 0, badMock = 0, rejected = 0, rareN = 0, mockN = 0, runs = 0;
+      const check = qs => { qs.forEach(q => {
+        total++;
+        if (q.type === 'rare-sense') { rareN++; if (!rareOk.has(q.senseId) || pendIds.has(q.senseId)) badRare++; }
+        if (q.type === 'gsat-mock') { mockN++; if (!mockOk.has(q.questionId)) badMock++; }
+        if (q.type !== 'matching' && bank.reviewOf({ questionId: q.questionId, reviewStatus: 'auto' }).status === 'rejected') rejected++;
+      }); };
       /* plan＝學習計畫／學習分析開啟的測驗：views/quiz.js 以 mixed（或指定題型）＋指定字義順序組卷 */
       for (const kind of ['custom', 'mixed', 'retest', 'weakness', 'plan']) {
         const mode = kind === 'plan' ? 'mixed' : kind;
@@ -358,11 +365,13 @@ function faultInit() {
         }
       }
       const rareAvail = avail.byType['rare-sense'], mockAvail = avail.byType['gsat-mock'];
-      return { total, badRare, badMock, runs, pend: pend.length, mock: bank.mockAll().length, mockPool: bank.mockPool('mixed').length, hasAutoPend: pend.filter(x => bank.hasAuto(x.senseId, x.type)).length, rareAvail, mockAvail };
+      return { total, badRare, badMock, rejected, rareN, mockN, runs, pend: pend.length, rare: rareAll.length, rareOk: rareOk.size, mock: bank.mockAll().length, mockPool: mockOk.size,
+        hasAutoPend: pend.filter(x => bank.hasAuto(x.senseId, x.type)).length, rareAvail, mockAvail };
     });
     await c.close();
-    const ok = r.total > 2000 && r.badRare === 0 && r.badMock === 0 && r.pend === 140 && r.mock === 40 && r.mockPool === 0 && r.hasAutoPend === 0 && r.rareAvail.questions === 0 && r.mockAvail.questions === 0;
-    return { ok, detail: `${r.runs} 次組卷、共 ${r.total} 題：熟字僻義 ${r.badRare}、學測模擬 ${r.badMock}；待審 ${r.pend}＋${r.mock}；模擬題池 ${r.mockPool}；可用待審 ${r.hasAutoPend}；題型可用題數 rare ${r.rareAvail.questions}（${r.rareAvail.reason}）、mock ${r.mockAvail.questions}（${r.mockAvail.reason}）` };
+    const ok = r.total > 2000 && r.badRare === 0 && r.badMock === 0 && r.rejected === 0 && r.rare === 140 && r.pend + r.rareOk <= 140 && r.mock === 40 && r.hasAutoPend === 0
+      && r.rareAvail.questions === r.rareOk && r.mockAvail.questions === r.mockPool;
+    return { ok, detail: `${r.runs} 次組卷、共 ${r.total} 題（熟字僻義 ${r.rareN}、學測模擬 ${r.mockN}）：待審或未核准的熟字僻義 ${r.badRare}、未核准的模擬題 ${r.badMock}、停用題 ${r.rejected}；熟字僻義 140 題中核准 ${r.rareOk}、待審 ${r.pend}（可出題 ${r.hasAutoPend}）；模擬題池 ${r.mockPool}／${r.mock}` };
   });
 
   /* ------------------------------ 六、首次使用匯入、備份提醒 ------------------------------ */

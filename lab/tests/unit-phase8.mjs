@@ -201,13 +201,18 @@ await check('U815', '沒有打包開發者的學習紀錄：網站檔案中沒�
   return { ok: !suspicious.length && /homeTools: null/.test(settings) && /motion: 'system'/.test(settings) && !lexHasState, detail: `可疑檔案 ${suspicious.length}；字庫沒有熟悉度或收藏欄位` };
 });
 /* ---------------------------------------------------------------- U816 */
-await check('U816', '待審題庫維持待審：熟字僻義 140 題、學測模擬題 40 題皆未開放；沒有任何通過的審查決定（Phase 8.2 起有停用決定）', () => {
+await check('U816', '待審題庫只依教師核准開放：熟字僻義 140 題、學測模擬題 40 題的可用題數＝已發布且註明 Howard Chang 確認的通過決定；沒有核准的維持待審；學測專區程式不自行改審查狀態', () => {
   const m = JSON.parse(read('data/quiz/manifest.json'));
   const ov = JSON.parse(read('data/quiz/review-overrides.json'));
+  const dec = ov.decisions || {};
+  const approved = Object.entries(dec).filter(([, d]) => d && d.reviewStatus === 'approved');
+  const noted = approved.every(([, d]) => /Howard Chang/.test(d.note || ''));
+  const rareOk = approved.filter(([k]) => k.startsWith('rare-sense:')).length;
+  const mockOk = approved.filter(([k]) => k.startsWith('MOCK-')).length;
   const rs = m.types['rare-sense'];
   const gsat = read('js/views/gsat.js');
-  return { ok: rs.total === 140 && rs.usable === 0 && rs.pending === 140 && m.mock.pending === 40 && m.mock.usable === 0 && !Object.values(ov.decisions || {}).some(d => d && d.reviewStatus === 'approved') && !/reviewStatus\s*=|status\s*=\s*'approved'|decisions\[/.test(gsat),
-    detail: `rare-sense ${rs.pending} 待審／${rs.usable} 可用；mock ${m.mock.pending} 待審；decisions ${Object.keys(ov.decisions || {}).length}（通過 ${Object.values(ov.decisions || {}).filter(d => d && d.reviewStatus === 'approved').length}）` };
+  return { ok: rs.total === 140 && rs.usable === rareOk && rs.pending + rs.usable <= 140 && m.mock.total === 40 && m.mock.usable === mockOk && m.mock.pending === 40 - mockOk - (m.mock.rejected || 0) && noted && !/reviewStatus\s*=|status\s*=\s*'approved'|decisions\[/.test(gsat),
+    detail: `rare-sense ${rs.pending} 待審／${rs.usable} 可用（核准決定 ${rareOk}）；mock ${m.mock.pending} 待審／${m.mock.usable} 可用（核准決定 ${mockOk}）；decisions ${Object.keys(dec).length}（通過 ${approved.length}，全部註明 Howard 確認 ${noted}）` };
 });
 /* ---------------------------------------------------------------- U817 */
 await check('U817', '功能定義：列印 10 種版型、10 個智慧單字本、新手指南 11 個主題、高頻＝2 個年度以上、多義字＝3 個以上字義', () => {
@@ -226,8 +231,8 @@ await check('U818', '意見回饋未設定時不顯示連結；只接受 Google 
   return { ok: /feedbackUrl: ''/.test(site) && /docs\\\.google\\\.com\\\/forms/.test(set) && /forms\\\.gle/.test(set) && /意見回饋表單尚未開放/.test(set), detail: 'SITE.feedbackUrl 為空；設定頁顯示「尚未開放」' };
 });
 /* ---------------------------------------------------------------- U819 */
-await check('U819', '字庫、待審題庫與 111～115 原始 HTML 未修改（與 ' + BASE_REF + ' 的 SHA-256 相同；Phase 8.2 起已開放題型可經 PR 修正）；868 詞條、2,616 字義', () => {
-  const files = ['lab/data/lexicon.json', 'lab/data/manifest.json', 'lab/data/quiz/auto/rare-sense.json', 'lab/data/quiz/mock-gsat.json', ...[111, 112, 113, 114, 115].map(y => `${y}gsat.html`)];
+await check('U819', '字庫與 111～115 原始 HTML 未修改（與 ' + BASE_REF + ' 的 SHA-256 相同；Phase 8.2 起題庫可經 PR 修正，Phase 8.2.1 起待審題可依審查修訂稿更新，ID 檢查見 unit7 U25）；868 詞條、2,616 字義', () => {
+  const files = ['lab/data/lexicon.json', 'lab/data/manifest.json', ...[111, 112, 113, 114, 115].map(y => `${y}gsat.html`)];
   let ok = true, skipped = false;
   const det = [];
   files.forEach(f => {

@@ -732,7 +732,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     let lexSame = null;
     try { lexSame = execSync('git show origin/main:lab/data/lexicon.json', { cwd: repoRoot, maxBuffer: 64 * 1024 * 1024 }).equals(fs.readFileSync(lexPath)); } catch (e) { lexSame = null; }
     const ok = bad === 0 && she >= 10 && /Designed & Developed by Howard Chang/.test(footer) && /Kaohsiung Girls' Senior High School/.test(footer)
-      && /v[4-9]\.\d+\.\d+（Phase [4-9](\.\d+)?）/.test(ver) && orig.every(Boolean) && lexSame !== false;
+      && /v[4-9]\.\d+\.\d+（Phase [4-9](\.\d+)*）/.test(ver) && orig.every(Boolean) && lexSame !== false;
     return { ok, detail: `檢查 ${texts.length} 個畫面＋屬性：「你／您」${bad} 次、「妳」${she} 次；頁尾署名正確；版本「${ver}」；原始 HTML ${orig.filter(Boolean).length}/5 雜湊相符；字庫與 main 相同 ${lexSame}` };
   });
 

@@ -37,6 +37,8 @@ export function shuffle(a, rnd) {
 const coreLen = g => stripParens(g).replace(/[…\s]/g, '').length;
 const hasParen = g => /[（(]/.test(g);
 const hasEllipsis = g => /…/.test(g);
+/* 解析中的詞性括號：字庫沒有詞性的片語不顯示空括號「（）」（Phase 8.2.1） */
+const paren = t => (t ? `（${t}）` : '');
 
 /* 字義的詞性標示（顯示用）：沿用字庫原本寫法，例如 vt.、n.、adj.、phr. */
 export function posLabelOf(s) {
@@ -259,7 +261,7 @@ export function genMeaningChoice(ix, info, { listening = false, exclude = null }
     audio: listening ? info.target : null,
     context: ctx,
     explanation: `${info.target}（${info.posLabel || POS_GROUP_LABEL[info.group]}）在本題的字義是「${info.gloss}」。`
-      + `其他選項依序是 ${picked.map(c => `${c.target}（${c.posLabel}）`).join('、')} 的字義。`,
+      + `其他選項依序是 ${picked.map(c => `${c.target}${paren(c.posLabel)}`).join('、')} 的字義。`,
     lookAlike: picked.filter(c => lookAlike(c.target, info.target)).map(c => c.senseId),
   });
   if (!ctx) q.translation = '';
@@ -313,7 +315,7 @@ export function genWordChoice(ix, info, { exclude = null } = {}) {
     correctAnswer: info.target,
     acceptedAnswers: [info.target],
     explanation: `「${info.gloss}」（${info.posLabel || POS_GROUP_LABEL[info.group]}）對應的英文是 ${info.target}。`
-      + `其他選項：${picked.map(c => `${c.target}（${c.posLabel} ${c.gloss}）`).join('、')}。`,
+      + `其他選項：${picked.map(c => `${c.target}${paren([c.posLabel, c.gloss].filter(Boolean).join(' '))}`).join('、')}。`,
     lookAlike: picked.filter(c => lookAlike(c.target, info.target)).map(c => c.senseId),
   });
   q.translation = '';
@@ -341,7 +343,7 @@ export function genSpelling(ix, info, { listening = false } = {}) {
     hint: listening ? null : { first: w[0], length: w.length },
     audio: listening ? w : null,
     lemma: w, group: info.group,
-    explanation: `「${info.gloss}」（${info.posLabel}）的英文拼法是 ${w}（${w.length} 個字母）。`,
+    explanation: `「${info.gloss}」${paren(info.posLabel)}的英文拼法是 ${w}（${w.length} 個字母）。`,
   });
   q.translation = '';
   return { ok: true, q };
@@ -433,7 +435,7 @@ export function genClozeChoice(ix, info, { exclude = null } = {}) {
     correctAnswer: capLike(surface.toLowerCase(), surface),
     acceptedAnswers: [surface],
     form: tag, lemma: info.tnorm, group: info.group,
-    explanation: `空格需要${POS_GROUP_LABEL[info.group]}（${info.posLabel}）的${fl}；答案 ${surface} 是 ${info.target}「${info.brief}」的${fl}。`
+    explanation: `空格需要${POS_GROUP_LABEL[info.group]}${paren(info.posLabel)}的${fl}；答案 ${surface} 是 ${info.target}「${info.brief}」的${fl}。`
       + `四個選項都是${POS_GROUP_LABEL[info.group]}的${fl}，需依上下文與中文翻譯判斷字義。`,
   });
   return { ok: true, q };
@@ -508,7 +510,7 @@ export function genPosChoice(ix, info) {
 }
 
 /* ------------------------------ 9. 多義字辨識 ／ 10. 熟字僻義 ------------------------------ */
-export function genPolysemy(ix, info, { rare = false } = {}) {
+export function genPolysemy(ix, info, { rare = false, exclude = null } = {}) {
   const type = rare ? 'rare-sense' : 'polysemy';
   if (!info.clean || !info.cleanTarget || !info.group) return { ok: false, reason: 'gloss-not-clean' };
   const en = info.s.example && info.s.example.en;
@@ -537,8 +539,9 @@ export function genPolysemy(ix, info, { rare = false } = {}) {
   if (distinct.length < 1) return { ok: false, reason: 'too-few-senses' };
   const rnd = rngFor(type + info.senseId);
   let chosen = rare ? [orig].concat(shuffle(distinct.filter(c => c !== orig), rnd)).slice(0, 2) : shuffle(distinct.slice(), rnd).slice(0, 2);
+  // exclude（Phase 8.2.1，只有 quality-fixes.json 指定的題目才會傳入）：不可當誘答的其他字詞
   const extra = shuffle(ix.infos.filter(c => c.clean && c.cleanTarget && c.group === info.group && c.pk === info.pk && c.tnorm !== info.tnorm
-    && !sameFamily(c.target, info.target) && !overlapsWord(ix, c.gloss, info.target)), rnd);
+    && !sameFamily(c.target, info.target) && !overlapsWord(ix, c.gloss, info.target) && !(exclude && exclude.has(c.tnorm))), rnd);
   for (const c of extra) {
     if (chosen.length >= 3) break;
     if (chosen.every(d => !zhOverlap(d.gloss, c.gloss) && d.tnorm !== c.tnorm)) chosen.push(c);
@@ -559,7 +562,7 @@ export function genPolysemy(ix, info, { rare = false } = {}) {
     correctAnswer: label(info),
     acceptedAnswers: [label(info)],
     sameWordOptions: chosen.filter(c => c.tnorm === info.tnorm).map(c => c.senseId),
-    explanation: `例句中的 ${f.surface} 是「${info.gloss}」（${info.posLabel}）。`
+    explanation: `例句中的 ${f.surface} 是「${info.gloss}」${paren(info.posLabel)}。`
       + (rare && orig ? `${info.target} 的學測原題字義是「${orig.gloss}」，本題考的是延伸字義。` : '')
       + `其他選項中，同一個字的字義詞性與例句用法不同；其餘選項是其他字詞的字義。`,
   });
@@ -574,7 +577,7 @@ export function genMatchingItem(ix, info) {
     questionText: info.target,
     correctAnswer: info.gloss,
     acceptedAnswers: [info.gloss],
-    explanation: `${info.target}（${info.posLabel}）：${info.gloss}`,
+    explanation: `${info.target}${paren(info.posLabel)}：${info.gloss}`,
   });
   q.translation = '';
   return { ok: true, q };
@@ -671,8 +674,8 @@ export const GENERATORS = {
   'listening': (ix, i, o = {}) => genMeaningChoice(ix, i, { listening: true, exclude: o.exclude || null }),
   'listen-spell': (ix, i) => genSpelling(ix, i, { listening: true }),
   'pos-choice': (ix, i) => genPosChoice(ix, i),
-  'polysemy': (ix, i) => genPolysemy(ix, i),
-  'rare-sense': (ix, i) => genPolysemy(ix, i, { rare: true }),
+  'polysemy': (ix, i, o = {}) => genPolysemy(ix, i, { exclude: o.exclude || null }),
+  'rare-sense': (ix, i, o = {}) => genPolysemy(ix, i, { rare: true, exclude: o.exclude || null }),
   'matching': (ix, i) => genMatchingItem(ix, i),
   'preposition': (ix, i) => genPreposition(ix, i),
 };

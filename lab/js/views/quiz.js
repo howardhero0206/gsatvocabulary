@@ -398,6 +398,9 @@ export function createQuizView(root) {
     const seed = String(Date.now()) + Math.random().toString(36).slice(2, 6);
     const built = buildQuiz({ data, cfg: c, scope: p.scope, avail: p.avail, seed, senseOrder: plan.senseOrder, preferType: plan.preferType, onlyOrdered: plan.onlyOrdered });
     if (!built.questions.length) { toast('目前範圍沒有可用題目'); renderTab(); return; }
+    // Phase 8.2.1：同一字義、相同例句（或同一字義的審查修訂題）不重複出題，實際題數可能比預估少；不以重複題或待審題補足
+    const want = Math.min(p.n, built.target || p.n);
+    if (built.questions.length < want) toast(`本次實際出 ${fmtNum(built.questions.length)} 題：為避免同一字義或相同例句在同一次測驗重複出現，可用題目比預估的 ${fmtNum(want)} 題少。`, { duration: 6500 });
     begin(built.questions, c, { seed, label: plan.label || scopeLabel(c) });
   }
   function begin(questions, c, { seed, label, retakeOf }) {

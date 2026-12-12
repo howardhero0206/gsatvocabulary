@@ -204,6 +204,20 @@ function ixFor(data) { if (!IX || IX.data !== data) IX = buildIndex(data); retur
 */
 const SENTENCE_TYPES = new Set(['cloze-choice', 'cloze-typing', 'pos-choice', 'preposition', 'polysemy', 'rare-sense']);
 const normStem = s => String(s || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9']+/g, ' ').trim();
+/*
+  題幹比對鍵（可能有多個）：審查修訂題（Phase 8.2.1，source＝curated）同時以字庫例句、修訂後的題幹與 dedupeGroup 比對：
+  同一詞條、同一字義在不同年度重複收錄（例：feature「專題報導」4 個字義 ID）時共用 dedupeGroup，同一次測驗只出一題。
+*/
+export function stemKeys(q, data) {
+  const k = stemKey(q, data);
+  const keys = k ? [k] : [];
+  if (q.source === 'curated') {
+    const t = normStem(q.questionText);
+    if (t) keys.push('tx:' + t);
+    if (q.dedupeGroup) keys.push('grp:' + q.dedupeGroup);
+  }
+  return keys;
+}
 export function stemKey(q, data) {
   const type = q.type || q.questionType;
   if (!type || type === 'matching') return null;
@@ -243,15 +257,18 @@ export function buildQuiz(plan) {
     order = pri.concat(order.filter(sid => !set.has(sid)));
     if (plan.onlyOrdered) order = pri;
   }
+  // 只出指定字義（錯題重測、弱點測驗、學習計畫、單字本）時，學測模擬題與教師題也只能用這些字義
+  // （Phase 8.2.1：模擬題開放後發現原本用整個範圍篩選，會混入指定字義以外的題目）
+  const allowIds = plan.onlyOrdered ? new Set(order) : scopeIds;
 
-  const stemOf = (type, q) => stemKey({ ...q, type }, data);
-  const stemTaken = (type, q) => { const k = stemOf(type, q); return !!k && usedStems.has(k); };
+  const stemOf = (type, q) => stemKeys({ ...q, type }, data);
+  const stemTaken = (type, q) => stemOf(type, q).some(k => usedStems.has(k));
   const make = (type, q) => {
     const snap = snapshot(q);
     snap.type = type;
     out.push(snap);
     used.add(q.senseId); usedEntries.add(q.entryId || entryOf(q.senseId));
-    const k = stemOf(type, q); if (k) usedStems.add(k);
+    stemOf(type, q).forEach(k => usedStems.add(k));
   };
   // 題型配額：可用題數少的題型先分配，剩餘題數再平均分給其他題型
   const cap = Object.fromEntries(types.map(t => [t, avail.byType[t].questions]));
@@ -268,7 +285,7 @@ export function buildQuiz(plan) {
   const pickFor = (type, n) => {
     let got = 0;
     if (type === 'gsat-mock') {
-      const pool = shuffle(bank.mockPool(cfg.difficulty).filter(q => scopeIds.has(q.senseId)), rnd);
+      const pool = shuffle(bank.mockPool(cfg.difficulty).filter(q => allowIds.has(q.senseId)), rnd);
       if (plan.senseOrder) { const rank = new Map(order.map((s, i) => [s, i])); pool.sort((a, b) => (rank.get(a.senseId) ?? 1e9) - (rank.get(b.senseId) ?? 1e9)); }
       for (const pass of [0, 1]) for (const q of pool) {
         if (got >= n) return got;
@@ -299,7 +316,7 @@ export function buildQuiz(plan) {
       }
       return got;
     }
-    const teacher = shuffle(bank.teacherPool(type).filter(q => scopeIds.has(q.senseId)), rnd);
+    const teacher = shuffle(bank.teacherPool(type).filter(q => allowIds.has(q.senseId)), rnd);
     for (const pass of [0, 1]) {
       for (const sid of order) {
         if (got >= n) return got;
