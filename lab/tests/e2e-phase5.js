@@ -756,13 +756,16 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await p.click('.modal-actions .btn.primary');
     await p.waitForTimeout(500);
     const lists = (await idbAll(p, 'meta')).find(m => m.key === 'quizLists');
+    // Phase 8.2.1：答錯 3 題，但隨機抽到配對題時一題包含 4 個字義（配對錯一組就會多出字義），
+    // 所以預期字義數改由這次的作答紀錄計算（答錯或未作答的不同字義），不再寫死 3（原本偶發失敗的原因）
+    const expected = new Set((await idbAll(p, 'quizResults')).filter(r => r.outcome !== 'correct').map(r => r.senseId)).size;
     await goQuiz(p);
     await p.click('[data-qa="reset"]');
     await p.click(cfgBtn('source', 'list'));
     const n = await summaryNum(p, 'senses');
     await c.close();
-    return { ok: !miss.length && lists && lists.value.length === 1 && lists.value[0].senseIds.length === 3 && n === 3,
-      detail: `缺少欄位 ${miss.join('、') || '無'}；複習清單 ${lists && lists.value[0].senseIds.length} 個字義；以清單出題範圍 ${n}` };
+    return { ok: !miss.length && lists && lists.value.length === 1 && expected >= 3 && lists.value[0].senseIds.length === expected && n === expected,
+      detail: `缺少欄位 ${miss.join('、') || '無'}；答錯／未作答字義 ${expected}；複習清單 ${lists && lists.value[0].senseIds.length} 個字義；以清單出題範圍 ${n}` };
   });
 
   /* ============================================================ Z22 */

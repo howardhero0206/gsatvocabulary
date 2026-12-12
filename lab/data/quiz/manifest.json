@@ -213,8 +213,8 @@
       "usable": 0,
       "pending": 140,
       "validation": {
-        "passed": 138,
-        "warning": 2,
+        "passed": 140,
+        "warning": 0,
         "failed": 0
       },
       "skipped": {
@@ -225,8 +225,8 @@
         "cloze-compound": 2
       },
       "senses": 140,
-      "sha256": "ba4f368a2da854fa0967593cd69c2d3925326dde8863fca435094a79e94b5aaa",
-      "bytes": 166083
+      "sha256": "6e22287a22db02093c8d3d4bc72af8b508e9ebb59e5c72aaa2d9a9a59f9ace89",
+      "bytes": 166280
     },
     "matching": {
       "label": "英文與中文配對",

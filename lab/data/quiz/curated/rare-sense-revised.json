@@ -2003,7 +2003,7 @@
    "word": "firm",
    "category": "polysemy",
    "dedupeGroup": "E00334 / 公司",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。複核修改：正解「公司、事務所」比三個誘答（法院、公會、學院）長很多，容易被猜中；誘答改為同樣兩個詞的長度。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -2023,20 +2023,20 @@
       "senseId": "R112-0169-X1"
      },
      {
-      "text": "n. 法院"
+      "text": "n. 法院、法庭"
      },
      {
-      "text": "n. 公會"
+      "text": "n. 公會、協會"
      },
      {
-      "text": "n. 學院"
+      "text": "n. 學院、學系"
      }
     ],
     "correctAnswer": "n. 公司、事務所",
     "acceptedAnswers": [
      "n. 公司、事務所"
     ],
-    "explanation": "law firm 指法律事務所。正解為「公司、事務所」。其他選項「法院」、「公會」、「學院」與此處字詞的語境義不同。",
+    "explanation": "law firm 指法律事務所。正解為「公司、事務所」。其他選項「法院、法庭」、「公會、協會」、「學院、學系」與此處字詞的語境義不同。",
     "translation": "她在一家法律事務所工作，為市內的小公司與家庭提供法律諮詢。"
    }
   },
@@ -6095,7 +6095,7 @@
    "word": "urge",
    "category": "polysemy",
    "dedupeGroup": "E00833 / 衝動、強烈欲望",
-   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。",
+   "reviewNote": "Phase 8.2.1 修訂稿（AI 審查建議，經 Claude 英文複核；尚未經教師核准）。分類：一般多義字辨識。複核修改：正解「衝動、強烈欲望」比三個誘答（義務、許可、指令）長很多，容易被猜中；誘答改為同樣兩個詞的長度。",
    "aiSuggestion": "改列多義字辨識",
    "stemChanged": false,
    "question": {
@@ -6115,20 +6115,20 @@
       "senseId": "R111-0134-X1"
      },
      {
-      "text": "n. 義務"
+      "text": "n. 義務、責任"
      },
      {
-      "text": "n. 許可"
+      "text": "n. 許可、同意"
      },
      {
-      "text": "n. 指令"
+      "text": "n. 指令、命令"
      }
     ],
     "correctAnswer": "n. 衝動、強烈欲望",
     "acceptedAnswers": [
      "n. 衝動、強烈欲望"
     ],
-    "explanation": "feel an urge to travel 指強烈想旅行的欲望。正解為「衝動、強烈欲望」。其他選項「義務」、「許可」、「指令」與此處字詞的語境義不同。",
+    "explanation": "feel an urge to travel 指強烈想旅行的欲望。正解為「衝動、強烈欲望」。其他選項「義務、責任」、「許可、同意」、「指令、命令」與此處字詞的語境義不同。",
     "translation": "她整個冬天都待在家裡念書、準備入學考試，之後便湧起一股想去旅行的衝動。"
    }
   },

@@ -486,11 +486,11 @@ Phase 3 的以下兩項設計經 Howard 確認維持，作為後續所有會寫�
 | `v` | 1 |
 | `at` | 交卷時間（ms） |
 | `attemptId`、`qIndex`、`pair` | 所屬測驗、題號（0 起）、配對組（非配對題為 null） |
-| `questionId`、`type`、`source` | 題目 ID（例 `meaning-choice:R111-0030-O`）、題型、來源（`lexicon-auto`／`example-auto`／`mock-authored`／`teacher-import`） |
+| `questionId`、`type`、`source` | 題目 ID（例 `meaning-choice:R111-0030-O`）、題型、來源（`lexicon-auto`／`example-auto`／`mock-authored`／`teacher-import`／`curated`，curated 為 Phase 8.2.1 新增） |
 | `senseId`、`entryId` | 受測字義與詞條 |
 | `outcome`、`correct` | `correct`／`wrong`／`unanswered`；未作答計為答錯 |
 | `answer`、`correctAnswer`、`chosenSenseId` | 學生答案文字、正確答案、選到的選項所代表的字義（若有） |
-| `verdict` | 判定細節（`correct`、`variant`、`wrong`、`spelling`、`wrong-form`、`hyphen`、`case`、`variant-off`、`empty`、`partial`） |
+| `verdict` | 判定細節（`correct`、`variant`、`wrong`、`spelling`、`wrong-form`、`hyphen`、`case`、`variant-off`、`empty`、`partial`；Phase 8.2.1 新增 `homophone`＝聽音拼字寫成同音異義字，判錯但另外說明，`autoReason` 為 `spelling`） |
 | `autoReason` | 系統可可靠判斷的錯誤原因：`pos`（詞性題）、`polysemy`（選了同一個字的其他字義）、`spelling`、`form`；其他為 null |
 | `mode`、`quizMode` | `practice`／`exam`；`custom`／`mixed`／`retest`／`weakness` |
 | `elapsedMs` | 這題的作答時間（只計算題目顯示且未暫停的時間） |

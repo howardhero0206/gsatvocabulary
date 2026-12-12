@@ -146,7 +146,8 @@ export function createGsatView(root) {
       <dl class="kv gs-kv" data-gs-rare>
         <dt>經教師審查通過的熟字僻義題</dt><dd data-k="approved">0 題（目前沒有）</dd>
         <dt>待教師人工審查的熟字僻義題</dt><dd data-k="pending">140 題（維持待審，不會出題）</dd>
-        <dt>待審的學測詞彙模擬題</dt><dd data-k="mock">40 題（維持待審，不會出題）</dd>
+        <dt>學測詞彙模擬題</dt><dd data-k="mock">40 題（維持待審，不會出題）</dd>
+        <dt data-k="poly-dt" hidden>改列一般多義字辨識的審查修訂題</dt><dd data-k="poly" hidden></dd>
       </dl>
       <p class="section-note">審查方式：老師在「自我測驗 → 教師題庫」審查後匯出審查決定，經 GitHub 更新 <code>data/quiz/review-overrides.json</code> 才會正式開放。網站更新不會自動批准任何待審題目。</p>
       <h3 class="my-sub">妳自己標記的熟字僻義（個人分類）</h3>
@@ -325,7 +326,19 @@ export function createGsatView(root) {
     if (!el || !rs) return;
     el.querySelector('[data-k="approved"]').textContent = `${fmtNum(rs.usable)} 題${rs.usable ? '' : '（目前沒有）'}`;
     el.querySelector('[data-k="pending"]').textContent = `${fmtNum(rs.pending)} 題（維持待審，不會出題）`;
-    if (m.mock) el.querySelector('[data-k="mock"]').textContent = `${fmtNum(m.mock.pending)} 題（維持待審，不會出題）`;
+    if (m.mock) {
+      const parts = [];
+      if (m.mock.usable) parts.push(`${fmtNum(m.mock.usable)} 題經教師審查通過`);
+      if (m.mock.pending) parts.push(`${fmtNum(m.mock.pending)} 題維持待審（不會出題）`);
+      el.querySelector('[data-k="mock"]').textContent = parts.join('；') || '0 題';
+    }
+    // Phase 8.2.1：審查時改列「一般多義字辨識」的題目，經教師核准後併入「多義字辨識」題型出題
+    if (m.curated && m.curated.polysemyApplied) {
+      el.querySelector('[data-k="poly-dt"]').hidden = false;
+      const dd = el.querySelector('[data-k="poly"]');
+      dd.hidden = false;
+      dd.textContent = `${fmtNum(m.curated.polysemyApplied)} 題（在「多義字辨識」題型出題）`;
+    }
   }).catch(() => { /* 離線且尚未快取時使用預設說明 */ });
   return { destroy() { destroyed = true; unsub(); clearTimeout(rt); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); root.removeEventListener('keydown', onKey); } };
 }

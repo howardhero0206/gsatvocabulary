@@ -226,8 +226,8 @@ await check('U818', '意見回饋未設定時不顯示連結；只接受 Google 
   return { ok: /feedbackUrl: ''/.test(site) && /docs\\\.google\\\.com\\\/forms/.test(set) && /forms\\\.gle/.test(set) && /意見回饋表單尚未開放/.test(set), detail: 'SITE.feedbackUrl 為空；設定頁顯示「尚未開放」' };
 });
 /* ---------------------------------------------------------------- U819 */
-await check('U819', '字庫、待審題庫與 111～115 原始 HTML 未修改（與 ' + BASE_REF + ' 的 SHA-256 相同；Phase 8.2 起已開放題型可經 PR 修正）；868 詞條、2,616 字義', () => {
-  const files = ['lab/data/lexicon.json', 'lab/data/manifest.json', 'lab/data/quiz/auto/rare-sense.json', 'lab/data/quiz/mock-gsat.json', ...[111, 112, 113, 114, 115].map(y => `${y}gsat.html`)];
+await check('U819', '字庫與 111～115 原始 HTML 未修改（與 ' + BASE_REF + ' 的 SHA-256 相同；Phase 8.2 起題庫可經 PR 修正，Phase 8.2.1 起待審題可依審查修訂稿更新，ID 檢查見 unit7 U25）；868 詞條、2,616 字義', () => {
+  const files = ['lab/data/lexicon.json', 'lab/data/manifest.json', ...[111, 112, 113, 114, 115].map(y => `${y}gsat.html`)];
   let ok = true, skipped = false;
   const det = [];
   files.forEach(f => {

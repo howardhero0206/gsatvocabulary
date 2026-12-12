@@ -142,9 +142,24 @@ questionId,entryId,senseId,questionType,questionText,optionA,optionB,optionC,opt
 | `explanationNotes` | questionId | 接在解析最後 |
 | `exampleFixes` | senseId | 只在題庫中把例句的 `from` 換成 `to`（字庫例句找不到 `from` 時建置失敗）；用到這個例句的所有題型都套用 |
 | `matchingConflicts` | 兩個字詞 | 寫進配對題的 `avoidWith`；組卷時這兩個字不會出現在同一組 |
+| `glossFixes`（8.2.1） | senseId | 字庫中文字義含教學註記時（例：「為了那件事(非此題關係詞)」），只在題庫中把 `from` 換成 `to`：題目、正解、選項與解析都改；字庫保留原文 |
+| `targetFixes`（8.2.1） | senseId | 字庫字形不適合當答案時（例：spectacle「眼鏡」要用複數 spectacles），在指定題型改題目、發音、正解、提示字數與解析，並加說明；漏改任何一處建置失敗 |
+| `noteOnlySenses`（8.2.1） | senseId 清單 | 中文只是文法說明的字義（for which、gain worldwide recognition、redistributed、redistributing）：任何可出題的題目都不可用它們當選項，建置時檢查 |
+
+`exampleFixes` 從 8.2.1 起可加 `zh`（同步修改中文翻譯）；`acceptAnswers` 可加 `note`（取代預設的「同義字 X 也算正確」，例如英式拼法 draught、enquiry）。
 
 套用過修正的題目有 `qualityFix` 欄位（`distractors`／`accepted`／`note`／`example`／`matching-conflict`），`manifest.json` 的 `qualityFixes` 記錄各類數量。任何一筆修正沒有被用到（例如 questionId 打錯）時建置會失敗。
 要停用整題仍然用 `review-overrides.json`（`rejected`）。Phase 8.2 的審查結果與修改前後對照見 `docs/review/phase8.2/`。
+
+### 7.2 審查修訂題 `curated/rare-sense-revised.json`（Phase 8.2.1 起）
+
+原熟字僻義 140 題逐題改用的修訂稿（AI 審查建議＋Claude 英文複核）。建置時由 `tools/build_quiz_bank.mjs` 套用，網站不載入這個檔案。
+
+- 每題保留 `questionId`、`entryId`、`senseId`；正確選項連結目標 `senseId`，新撰誘答是純文字（不虛構 senseId）；`acceptedAnswers` 只有正解。
+- `category`：`rare-sense`（75 題，在熟字僻義題型出題）、`polysemy`（63 題，教師核准 `polysemy:<senseId>` 後改用修訂稿出多義字辨識題，`rare-sense:<senseId>` 設為 rejected）、`hold`（2 題，spring up／彈簧，維持停用）。
+- `dedupeGroup`：同一詞條、同一字義在不同年度重複收錄時共用同一組，同一次測驗只出一題（75 題熟字僻義共 60 組）。
+- 是否出題一律看 `review-overrides.json`；沒有核准＝不出題。建議核准清單在 `docs/review/phase8.2.1/`（`approval-proposal.json` 只是建議，網站不載入）。
+- 任何一題沒有被套用、選項不是 4 個、正解不唯一、標示位置錯誤時建置失敗。
 
 ## 8. 匯出
 

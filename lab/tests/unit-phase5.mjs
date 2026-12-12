@@ -96,7 +96,9 @@ await check('Q03', '全部題目重新驗證：欄位齊全、ID 唯一、字義
     if (v.status === 'failed') { failed++; if (bad.length < 3) bad.push(q.questionId + ':' + v.errors[0]); }
     if (V.FIELDS.some(f => !(f in q))) { missing++; if (bad.length < 3) bad.push(q.questionId + ': 缺欄位'); }
     const auto = T.AUTO_TYPES.includes(q.questionType);
-    if (auto && !['lexicon-auto', 'example-auto'].includes(q.source)) wrongSource++;
+    // Phase 8.2.1：熟字僻義（以及教師核准後的多義字辨識）改用審查修訂題，來源標示 curated
+    const curatedOk = q.source === 'curated' && ['rare-sense', 'polysemy'].includes(q.questionType);
+    if (auto && !['lexicon-auto', 'example-auto'].includes(q.source) && !curatedOk) wrongSource++;
     if (!auto && q.source !== 'mock-authored') wrongSource++;
     if (v.status === 'failed' && q.validationStatus !== 'failed') usableFailed++;
   });
@@ -153,14 +155,27 @@ await check('Q05', '答案位置：balancedPositions 各位置次數相差 ≤1�
 });
 
 /* ---------------------------------------------------------------- Q06 */
-await check('Q06', '例句未改寫：克漏字／填空／詞性／多義字／僻義／介系詞題把答案填回後與字庫例句完全相同（Phase 8.2 起，quality-fixes.json 明列的例句修正除外）；答案不外洩', () => {
+await check('Q06', '例句未改寫：克漏字／填空／詞性／多義字／僻義／介系詞題把答案填回後與字庫例句完全相同（Phase 8.2 起，quality-fixes.json 明列的例句修正除外；Phase 8.2.1 審查修訂題與修訂稿相同）；答案不外洩', () => {
   const types = ['cloze-choice', 'cloze-typing', 'pos-choice', 'polysemy', 'rare-sense', 'preposition'];
   let n = 0, diff = 0, leak = 0, blanks = 0, fixed = 0;
   const ex = [];
   const apos = s => s.replace(/[’‘]/g, "'");
   const exFix = existsSync(resolve(lab, 'data/quiz/quality-fixes.json')) ? (readJSON('data/quiz/quality-fixes.json').exampleFixes || {}) : {};
+  // Phase 8.2.1：審查修訂題（source＝curated）以 data/quiz/curated/ 修訂稿為準：題幹必須與修訂稿相同，
+  // 與字庫例句不同的題目必須在修訂稿標記 stemChanged（字庫原文保留）
+  const curPath = resolve(lab, 'data/quiz/curated/rare-sense-revised.json');
+  const CUR = new Map((existsSync(curPath) ? readJSON('data/quiz/curated/rare-sense-revised.json').items : []).map(it => [it.questionId, it]));
+  let curated = 0, curChanged = 0;
   types.forEach(t => autoBank(t).questions.forEach(q => {
     n++;
+    if (q.source === 'curated') {
+      const it = CUR.get(q.revisedFrom || q.questionId);
+      curated++;
+      const lexEn = senseRaw.get(q.senseId).s.example.en;
+      if (!it || it.question.questionText !== q.questionText || (apos(q.questionText) !== apos(lexEn)) !== it.stemChanged) { diff++; if (ex.length < 3) ex.push('curated ' + q.questionId); }
+      if (it && it.stemChanged) curChanged++;
+      return;
+    }
     let orig = senseRaw.get(q.senseId).s.example.en;
     if (exFix[q.senseId]) { orig = orig.replace(exFix[q.senseId].from, exFix[q.senseId].to); fixed++; }
     const hasBlank = /_{3,}/.test(q.questionText);
@@ -185,7 +200,7 @@ await check('Q06', '例句未改寫：克漏字／填空／詞性／多義字／
     n++;
     if (q.questionText.toLowerCase().includes(q.correctAnswer.toLowerCase())) { leak++; if (ex.length < 3) ex.push('leak ' + q.questionId); }
   }));
-  return { ok: !diff && !leak && !blanks, detail: `${n} 題：與原例句不同 ${diff}、答案外洩 ${leak}、空格數錯誤 ${blanks}；依 quality-fixes.json 修正例句的題目 ${fixed} ${ex.join(',')}` };
+  return { ok: !diff && !leak && !blanks, detail: `${n} 題：與原例句不同 ${diff}、答案外洩 ${leak}、空格數錯誤 ${blanks}；依 quality-fixes.json 修正例句的題目 ${fixed}；審查修訂題 ${curated}（修訂稿改寫題幹 ${curChanged}） ${ex.join(',')}` };
 });
 
 /* ---------------------------------------------------------------- Q07 */

@@ -88,7 +88,7 @@ await check('K02', '更換誘答：quality-fixes.json 列出的每一題，選�
 await check('K03', '停用不自然例句與「字義」只是文法說明的題目：current、sling、redistributed 等 33 題標記為不通過，不再出題；同一字義其他題型照常可用', () => {
   const rejected = Object.entries(PUB).filter(([, d]) => d.reviewStatus === 'rejected').map(([id]) => id);
   const stillUsable = rejected.filter(id => { const [t, sid] = id.split(':'); return bank.hasAuto(sid, t); });
-  const others = ['word-choice:R113-0157-O', 'spelling:R113-0157-O', 'listening:R112-0138-O', 'matching:R112-0138-O', 'cloze-typing:R112-0070-O', 'listen-spell:R112-0071-O', 'preposition:R113-0047-X1', 'cloze-typing:R111-0057-X1'].filter(id => { const [t, sid] = id.split(':'); return bank.hasAuto(sid, t); });
+  const others = ['word-choice:R113-0157-O', 'spelling:R113-0157-O', 'listening:R112-0138-O', 'matching:R112-0138-O', 'cloze-typing:R112-0070-O', 'pos-choice:R112-0071-O', 'preposition:R113-0047-X1', 'cloze-typing:R111-0057-X1'].filter(id => { const [t, sid] = id.split(':'); return bank.hasAuto(sid, t); });
   const scope = fullScope().filter(x => ['R113-0157-O', 'R112-0138-O', 'R113-0171-O', 'R113-0053-X1', 'R115-0076-X1', 'R113-0047-X1', 'R111-0057-X1', 'R112-0070-O', 'R112-0071-O'].includes(x.s.senseId));
   const avail = B.availability(scope, { speech: true });
   let leaked = 0;
@@ -99,7 +99,9 @@ await check('K03', '停用不自然例句與「字義」只是文法說明的題
   const howard = ['meaning-choice', 'cloze-choice', 'cloze-typing', 'pos-choice'].every(t => rejected.includes(`${t}:R113-0157-O`))
     && ['meaning-choice', 'cloze-choice', 'cloze-typing', 'pos-choice', 'polysemy'].every(t => rejected.includes(`${t}:R112-0138-O`))
     && ['meaning-choice', 'word-choice', 'listening', 'matching', 'spelling'].every(t => rejected.includes(`${t}:R112-0070-O`));
-  return { ok: rejected.length === 33 && !stillUsable.length && others.length === 8 && !leaked && howard, detail: `不通過 ${rejected.length} 題、仍可出題 ${stillUsable.length}、同字義其他題型可用 ${others.length}/8、30 份測驗出現停用題 ${leaked}` };
+  // Phase 8.2 的 33 題（Phase 8.2.1 起另有新增的停用決定，個別在 unit-phase8-2-1 檢查）
+  const r82 = rejected.filter(id => /^Phase 8\.2[ （]/.test(PUB[id].note || '')).length;
+  return { ok: r82 === 33 && !stillUsable.length && others.length === 8 && !leaked && howard, detail: `Phase 8.2 不通過 ${r82} 題（全部不通過 ${rejected.length}）、仍可出題 ${stillUsable.length}、同字義其他題型可用 ${others.length}/8、30 份測驗出現停用題 ${leaked}` };
 });
 
 /* ---------------------------------------------------------------- K04 */
@@ -157,9 +159,15 @@ await check('K06', '同一次測驗不出現相同題幹：全範圍 100 題 × 
 });
 
 /* ---------------------------------------------------------------- K07 */
-await check('K07', '熟字僻義若日後審查通過：140 題（128 個不同題幹）組卷時同題幹不重複；測試後撤回，仍全部待審', async () => {
+await check('K07', '熟字僻義若日後審查通過：140 題組卷時同題幹、同字義（Phase 8.2.1 dedupeGroup）不重複；測試後撤回，仍全部待審', async () => {
   const rare = autoBank('rare-sense');
-  const distinct = new Set(rare.map(q => q.questionText.toLowerCase())).size;
+  // 去重單位：共用任何比對鍵（字庫例句、修訂題幹、dedupeGroup）的題目算同一組，同一次測驗最多一題
+  const keysOf = q => B.stemKeys({ ...q, type: 'rare-sense' }, data);
+  const parent = rare.map((_, i) => i);
+  const find = i => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  const firstOf = new Map();
+  rare.forEach((q, i) => keysOf(q).forEach(k => { if (firstOf.has(k)) parent[find(i)] = find(firstOf.get(k)); else firstOf.set(k, i); }));
+  const units = new Set(rare.map((_, i) => find(i))).size;
   for (const q of rare) await qstore.setReview(q.questionId, { reviewStatus: 'approved', note: 'unit test' });
   const sids = new Set(rare.map(q => q.senseId));
   const scope = fullScope().filter(x => sids.has(x.s.senseId));
@@ -168,13 +176,13 @@ await check('K07', '熟字僻義若日後審查通過：140 題（128 個不同�
   let dup = 0, maxN = 0, other = 0;
   for (let k = 0; k < 20; k++) {
     const { questions } = B.buildQuiz({ data, cfg, scope, avail, seed: 'rare' + k });
-    const s = questions.map(q => B.stemKey(q, data)).filter(Boolean);
+    const s = questions.flatMap(q => keysOf(bank.autoQuestion('rare-sense', q.senseId) || q));
     dup += s.length - new Set(s).size; maxN = Math.max(maxN, questions.length);
     other += questions.filter(q => q.type !== 'rare-sense').length;
   }
   for (const q of rare) await qstore.setReview(q.questionId, null);
   const back = rare.every(q => !bank.hasAuto(q.senseId, 'rare-sense'));
-  return { ok: distinct === 128 && !dup && !other && maxN <= 128 && maxN >= Math.min(cfg.customSize, 120) && back, detail: `不同題幹 ${distinct}、設定 ${cfg.customSize} 題時一次最多出 ${maxN} 題、重複 ${dup}、非熟字僻義題 ${other}、撤回後仍待審 ${back}` };
+  return { ok: !dup && !other && maxN <= units && maxN >= Math.min(cfg.customSize, units) - 2 && back, detail: `去重單位 ${units}、設定 ${cfg.customSize} 題時一次最多出 ${maxN} 題、重複 ${dup}、非熟字僻義題 ${other}、撤回後仍待審 ${back}` };
 });
 
 /* ---------------------------------------------------------------- K08 */
@@ -214,12 +222,12 @@ await check('K08', '選項重新排列：題庫內部正解在第一個（A）�
 });
 
 /* ---------------------------------------------------------------- K09 */
-await check('K09', '拼字題同義字：deceased、hamper、steamy／sultry、overrule／override、bond 判為正確；原本答案仍正確', () => {
+await check('K09', '拼字題同義字：deceased、hamper、steamy／sultry、overrule／override、bond（Phase 8.2.1 加聽音拼字英式拼法 draught、enquiry）判為正確；原本答案仍正確', () => {
   const cases = Object.entries(FIX.acceptAnswers).flatMap(([id, f]) => f.answers.map(w => [id, w]));
   const bad = cases.filter(([id, w]) => !A.checkTyped(w, byId.get(id).acceptedAnswers).correct);
   const orig = Object.keys(FIX.acceptAnswers).filter(id => !A.checkTyped(byId.get(id).correctAnswer, byId.get(id).acceptedAnswers).correct);
   const stillWrong = !A.checkTyped('why', byId.get('cloze-typing:R113-0047-X1').acceptedAnswers).correct;
-  return { ok: !bad.length && !orig.length && cases.length === 7 && stillWrong, detail: `${cases.length} 個同義字、判錯 ${bad.length}、原答案判錯 ${orig.length}；for which 題填 why 仍判錯 ${stillWrong}` };
+  return { ok: !bad.length && !orig.length && cases.length === 9 && stillWrong, detail: `${cases.length} 個同義字、判錯 ${bad.length}、原答案判錯 ${orig.length}；for which 題填 why 仍判錯 ${stillWrong}` };
 });
 
 /* ---------------------------------------------------------------- K10 */

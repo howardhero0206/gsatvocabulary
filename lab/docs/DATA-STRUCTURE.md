@@ -319,7 +319,7 @@ GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/bui
 | `explanation`、`translation` | 解析（只寫可由字庫資料支持的內容）；例句中文翻譯（直接取自字庫） |
 | `partOfSpeech` | 字庫標示的詞性 |
 | `difficulty` | 自動題一律 `null`（字庫沒有可靠 CEFR 資料）；模擬題為命題者預估的 B1／B2／C1 |
-| `source` | `lexicon-auto`（依字義產生）、`example-auto`（依字庫例句產生）、`mock-authored`（另行撰寫的模擬題）、`teacher-import`（教師匯入） |
+| `source` | `lexicon-auto`（依字義產生）、`example-auto`（依字庫例句產生）、`mock-authored`（另行撰寫的模擬題）、`teacher-import`（教師匯入）、`curated`（Phase 8.2.1 審查修訂題，必須教師核准；另有 `category`：`rare-sense`／`polysemy`／`hold`，與 `dedupeGroup`：同一組的題目一次測驗只出一題） |
 | `validationStatus` | `passed`／`warning`／`failed`（failed 的題目不會出題；目前自動題庫 failed 為 0） |
 | `reviewStatus` | `auto`／`pending`／`approved`／`rejected` |
 

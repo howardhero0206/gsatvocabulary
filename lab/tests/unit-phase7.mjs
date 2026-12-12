@@ -504,15 +504,28 @@ await check('U24', '介面用字：分析模組、診斷規則、建議與報告
 });
 
 /* ================================================================ U25 */
-await check('U25', '待審題庫維持待審：熟字僻義 140 題仍待審、沒有任何通過的審查決定；熟字僻義與學測模擬題庫檔案與 main 相同（Phase 8.2 起其他題型可經 PR 修正或停用）', () => {
+await check('U25', '待審題庫維持待審：熟字僻義 140 題與學測模擬 40 題的 ID 與 main 相同；沒有教師確認的題目一律待審（Phase 8.2.1 起題目內容可依審查修訂稿更新）', () => {
   const idx = JSON.parse(readFileSync(join(lab, 'data/quiz/index.json'), 'utf8'));
   const ov = JSON.parse(readFileSync(join(lab, 'data/quiz/review-overrides.json'), 'utf8'));
-  const decisions = Object.values(ov.decisions || {});
-  const approvedRare = Object.entries(ov.decisions || {}).filter(([, v]) => v && v.reviewStatus === 'approved').length;
+  const dec = ov.decisions || {};
+  const decisions = Object.values(dec);
+  // 通過的審查決定必須是 Howard 確認的（備註寫明），不可由 AI 審查結果直接核准
+  const approved = Object.entries(dec).filter(([, v]) => v && v.reviewStatus === 'approved');
+  const unconfirmed = approved.filter(([, v]) => !/Howard/.test(v.note || '')).map(([k]) => k);
+  const rare = JSON.parse(readFileSync(join(lab, 'data/quiz/auto/rare-sense.json'), 'utf8')).questions;
+  const mock = JSON.parse(readFileSync(join(lab, 'data/quiz/mock-gsat.json'), 'utf8')).questions;
+  const st = q => (dec[q.questionId] && dec[q.questionId].reviewStatus) || q.reviewStatus;
+  const rarePending = rare.filter(q => st(q) === 'pending').length;
+  const rareOpen = rare.filter(q => st(q) === 'approved').length;
+  const mockOpen = mock.filter(q => st(q) === 'approved').length;
   const pending = (idx.pending && idx.pending['rare-sense'] || []).length;
-  const g = spawnSync('git', ['diff', '--quiet', BASE_REF, '--', 'lab/data/quiz/auto/rare-sense.json', 'lab/data/quiz/mock-gsat.json'], { cwd: repo });
-  const gitOk = g.status === 0 ? true : g.status === 1 ? false : null;
-  return { ok: pending === 140 && approvedRare === 0 && gitOk !== false, detail: `熟字僻義待審 ${pending} 題；已發布的通過決定 ${approvedRare}（全部決定 ${decisions.length}）；熟字僻義／學測模擬題庫與 ${BASE_REF} 相同：${gitOk === null ? '略過（沒有 git）' : gitOk}` };
+  const ids = qs => qs.map(q => `${q.questionId}|${q.entryId}|${q.senseId}`).sort().join(',');
+  let idsSame = null;
+  const g1 = spawnSync('git', ['show', `${BASE_REF}:lab/data/quiz/auto/rare-sense.json`], { cwd: repo, maxBuffer: 64 * 1024 * 1024 });
+  const g2 = spawnSync('git', ['show', `${BASE_REF}:lab/data/quiz/mock-gsat.json`], { cwd: repo, maxBuffer: 64 * 1024 * 1024 });
+  if (g1.status === 0 && g2.status === 0) idsSame = ids(JSON.parse(g1.stdout).questions) === ids(rare) && ids(JSON.parse(g2.stdout).questions) === ids(mock);
+  return { ok: rare.length === 140 && mock.length === 40 && !unconfirmed.length && pending === rarePending && rarePending + rareOpen + rare.filter(q => st(q) === 'rejected').length === 140 && idsSame !== false,
+    detail: `熟字僻義待審 ${rarePending}、已開放 ${rareOpen}；學測模擬已開放 ${mockOpen}；通過的決定 ${approved.length}（未註明 Howard 確認 ${unconfirmed.length}；全部決定 ${decisions.length}）；題目 ID 與 ${BASE_REF} 相同：${idsSame === null ? '略過（沒有 git）' : idsSame}` };
 });
 
 /* ================================================================ U26 */

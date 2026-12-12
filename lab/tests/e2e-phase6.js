@@ -916,19 +916,25 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
   });
 
   /* ============================================================ S25 */
-  // Phase 8.2 起：已開放題型可經 PR 修正或停用（review-overrides.json、index.json 會變），只要求待審題庫（學測模擬、熟字僻義）不變
-  await step('S25', '原始檔案', '原始 111～115 HTML、字庫與待審題庫（學測模擬、熟字僻義）與 main 分支逐位元組相同', async () => {
-    const files = ['111gsat.html', '112gsat.html', '113gsat.html', '114gsat.html', '115gsat.html', 'lab/data/lexicon.json', 'lab/data/quiz/mock-gsat.json', 'lab/data/quiz/auto/rare-sense.json'];
+  // Phase 8.2 起：已開放題型可經 PR 修正或停用。Phase 8.2.1 起：待審題庫（學測模擬、熟字僻義）改用審查修訂稿，內容可變，
+  // 但 questionId／entryId／senseId 不可變；通過審查的決定必須註明 Howard 確認（不可把 AI 審查結果當成教師核准）
+  await step('S25', '原始檔案', '原始 111～115 HTML 與字庫與 main 分支逐位元組相同；待審題庫（學測模擬、熟字僻義）的題目 ID 不變，通過審查的決定都註明 Howard 確認', async () => {
+    const files = ['111gsat.html', '112gsat.html', '113gsat.html', '114gsat.html', '115gsat.html', 'lab/data/lexicon.json'];
     const git = spawnSync('git', ['-C', repoRoot, 'rev-parse', '--verify', 'origin/main'], { encoding: 'utf8' });
     if (git.status !== 0) return { ok: false, detail: '沒有 origin/main 可比對' };
+    const show = f => spawnSync('git', ['-C', repoRoot, 'show', `origin/main:${f}`], { maxBuffer: 1 << 28 }).stdout;
     const diff = [], hashes = [];
     for (const f of files) {
-      const m = spawnSync('git', ['-C', repoRoot, 'show', `origin/main:${f}`], { maxBuffer: 1 << 28 }).stdout;
       const cur = fs.readFileSync(path.join(repoRoot, f));
-      if (sha(m) !== sha(cur)) diff.push(f);
+      if (sha(show(f)) !== sha(cur)) diff.push(f);
       hashes.push(`${path.basename(f)} ${sha(cur).slice(0, 10)}`);
     }
-    return { ok: !diff.length, detail: diff.length ? `不同：${diff.join('、')}` : `${files.length} 個檔案相同（${hashes.slice(0, 6).join('；')}…）` };
+    const ids = buf => JSON.parse(buf).questions.map(q => `${q.questionId}|${q.entryId}|${q.senseId}`).join(',');
+    for (const f of ['lab/data/quiz/mock-gsat.json', 'lab/data/quiz/auto/rare-sense.json']) if (ids(show(f)) !== ids(fs.readFileSync(path.join(repoRoot, f)))) diff.push(f + '（題目 ID）');
+    const dec = JSON.parse(fs.readFileSync(path.join(repoRoot, 'lab/data/quiz/review-overrides.json'))).decisions;
+    const badApproved = Object.entries(dec).filter(([, d]) => d.reviewStatus === 'approved' && !/Howard/.test(d.note || '')).map(([k]) => k);
+    const approved = Object.values(dec).filter(d => d.reviewStatus === 'approved').length;
+    return { ok: !diff.length && !badApproved.length, detail: diff.length || badApproved.length ? `不同：${diff.join('、')}；未註明 Howard 的通過決定 ${badApproved.length}` : `${files.length} 個檔案相同（${hashes.slice(0, 6).join('；')}）；待審題庫 ID 相同；通過審查 ${approved} 題（都註明 Howard 確認）` };
   });
 
   /* ============================================================ S26 */
