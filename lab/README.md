@@ -1,4 +1,4 @@
-# GSAT Vocabulary Lab｜學測英文字彙個人化學習平台
+# GSAT Vocabulary Lab｜學測英文字彙學習平台
 
 給臺灣高中生準備學測英文的字彙學習平台。以 111～115 學年度學測英文單字整理為基礎，
 分階段開發，最終可直接部署在 GitHub Pages（純 HTML／CSS／Vanilla JS，無後端、無付費 API）。

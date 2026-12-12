@@ -13,7 +13,7 @@
 const PREFIX = 'gsat-vocab-lab-';
 /* ---- BEGIN GENERATED（node lab/tools/build_offline.mjs；請勿手動修改） ---- */
 const VERSION = '8.2.0';
-const BUILD = '3d992a3cf599';
+const BUILD = 'c6067301ad88';
 const CORE = [
   ["assets/favicon.svg","edc7a418a0a7fa3e1cf66d60eb81fe46584b919a50596696cb5674a44ead7d5a",265],
   ["assets/icons/apple-touch-icon-180.png","461e7a08fe5ddb0410ee8fb51ae481cecf2b2f33371c1770b1f8dc36746d2670",3431],
@@ -22,7 +22,7 @@ const CORE = [
   ["assets/icons/maskable-192.png","73438c56f9660e77ced65d6275f2e8be825cba511bf4acbce8d988a9b6ebd2ef",3123],
   ["assets/icons/maskable-512.png","74772f6fab42a3a2f22f0805f57b5915575785021d218b1535efc97347f01d33",11181],
   ["css/analytics.css","34ffd4bc0cb9dcffc10d507d9a73506d23c21a4f0ae9f5fde2195f3b379783a6",20841],
-  ["css/app.css","de1aea8ceab3247b042b1a3ec1ec40e1ac25828dc1371df18b5f5693f81869f0",57810],
+  ["css/app.css","605131a9c32c916fb087c4a6179997b2d91dcbe603ff1efcfbb7874c761e6fde",58018],
   ["css/flashcards.css","b7990357c7dc99660bb6c373a17a80212a84137d84be0b48139d258858276436",31876],
   ["css/mine.css","827c76640994234ff39f74affee2e3f389a591f4eae48509ad5dc8c931f947f0",17900],
   ["css/planner.css","1de58b271254c8c0c4f37652e2bc42f143fcb8dcdb152b99a37212817b6d4f79",27442],
@@ -38,7 +38,7 @@ const CORE = [
   ["data/quiz/review-overrides.json","ff6e5eedfa7a635101571ad2802984494462f495f9c6155a6498bf1d928387fc",15485],
   ["data/quiz/templates/question-bank-template.csv","ee3140c5656698e8e309c34abfe5b6dad293e108b8c6a1d1d59520cef3ca3045",778],
   ["data/quiz/templates/question-bank-template.json","9b746efdaa55e575eb2e8df690f5452157ec86352ebcf4fcc38a01f1e55de279",1389],
-  ["index.html","e272540a52a307e7e663fa476b6bbb05de3e7c50665164b1de8dc00c8cee3d6d",14544],
+  ["index.html","3530157cf305380b7435d5f1dec1936eff252ef940de5dd06c7a9fc753235efe",14533],
   ["js/analytics/advice.js","d2e6aa820be2344d7ccc6d0f1456a888d8080c9794035391573455d6901fbd88",7293],
   ["js/analytics/astore.js","1310556a1e585d0d3809bf1c6202e902fb3114f47d07f54a6d2180181bd6b0d6",13232],
   ["js/analytics/charts.js","525acce91b86423ea58ce3298ec19ec6f98d30cddbed520f8a17f1d92152a120",15900],
@@ -49,7 +49,7 @@ const CORE = [
   ["js/analytics/range.js","7f7f83c5a00a162229e4416e345e178d225868f6ba89bd04abae485391c44594",5175],
   ["js/analytics/report.js","5a21ba02412c19b2ae43fdde0349ea88ca63842e39095ae6ced14de7284497ef",11756],
   ["js/analytics/summary.js","79894f13ad2915849146fe5a7d245489a2081674babe1a511b9bee8b788bccdf",3387],
-  ["js/app.js","7d6348616b052758c599b86d1deae9b41a8339206394b55c9ab21510c83d43e8",17009],
+  ["js/app.js","10e40c2ad5aad699df2d5066f93d69dfb4a7428d5fcd47b47b564158cbafbd18",16977],
   ["js/backup.js","117ab379e6d7e597169b441baff40d61cef563bc92c628cd0caa9272636c8e68",31328],
   ["js/data.js","9ea3a34d7dd2b78b355b298b6b72ac752d333034ac74084a4b0e2caae6bde04d",9993],
   ["js/flashcards/cloze.js","19ed1f0b99fd9133ab3f5877e290bcb5bfe64c802cdc6690f238db0e20dfc2b0",14102],
@@ -98,7 +98,7 @@ const CORE = [
   ["js/reviewlog.js","73ad3961ae6351a02e819235a4c4054431099d4bb07603cf16c96d91fe205d8e",8100],
   ["js/search.js","e9707a64105ccb6e05ce12843eb7da39aa3568d6ef16ba82c8fe715450c9b80b",10059],
   ["js/settings.js","2dce1bacf77d89515cf5b6c3825ceb3d466d94ed4febfa4a76664e6363bb822a",6586],
-  ["js/site.js","dd7b4bcff174e04a482451cb20839e19bfa94e27c9e5ee3b71b7ecebbf9359c3",2579],
+  ["js/site.js","ddcd4224435460d48f418d15a92c2e0cd9d8b2b582ec18bbfc7260317bcba7f4",2708],
   ["js/srs/engine.js","8d42218f4c1730678c2d73a9218af9331c35584fd0b116a4d34938db8b10f396",26660],
   ["js/srs/evidence.js","e1c5f759a21760a329c89e773f5cf35c83bbda0c56b579a18025f323f934df79",3774],
   ["js/srs/fsrs.js","bf32940a8fb0ae261cbd6c1d1104d58d7f7035eb293d4d24f60bf07cf7298b42",6392],
@@ -125,7 +125,7 @@ const CORE = [
   ["js/views/settings.js","659f605f9853a7c1d94ff364d90e363efa5b40355f8097e5f9f465c4612631e7",52809],
   ["js/views/tools.js","c969c124973aea57be56998ee5488a3967bb9cac1302bdec00c16c54abfc010e",41928],
   ["js/voice.js","c710141497c58aaa80c82bf267daf43c679d07e7a7c309a0869d7163649e6a24",2664],
-  ["manifest.webmanifest","cef8ed087dc34609db38d22a96760bb5375cc8a8cfae9af28b0f53843832cbd3",969],
+  ["manifest.webmanifest","cb2bcf61165a8171550f90fe1d3e270dc5870b28cd786aa86ddaae4b1b9d6794",960],
   ["vendor/ts-fsrs-5.4.2/index.mjs","ad4a4b3b7e259fcbf02764454c8f9db4ea3bf5aae2f473198129ecb7728f1a19",61245],
 ];
 const EXTRA = [

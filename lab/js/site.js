@@ -1,12 +1,13 @@
 /* ==========================================================================
    網站識別資訊（Phase 2.1）：網站名稱、版本、開發者署名
+   中文品牌名稱 Phase 8.2.1 起為「學測英文字彙學習平台」（Howard 指定；英文名稱 GSAT Vocabulary Lab 不變）
    全站署名（側邊導覽列、頁尾、首頁標語、個人設定「關於本站」）都從這裡讀取，
    修改時只改這一個檔案；index.html 的 <meta name="author"> 需同步維持「Howard Chang」。
    ========================================================================== */
 
 export const SITE = Object.freeze({
   name: 'GSAT Vocabulary Lab',
-  nameZh: '學測英文字彙個人化學習平台',
+  nameZh: '學測英文字彙學習平台',
   /* 網站版本：主版號對應開發階段（Phase 2.1 → 2.1.x、Phase 3 → 3.0.x、Phase 4 → 4.0.x、Phase 5 → 5.0.x、Phase 6 → 6.0.x、Phase 7 → 7.0.x、Phase 8 → 8.0.x、Phase 8.1 → 8.1.x、Phase 8.2 → 8.2.x）；字庫資料版本另見 data/manifest.json。
      這是全站唯一的版本來源：sw.js 的快取版本由 tools/build_offline.mjs 從這裡讀取，data/changelog.json 最新版本必須相同。 */
   version: '8.2.0',

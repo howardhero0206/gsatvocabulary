@@ -162,7 +162,7 @@ async function uiText(page) {
       return { author: g('meta[name="author"]'), app: g('meta[name="application-name"]'), ogSite: g('meta[property="og:site_name"]'), ogTitle: g('meta[property="og:title"]'), ogDesc: g('meta[property="og:description"]'), desc: g('meta[name="description"]'), title: document.title, lang: document.documentElement.lang };
     });
     await c.close();
-    const ok = m.author === 'Howard Chang' && m.app === 'GSAT Vocabulary Lab' && m.ogSite === 'GSAT Vocabulary Lab' && m.ogDesc.includes('Howard Chang') && m.title === 'GSAT Vocabulary Lab｜學測英文字彙個人化學習平台' && m.lang === 'zh-Hant-TW' && !!m.desc;
+    const ok = m.author === 'Howard Chang' && m.app === 'GSAT Vocabulary Lab' && m.ogSite === 'GSAT Vocabulary Lab' && m.ogDesc.includes('Howard Chang') && m.title === 'GSAT Vocabulary Lab｜學測英文字彙學習平台' && m.lang === 'zh-Hant-TW' && !!m.desc;
     return { ok, detail: `author=${m.author}；application-name=${m.app}；og:title=${m.ogTitle}；title=${m.title}` };
   });
 

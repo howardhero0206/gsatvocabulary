@@ -438,6 +438,28 @@ await check('L22', '模擬結束：暫存副本刪除；分支上的審查決定
   return { ok: !unconfirmed && (approved === 0 || PROPOSAL.status === 'confirmed'), detail: `分支上的通過決定 ${approved}（未註明 Howard 確認 ${unconfirmed}）；建議清單狀態 ${PROPOSAL.status}` };
 });
 
+await check('L23', '品牌名稱（Howard 2026-12-12）：中文統一為「學測英文字彙學習平台」——site.js、頁面標題、Open Graph、PWA 說明、README、學生指南；側邊欄中文在上（粗體）、英文在下（較小）、各自一行；英文名稱、署名、PWA 識別不變', async () => {
+  const NEW = '學測英文字彙學習平台', OLD = '學測英文字彙個人化學習平台';
+  const { SITE, CREDIT } = await modAt(lab, 'js/site.js');
+  const html = readFileSync(resolve(lab, 'index.html'), 'utf8');
+  const css = readFileSync(resolve(lab, 'css/app.css'), 'utf8');
+  const man = readAt(lab, 'manifest.webmanifest');
+  const manMain = JSON.parse(git('show', 'origin/main:lab/manifest.webmanifest'));
+  const siteFiles = ['index.html', 'manifest.webmanifest', 'README.md', 'docs/STUDENT-GUIDE.md', 'docs/STUDENT-GUIDE-LINE.md', 'js/site.js', 'js/app.js', 'js/views/settings.js', 'js/views/home.js', 'js/guide.js'];
+  const oldLeft = siteFiles.filter(f => readFileSync(resolve(lab, f), 'utf8').includes(OLD));
+  const brand = (html.match(/<a class="brand"[\s\S]*?<\/a>/) || [''])[0];
+  const order = brand.indexOf(`<span class="brand-zh">${NEW}</span>`) > 0 && brand.indexOf('<span class="brand-zh">') < brand.indexOf('<span class="brand-en" lang="en">GSAT Vocabulary Lab</span>') && brand.includes('<span class="brand-mark" aria-hidden="true">G</span>');
+  const rule = sel => (css.match(new RegExp('\\' + sel + ' \\{([^}]*)\\}')) || ['', ''])[1];
+  const zh = rule('.brand-zh'), en = rule('.brand-en');
+  const style = /font-weight: 700/.test(zh) && /nowrap/.test(zh) && /nowrap/.test(en) && parseFloat((en.match(/font-size: ([\d.]+)px/) || [])[1]) < parseFloat((zh.match(/font-size: ([\d.]+)px/) || [])[1]);
+  const metaOk = html.includes(`<title>GSAT Vocabulary Lab｜${NEW}</title>`) && html.includes(`og:title" content="GSAT Vocabulary Lab｜${NEW}"`) && man.description.startsWith(NEW)
+    && /<meta name="author" content="Howard Chang">/.test(html) && html.includes('<meta name="application-name" content="GSAT Vocabulary Lab">');
+  const pwaSame = ['id', 'name', 'short_name', 'start_url', 'scope', 'display', 'theme_color', 'background_color'].every(k => JSON.stringify(man[k]) === JSON.stringify(manMain[k])) && JSON.stringify(man.icons) === JSON.stringify(manMain.icons);
+  const creditOk = SITE.name === 'GSAT Vocabulary Lab' && SITE.nameZh === NEW && CREDIT.author === 'Howard Chang' && CREDIT.school === "Kaohsiung Girls' Senior High School" && CREDIT.motto === 'Every word brings you one step closer.';
+  return { ok: !oldLeft.length && order && style && metaOk && pwaSame && creditOk,
+    detail: `舊名稱殘留 ${oldLeft.length ? oldLeft.join('、') : '無'}；側邊欄中上英下 ${order}；樣式（粗體、各一行、英文較小）${style}；Metadata ${metaOk}；PWA 識別與 main 相同 ${pwaSame}；英文名稱與署名 ${creditOk}` };
+});
+
 const pass = results.filter(r => r.ok).length;
 console.log(`\n${pass}/${results.length} passed`);
 process.exit(pass === results.length ? 0 : 1);

@@ -106,9 +106,17 @@
 - 題庫：`data/quiz/quality-fixes.json`、`review-overrides.json`（新增 11 題停用，**沒有任何 approved**）、`mock-gsat.json`、新增 `curated/rare-sense-revised.json`；重新產生 `auto/*.json`、`index.json`、`manifest.json`。
 - 程式：`tools/build_quiz_bank.mjs`（glossFixes、targetFixes、noteOnlySenses、curated）、`js/quiz/{generate,validate,builder,answer,scoring,render,types,qview}.js`、`js/views/{quiz,gsat}.js`、`tools/export_review.mjs`、`sw.js`（重新產生離線清單）。
 - 測試：新增 `tests/unit-phase8-2-1.mjs`、`tests/e2e-phase8-2-1.js`；更新 `unit-phase5`（Q03、Q06）、`unit-phase7`（U25）、`unit-phase8`（U819）、`unit-phase8-2`（K03、K07、K09）、`e2e-phase5`（Z21）。
+- 品牌（第 7 節）：`index.html`、`css/app.css`、`js/site.js`、`js/app.js`、`manifest.webmanifest`、`README.md`、`docs/STUDENT-GUIDE.md`；測試 `e2e-phase2.js`、`e2e-phase2-1.js`。
 - 文件：本檔、`reports/phase8.2.1-test-report.md`、`review/phase8.2.1/`、`QUESTION-BANK.md`、`QUIZ-GENERATION.md`、`DATA-STRUCTURE.md`、`STORAGE.md`、`reports/quiz-bank-report.md`。README、CHANGELOG 與版本號在 Howard 核准後更新。
 
-## 7. 需要真正手機實機確認
+## 7. 品牌名稱與側邊欄排版（Howard 2026-12-12 追加）
+
+- 中文品牌名稱由「學測英文字彙個人化學習平台」統一改為 **「學測英文字彙學習平台」**：`js/site.js` 的 `nameZh`（關於本站讀取）、頁面標題（`index.html` 的 `<title>` 與 `js/app.js` 依頁面切換的標題，改為由 `site.js` 讀取）、Open Graph 標題與說明、`manifest.webmanifest` 的 description、`README.md` 標題、學生使用指南。
+- 電腦版側邊欄品牌區塊固定兩行：上行中文「學測英文字彙學習平台」（粗體 15px），下行英文「GSAT Vocabulary Lab」（12px、次要文字色），各自一行不換行；綠色 G 字 Logo 與垂直置中保留。字級固定，不隨「字體大小」設定放大，避免擠壓導覽。平板圖示欄與手機版不顯示這個區塊（和原本相同）。
+- 沒有改：英文名稱 GSAT Vocabulary Lab、Howard Chang 署名三行、學校名稱、PWA 識別（manifest 的 name、short_name、start_url、scope、圖示）、網址、字庫、學習紀錄與儲存結構。「個人化學習計畫」等功能名稱不是品牌名稱，保留原文；CHANGELOG 與 Phase 2 文件中的舊名稱是歷史紀錄，不改。
+- 驗證：單元 L23；Phase 2 T 測試的品牌檢查與 Phase 2.1 P05 的頁面標題已改為新名稱；Chromium 1440／1100 寬度、淺色與深色模式量測兩行都在一行內、中文在上、Logo 置中（截圖 `phase8.2.1/screenshots/`）。
+
+## 8. 需要真正手機實機確認
 
 自動化與模擬測試都在容器內的 Chromium 執行，以下沒有實測：
 

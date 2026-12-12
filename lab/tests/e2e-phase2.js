@@ -94,8 +94,8 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
   await go('#/', '.stats');
   const bootMs = Date.now() - t0;
   await step('T01', '資料載入', '學習總覽載入並顯示網站名稱、副標題', async () => {
-    const brand = await page.textContent('.brand-name'), sub = await page.textContent('.brand-sub');
-    return { ok: brand.includes('GSAT Vocabulary Lab') && sub.includes('學測英文字彙個人化學習平台'), detail: `首頁可互動 ${bootMs} ms` };
+    const brand = await page.textContent('.brand-en'), sub = await page.textContent('.brand-zh');   // Phase 8.2.1：中文在上（.brand-zh）、英文在下（.brand-en）
+    return { ok: brand.includes('GSAT Vocabulary Lab') && sub.trim() === '學測英文字彙學習平台', detail: `首頁可互動 ${bootMs} ms` };
   });
   await step('T02', '資料載入', `字庫頁顯示 ${E.length} 個詞條、${totalSenses} 個字義`, async () => {
     t0 = Date.now();

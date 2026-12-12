@@ -132,9 +132,10 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   display: grid; place-items: center;
   font-family: var(--font-serif); font-weight: 700; font-size: calc(17px * var(--fs)); letter-spacing: -.02em;
 }
-.brand-text { min-width: 0; }
-.brand-name { font-weight: 650; font-size: calc(14.5px * var(--fs)); letter-spacing: -.005em; line-height: 1.25; }
-.brand-sub { font-size: calc(11.5px * var(--fs)); color: var(--text-3); line-height: 1.35; margin-top: 2px; }
+.brand-text { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+/* 品牌區塊固定兩行（Phase 8.2.1，Howard 指定）：中文粗體在上、英文較小在下，各自一行、不換行 */
+.brand-zh { font-weight: 700; font-size: 15px; letter-spacing: .01em; line-height: 1.3; white-space: nowrap; }
+.brand-en { font-weight: 500; font-size: 12px; color: var(--text-2); letter-spacing: .005em; line-height: 1.3; margin-top: 2px; white-space: nowrap; }
 
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav-item {
@@ -783,9 +784,7 @@ kbd { font-family: var(--font-mono); font-size: calc(12px * var(--fs)); backgrou
   .scope .chip { flex: none; }
   .scope-label { flex: none; }
 }
-/* 側邊欄品牌字樣不隨字體大小縮放，避免換行擠壓導覽 */
-.brand-name { font-size: 14.5px; }
-.brand-sub { font-size: 11.5px; }
+/* 側邊欄品牌字樣不隨字體大小縮放（.brand-zh／.brand-en 使用固定 px），避免換行擠壓導覽 */
 @media (max-width: 767px) {
   .lib-desc { display: none; }
   .select-bar { font-size: calc(13px * var(--fs)); padding: 10px; gap: 6px; }

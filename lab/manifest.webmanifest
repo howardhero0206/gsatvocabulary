@@ -2,7 +2,7 @@
   "id": "./",
   "name": "GSAT Vocabulary Lab",
   "short_name": "GSAT Lab",
-  "description": "學測英文字彙個人化學習平台：整合 111～115 學測英文字彙，免登入，學習紀錄只存在這台裝置。Designed & Developed by Howard Chang, Kaohsiung Girls' Senior High School.",
+  "description": "學測英文字彙學習平台：整合 111～115 學測英文字彙，免登入，學習紀錄只存在這台裝置。Designed & Developed by Howard Chang, Kaohsiung Girls' Senior High School.",
   "lang": "zh-Hant-TW",
   "dir": "ltr",
   "start_url": "./",
