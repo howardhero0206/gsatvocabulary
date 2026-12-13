@@ -159,7 +159,13 @@ self.addEventListener('fetch', () => {});`);
   }
   const optStar = i => `.qz-card .qz-opt-wrap:nth-child(${i + 1}) .fav-star`;
   const relStar = sid => `.qz-related .fav-star[data-fav-sid="${sid}"]`;
-  async function shot(p, name, opts = {}) { await p.screenshot({ path: path.join(shots, name), ...opts }); }
+  /* 截圖時暫時隱藏提示訊息（toast 會蓋住內容；提示文字另由各測試檢查），並把滑鼠移開，避免殘留的 hover 樣式 */
+  async function shot(p, name, opts = {}) {
+    try { await p.mouse.move(1, 1); } catch (e) { /* noop */ }
+    await p.evaluate(() => document.querySelectorAll('.toast-stack').forEach(e => { e.style.visibility = 'hidden'; }));
+    await p.screenshot({ path: path.join(shots, name), ...opts });
+    await p.evaluate(() => document.querySelectorAll('.toast-stack').forEach(e => { e.style.visibility = ''; }));
+  }
 
   /* ============================================================ A. 收藏功能 */
   await step('A01', '收藏功能', '收藏本題正確答案的字義（see the point）：星星變實心、顯示「已加入單字本」、紀錄為該 senseId', async () => {
