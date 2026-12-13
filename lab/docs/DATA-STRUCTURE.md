@@ -5,6 +5,7 @@
 > 學習紀錄的資料結構（含 Phase 3 單字卡的作答紀錄與練習進度）另見 [`STORAGE.md`](STORAGE.md)。
 > Phase 4～6 也沒有修改字庫資料；Phase 5 的題庫在 `lab/data/quiz/`（第 10 節），Phase 6 學習計畫使用的欄位見第 11 節。
 > Phase 8.2.2（v8.2.2 手機版介面微調）只修改介面樣式，沒有修改字庫、題庫或任何資料結構。
+> v8.2.3（測驗個別字義收藏）沒有修改字庫、題庫或資料結構：測驗中的字義星星沿用既有的 `senseStates.fav`（見 `STORAGE.md`），IndexedDB 仍為 v1、備份格式仍為 v6。
 > Phase 3 的例句挖空在瀏覽器中即時計算（`lab/js/flashcards/cloze.js`），不寫回字庫；無法可靠挖空的例句直接略過，不會產生或修改任何例句。
 
 GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/build_lexicon.py` 從 repo 根目錄的
