@@ -6,6 +6,19 @@ import { normalizeForMatch } from './ui.js';
 
 export const DATA_URL = 'data/lexicon.json';
 export const MANIFEST_URL = 'data/manifest.json';
+/*
+  v8.2.4 模擬測驗補充字彙（data/supplement/mock-vocab.json）：學測詞彙模擬題選項中出現、但 111～115 學測字庫沒有收錄的字詞。
+  - 不是歷屆學測字彙：不放進 entries／senseById／counts（868 個詞條、2,616 個字義的統計口徑不變），另存於 data.sup。
+  - 只有明確支援補充字彙的功能（測驗選項字義、星號收藏、我的單字本、單字卡）才透過 senseAny()／entryOfSense() 查詢。
+  - ID：詞條 SUP0001、字義 SUP0001-1（與字庫的 E00001／R111-0001-O 格式不同，不會混用）。
+*/
+export const SUPPLEMENT_URL = 'data/supplement/mock-vocab.json';
+export const SUPPLEMENT_FORMAT = 'gsat-vocabulary-lab/supplement-vocabulary';
+export const SUP_ENTRY_RE = /^SUP\d{4}$/;
+export const SUP_SENSE_RE = /^SUP\d{4}-\d{1,2}$/;
+export const LEX_SENSE_RE = /^R\d{3}-\d{4}-(O|X\d+)$/;
+export const SUP_KIND_LABEL = '模擬測驗補充字彙';
+export function isSupSenseId(sid) { return typeof sid === 'string' && SUP_SENSE_RE.test(sid); }
 
 /* 原始網站所用的詞性縮寫與中文名稱；載入後會再併入 lexicon.json 的 posLabels */
 export const POS_NAMES = {
@@ -39,7 +52,7 @@ export const TYPE_FILTERS = [
   { key: 'idiom', label: '慣用語', test: e => e.type === 'phrase' && e.subtype === 'idiom' },
   { key: 'pattern', label: '句型／文法結構', test: e => e.type === 'phrase' && e.subtype === 'pattern' },
 ];
-export const KIND_LABELS = { original: '原題字義', extended: '延伸字義' };
+export const KIND_LABELS = { original: '原題字義', extended: '延伸字義', supplement: '模擬測驗補充字彙' };
 
 const CJK_RE = /[　-〿㐀-鿿豈-﫿＀-￯]/g;
 const LATIN_RE = /[A-Za-z]+/g;
@@ -53,10 +66,13 @@ export async function loadData() {
   catch (err) { const e = new Error('fetch-failed'); e.detail = err && err.message; throw e; }
   if (!res.ok) { const e = new Error('http-' + res.status); e.status = res.status; throw e; }
   const lex = await res.json();
-  let manifest = null;
+  let manifest = null, sup = null;
+  const supP = fetch(SUPPLEMENT_URL, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   try { const m = await fetch(MANIFEST_URL, { cache: 'no-cache' }); if (m.ok) manifest = await m.json(); }
   catch (e) { /* manifest 為選用 */ }
-  DATA = build(lex, manifest);
+  // 補充字彙為選用：讀取失敗時網站照常運作（測驗選項改顯示「沒有字義資料」，不會影響學測字庫與學習紀錄）
+  try { sup = await supP; } catch (e) { sup = null; }
+  DATA = build(lex, manifest, sup);
   return DATA;
 }
 
@@ -86,7 +102,7 @@ export function splitPos(s) {
   return { pos: null, gap: '', rest: text };
 }
 
-function build(lex, manifest) {
+function build(lex, manifest, supRaw = null) {
   if (!lex || !Array.isArray(lex.entries)) throw new Error('invalid-lexicon');
   const entries = lex.entries;
   const posNames = { ...POS_NAMES, ...(lex.posLabels && typeof lex.posLabels === 'object' ? lex.posLabels : {}) };
@@ -209,8 +225,70 @@ function build(lex, manifest) {
       entries: entries.length,
       senses: senseTotal,
     },
+    sup: buildSupplement(supRaw, byId, senseById, posNames),
   };
 }
+
+/*
+  模擬測驗補充字彙：獨立的查找表（不併入字庫的 byId／senseById），ID 與字庫重複或格式不符的資料一律略過。
+  每個詞條、字義也建立 _ 欄位（與字庫相同的欄位名稱），讓單字卡、單字本可以用同一套顯示程式；source／year 一律為 null。
+*/
+export function buildSupplement(raw, lexById = new Map(), lexSenseById = new Map(), posNames = POS_NAMES) {
+  const out = { entries: [], byId: new Map(), senseById: new Map(), senseToEntry: new Map(), counts: { entries: 0, senses: 0, examples: 0 }, info: null, invalid: 0 };
+  if (!raw || raw.format !== SUPPLEMENT_FORMAT || !Array.isArray(raw.entries)) return out;
+  out.info = { title: raw.title || SUP_KIND_LABEL, dataset: raw.dataset || 'mock-supplement', updatedAt: raw.updatedAt || null, formatVersion: raw.formatVersion || null };
+  raw.entries.forEach((e, i) => {
+    if (!e || !SUP_ENTRY_RE.test(String(e.entryId)) || out.byId.has(e.entryId) || lexById.has(e.entryId) || !e.headword) { out.invalid++; return; }
+    const senses = (e.senses || []).filter(s => s && SUP_SENSE_RE.test(String(s.senseId)) && String(s.senseId).startsWith(e.entryId + '-')
+      && !out.senseById.has(s.senseId) && !lexSenseById.has(s.senseId) && s.gloss);
+    if (!senses.length) { out.invalid++; return; }
+    senses.forEach(s => {
+      const posTokens = (s.pos || []).map(p => String(p).toLowerCase());
+      s.kind = 'supplement';
+      s._ = {
+        entryId: e.entryId, source: null, year: null, part: null, origin: null, supplement: true,
+        posGroups: new Set(posTokens.length ? posTokens.map(posGroupOf) : ['other']),
+        hay: { en: normalizeForMatch(e.headword), zh: normalizeForMatch(String(s.text || s.gloss || '').replace(LATIN_RE, ' ')), ex: normalizeForMatch((s.example && s.example.en) || ''), exzh: normalizeForMatch((s.example && s.example.zh) || ''), pos: posTokens, src: '' },
+      };
+      out.senseById.set(s.senseId, s);
+      out.senseToEntry.set(s.senseId, e.entryId);
+      out.counts.senses++;
+      if (s.example && (s.example.en || s.example.zh)) out.counts.examples++;
+    });
+    e.senses = senses;
+    e.supplement = true;
+    const alpha = sortKey(e.headword);
+    e._ = {
+      index: i, supplement: true, groups: [{ source: null, senses }], sources: [], years: [], minYear: null, maxYear: null,
+      orderOld: 0, orderNew: 0, orderQ: [9999, 9, 999, 0], freq: 0, multiPos: false, repeated: false,
+      alpha, letter: /^[a-z]/.test(alpha) ? alpha[0] : '#', hayWord: normalizeForMatch(e.headword),
+    };
+    out.entries.push(e);
+    out.byId.set(e.entryId, e);
+  });
+  out.entries.sort((a, b) => a._.alpha.localeCompare(b._.alpha, 'en', { sensitivity: 'base' }));
+  out.entries.forEach((e, i) => { e._.alphaRank = i; });
+  out.counts.entries = out.entries.length;
+  out.posNames = posNames;
+  return out;
+}
+
+/* 字義查詢（學測字庫優先，其次為模擬測驗補充字彙）：只給明確支援補充字彙的功能使用 */
+export function senseAny(data, sid) {
+  if (!data || typeof sid !== 'string') return null;
+  return data.senseById.get(sid) || (data.sup ? data.sup.senseById.get(sid) || null : null);
+}
+export function entryOfSense(data, sid) {
+  if (!data || typeof sid !== 'string') return null;
+  if (data.senseToEntry.has(sid)) return data.byId.get(data.senseToEntry.get(sid)) || null;
+  const eid = data.sup ? data.sup.senseToEntry.get(sid) : null;
+  return eid ? data.sup.byId.get(eid) || null : null;
+}
+export function entryAny(data, eid) {
+  if (!data || typeof eid !== 'string') return null;
+  return data.byId.get(eid) || (data.sup ? data.sup.byId.get(eid) || null : null);
+}
+export function isSupplementSense(data, sid) { return !!(data && data.sup && data.sup.senseById.has(sid)); }
 
 /* 測試用（Phase 3）：讓 Node 單元測試以相同規則建立資料，不影響網站載入流程 */
 export { build as buildData };

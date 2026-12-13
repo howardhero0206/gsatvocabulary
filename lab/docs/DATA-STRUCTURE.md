@@ -41,6 +41,8 @@ GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/bui
 | `lab/data/years/gsat-111.json`～`gsat-115.json` | **各年度字庫**：保留原檔的大題、子分類、順序，以及完整的行號與欄位路徑 | 選用（依年度瀏覽、追溯原文） |
 | `lab/data/manifest.json` | 版本、原始檔雜湊、各資料檔大小與 SHA-256、數量統計 | 選用（離線快取版本判斷） |
 | `lab/data/id-registry.json` | **ID 登錄表**：讓重新轉換時所有 ID 永久不變 | ❌ 僅轉換程式使用 |
+| `lab/data/supplement/mock-vocab.json` | **模擬測驗補充字彙**（v8.2.4）：學測模擬題選項用字，不是歷屆學測字彙，另外統計（見第 14 節） | ✅（自我測驗、收藏、單字卡） |
+| `lab/data/supplement/id-registry.json` | 補充字彙永久 ID 對照（v8.2.4） | ❌ 僅建置與稽核工具使用 |
 
 網站中請以相對路徑載入，例如 `lab/index.html` 內使用 `fetch('data/lexicon.json')`。
 
@@ -316,7 +318,7 @@ GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/bui
 | `entryId`、`senseId` | 對應字庫的詞條與受測字義 |
 | `questionType` | 13 種題型 key（見 `js/quiz/types.js`） |
 | `questionText` | 題幹（例句挖空處為 `_____`） |
-| `options` | `[{ text, senseId? }]`；自動題的正確答案在檔案中放第一個，出題時才依種子平衡洗牌（A～D 平均） |
+| `options` | `[{ text, senseId? }]`；自動題的正確答案在檔案中放第一個，出題時才依種子平衡洗牌（A～D 平均）。v8.2.4 起，**每個字彙選項都必須有 `senseId`**（學測字庫字義或模擬測驗補充字彙 `SUP0001-1`），建置時檢查（見第 14 節） |
 | `correctAnswer`、`acceptedAnswers` | 正確答案；拼字題可接受的答案（含經確認的英美拼法） |
 | `explanation`、`translation` | 解析（只寫可由字庫資料支持的內容）；例句中文翻譯（直接取自字庫） |
 | `partOfSpeech` | 字庫標示的詞性 |
@@ -368,3 +370,41 @@ Phase 7 **沒有新增或修改 `lab/data/` 下的任何檔案**；字庫、索�
 - **列印與匯出**：只讀取字庫與紀錄，不寫入；CSV 欄位見 `js/tools/export.js`（`SENSE_HEADER` 等）。
 - **離線清單**：`lab/sw.js` 的 `CORE`／`EXTRA` 由 `tools/build_offline.mjs` 依實際檔案產生（路徑、SHA-256、位元組數），見 `docs/PWA.md`。
 - **版本與更新紀錄**：`js/site.js` 的 `SITE.version`（單一來源）、`data/changelog.json`（`{ versions: [{ version, date, title, items[] }] }`，最新在前）。
+
+## 14. 模擬測驗補充字彙 `lab/data/supplement/`（v8.2.4 起）
+
+學測詞彙模擬題（另行撰寫，不是學測原題）的選項中，有些字詞或字義不在 111～115 學測字庫。為了讓**每個選項**作答後都能顯示中文字義、可個別收藏與複習，又不把它們混入歷屆學測字庫，另外建立「模擬測驗補充字彙」。
+
+- **不是歷屆學測字彙**：`isGsatSource: false`，字義沒有 `year`／`source`／`recordId`，網站上標示「補充字彙」「模擬測驗補充字彙・非歷屆學測字彙」。
+- **另外統計**：載入後放在 `data.sup`（`entries`、`byId`、`senseById`、`senseToEntry`、`counts`），**不會**進入 `data.entries`、`data.senseById`、`data.counts`；868 個詞條、2,616 個字義的口徑不變。需要同時查兩者的功能（測驗選項、收藏星星、單字卡）明確使用 `senseAny(data, id)`／`entryOfSense(data, id)`／`entryAny(data, id)`。
+- **ID**：詞條 `SUP` ＋ 4 位數（`SUP0053`），字義 `詞條ID-序號`（`SUP0053-1`）。一經發布永不變更、不重複使用、不依字母重新編號；`id-registry.json` 記錄每個 ID 對應的字詞（字義為 `字詞|詞性`），建置與稽核工具會檢查已發布的 ID 沒有消失或改指其他字。
+- **不重複建立詞條**：學測字庫已收錄的字（含詞形變化，如 praised → praise；衍生字形，如 optional），選項直接對應字庫既有字義。只有字庫確實沒有題目所需的字義時才補充；若字庫已有同一個字（目前只有 transfer），必須寫 `lexiconEntryId`，且補充字義不可與字庫同詞性字義重疊。
+
+```json
+{
+  "format": "gsat-vocabulary-lab/supplement-vocabulary", "formatVersion": 1,
+  "dataset": "mock-supplement", "category": "mock-supplement", "title": "模擬測驗補充字彙",
+  "isGsatSource": false, "createdIn": "v8.2.4", "reviewStatus": "pending-teacher-review",
+  "counts": { "entries": 94, "senses": 95, "examples": 95, "options": 96 },
+  "entries": [{
+    "entryId": "SUP0053", "headword": "negligible", "type": "word", "category": "mock-supplement",
+    "senses": [{
+      "senseId": "SUP0053-1", "posRaw": "adj.", "pos": ["adj"], "text": "adj. 微不足道的、可忽略的",
+      "gloss": "微不足道的、可忽略的", "meaning": "微不足道的、可忽略的",
+      "example": { "en": "The difference in price between the two phones is negligible, ...", "zh": "這兩支手機的價差微不足道，..." },
+      "usedIn": [{ "questionId": "MOCK-029", "option": "negligible" }]
+    }]
+  }]
+}
+```
+
+| 欄位 | 說明 |
+|---|---|
+| `headword`、`type` | 英文（原形）；`word` 或 `phrase` |
+| `posRaw`、`pos`、`text`、`gloss`、`meaning` | 詞性與繁體中文字義（依題目語境；`gloss` 不可含英文）；`text`＝`posRaw`＋空格＋`gloss` |
+| `example.en`、`example.zh` | 英文例句與中文翻譯（v8.2.4 新撰寫，教師審查中） |
+| `usedIn` | 使用這個字義的題目與選項文字（必須與 `mock-gsat.json` 的選項完全一致，建置時檢查） |
+| `lexiconEntryId`、`note` | 學測字庫已有同一個字時必填（說明為何仍需補充） |
+
+學生的收藏與熟悉度沿用 `senseStates`（字義 ID 為 `SUP…`）；學習分析、學習計畫、智慧複習只使用學測字庫字義。檢查規則在 `js/quiz/optsense.js` 的 `validateSupplement()`，由 `tools/build_quiz_bank.mjs` 與 `tools/audit_option_senses.mjs` 執行。
+

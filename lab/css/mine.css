@@ -206,3 +206,26 @@ a.wl-card:hover { text-decoration: none; border-color: var(--border-strong); }
 .changelog ul { margin: 0; padding-left: 20px; font-size: calc(13.5px * var(--fs)); color: var(--text-2); }
 .diag-text { width: 100%; font-family: var(--font-mono); font-size: calc(12px * var(--fs)); }
 .settings-group .opt { display: flex; align-items: center; gap: 6px; font-size: calc(13px * var(--fs)); color: var(--text-2); margin-top: 6px; }
+
+/* v8.2.4：我的收藏中的「模擬測驗補充字彙」（測驗中收藏、非歷屆學測字彙） */
+.sup-fav { padding: 0; margin-bottom: 14px; overflow: hidden; }
+.sup-fav-details > summary { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 12px 16px; min-height: 48px; cursor: pointer; list-style: none; }
+.sup-fav-details > summary::-webkit-details-marker { display: none; }
+.sup-fav-details > summary::after { content: ''; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--text-3); border-bottom: 2px solid var(--text-3); transform: rotate(45deg); transition: transform .15s; flex: none; }
+.sup-fav-details[open] > summary::after { transform: rotate(-135deg); }
+.sup-fav-details > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 12px; }
+.sup-fav-title { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.sup-fav-title .icon { width: 18px; height: 18px; color: #C49A3C; fill: currentColor; }
+.sup-fav-hint { font-size: calc(12.5px * var(--fs)); color: var(--text-3); }
+.sup-fav-desc { margin: 0 16px 10px; font-size: calc(13px * var(--fs)); color: var(--text-2); line-height: 1.6; }
+.sup-fav-actions { margin: 0 16px 10px; }
+.sup-fav-list { list-style: none; margin: 0; padding: 0 0 4px; border-top: 1px solid var(--border); }
+.sup-fav-item { padding: 8px 8px 10px 16px; border-bottom: 1px solid var(--border); }
+.sup-fav-item:last-child { border-bottom: 0; }
+.sup-fav-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.sup-fav-word { font-size: calc(16px * var(--fs)); }
+.sup-fav-pos { font-size: calc(12.5px * var(--fs)); color: var(--text-3); font-style: italic; }
+.sup-fav-gloss { flex: 1; min-width: 8em; }
+.sup-fav-star { margin-left: auto; }
+.sup-fav-ex, .sup-fav-exzh { margin: 2px 44px 0 0; font-size: calc(13.5px * var(--fs)); line-height: 1.55; }
+.sup-fav-exzh { color: var(--text-2); }

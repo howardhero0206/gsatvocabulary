@@ -13,6 +13,7 @@ import { stemHTML, optionsHTML, explainHTML } from './render.js';
 import { LETTERS, senseInfo, typeLabel, sourceBadge, fmtDuration, POS_GROUP_ZH } from './qview.js';
 import { lexiconLookups } from './validate.js';
 import * as favstar from '../favstar.js';
+import { optionSenseOf } from './bank.js';
 
 let LOOKUPS = null;
 const VIEW_FILTERS = [['all', '全部'], ['wrong', '答錯'], ['unanswered', '未作答'], ['correct', '答對'], ['flagged', '曾標記']];
@@ -39,7 +40,7 @@ export function createResultView(root, attempt, hooks) {
   const paper = !!hooks.paper;
   // 完整試卷顯示全部題目；結果頁預設先看答錯的題目
   let filter = !paper && attempt.graded.some(g => !g.correct) ? 'wrong' : 'all';
-  const ctx = { data, lookups: LOOKUPS, speechOK: false, playLimit: 0, favStars: true }; // v8.2.3：結果回顧顯示個別字義星星
+  const ctx = { data, lookups: LOOKUPS, speechOK: false, playLimit: 0, favStars: true, optionSense: optionSenseOf }; // v8.2.3：結果回顧顯示個別字義星星；v8.2.4：舊快照的選項字義
   const ansOf = i => ({ ...(attempt.answers[i] || {}), result: attempt.graded[i], checked: true });
 
   function tableHTML(title, map, labelFn) {

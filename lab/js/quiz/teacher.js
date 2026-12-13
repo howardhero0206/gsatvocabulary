@@ -20,6 +20,7 @@ export const FIELD_DOCS = [
   ['questionType', '必填', '題型 key，教師題建議使用 gsat-mock（學測詞彙模擬）；也可用其他四選一或拼字題型。'],
   ['questionText', '必填', '題幹。gsat-mock 需剛好一個空格（三個以上底線 ___），原則上 20～25 個英文字。'],
   ['options', '四選一必填', '四個選項。JSON 用陣列；CSV 用 optionA～optionD 四欄。不可重複，詞性應一致。'],
+  ['options[].senseId', '建議', '每個選項的字義 ID（JSON 寫成 {"text":"…","senseId":"…"}；CSV 用 optionASenseId～optionDSenseId 四欄）。正確答案填題目的 senseId；誘答填字庫中符合題目語境的字義。沒有字義 ID 的選項，作答後無法顯示中文字義與收藏星號，匯入時會出現提醒。網站正式題庫的每個選項都必須有字義 ID（字庫沒有的字詞另列「模擬測驗補充字彙」）。'],
   ['correctAnswer', '必填', '正確答案，必須和其中一個選項完全相同。'],
   ['acceptedAnswers', '拼字題必填', '可接受的答案（含 correctAnswer）。CSV 以「|」分隔。'],
   ['explanation', '建議', '解析：判斷依據、誘答為何不適合。'],
@@ -72,7 +73,9 @@ export function csvToQuestions(text) {
   if (idx('questionId') < 0) return { questions: [], error: '找不到 questionId 欄位（第一列必須是欄位名稱）' };
   const get = (r, k) => { const i = idx(k); return i >= 0 ? (r[i] || '').trim() : ''; };
   const questions = rows.slice(1).map(r => {
-    let options = ['optionA', 'optionB', 'optionC', 'optionD'].map(k => get(r, k)).filter(x => x !== '');
+    // v8.2.4：可選填 optionASenseId～optionDSenseId（選項的字義 ID），作答後才能顯示中文字義與個別收藏
+    let options = ['A', 'B', 'C', 'D'].map(L => ({ text: get(r, 'option' + L), sid: get(r, `option${L}SenseId`) })).filter(x => x.text !== '')
+      .map(x => (x.sid ? { text: x.text, senseId: x.sid } : x.text));
     if (!options.length && get(r, 'options')) options = get(r, 'options').split('|').map(x => x.trim()).filter(Boolean);
     const acc = get(r, 'acceptedAnswers');
     return {
@@ -92,7 +95,10 @@ export function jsonToQuestions(obj) {
     meta: Array.isArray(obj) ? {} : { bankId: obj.bankId, title: obj.title, description: obj.description },
     questions: list.map(q => ({
       ...q,
-      options: Array.isArray(q.options) ? q.options.map(o => (o && typeof o === 'object' ? String(o.text || '') : String(o))) : [],
+      // v8.2.4：選項若記錄字義 ID（options[].senseId）就保留，作答後才能顯示中文字義與個別收藏
+      options: Array.isArray(q.options) ? q.options.map(o => (o && typeof o === 'object'
+        ? (typeof o.senseId === 'string' && o.senseId.trim() ? { text: String(o.text || ''), senseId: o.senseId.trim() } : String(o.text || ''))
+        : String(o))) : [],
       acceptedAnswers: Array.isArray(q.acceptedAnswers) && q.acceptedAnswers.length ? q.acceptedAnswers : (q.correctAnswer ? [q.correctAnswer] : []),
       source: 'teacher-import',
       reviewStatus: ['pending', 'approved', 'rejected'].includes(q.reviewStatus) ? q.reviewStatus : 'pending',
@@ -105,7 +111,7 @@ export function checkImport(questions, data, lookups, existing) {
   const seenContent = new Map();
   existing.forEach(q => seenContent.set(`${q.questionType}|${normEn(q.questionText)}|${normEn(q.correctAnswer)}`, q.questionId));
   return questions.map((q, i) => {
-    const v = validateQuestion(q, { data, seenIds, seenContent, ...lookups });
+    const v = validateQuestion(q, { data, seenIds, seenContent, optionSenses: 'warn', ...lookups });
     return { row: i + 1, q: { ...q, validationStatus: v.status }, v };
   });
 }
@@ -174,7 +180,7 @@ export function createTeacherPanel(root, hooks) {
       </div></div>
     </section>
     <div class="qz-rv-list">${items.length ? items.slice(0, 60).map(({ q, bankLabel }) => {
-      const v = validateQuestion(q, { data, ...lookups });
+      const v = validateQuestion(q, { data, optionSenses: 'warn', ...lookups });
       const si = senseInfo(data, q.senseId);
       const r = bank.reviewOf(q);
       const wc = q.questionType === 'gsat-mock' ? countWords(q.questionText) : null;

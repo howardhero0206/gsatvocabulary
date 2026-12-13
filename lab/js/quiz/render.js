@@ -5,7 +5,7 @@
 import { esc, icon } from '../ui.js';
 import { TYPE_BY_KEY } from './types.js';
 import { VERDICT_LABEL, diffChars } from './answer.js';
-import { LETTERS, markSpans, blankHTML, hintHTML, optionDetail, senseInfo, relatedSenses, lexiconGlossOf } from './qview.js';
+import { LETTERS, markSpans, blankHTML, hintHTML, optionDetail, senseInfo, relatedSenses } from './qview.js';
 import { starHTML, isValidSense } from '../favstar.js';
 
 const inputOf = q => (TYPE_BY_KEY[q.type] || {}).input;
@@ -23,6 +23,17 @@ function senseLabel(data, sid) {
 function senseStar(ctx, sid, cls = '') {
   return isValidSense(ctx.data, sid) ? starHTML(ctx.data, sid, senseLabel(ctx.data, sid), cls) : '';
 }
+/*
+  v8.2.4 選項的字義 ID：一律使用題目資料中記錄的 options[].senseId。
+  v8.2.3 以前作答的學測模擬題快照沒有選項字義 ID：由 ctx.optionSense（bank.optionSenseOf）依「同一題 questionId＋完全相同的選項文字」
+  取得已發布題庫中記錄的字義 ID（不是依拼字查字庫）。
+*/
+export function optionSenseId(q, o, ctx) {
+  if (!o) return null;
+  if (o.senseId) return o.senseId;
+  return ctx && typeof ctx.optionSense === 'function' ? ctx.optionSense(q, o) || null : null;
+}
+const SUP_BADGE = '<span class="badge outline qz-sup-badge" title="模擬測驗補充字彙：不是歷屆學測字彙">補充字彙</span>';
 
 /* 題幹（不含選項） */
 export function stemHTML(q, ans, mode, ctx) {
@@ -76,24 +87,28 @@ export function optionsHTML(q, ans, mode, ctx) {
   if (input === 'typed') return typedHTML(q, ans, mode, ctx);
   const reveal = mode !== 'run';
   const chosen = ans && Number.isInteger(ans.value) ? ans.value : null;
-  const stars = starsOn(mode, ctx) && q.options.some(o => isValidSense(ctx.data, o.senseId));
+  const sids = reveal ? q.options.map(o => optionSenseId(q, o, ctx)) : q.options.map(() => null);
+  const stars = starsOn(mode, ctx) && sids.some(sid => isValidSense(ctx.data, sid));
   return `<div class="qz-options${stars ? ' has-stars' : ''}" role="radiogroup" aria-label="選項">${q.options.map((o, i) => {
     const isCorrect = i === q.correctIndex;
     const cls = ['qz-opt'];
     if (chosen === i) cls.push('sel');
     if (reveal && isCorrect) cls.push('correct');
     if (reveal && chosen === i && !isCorrect) cls.push('wrong');
-    const detail = reveal && ctx && ctx.data ? optionDetail(ctx.data, q, o) : '';
-    const lex = reveal && !o.senseId && q.type === 'gsat-mock' && ctx && ctx.lookups ? lexiconGlossOf(ctx.data, o.text, ctx.lookups) : null;
+    const detail = reveal && ctx && ctx.data ? optionDetail(ctx.data, q, o, sids[i]) : '';
+    const sup = !!(detail && q.type === 'gsat-mock' && ctx.data.sup && ctx.data.sup.senseById.has(sids[i]));
+    // 學測詞彙模擬題：每個選項都應有字義；只有本機教師匯入題可能沒有提供字義 ID（網站題庫由建置工具保證 100% 有字義）
+    const none = reveal && q.type === 'gsat-mock' && !detail
+      ? `<span class="d muted">${q.source === 'teacher-import' && !sids[i] ? '教師匯入題沒有提供這個選項的字義' : '這個選項的字義資料暫時無法載入，請重新整理頁面'}</span>` : '';
     const lang = /[A-Za-z]/.test(o.text) && !/[一-鿿]/.test(o.text) ? ' lang="en"' : '';
     const btn = `<button type="button" class="${cls.join(' ')}" role="radio" aria-checked="${chosen === i}" data-opt="${i}" ${reveal ? 'aria-disabled="true"' : ''}>
       <span class="qz-letter-badge" aria-hidden="true">${LETTERS[i]}</span>
-      <span class="qz-opt-text"><span class="t"${lang}>${esc(o.text)}</span>${detail ? `<span class="d">${esc(detail)}</span>` : ''}${lex ? `<span class="d">字庫字義：${esc(lex)}</span>` : (reveal && q.type === 'gsat-mock' && !o.senseId && !isCorrect ? '<span class="d muted">字庫未收錄這個選項的字義</span>' : '')}</span>
+      <span class="qz-opt-text"><span class="t"${lang}>${esc(o.text)}</span>${detail ? `<span class="d">${esc(detail)}${sup ? ` ${SUP_BADGE}` : ''}</span>` : ''}${none}</span>
       ${reveal && isCorrect ? `<span class="qz-mark ok" aria-label="正確答案">${icon('check')}</span>` : ''}
       ${reveal && chosen === i && !isCorrect ? `<span class="qz-mark bad" aria-label="妳的答案">${icon('x')}</span>` : ''}
     </button>`;
-    // 星星與選項是兩個並列的按鈕（不巢狀）；選項沒有字庫字義 ID 時不顯示星星
-    return stars ? `<div class="qz-opt-wrap">${btn}${senseStar(ctx, o.senseId, 'qz-opt-star')}</div>` : btn;
+    // 星星與選項是兩個並列的按鈕（不巢狀）；選項沒有字義 ID 時不顯示星星
+    return stars ? `<div class="qz-opt-wrap">${btn}${senseStar(ctx, sids[i], 'qz-opt-star')}</div>` : btn;
   }).join('')}</div>`;
 }
 
@@ -151,9 +166,11 @@ export function explainHTML(q, ans, ctx, opts = {}) {
   const si = q.type !== 'matching' ? senseInfo(data, q.senseId) : null;
   const parts = [];
   if (q.explanation) parts.push(`<div class="qz-exp-sec"><div class="qz-exp-h">判斷依據</div><p>${esc(q.explanation)}</p></div>`);
-  if (g && !g.correct && g.chosenSenseId && g.chosenSenseId !== q.senseId) {
-    const ci = senseInfo(data, g.chosenSenseId);
-    if (ci) parts.push(`<div class="qz-exp-sec"><div class="qz-exp-h">妳選的選項</div><p><span lang="en">${esc(ci.word)}</span>（${esc(ci.pos || '—')}）${esc(ci.gloss)}${g.autoReason === 'polysemy' ? '，這是同一個字的其他字義。' : ''}${g.lookAlike ? '，拼法和正確答案相近。' : ''}</p></div>`);
+  // 妳選的選項：作答時記錄的字義 ID；v8.2.3 以前的學測模擬題作答沒有記錄，改由選項的字義 ID 取得
+  const chosenSid = g && !g.correct ? (g.chosenSenseId || (Number.isInteger(ans && ans.value) && q.options ? optionSenseId(q, q.options[ans.value], ctx) : null)) : null;
+  if (chosenSid && chosenSid !== q.senseId) {
+    const ci = senseInfo(data, chosenSid);
+    if (ci) parts.push(`<div class="qz-exp-sec"><div class="qz-exp-h">妳選的選項</div><p><span lang="en">${esc(ci.word)}</span>（${esc(ci.pos || '—')}）${esc(q.type === 'gsat-mock' ? (ci.brief || ci.gloss) : ci.gloss)}${g.autoReason === 'polysemy' ? '，這是同一個字的其他字義。' : ''}${g.lookAlike ? '，拼法和正確答案相近。' : ''}${ci.supplement ? ` ${SUP_BADGE}` : ''}</p></div>`);
   }
   if (si) {
     const ex = si.example;

@@ -29,6 +29,8 @@
 
 也接受只有題目陣列的 JSON（`[ {...}, {...} ]`）。`options` 可以寫成字串陣列 `["abandon", "accelerate", "postpone", "imitate"]`，也可以寫成 `[{ "text": "abandon" }, ...]`。
 
+v8.2.4 起建議寫成 `[{ "text": "abandon", "senseId": "R111-0001-O" }, ...]`：每個選項記錄字義 ID（學測字庫字義，或模擬測驗補充字彙 `SUP0001-1`），學生作答後才能看到每個選項的中文字義並個別收藏。網站題庫（`mock-gsat.json`、自動題）**必須**每個字彙選項都有字義 ID，建置時檢查；本機教師匯入題缺少時只提醒，作答後該選項顯示「教師匯入題沒有提供這個選項的字義」。
+
 範本：[`data/quiz/templates/question-bank-template.json`](../data/quiz/templates/question-bank-template.json)。
 
 ## 3. CSV 格式
@@ -40,6 +42,7 @@ questionId,entryId,senseId,questionType,questionText,optionA,optionB,optionC,opt
 ```
 
 - 四個選項分別放在 `optionA`～`optionD`。
+- v8.2.4 起可另加 `optionASenseId`～`optionDSenseId` 欄位，填入各選項的字義 ID（建議填寫）。
 - `acceptedAnswers` 以「|」分隔多個可接受答案。
 - 含逗號或換行的欄位請用雙引號包住，雙引號本身寫成兩個雙引號（Excel／Google 試算表另存 CSV 會自動處理）。
 
@@ -55,6 +58,7 @@ questionId,entryId,senseId,questionType,questionText,optionA,optionB,optionC,opt
 | `questionType` | 必填 | 題型 key，教師題建議使用 `gsat-mock`（學測詞彙模擬）；也可用其他四選一或拼字題型。 |
 | `questionText` | 必填 | 題幹。`gsat-mock` 需剛好一個空格（三個以上底線 `___`），原則上 20～25 個英文字。 |
 | `options` | 四選一必填 | 四個選項，不可重複，詞性應一致。 |
+| `options[].senseId` | 建議 | 各選項的字義 ID（v8.2.4；CSV 為 `optionASenseId`～`optionDSenseId`）。必須存在、正解選項必須等於 `senseId`、選項文字必須是該字義的字或其變化形。 |
 | `correctAnswer` | 必填 | 正確答案，必須和其中一個選項完全相同。 |
 | `acceptedAnswers` | 拼字題必填 | 可接受的答案（含 `correctAnswer`）。 |
 | `explanation` | 建議 | 解析：判斷依據、誘答為何不適合。 |
@@ -76,6 +80,7 @@ questionId,entryId,senseId,questionType,questionText,optionA,optionB,optionC,opt
 - 四選一：剛好四個選項、不重複、正確答案在選項中。
 - 拼字題：`acceptedAnswers` 含正確答案。
 - `gsat-mock`：題幹剛好一個空格；字數不在 20～25 字顯示警告。
+- 選項字義（v8.2.4）：沒有字義 ID、ID 不存在、字義與選項文字不符時顯示提醒（本機匯入只提醒；網站題庫由 `tools/build_quiz_bank.mjs` 強制檢查，不符就停止建置）。
 - 一次最多 2,000 題。
 
 **自動檢查只能找出格式與規則可判斷的問題，無法保證答案唯一，仍需人工審查。**
@@ -170,3 +175,11 @@ questionId,entryId,senseId,questionType,questionText,optionA,optionB,optionC,opt
 ## 9. 待 Howard 確認
 
 - 匯入檔中已標 `approved` 的題目，目前在匯入的那台裝置上會直接出題（視為教師已審）。若希望一律從「待審」開始，可改為匯入時忽略檔案中的 `approved`。
+
+## 10. 選項字義的自動驗證（v8.2.4 起）
+
+- `node lab/tools/build_quiz_bank.mjs`（含 `--check`）：所有自動題與學測模擬題的每個字彙選項都必須有有效且相符的字義 ID，`data/supplement/mock-vocab.json` 必須通過完整檢查（格式、永久 ID、例句與翻譯、`usedIn` 與題目一致、不可標示學測年度）；任何一項不符就停止建置。結果寫入 `manifest.json` 的 `optionSenses`（覆蓋率）與 `supplement`。
+- `node lab/tools/audit_option_senses.mjs --strict`：完整稽核（逐題、逐選項、原因分析），可加 `--lab <其他版本的 lab 資料夾>` 比較修復前後；`--out` 輸出 JSON 與 Markdown 報告。
+- 非字彙選項依設計不需要字義 ID，另外統計：詞性辨識題的詞性名稱、介系詞題的誘答介系詞、審查修訂題（多義字／熟字僻義）教師自寫的中文語境誘答。
+- **新增學測模擬題的步驟**：(1) 在 `mock-gsat.json` 為每個選項填 `senseId`；字庫已有的字（含變化形）一律對應字庫字義。(2) 字庫沒有的字，在 `supplement/mock-vocab.json` 接續最後一個編號新增詞條（附例句、翻譯、`usedIn`），並在 `supplement/id-registry.json` 登記新 ID。(3) 執行 `node lab/tools/build_quiz_bank.mjs`、`node lab/tools/build_offline.mjs`，再執行 `node lab/tools/export_option_review.mjs` 產生教師審查表。
+

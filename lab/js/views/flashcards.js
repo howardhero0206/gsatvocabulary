@@ -9,7 +9,7 @@ import * as store from '../store.js';
 import * as reviewlog from '../reviewlog.js';
 import * as sess from '../flashcards/session.js';
 import * as speech from '../flashcards/speech.js';
-import { getData } from '../data.js';
+import { getData, senseAny, entryOfSense } from '../data.js';
 import { LEVELS, levelLabel } from '../levels.js';
 import { getSettings, onSettings, getViewState } from '../settings.js';
 import { defaultState, sanitizeState, filterAndSort } from '../search.js';
@@ -394,15 +394,17 @@ export function createFlashcardsView(root) {
     if (!h) { toast('沒有收到學習計畫的範圍，請從「學習計畫」重新開始任務'); return; }
     const mode = ['en-zh', 'original', 'multi'].includes(h.mode) ? h.mode : 'en-zh';
     const unit = mode === 'multi' || h.unit === 'entry' ? 'entry' : 'sense';
-    const ids = h.ids.filter(sid => data.senseById.has(sid));
+    // v8.2.4：單字本可帶入「模擬測驗補充字彙」字義（senseAny／entryOfSense 會同時查學測字庫與補充字彙）
+    const ids = h.ids.filter(sid => senseAny(data, sid));
     const rank = new Map(ids.map((sid, i) => [sid, i]));
     const byEntry = new Map();
     ids.forEach(sid => {
-      const eid = data.senseToEntry.get(sid);
-      if (!byEntry.has(eid)) byEntry.set(eid, []);
-      byEntry.get(eid).push(data.senseById.get(sid));
+      const e = entryOfSense(data, sid);
+      if (!e) return;
+      if (!byEntry.has(e.entryId)) byEntry.set(e.entryId, { e, senses: [] });
+      byEntry.get(e.entryId).senses.push(senseAny(data, sid));
     });
-    const items = [...byEntry.entries()].map(([eid, senses]) => ({ e: data.byId.get(eid), senses })).filter(it => it.e);
+    const items = [...byEntry.values()];
     const config = sanitizeConfig({ ...defaultConfig(), mode, unit, size: 0, order: 'original' });
     const deck = buildDeck(data, config, { items, entryCount: items.length, senseCount: ids.length }, { speech: speechOK, seed: 1 });
     const cards = deck.cards.slice().sort((a, b) => Math.min(...a.s.map(x => rank.get(x) ?? 1e9)) - Math.min(...b.s.map(x => rank.get(x) ?? 1e9)));
@@ -701,7 +703,7 @@ export function createFlashcardsView(root) {
   }
   function speakExample(sid) {
     if (!speechOK) { toast('此裝置不支援語音播放'); return; }
-    const s = data.senseById.get(sid);
+    const s = senseAny(data, sid);
     if (s && s.example && s.example.en) speech.speak(s.example.en, { ...voiceOpts(), repeat: 1 });
   }
 

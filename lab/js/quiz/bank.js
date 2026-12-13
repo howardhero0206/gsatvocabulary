@@ -122,6 +122,22 @@ export function teacherAll() {
   qstore.getBanks().forEach(b => (b.questions || []).forEach(q => out.push({ ...withReview(q), bankId: b.bankId, bankTitle: b.title || '本機教師題庫', local: true })));
   return out;
 }
+/*
+  v8.2.4：選項的字義 ID。題目快照有記錄就直接使用；v8.2.3 以前作答的學測模擬題快照沒有選項字義 ID，
+  改用已發布題庫中「同一個 questionId、文字完全相同的選項」所記錄的字義 ID（不依拼字查字庫、不猜測）。
+*/
+let mockIdx = null;
+export function optionSenseOf(q, o) {
+  if (!o) return null;
+  if (o.senseId) return o.senseId;
+  const type = q && (q.type || q.questionType);
+  if (!mock || type !== 'gsat-mock' || !q.questionId) return null;
+  if (!mockIdx || mockIdx.src !== mock) mockIdx = { src: mock, map: new Map((mock.questions || []).map(x => [x.questionId, x])) };
+  const src = mockIdx.map.get(q.questionId);
+  const hit = src && (src.options || []).find(x => x && typeof x === 'object' && x.text === o.text);
+  return hit && hit.senseId ? hit.senseId : null;
+}
+
 /* 學生測驗可用的「學測詞彙模擬」題（已通過人工審查），可依難度篩選 */
 export function mockPool(difficulty = 'mixed') {
   return mockAll().concat(teacherAll())

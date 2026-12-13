@@ -14,6 +14,9 @@ import * as P from '../planner/pstore.js';
 import * as A from './astore.js';
 import { buildDims, buildFacts, scopeOf } from './facts.js';
 import { dayIndex, dayKey, indexOfDayKey, MINUTE } from '../srs/time.js';
+import { LEX_SENSE_RE } from '../data.js';
+/* v8.2.4：只統計歷屆學測字庫的字義（測驗中收藏、用單字卡複習的「模擬測驗補充字彙」不列入學習分析與學習計畫的 2,616 個字義口徑） */
+const lexSenseRecs = () => store.allSenseRecs().filter(r => r && LEX_SENSE_RE.test(r.id));
 
 export const SNAP_DELAY = 2500;
 let data = null, dims = null;
@@ -44,7 +47,7 @@ export function memoize(key, fn) {
 }
 export function facts() {
   if (factsCache && factsV === version) return factsCache;
-  factsCache = buildFacts({ logs: srs.getLogs(), results: qstore.allResults(), attempts: qstore.allAttempts(), senseRecs: store.allSenseRecs() });
+  factsCache = buildFacts({ logs: srs.getLogs(), results: qstore.allResults(), attempts: qstore.allAttempts(), senseRecs: lexSenseRecs() });
   factsV = version;
   return factsCache;
 }

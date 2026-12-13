@@ -7,7 +7,7 @@
 > Kaohsiung Girls' Senior High School
 > *Every word brings you one step closer.*
 
-目前網站版本：**v8.2.3**（Phase 8.2.3 測驗個別字義收藏，Beta）。可安裝到主畫面（PWA），離線也能使用。
+目前網站版本：**v8.2.4**（Phase 8.2.4 題庫選項字義一致性修復，Beta）。可安裝到主畫面（PWA），離線也能使用。
 
 > 學習紀錄只存在學生自己的瀏覽器，不需要登入、沒有雲端同步。iPhone／iPad 的 Safari 網頁版和主畫面 App 是分開的兩份紀錄，請用「匯出備份 → 匯入」搬移。學生說明：`lab/docs/STUDENT-GUIDE.md`（LINE 精簡版 `STUDENT-GUIDE-LINE.md`）。
 
@@ -28,7 +28,8 @@
 | Phase 8.2 | 正式發布前最後修正（只做必要修改）：人工逐題審閱已開放題目，94 題更換可能成立的誘答、33 題（不自然例句、中文只是文法說明）停用、opt for 例句在題庫中修正、35 組相近字不放同一組配對；填空題多字答案提示（原本顯示 null）、同一次測驗不重複題幹、5 題拼字接受同義字；共用電腦提醒改為 Howard 指定文字；選項打亂與配對題驗證、配對組卷樣本 | ✅ 完成（已合併） |
 | Phase 8.2.1 | 最終題庫品質修正與教師核准：Howard Chang 核准 178 題審查修訂題（熟字僻義 75、改列多義字辨識 63、學測模擬 40；spring up 2 題維持停用）；21 題已開放題目複核（換誘答、例句修正、停用 4 題）、spectacles、文法說明不當選項、同音異義字說明、英式拼法；題數不足提示；中文品牌名稱改為「學測英文字彙學習平台」、側邊欄中英兩行；之後進入功能凍結 | ✅ 完成（已合併） |
 | v8.2.2 | 手機版介面微調：自我測驗下方固定的「本次測驗」面板改為三層緊湊排版（2×2 資訊格、全寬 44px「開始練習（N 題）」、單行錯題本入口），面板高度 222～308px → 207px、不再逐字換行；電腦版與其他功能不變 | ✅ 完成（PR #14 已合併） |
-| v8.2.3 | 測驗中個別收藏字義：答案解析「查看同一詞條的其他字義」與作答後的每個選項（正解、選錯的答案、沒選的誘答）、配對題正確配對、結果回顧都有星星，可單獨收藏某一個字義；沿用既有的字義收藏紀錄（senseStates.fav），不需資料遷移；作答前不顯示，避免洩漏答案 | ✅ 完成（PR 審核中） |
+| v8.2.3 | 測驗中個別收藏字義：答案解析「查看同一詞條的其他字義」與作答後的每個選項（正解、選錯的答案、沒選的誘答）、配對題正確配對、結果回顧都有星星，可單獨收藏某一個字義；沿用既有的字義收藏紀錄（senseStates.fav），不需資料遷移；作答前不顯示，避免洩漏答案 | ✅ 完成（PR #15 已合併） |
+| v8.2.4 | 題庫與字庫一致性稽核及修復：全部 16,203 題、40,301 個選項逐一稽核；學測模擬題 160 個選項全部記錄字義 ID（64 個對應學測字庫、96 個對應新增的「模擬測驗補充字彙」94 詞條／95 字義，另外統計、不是歷屆學測字彙）；字彙選項字義覆蓋率 99.48% → 100%，不再出現「字庫未收錄這個選項的字義」；補充字彙可收藏並用單字卡複習；建置與稽核工具自動擋下缺字義的選項 | ✅ 完成（PR 審核中） |
 | 未來 | Google 登入、教師後台等（Phase 8 保持模組化，未建立任何假登入或後台） | 尚未開始 |
 
 網站入口：`lab/index.html`（部署到 GitHub Pages 後為 `https://howardhero0206.github.io/gsatvocabulary/lab/`）。
@@ -120,6 +121,8 @@ Every word brings you one step closer.
     ├── tests/e2e-phase8-2-1.js    Phase 8.2.1 端對端測試（Y01～Y10）：熟字僻義／多義字／學測模擬實際作答、題數不足提示、錯題本與弱點、離線、v8.2.0 紀錄升級
     ├── tests/unit-v8-2-3.mjs      v8.2.3 單元測試（M01～M11）：選項 senseId 與字庫一致、作答中不輸出星星（與 v8.2.2 逐字相同）、只對有效字義顯示、只改 fav／favAt、IndexedDB v1／備份 v6 不變
     ├── tests/e2e-v8-2-3.js        v8.2.3 端對端測試（A01～D11、Z01）：個別字義收藏、測驗流程不受影響、單字本／離線／備份／升級／多分頁／同網域另一網站隔離、手機、平板與桌機版面（Chromium 模擬）
+    ├── tests/unit-v8-2-4.mjs      v8.2.4 單元測試（S01～S16）：字庫不變、全部選項字義 100%、模擬題只加 senseId、補充字彙檢查與錯誤攔截、作答中 HTML 與 v8.2.3 相同、舊快照相容、教師匯入、建置關卡、統計口徑
+    ├── tests/e2e-v8-2-4.js        v8.2.4 端對端測試（F01～F13、Z01）：40 題模擬題作答後每個選項有中文字義、考試模式、舊作答相容、收藏補充字彙、收藏單字頁與單字卡複習、統計口徑、v8.2.3 升級、備份、離線、手機與桌機版面
     ├── tests/e2e-v8-2-2.js        v8.2.2 端對端測試（N01～N11）：手機版測驗摘要面板在 320～430px／淺深色／四種字體大小／底部安全區域／平板的排版、即時更新、捲動不遮擋、電腦版逐像素不變、舊紀錄升級、離線
     ├── tests/e2e-phase8-2.js      Phase 8.2 端對端測試（X01～X07）：瀏覽器中實際作答，驗證選項打亂、正解同步、歷史與錯題本保留選項順序、重做與立即重練、填空提示
     ├── data/                      字庫（由轉換程式產生，請勿手動修改）
@@ -129,6 +132,8 @@ Every word brings you one step closer.
     │   ├── manifest.json          版本、雜湊、數量
     │   ├── id-registry.json       ID 登錄表（確保 ID 永久不變，請一併提交）
     │   ├── changelog.json         網站更新紀錄（Phase 8；最新版本必須等於 js/site.js 的 SITE.version）
+    │   ├── supplement/mock-vocab.json   模擬測驗補充字彙（v8.2.4：學測模擬題選項用字，94 詞條／95 字義；不是歷屆學測字彙，不列入 868／2,616）
+    │   ├── supplement/id-registry.json  補充字彙永久 ID 對照（SUP0001／SUP0001-1；建置與稽核工具檢查，網站不載入）
     │   └── quiz/                  測驗題庫（Phase 5；與字庫分開，不會寫回 lexicon.json）
     │       ├── auto/<題型>.json   依字庫自動產生的練習題（由 tools/build_quiz_bank.mjs 產生，請勿手動修改）
     │       ├── index.json         每個字義可用題型的索引（開啟測驗頁時讀取）
@@ -149,7 +154,9 @@ Every word brings you one step closer.
     │   ├── quiz_samples.mjs       產生各題型測驗樣本供教師審查（Phase 5，Node.js）
     │   ├── build_offline.mjs      產生離線快取清單並寫入 sw.js（Phase 8；任何網站檔案修改後都要執行，--check 只檢查）
     │   ├── export_review.mjs      匯出待審 180 題、各題型抽樣、16 個字庫 warning（Phase 8.1，JSON／CSV）
-    │   └── export_review_xlsx.py  把上述匯出轉成 Excel（Phase 8.1，需要 openpyxl）
+    │   ├── export_review_xlsx.py  把上述匯出轉成 Excel（Phase 8.1，需要 openpyxl）
+    │   ├── audit_option_senses.mjs  題庫選項字義稽核（v8.2.4；逐題逐選項檢查字義 ID、原因分析、--lab 比較其他版本、--strict 自動驗證）
+    │   └── export_option_review.mjs 學測模擬題選項字義與補充字彙教師審查表（v8.2.4，CSV）
     └── docs/
         ├── DATA-STRUCTURE.md      字庫資料結構說明
         ├── STORAGE.md             學習紀錄資料結構（IndexedDB／localStorage／匯出格式）
@@ -176,11 +183,13 @@ Every word brings you one step closer.
         ├── phase8.2.1-notes.md    Phase 8.2.1 修改說明：21 題複核、180 題修訂稿整合與核准、品牌名稱、修改檔案
         ├── v8.2.2-notes.md        v8.2.2 修改說明：手機版測驗摘要面板三層排版、高度比較、修改檔案
         ├── v8.2.3-notes.md        v8.2.3 修改說明：測驗個別字義收藏的資料模型、senseId 對應、各題型支援、防洩漏規則、版面高度、修改檔案
+        ├── v8.2.4-notes.md        v8.2.4 修改說明：選項字義稽核結果、修復原則、模擬測驗補充字彙、前端支援範圍、自動驗證、修改檔案、待確認事項
         ├── STUDENT-GUIDE.md       學生使用指南（v8.2.1，14 項）
         ├── STUDENT-GUIDE-LINE.md  LINE 公告精簡版
         ├── review/phase8.1/       教師審查用匯出（待審 180 題、題型抽樣、16 個字庫 warning；Excel／CSV／JSON）
         ├── review/phase8.2/       Phase 8.2 題目品質審查表：修改前後對照 106 題、停用 33 題、配對組卷樣本 200 組、配對相近字 35 組（Excel／CSV／JSON）
         ├── review/phase8.2.1/     Phase 8.2.1 核准清單（Excel／CSV／JSON；Howard Chang 已確認）與最終審查 33 題修正原檔 final-review-patch.json
+        ├── review/v8.2.4/         v8.2.4 教師審查表：模擬測驗補充字彙 95 個字義、學測模擬題 160 個選項的字義對應（Excel／CSV）
         ├── RELEASE-CHECKLIST.md   正式上線前檢查清單
         └── reports/
             ├── count-report.md    原始資料與轉換後資料的數量核對報告
@@ -205,6 +214,9 @@ Every word brings you one step closer.
             ├── phase8.2.1-test-report.md  Phase 8.2.1 測試報告（自動化／模擬／英文複核／實機分開標示）
             ├── v8.2.2-test-report.md  v8.2.2 測試報告（手機版面板高度前後比較、各寬度排版、回歸測試）
             ├── v8.2.3-test-report.md  v8.2.3 測試報告（個別字義收藏 A～D 類、回歸測試、實機確認清單）
+            ├── v8.2.4-audit-report.md  v8.2.4 題庫與字庫一致性稽核報告（修復前後統計、原因分類、缺漏處理）
+            ├── v8.2.4/                 稽核工具完整輸出：audit-before-v8.2.3（修復前缺漏清單 160 個選項）、audit-after-v8.2.4（JSON／Markdown）
+            ├── v8.2.4-test-report.md  v8.2.4 測試報告（新增單元／端對端測試、完整回歸、實機確認清單）
             ├── quiz-bank-report.md    題庫產生報告（各題型題數、略過原因、自動檢查提醒）
             ├── verification.md    驗證程式輸出
             └── build-report.json  機器可讀的完整檢查結果
@@ -353,11 +365,12 @@ lab/
 ├── css/app.css           # 全站樣式（淺色／深色主題變數、字體縮放、響應式斷點）；flashcards.css、review.css、quiz.css、planner.css 為各功能樣式
 ├── js/
 │   ├── app.js            # 進入點：主題與字體、儲存初始化、載入字庫、九大區塊路由、全站快捷鍵、署名與頁尾
-│   ├── data.js           # 載入 lexicon.json，建立查找表、字義層搜尋索引、排序鍵（buildData 供單元測試使用）
+│   ├── data.js           # 載入 lexicon.json，建立查找表、字義層搜尋索引、排序鍵（buildData 供單元測試使用）；
+│   │                     #   v8.2.4 另載入模擬測驗補充字彙到 data.sup（不進入 entries／senseById／counts；senseAny／entryOfSense 查詢）
 │   ├── search.js         # 兩層篩選（詞條層／字義層）、搜尋、排序（純函式）
 │   ├── progress.js       # 熟悉度計算規則與學習統計（詞條＝最低字義等級）
 │   ├── store.js          # 學習紀錄：IndexedDB＋localStorage、復原、跨分頁同步、匯出／匯入
-│   ├── favstar.js        # v8.2.3 個別字義星星收藏（測驗選項、同詞條字義、配對、結果回顧；沿用 senseStates.fav）
+│   ├── favstar.js        # v8.2.3 個別字義星星收藏（測驗選項、同詞條字義、配對、結果回顧；沿用 senseStates.fav；v8.2.4 含補充字彙）
 │   ├── reviewlog.js      # 作答紀錄 reviewLogs（Phase 3 單字卡 v1；Phase 4 智慧複習 v2）
 │   ├── srs/              # 智慧複習（Phase 4）：fsrs.js 演算法包裝、model.js 規則／清單／預測／衝刺（純計算）、
 │   │                     #   engine.js 讀寫／遷移／評價／復原／同步／備份、session.js 進度與衝刺計畫、
@@ -366,7 +379,8 @@ lab/
 │   │                     #   lang.js／inflect.js／answer.js 字義比對、詞形與拼字判定、bank.js 題庫載入與審查狀態、
 │   │                     #   builder.js 範圍篩選與出題、scoring.js 判定與計分、notebook.js 錯題本與弱點分析、
 │   │                     #   qstore.js 測驗紀錄儲存與防重複、runner.js 作答畫面與計時、render.js／qview.js 題目呈現、
-│   │                     #   results.js 成績與檢討、teacher.js 教師題庫、qsettings.js 作答與發音設定
+│   │                     #   results.js 成績與檢討、teacher.js 教師題庫、qsettings.js 作答與發音設定、
+│   │                     #   optsense.js 選項字義分類與檢查、模擬測驗補充字彙檢查（v8.2.4；建置、稽核、教師匯入共用）
 │   ├── planner/          # 學習計畫（Phase 6）：model.js 目標／範圍／日期／預設值、calc.js 每日任務與預估（純計算）、
 │   │                     #   activity.js 整理學習紀錄、insights.js 弱點清單與完成報告、exam.js 官方考試日期（附來源）、
 │   │                     #   pstore.js 計畫與每日紀錄儲存、engine.js 串接與快取、launch.js／handoff.js 開始任務

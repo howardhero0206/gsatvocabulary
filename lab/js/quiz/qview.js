@@ -5,23 +5,36 @@ import { esc } from '../ui.js';
 import { TYPE_BY_KEY, SOURCE_LABEL, REVIEW_LABEL } from './types.js';
 import { posLabelOf, sourceText } from './generate.js';
 import { BLANK_RE } from './validate.js';
+import { senseAny, entryOfSense, isSupplementSense, SUP_KIND_LABEL } from '../data.js';
 
 export const LETTERS = ['A', 'B', 'C', 'D'];
 export const POS_GROUP_ZH = { n: '名詞', v: '動詞', adj: '形容詞', adv: '副詞', other: '其他詞性', multi: '多種詞性' };
 
-/* 字義資訊 */
+/* 字義資訊（v8.2.4：也可查詢模擬測驗補充字彙；補充字彙沒有學測出處，kindLabel 為「模擬測驗補充字彙」） */
 export function senseInfo(data, sid) {
-  const s = data && data.senseById.get(sid);
+  const s = senseAny(data, sid);
   if (!s) return null;
-  const e = data.byId.get(data.senseToEntry.get(sid));
+  const e = entryOfSense(data, sid);
+  const sup = isSupplementSense(data, sid);
   return {
     s, e, senseId: sid, entryId: e ? e.entryId : null,
     word: (s.form || (e && e.headword) || '').trim(), headword: e ? e.headword : '',
-    pos: posLabelOf(s), gloss: s.gloss || s.meaning || '', text: s.text || '', kind: s.kind,
-    kindLabel: s.kind === 'original' ? '原題字義' : '延伸字義',
-    source: sourceText(s), year: s._ ? s._.year : s.year,
+    pos: posLabelOf(s), gloss: s.gloss || s.meaning || '', brief: briefGloss(s), text: s.text || '', kind: s.kind,
+    kindLabel: sup ? SUP_KIND_LABEL : s.kind === 'original' ? '原題字義' : '延伸字義',
+    supplement: sup,
+    source: sup ? '' : sourceText(s), year: sup ? null : (s._ ? s._.year : s.year),
     example: s.example && (s.example.en || s.example.zh) ? s.example : null,
   };
+}
+/*
+  選項下方顯示用的簡短中文（v8.2.4）：字庫字義欄有時附上例句或出處（例：「極少的：minimal light(H，29)」），
+  改用字庫的 meaning 欄或去掉冒號後的例句、句末的出處括號；字庫原文不變。
+*/
+export function briefGloss(s) {
+  const g = String((s && (s.gloss || s.meaning)) || '').trim();
+  const m = String((s && s.meaning) || '').trim();
+  const strip = t => t.replace(/[：:].*$/, '').replace(/\s*[（(][A-Z]，\s*\d+[)）]\s*$/, '').trim();
+  return strip(/[A-Za-z：:]/.test(g) && m ? m : g) || g;
 }
 /* 同一個詞條的其他字義（顯示「相關延伸字義」） */
 export function relatedSenses(data, sid) {
@@ -58,18 +71,26 @@ export function sourceBadge(q) {
 }
 
 /* 選項的補充說明（結果頁、錯題本）：有字義 ID 時顯示該字詞、詞性與中文 */
-export function optionDetail(data, q, opt) {
-  if (opt && opt.senseId) {
-    const si = senseInfo(data, opt.senseId);
+export function optionDetail(data, q, opt, sid = opt && opt.senseId) {
+  if (sid) {
+    const si = senseInfo(data, sid);
     if (si) {
       if (q.type === 'meaning-choice' || q.type === 'listening') return `${si.word}（${si.pos || '—'}）`;
       if (q.type === 'polysemy' || q.type === 'rare-sense') return si.senseId === q.senseId ? '' : `${si.word}`;
+      // 學測詞彙模擬題（v8.2.4）：每個選項都顯示這個字在本題語境的詞性與中文；選項是變化形（praised、siblings）時另外標出原形
+      if (q.type === 'gsat-mock') {
+        const base = si.word && opt && String(opt.text || '').trim().toLowerCase() !== si.word.toLowerCase() ? `（原形 ${si.word}）` : '';
+        return `${si.pos ? si.pos + ' ' : ''}${si.brief || si.gloss}${base}`;
+      }
       return `${si.pos ? si.pos + ' ' : ''}${si.gloss}`;
     }
   }
   return '';
 }
-/* 學測模擬題、介系詞題的選項：查字庫是否收錄該字（沒有可靠資料就不解釋） */
+/*
+  依拼字查字庫（v8.2.4 起測驗選項不再使用：同一個字可能有多個字義，依拼字顯示不一定是本題的字義；
+  學測詞彙模擬題改為每個選項記錄字義 ID）。保留給舊程式呼叫。
+*/
 export function lexiconGlossOf(data, word, lookups) {
   if (!lookups) return null;
   const gl = lookups.wordGlosses(word);

@@ -47,7 +47,9 @@ const favstar = await mod('js/favstar.js');
 const { buildData } = await mod('js/data.js');
 
 const lex = JSON.parse(readFileSync(lexPath, 'utf8'));
-const data = buildData(lex, null);
+// v8.2.4 起學測模擬題的選項也可能對應「模擬測驗補充字彙」（data.sup）；網站載入時會一併建立，測試也一樣
+const supPath = resolve(lab, 'data/supplement/mock-vocab.json');
+const data = buildData(lex, null, existsSync(supPath) ? JSON.parse(readFileSync(supPath, 'utf8')) : null);
 await bank.loadBase();
 await bank.loadTypes(T.AUTO_TYPES);
 const lookups = V.lexiconLookups(data);
@@ -101,7 +103,7 @@ const ansFor = (q, mode, pick) => {
   return { value: pick, checked: true, result: { correct: pick === q.correctIndex, outcome: pick === q.correctIndex ? 'correct' : 'wrong', chosenSenseId: (q.options[pick] || {}).senseId || null } };
 };
 const starsIn = html => [...html.matchAll(/data-fav-sid="([^"]+)"/g)].map(m => m[1]);
-const validSid = sid => !!(sid && data.senseById.has(sid));
+const validSid = sid => !!(sid && (data.senseById.has(sid) || (data.sup && data.sup.senseById.has(sid))));   // v8.2.4：含模擬測驗補充字彙
 
 await check('M01', '題庫選項的 senseId 全部存在於字庫；正解選項＝題目字義；誘答選項的字義與顯示文字一致', async () => {
   const qf = readJSON('data/quiz/quality-fixes.json');
@@ -131,8 +133,9 @@ await check('M01', '題庫選項的 senseId 全部存在於字庫；正解選項
     });
   }
   const pairBad = MATCH.flatMap(m => m.pairs.filter(p => !validSid(p.senseId)).map(p => p.senseId));
+  // v8.2.4：學測模擬題 160 個選項全部有字義 ID（v8.2.3 為 0）；文字與字義的對應由 unit-v8-2-4 S02 檢查
   const sum = Object.entries(per).map(([t, c]) => `${t} ${c.sid}/${c.opt}`).join('、');
-  return { ok: !bad.length && !pairBad.length && per['pos-choice'].sid === 0 && per['gsat-mock'].sid === 0, detail: `有 senseId 的選項／全部選項：${sum}；問題 ${bad.length}${bad.length ? '：' + bad.slice(0, 4).join('；') : ''}` };
+  return { ok: !bad.length && !pairBad.length && per['pos-choice'].sid === 0 && per['gsat-mock'].sid === per['gsat-mock'].opt, detail: `有 senseId 的選項／全部選項：${sum}；問題 ${bad.length}${bad.length ? '：' + bad.slice(0, 4).join('；') : ''}` };
 });
 
 await check('M02', '作答中（練習模式作答前、考試模式交卷前）所有題目都不輸出星星；HTML 與 v8.2.2 逐字相同', async () => {
@@ -190,10 +193,12 @@ await check('M04', '沒有有效 senseId 的選項不顯示星星：詞性題、
   const st = q => starsIn(R.optionsHTML(q, ansFor(q, 'feedback', 0), 'feedback', ctxNew()));
   const same = q => !OLD || R.optionsHTML(q, ansFor(q, 'feedback', 0), 'feedback', ctxNew()) === OLD.optionsHTML(q, ansFor(q, 'feedback', 0), 'feedback', ctxOld());
   const sP = st(pos), sM = st(mock), sR = st(rare), sPr = st(prep), sMc = st(mc);
-  const ok = !sP.length && !sM.length && same(pos) && same(mock)
+  // v8.2.4：學測模擬題每個選項都有字義 ID（學測字庫或模擬測驗補充字彙），作答後每個選項都有星星（詳見 unit-v8-2-4 S09）
+  const mockOk = JSON.stringify(sM) === JSON.stringify(mock.options.map(o => o.senseId)) && sM.length === 4;
+  const ok = !sP.length && mockOk && same(pos)
     && sR.length === 1 && sR[0] === rare.senseId && sPr.length === 1 && sPr[0] === prep.senseId
     && sMc.length === 2 && !sMc.includes('R999-9999-O');
-  return { ok, detail: `詞性 ${sP.length}、模擬題 ${sM.length}（與 v8.2.2 相同 ${same(pos) && same(mock)}）、熟字僻義只有正解 ${sR.length}、介系詞只有正解 ${sPr.length}、假 ID／無 ID 的英翻中 ${sMc.length}（應為 2）` };
+  return { ok, detail: `詞性 ${sP.length}（與 origin/main 相同 ${same(pos)}）、模擬題 ${sM.length}（v8.2.4 起每個選項都有字義：${mockOk}）、熟字僻義只有正解 ${sR.length}、介系詞只有正解 ${sPr.length}、假 ID／無 ID 的英翻中 ${sMc.length}（應為 2）` };
 });
 
 await check('M05', '同一詞條的其他字義、配對題正確配對：每個字義一顆星星，不含本題字義；練習回饋與結果回顧相同', async () => {
@@ -223,7 +228,8 @@ await check('M05', '同一詞條的其他字義、配對題正確配對：每個
 await check('M06', '沒有開啟 favStars 的呼叫端：選項、解析、配對 HTML 與 v8.2.2 逐字相同', async () => {
   if (!OLD) return { ok: true, detail: '略過（沒有 origin/main）' };
   let diff = 0, n = 0;
-  for (const q of ALL.filter((q, i) => i % 5 === 0).concat(MATCH.slice(0, 20))) {
+  // v8.2.4 起學測模擬題作答後每個選項都會顯示中文字義（刻意的改變，見 unit-v8-2-4 S09），不列入這項逐字比對
+  for (const q of ALL.filter((q, i) => i % 5 === 0 && q.type !== 'gsat-mock').concat(MATCH.slice(0, 20))) {
     for (const mode of ['feedback', 'review']) {
       const a = ansFor(q, mode, 1);
       const now = R.optionsHTML(q, a, mode, ctxOld()) + (q.type !== 'matching' ? R.explainHTML(q, a, ctxOld()) : '');
@@ -287,13 +293,15 @@ await check('M10', '沒有新的儲存鍵、IndexedDB 版本仍為 1、備份格
   return { ok, detail: `IndexedDB v${store.DB_VERSION}、備份 v${store.EXPORT_FORMAT_VERSION}；修改的程式 ${changed.join('、')}；新增行中的儲存操作 ${danger.length}${danger.length ? '：' + danger.slice(0, 2).join(' | ') : ''}` };
 });
 
-await check('M11', '版本與離線清單：site.js 8.2.3、changelog 最新版一致、sw.js 含 js/favstar.js、build_offline --check 通過', async () => {
+await check('M11', '版本與離線清單：site.js ≥ 8.2.3、changelog 最新版一致、sw.js 含 js/favstar.js、build_offline --check 通過', async () => {
   const site = readFileSync(resolve(lab, 'js/site.js'), 'utf8');
   const ver = (site.match(/version:\s*'([^']+)'/) || [])[1];
   const cl = readJSON('data/changelog.json').versions[0].version;
   const sw = readFileSync(resolve(lab, 'sw.js'), 'utf8');
   const chk = spawnSync(process.execPath, [resolve(lab, 'tools/build_offline.mjs'), '--check'], { cwd: repo, encoding: 'utf8' });
-  const ok = ver === '8.2.3' && cl === ver && /"js\/favstar\.js"/.test(sw) && chk.status === 0;
+  // 之後的版本（v8.2.4 起）也必須保留 favstar.js；版本號只要求不低於 8.2.3
+  const atLeast = v => { const x = String(v).split('.').map(Number), y = [8, 2, 3]; for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) > y[i]; } return true; };
+  const ok = atLeast(ver) && cl === ver && /"js\/favstar\.js"/.test(sw) && chk.status === 0;
   return { ok, detail: `site ${ver}、changelog ${cl}、sw 含 favstar ${/js\/favstar\.js/.test(sw)}、--check ${chk.status === 0 ? '通過' : '失敗：' + (chk.stdout + chk.stderr).trim().slice(-200)}` };
 });
 

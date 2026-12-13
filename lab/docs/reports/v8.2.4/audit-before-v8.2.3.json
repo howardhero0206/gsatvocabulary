@@ -1,0 +1,5320 @@
+{
+ "summary": {
+  "lab": "v8.2.3（1b7de36，修復前）lab/",
+  "generatedAt": "2026-12-13T13:11:26.298Z",
+  "lexicon": {
+   "entries": 868,
+   "senses": 2616
+  },
+  "supplement": {
+   "entries": 0,
+   "senses": 0,
+   "invalid": 0
+  },
+  "questions": 16203,
+  "activeQuestions": 15934,
+  "options": 40301,
+  "lexicalOptions": 30779,
+  "lexicalOk": 30619,
+  "lexicalOkSupplement": 0,
+  "missing": 160,
+  "invalid": 0,
+  "mismatch": 0,
+  "coverage": 0.9948016504759739,
+  "activeLexicalOptions": 30433,
+  "activeLexicalOk": 30273,
+  "activeProblems": 160,
+  "activeCoverage": 0.9947425492064536,
+  "affectedQuestions": 40,
+  "affectedActiveQuestions": 40,
+  "missingUniqueWords": 157,
+  "missingByCause": {
+   "not-in-lexicon": 95,
+   "lexicon-headword": 53,
+   "lexicon-derivative": 6,
+   "lexicon-inflection": 6
+  },
+  "nonLexical": {
+   "context-gloss": 1029,
+   "pos-label": 8004,
+   "function-word": 489
+  },
+  "targetProblems": 0
+ },
+ "types": [
+  {
+   "type": "cloze-choice",
+   "questions": 1995,
+   "activeQuestions": 1985,
+   "options": 7980,
+   "lexical": 7980,
+   "ok": 7980,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {},
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 7940,
+   "activeOk": 7940,
+   "activeProblems": 0,
+   "typed": 0
+  },
+  {
+   "type": "cloze-typing",
+   "questions": 2445,
+   "activeQuestions": 2437,
+   "options": 0,
+   "lexical": 0,
+   "ok": 0,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {},
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 0,
+   "activeOk": 0,
+   "activeProblems": 0,
+   "typed": 2445
+  },
+  {
+   "type": "listen-spell",
+   "questions": 1409,
+   "activeQuestions": 1405,
+   "options": 0,
+   "lexical": 0,
+   "ok": 0,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {},
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 0,
+   "activeOk": 0,
+   "activeProblems": 0,
+   "typed": 1409
+  },
+  {
+   "type": "listening",
+   "questions": 1623,
+   "activeQuestions": 1617,
+   "options": 6492,
+   "lexical": 6492,
+   "ok": 6492,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {},
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 6468,
+   "activeOk": 6468,
+   "activeProblems": 0,
+   "typed": 0
+  },
+  {
+   "type": "matching",
+   "questions": 1629,
+   "activeQuestions": 1620,
+   "options": 1629,
+   "lexical": 1629,
+   "ok": 1629,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {},
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 1620,
+   "activeOk": 1620,
+   "activeProblems": 0,
+   "typed": 0
+  },
+  {
+   "type": "meaning-choice",
+   "questions": 1630,
+   "activeQuestions": 1621,
+   "options": 6520,
+   "lexical": 6520,
+   "ok": 6520,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {},
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 6484,
+   "activeOk": 6484,
+   "activeProblems": 0,
+   "typed": 0
+  },
+  {
+   "type": "polysemy",
+   "questions": 318,
+   "activeQuestions": 315,
+   "options": 1272,
+   "lexical": 1083,
+   "ok": 1083,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {
+    "context-gloss": 189
+   },
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 1071,
+   "activeOk": 1071,
+   "activeProblems": 0,
+   "typed": 0
+  },
+  {
+   "type": "pos-choice",
+   "questions": 2001,
+   "activeQuestions": 1994,
+   "options": 8004,
+   "lexical": 0,
+   "ok": 0,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {
+    "pos-label": 8004
+   },
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 0,
+   "activeOk": 0,
+   "activeProblems": 0,
+   "typed": 0
+  },
+  {
+   "type": "preposition",
+   "questions": 163,
+   "activeQuestions": 163,
+   "options": 652,
+   "lexical": 163,
+   "ok": 163,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {
+    "function-word": 489
+   },
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 163,
+   "activeOk": 163,
+   "activeProblems": 0,
+   "typed": 0
+  },
+  {
+   "type": "rare-sense",
+   "questions": 140,
+   "activeQuestions": 75,
+   "options": 560,
+   "lexical": 140,
+   "ok": 140,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {
+    "context-gloss": 420
+   },
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 75,
+   "activeOk": 75,
+   "activeProblems": 0,
+   "typed": 0
+  },
+  {
+   "type": "spelling",
+   "questions": 1052,
+   "activeQuestions": 1049,
+   "options": 0,
+   "lexical": 0,
+   "ok": 0,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {},
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 0,
+   "activeOk": 0,
+   "activeProblems": 0,
+   "typed": 1052
+  },
+  {
+   "type": "word-choice",
+   "questions": 1618,
+   "activeQuestions": 1613,
+   "options": 6472,
+   "lexical": 6472,
+   "ok": 6472,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {},
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 6452,
+   "activeOk": 6452,
+   "activeProblems": 0,
+   "typed": 0
+  },
+  {
+   "type": "gsat-mock",
+   "questions": 40,
+   "activeQuestions": 40,
+   "options": 160,
+   "lexical": 160,
+   "ok": 0,
+   "okSup": 0,
+   "missing": 160,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {},
+   "affected": 40,
+   "affectedActive": 40,
+   "activeLexical": 160,
+   "activeOk": 0,
+   "activeProblems": 160,
+   "typed": 0
+  },
+  {
+   "type": "curated:rare-sense",
+   "questions": 77,
+   "activeQuestions": 0,
+   "options": 308,
+   "lexical": 77,
+   "ok": 77,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {
+    "context-gloss": 231
+   },
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 0,
+   "activeOk": 0,
+   "activeProblems": 0,
+   "typed": 0
+  },
+  {
+   "type": "curated:polysemy",
+   "questions": 63,
+   "activeQuestions": 0,
+   "options": 252,
+   "lexical": 63,
+   "ok": 63,
+   "okSup": 0,
+   "missing": 0,
+   "invalid": 0,
+   "mismatch": 0,
+   "nonLexical": {
+    "context-gloss": 189
+   },
+   "affected": 0,
+   "affectedActive": 0,
+   "activeLexical": 0,
+   "activeOk": 0,
+   "activeProblems": 0,
+   "typed": 0
+  }
+ ],
+ "problems": [
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-001",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "interrupt",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-001",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "prolong",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-001",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "complicate",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-001",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "accelerate",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R112-0030-O",
+      "word": "accelerate",
+      "pos": "vt./vi.",
+      "gloss": "加速"
+     },
+     {
+      "senseId": "R112-0030-O",
+      "word": "accelerate",
+      "pos": "vt./vi.",
+      "gloss": "加速"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-002",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "diligent",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0003-O",
+      "word": "diligent",
+      "pos": "adj.",
+      "gloss": "勤勉的"
+     },
+     {
+      "senseId": "R115-0003-O",
+      "word": "diligent",
+      "pos": "adj.",
+      "gloss": "勤勉的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-002",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "negligent",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-002",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "impulsive",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-002",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "indifferent",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-003",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "enormous",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0021-O",
+      "word": "enormous",
+      "pos": "adj.",
+      "gloss": "巨大的"
+     },
+     {
+      "senseId": "R114-0028-O",
+      "word": "enormous",
+      "pos": "adj.",
+      "gloss": "巨大的"
+     },
+     {
+      "senseId": "R111-0021-O",
+      "word": "enormous",
+      "pos": "adj.",
+      "gloss": "巨大的"
+     },
+     {
+      "senseId": "R114-0028-O",
+      "word": "enormous",
+      "pos": "adj.",
+      "gloss": "巨大的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-003",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "compact",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-003",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "portable",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-003",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "modest",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-004",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "deny",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-004",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "conceal",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-004",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "assume",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-004",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "confirm",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0032-O",
+      "word": "confirm",
+      "pos": "vt.",
+      "gloss": "證實"
+     },
+     {
+      "senseId": "R113-0032-X1",
+      "word": "confirm",
+      "pos": "vt.",
+      "gloss": "確認預約"
+     },
+     {
+      "senseId": "R113-0032-X2",
+      "word": "confirm",
+      "pos": "vt.",
+      "gloss": "使確信(信念、感受)"
+     },
+     {
+      "senseId": "R113-0032-O",
+      "word": "confirm",
+      "pos": "vt.",
+      "gloss": "證實"
+     },
+     {
+      "senseId": "R113-0032-X1",
+      "word": "confirm",
+      "pos": "vt.",
+      "gloss": "確認預約"
+     },
+     {
+      "senseId": "R113-0032-X2",
+      "word": "confirm",
+      "pos": "vt.",
+      "gloss": "使確信(信念、感受)"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-005",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "conversely",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-005",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "consequently",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0040-O",
+      "word": "consequently",
+      "pos": "adv.",
+      "gloss": "因此"
+     },
+     {
+      "senseId": "R113-0040-O",
+      "word": "consequently",
+      "pos": "adv.",
+      "gloss": "因此"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-005",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "nevertheless",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-005",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "previously",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-006",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "durable",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0143-O",
+      "word": "durable",
+      "pos": "adj.",
+      "gloss": "耐用的"
+     },
+     {
+      "senseId": "R113-0143-O",
+      "word": "durable",
+      "pos": "adj.",
+      "gloss": "耐用的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-006",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "flexible",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-006",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "shatterproof",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-006",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "fragile",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R114-0022-O",
+      "word": "fragile",
+      "pos": "adj.",
+      "gloss": "易碎的、脆弱的"
+     },
+     {
+      "senseId": "R114-0022-X1",
+      "word": "fragile",
+      "pos": "adj.",
+      "gloss": "不穩定的"
+     },
+     {
+      "senseId": "R114-0022-X2",
+      "word": "fragile",
+      "pos": "adj.",
+      "gloss": "脆弱的、不穩定的(關係、經濟)"
+     },
+     {
+      "senseId": "R114-0022-O",
+      "word": "fragile",
+      "pos": "adj.",
+      "gloss": "易碎的、脆弱的"
+     },
+     {
+      "senseId": "R114-0022-X1",
+      "word": "fragile",
+      "pos": "adj.",
+      "gloss": "不穩定的"
+     },
+     {
+      "senseId": "R114-0022-X2",
+      "word": "fragile",
+      "pos": "adj.",
+      "gloss": "脆弱的、不穩定的(關係、經濟)"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-007",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "halt",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R114-0029-O",
+      "word": "halt",
+      "pos": "vt./vi.",
+      "gloss": "停止"
+     },
+     {
+      "senseId": "R114-0029-X1",
+      "word": "halt",
+      "pos": "n.",
+      "gloss": "停止；come to a halt"
+     },
+     {
+      "senseId": "R114-0029-X2",
+      "word": "halt",
+      "pos": "n.",
+      "gloss": "停止；come to a halt"
+     },
+     {
+      "senseId": "R114-0029-O",
+      "word": "halt",
+      "pos": "vt./vi.",
+      "gloss": "停止"
+     },
+     {
+      "senseId": "R114-0029-X1",
+      "word": "halt",
+      "pos": "n.",
+      "gloss": "停止；come to a halt"
+     },
+     {
+      "senseId": "R114-0029-X2",
+      "word": "halt",
+      "pos": "n.",
+      "gloss": "停止；come to a halt"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-007",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "resume",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-007",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "expand",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-007",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "relocate",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-008",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "moderate",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0029-O",
+      "word": "moderate",
+      "pos": "adj.",
+      "gloss": "適度的、中等的"
+     },
+     {
+      "senseId": "R111-0029-X1",
+      "word": "moderate",
+      "pos": "vt.",
+      "gloss": "緩和；主持"
+     },
+     {
+      "senseId": "R111-0029-X2",
+      "word": "moderate",
+      "pos": "n.",
+      "gloss": "溫和派人士"
+     },
+     {
+      "senseId": "R111-0029-O",
+      "word": "moderate",
+      "pos": "adj.",
+      "gloss": "適度的、中等的"
+     },
+     {
+      "senseId": "R111-0029-X1",
+      "word": "moderate",
+      "pos": "vt.",
+      "gloss": "緩和；主持"
+     },
+     {
+      "senseId": "R111-0029-X2",
+      "word": "moderate",
+      "pos": "n.",
+      "gloss": "溫和派人士"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-008",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "minimal",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0088-O",
+      "word": "minimal",
+      "pos": "adj.",
+      "gloss": "極少的：minimal light(H，29)"
+     },
+     {
+      "senseId": "R115-0088-X1",
+      "word": "minimal",
+      "pos": "adj.",
+      "gloss": "最低限度的；minimal effort；minimum n./adj. 最低量／最低的"
+     },
+     {
+      "senseId": "R115-0088-O",
+      "word": "minimal",
+      "pos": "adj.",
+      "gloss": "極少的：minimal light(H，29)"
+     },
+     {
+      "senseId": "R115-0088-X1",
+      "word": "minimal",
+      "pos": "adj.",
+      "gloss": "最低限度的；minimal effort；minimum n./adj. 最低量／最低的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-008",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "excessive",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R114-0013-O",
+      "word": "excessive",
+      "pos": "adj.",
+      "gloss": "過度的"
+     },
+     {
+      "senseId": "R114-0013-O",
+      "word": "excessive",
+      "pos": "adj.",
+      "gloss": "過度的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-008",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "occasional",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-009",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "vanish",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-009",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "emerge",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0005-O",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "出現、浮現"
+     },
+     {
+      "senseId": "R113-0005-X1",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "顯露、得知"
+     },
+     {
+      "senseId": "R113-0005-X2",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "(事實、消息)逐漸明朗"
+     },
+     {
+      "senseId": "R114-0100-O",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "浮現"
+     },
+     {
+      "senseId": "R115-0151-O",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "出現"
+     },
+     {
+      "senseId": "R115-0151-X1",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "浮現、脫穎而出、真相揭曉；emerge from；emerge as"
+     },
+     {
+      "senseId": "R115-0151-X2",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "(事實、消息)逐漸明朗"
+     },
+     {
+      "senseId": "R113-0005-O",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "出現、浮現"
+     },
+     {
+      "senseId": "R113-0005-X1",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "顯露、得知"
+     },
+     {
+      "senseId": "R113-0005-X2",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "(事實、消息)逐漸明朗"
+     },
+     {
+      "senseId": "R114-0100-O",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "浮現"
+     },
+     {
+      "senseId": "R115-0151-O",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "出現"
+     },
+     {
+      "senseId": "R115-0151-X1",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "浮現、脫穎而出、真相揭曉；emerge from；emerge as"
+     },
+     {
+      "senseId": "R115-0151-X2",
+      "word": "emerge",
+      "pos": "vi.",
+      "gloss": "(事實、消息)逐漸明朗"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-009",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "retreat",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0185-O",
+      "word": "retreat",
+      "pos": "vi.",
+      "gloss": "後退、撤退"
+     },
+     {
+      "senseId": "R115-0185-X1",
+      "word": "retreat",
+      "pos": "n.",
+      "gloss": "撤退、隱居處、靜修；retreat from；a mountain retreat"
+     },
+     {
+      "senseId": "R115-0185-O",
+      "word": "retreat",
+      "pos": "vi.",
+      "gloss": "後退、撤退"
+     },
+     {
+      "senseId": "R115-0185-X1",
+      "word": "retreat",
+      "pos": "n.",
+      "gloss": "撤退、隱居處、靜修；retreat from；a mountain retreat"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-009",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "descend",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-010",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "barely",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-010",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "superficially",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-010",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "reluctantly",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0106-O",
+      "word": "reluctantly",
+      "pos": "adv.",
+      "gloss": "不情願地"
+     },
+     {
+      "senseId": "R113-0106-O",
+      "word": "reluctantly",
+      "pos": "adv.",
+      "gloss": "不情願地"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-010",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "genuinely",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0014-O",
+      "word": "genuinely",
+      "pos": "adv.",
+      "gloss": "真誠地、真正地"
+     },
+     {
+      "senseId": "R115-0014-O",
+      "word": "genuinely",
+      "pos": "adv.",
+      "gloss": "真誠地、真正地"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-011",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "frustration",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-011",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "distraction",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0141-O",
+      "word": "distraction",
+      "pos": "n.",
+      "gloss": "干擾、分心事物"
+     },
+     {
+      "senseId": "R115-0141-X1",
+      "word": "distraction",
+      "pos": "n.",
+      "gloss": "娛樂、消遣；distract sb from；to distraction 到極度困擾的程度"
+     },
+     {
+      "senseId": "R115-0141-X2",
+      "word": "distraction",
+      "pos": "n.",
+      "gloss": "消遣、讓人轉移注意力的事物"
+     },
+     {
+      "senseId": "R115-0141-O",
+      "word": "distraction",
+      "pos": "n.",
+      "gloss": "干擾、分心事物"
+     },
+     {
+      "senseId": "R115-0141-X1",
+      "word": "distraction",
+      "pos": "n.",
+      "gloss": "娛樂、消遣；distract sb from；to distraction 到極度困擾的程度"
+     },
+     {
+      "senseId": "R115-0141-X2",
+      "word": "distraction",
+      "pos": "n.",
+      "gloss": "消遣、讓人轉移注意力的事物"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-011",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "inspiration",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0012-O",
+      "word": "inspiration",
+      "pos": "n.",
+      "gloss": "靈感、鼓舞"
+     },
+     {
+      "senseId": "R115-0012-X1",
+      "word": "inspiration",
+      "pos": "n.",
+      "gloss": "啟發者、靈感來源；draw inspiration from；inspiration 亦指吸氣(醫學)"
+     },
+     {
+      "senseId": "R115-0012-X2",
+      "word": "inspiration",
+      "pos": "n.",
+      "gloss": "啟發者、靈感來源"
+     },
+     {
+      "senseId": "R115-0012-O",
+      "word": "inspiration",
+      "pos": "n.",
+      "gloss": "靈感、鼓舞"
+     },
+     {
+      "senseId": "R115-0012-X1",
+      "word": "inspiration",
+      "pos": "n.",
+      "gloss": "啟發者、靈感來源；draw inspiration from；inspiration 亦指吸氣(醫學)"
+     },
+     {
+      "senseId": "R115-0012-X2",
+      "word": "inspiration",
+      "pos": "n.",
+      "gloss": "啟發者、靈感來源"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-011",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "discouragement",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-012",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "identical",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0025-O",
+      "word": "identical",
+      "pos": "adj.",
+      "gloss": "完全相同的"
+     },
+     {
+      "senseId": "R111-0025-O",
+      "word": "identical",
+      "pos": "adj.",
+      "gloss": "完全相同的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-012",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "dissimilar",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-012",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "asymmetrical",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-012",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "unrelated",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-013",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "welcome",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-013",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "dread",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0021-O",
+      "word": "dread",
+      "pos": "vt.",
+      "gloss": "害怕、畏懼：dread the thought of"
+     },
+     {
+      "senseId": "R115-0021-X1",
+      "word": "dread",
+      "pos": "n.",
+      "gloss": "恐懼；adj. 可怕的(較少見)；dread doing；in dread of"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-013",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "dismiss",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0074-O",
+      "word": "dismiss",
+      "pos": "vt.",
+      "gloss": "解僱、駁回"
+     },
+     {
+      "senseId": "R113-0074-X1",
+      "word": "dismiss",
+      "pos": "vt.",
+      "gloss": "不予考慮"
+     },
+     {
+      "senseId": "R113-0074-X2",
+      "word": "dismiss",
+      "pos": "vt.",
+      "gloss": "駁回、拒絕考慮"
+     },
+     {
+      "senseId": "R113-0074-X3",
+      "word": "dismiss",
+      "pos": "vt.",
+      "gloss": "解散、讓…離開"
+     },
+     {
+      "senseId": "R113-0074-O",
+      "word": "dismiss",
+      "pos": "vt.",
+      "gloss": "解僱、駁回"
+     },
+     {
+      "senseId": "R113-0074-X1",
+      "word": "dismiss",
+      "pos": "vt.",
+      "gloss": "不予考慮"
+     },
+     {
+      "senseId": "R113-0074-X2",
+      "word": "dismiss",
+      "pos": "vt.",
+      "gloss": "駁回、拒絕考慮"
+     },
+     {
+      "senseId": "R113-0074-X3",
+      "word": "dismiss",
+      "pos": "vt.",
+      "gloss": "解散、讓…離開"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-013",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "misinterpret",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-014",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "available",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0027-O",
+      "word": "available",
+      "pos": "adj.",
+      "gloss": "可取得的、有空的"
+     },
+     {
+      "senseId": "R111-0027-X2",
+      "word": "available",
+      "pos": "adj.",
+      "gloss": "單身的(非正式)"
+     },
+     {
+      "senseId": "R111-0027-O",
+      "word": "available",
+      "pos": "adj.",
+      "gloss": "可取得的、有空的"
+     },
+     {
+      "senseId": "R111-0027-X2",
+      "word": "available",
+      "pos": "adj.",
+      "gloss": "單身的(非正式)"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-014",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "reluctant",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-derivative",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0106-X1",
+      "word": "reluctant",
+      "pos": "adj.",
+      "gloss": "不情願的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-014",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "occupied",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-inflection",
+    "posDiffers": true,
+    "candidates": [
+     {
+      "senseId": "R114-0166-O",
+      "word": "occupy",
+      "pos": "vt.",
+      "gloss": "佔據"
+     },
+     {
+      "senseId": "R114-0166-X1",
+      "word": "occupy",
+      "pos": "vt.",
+      "gloss": "使忙碌"
+     },
+     {
+      "senseId": "R114-0166-X2",
+      "word": "occupy",
+      "pos": "vt.",
+      "gloss": "占用(時間、空間)"
+     },
+     {
+      "senseId": "R114-0166-X3",
+      "word": "occupy",
+      "pos": "vt.",
+      "gloss": "使忙碌、使全神貫注"
+     },
+     {
+      "senseId": "R114-0166-O",
+      "word": "occupy",
+      "pos": "vt.",
+      "gloss": "佔據"
+     },
+     {
+      "senseId": "R114-0166-X1",
+      "word": "occupy",
+      "pos": "vt.",
+      "gloss": "使忙碌"
+     },
+     {
+      "senseId": "R114-0166-X2",
+      "word": "occupy",
+      "pos": "vt.",
+      "gloss": "占用(時間、空間)"
+     },
+     {
+      "senseId": "R114-0166-X3",
+      "word": "occupy",
+      "pos": "vt.",
+      "gloss": "使忙碌、使全神貫注"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-014",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "absent",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-015",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "coastline",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-015",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "district",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R114-0123-O",
+      "word": "district",
+      "pos": "n.",
+      "gloss": "區域"
+     },
+     {
+      "senseId": "R114-0123-X2",
+      "word": "district",
+      "pos": "n.",
+      "gloss": "行政區、選區"
+     },
+     {
+      "senseId": "R114-0123-O",
+      "word": "district",
+      "pos": "n.",
+      "gloss": "區域"
+     },
+     {
+      "senseId": "R114-0123-X2",
+      "word": "district",
+      "pos": "n.",
+      "gloss": "行政區、選區"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-015",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "border",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R114-0001-O",
+      "word": "border",
+      "pos": "n.",
+      "gloss": "邊界、邊緣"
+     },
+     {
+      "senseId": "R114-0001-X1",
+      "word": "border",
+      "pos": "vt./vi.",
+      "gloss": "毗鄰；border on"
+     },
+     {
+      "senseId": "R114-0001-X2",
+      "word": "border",
+      "pos": "n.",
+      "gloss": "飾邊、框線"
+     },
+     {
+      "senseId": "R114-0001-X3",
+      "word": "border",
+      "pos": "phr.",
+      "gloss": "近乎、幾乎等同；border on"
+     },
+     {
+      "senseId": "R114-0001-O",
+      "word": "border",
+      "pos": "n.",
+      "gloss": "邊界、邊緣"
+     },
+     {
+      "senseId": "R114-0001-X1",
+      "word": "border",
+      "pos": "vt./vi.",
+      "gloss": "毗鄰；border on"
+     },
+     {
+      "senseId": "R114-0001-X2",
+      "word": "border",
+      "pos": "n.",
+      "gloss": "飾邊、框線"
+     },
+     {
+      "senseId": "R114-0001-X3",
+      "word": "border",
+      "pos": "phr.",
+      "gloss": "近乎、幾乎等同；border on"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-015",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "territory",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-016",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "tourist",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-016",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "commuter",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R112-0010-O",
+      "word": "commuter",
+      "pos": "n.",
+      "gloss": "通勤者"
+     },
+     {
+      "senseId": "R112-0010-O",
+      "word": "commuter",
+      "pos": "n.",
+      "gloss": "通勤者"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-016",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "migrant",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-016",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "resident",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-017",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "compulsory",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0023-O",
+      "word": "compulsory",
+      "pos": "adj.",
+      "gloss": "強制的、必修的"
+     },
+     {
+      "senseId": "R113-0023-O",
+      "word": "compulsory",
+      "pos": "adj.",
+      "gloss": "強制的、必修的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-017",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "optional",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-derivative",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R112-0085-X1",
+      "word": "optional",
+      "pos": "adj.",
+      "gloss": "非必要的"
+     },
+     {
+      "senseId": "R111-0016-X1",
+      "word": "optional",
+      "pos": "adj.",
+      "gloss": "選修的、非必要的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-017",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "voluntary",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-017",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "recommended",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-018",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "remain",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0073-O",
+      "word": "remain",
+      "pos": "vi./linking v.",
+      "gloss": "留下、維持"
+     },
+     {
+      "senseId": "R113-0073-X2",
+      "word": "remain",
+      "pos": "vi.",
+      "gloss": "剩下、尚待處理"
+     },
+     {
+      "senseId": "R113-0073-O",
+      "word": "remain",
+      "pos": "vi./linking v.",
+      "gloss": "留下、維持"
+     },
+     {
+      "senseId": "R113-0073-X2",
+      "word": "remain",
+      "pos": "vi.",
+      "gloss": "剩下、尚待處理"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-018",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "escape",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0024-O",
+      "word": "escape",
+      "pos": "vi./vt.",
+      "gloss": "逃離、逃避"
+     },
+     {
+      "senseId": "R115-0024-X1",
+      "word": "escape",
+      "pos": "n.",
+      "gloss": "逃脫、出口、消遣；escape from prison；escape punishment；escape one's notice 未被察覺"
+     },
+     {
+      "senseId": "R115-0024-X2",
+      "word": "escape",
+      "pos": "vt.",
+      "gloss": "未被察覺；escape one's notice"
+     },
+     {
+      "senseId": "R115-0024-X3",
+      "word": "escape",
+      "pos": "n.",
+      "gloss": "暫時解脫、消遣"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-018",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "hesitate",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-018",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "surrender",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-019",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "impact",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0143-O",
+      "word": "impact",
+      "pos": "n.",
+      "gloss": "撞擊"
+     },
+     {
+      "senseId": "R111-0143-X1",
+      "word": "impact",
+      "pos": "n.",
+      "gloss": "影響"
+     },
+     {
+      "senseId": "R111-0143-X2",
+      "word": "impact",
+      "pos": "vt./vi.",
+      "gloss": "影響；impact on"
+     },
+     {
+      "senseId": "R115-0026-O",
+      "word": "impact",
+      "pos": "n.",
+      "gloss": "影響、撞擊"
+     },
+     {
+      "senseId": "R115-0026-X1",
+      "word": "impact",
+      "pos": "vt./vi.",
+      "gloss": "影響、撞擊；have an impact on；impact on health；impact force"
+     },
+     {
+      "senseId": "R115-0026-X2",
+      "word": "impact",
+      "pos": "vt./vi.",
+      "gloss": "影響；impact on"
+     },
+     {
+      "senseId": "R111-0143-O",
+      "word": "impact",
+      "pos": "n.",
+      "gloss": "撞擊"
+     },
+     {
+      "senseId": "R111-0143-X1",
+      "word": "impact",
+      "pos": "n.",
+      "gloss": "影響"
+     },
+     {
+      "senseId": "R111-0143-X2",
+      "word": "impact",
+      "pos": "vt./vi.",
+      "gloss": "影響；impact on"
+     },
+     {
+      "senseId": "R115-0026-O",
+      "word": "impact",
+      "pos": "n.",
+      "gloss": "影響、撞擊"
+     },
+     {
+      "senseId": "R115-0026-X1",
+      "word": "impact",
+      "pos": "vt./vi.",
+      "gloss": "影響、撞擊；have an impact on；impact on health；impact force"
+     },
+     {
+      "senseId": "R115-0026-X2",
+      "word": "impact",
+      "pos": "vt./vi.",
+      "gloss": "影響；impact on"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-019",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "origin",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-019",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "distribution",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0057-O",
+      "word": "distribution",
+      "pos": "n.",
+      "gloss": "分配、分布"
+     },
+     {
+      "senseId": "R113-0057-X2",
+      "word": "distribution",
+      "pos": "n.",
+      "gloss": "分布；age distribution"
+     },
+     {
+      "senseId": "R113-0057-O",
+      "word": "distribution",
+      "pos": "n.",
+      "gloss": "分配、分布"
+     },
+     {
+      "senseId": "R113-0057-X2",
+      "word": "distribution",
+      "pos": "n.",
+      "gloss": "分布；age distribution"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-019",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "composition",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-020",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "initially",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0013-O",
+      "word": "initially",
+      "pos": "adv.",
+      "gloss": "起初：than initially expected"
+     },
+     {
+      "senseId": "R115-0013-O",
+      "word": "initially",
+      "pos": "adv.",
+      "gloss": "起初：than initially expected"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-020",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "subsequently",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "lexicon-derivative",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R114-0102-X1",
+      "word": "subsequently",
+      "pos": "adv.",
+      "gloss": "後來"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-020",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "eventually",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "lexicon-derivative",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0032-X1",
+      "word": "eventually",
+      "pos": "adv.",
+      "gloss": "最後"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-020",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "indefinitely",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-021",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "distant",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-derivative",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0070-X1",
+      "word": "distant",
+      "pos": "adj.",
+      "gloss": "疏遠的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-021",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "intimate",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0022-O",
+      "word": "intimate",
+      "pos": "adj.",
+      "gloss": "親密的、私密的"
+     },
+     {
+      "senseId": "R111-0022-X1",
+      "word": "intimate",
+      "pos": "vt.",
+      "gloss": "暗示(較正式)"
+     },
+     {
+      "senseId": "R111-0022-X2",
+      "word": "intimate",
+      "pos": "adj.",
+      "gloss": "詳盡而深入的；intimate knowledge of"
+     },
+     {
+      "senseId": "R111-0022-O",
+      "word": "intimate",
+      "pos": "adj.",
+      "gloss": "親密的、私密的"
+     },
+     {
+      "senseId": "R111-0022-X1",
+      "word": "intimate",
+      "pos": "vt.",
+      "gloss": "暗示(較正式)"
+     },
+     {
+      "senseId": "R111-0022-X2",
+      "word": "intimate",
+      "pos": "adj.",
+      "gloss": "詳盡而深入的；intimate knowledge of"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-021",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "casual",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R114-0021-O",
+      "word": "casual",
+      "pos": "adj.",
+      "gloss": "隨意的、非正式的"
+     },
+     {
+      "senseId": "R114-0021-X1",
+      "word": "casual",
+      "pos": "adj.",
+      "gloss": "臨時的；casual worker"
+     },
+     {
+      "senseId": "R114-0021-X2",
+      "word": "casual",
+      "pos": "adj.",
+      "gloss": "臨時的(工作)；casual employment"
+     },
+     {
+      "senseId": "R114-0021-X3",
+      "word": "casual",
+      "pos": "adj.",
+      "gloss": "偶然的、不經意的"
+     },
+     {
+      "senseId": "R114-0021-O",
+      "word": "casual",
+      "pos": "adj.",
+      "gloss": "隨意的、非正式的"
+     },
+     {
+      "senseId": "R114-0021-X1",
+      "word": "casual",
+      "pos": "adj.",
+      "gloss": "臨時的；casual worker"
+     },
+     {
+      "senseId": "R114-0021-X2",
+      "word": "casual",
+      "pos": "adj.",
+      "gloss": "臨時的(工作)；casual employment"
+     },
+     {
+      "senseId": "R114-0021-X3",
+      "word": "casual",
+      "pos": "adj.",
+      "gloss": "偶然的、不經意的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-021",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "estranged",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-022",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "multiple",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R112-0048-O",
+      "word": "multiple",
+      "pos": "adj.",
+      "gloss": "多重的"
+     },
+     {
+      "senseId": "R112-0048-X1",
+      "word": "multiple",
+      "pos": "n.",
+      "gloss": "倍數"
+     },
+     {
+      "senseId": "R114-0027-O",
+      "word": "multiple",
+      "pos": "adj.",
+      "gloss": "多個的、多重的"
+     },
+     {
+      "senseId": "R114-0027-X1",
+      "word": "multiple",
+      "pos": "n.",
+      "gloss": "倍數"
+     },
+     {
+      "senseId": "R114-0027-X2",
+      "word": "multiple",
+      "pos": "n.",
+      "gloss": "倍數；a multiple of"
+     },
+     {
+      "senseId": "R112-0048-O",
+      "word": "multiple",
+      "pos": "adj.",
+      "gloss": "多重的"
+     },
+     {
+      "senseId": "R112-0048-X1",
+      "word": "multiple",
+      "pos": "n.",
+      "gloss": "倍數"
+     },
+     {
+      "senseId": "R114-0027-O",
+      "word": "multiple",
+      "pos": "adj.",
+      "gloss": "多個的、多重的"
+     },
+     {
+      "senseId": "R114-0027-X1",
+      "word": "multiple",
+      "pos": "n.",
+      "gloss": "倍數"
+     },
+     {
+      "senseId": "R114-0027-X2",
+      "word": "multiple",
+      "pos": "n.",
+      "gloss": "倍數；a multiple of"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-022",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "oral",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-022",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "identical",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0025-O",
+      "word": "identical",
+      "pos": "adj.",
+      "gloss": "完全相同的"
+     },
+     {
+      "senseId": "R111-0025-O",
+      "word": "identical",
+      "pos": "adj.",
+      "gloss": "完全相同的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-022",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "optional",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-derivative",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R112-0085-X1",
+      "word": "optional",
+      "pos": "adj.",
+      "gloss": "非必要的"
+     },
+     {
+      "senseId": "R111-0016-X1",
+      "word": "optional",
+      "pos": "adj.",
+      "gloss": "選修的、非必要的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-023",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "manipulation",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-023",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "classification",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-023",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "observation",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0036-O",
+      "word": "observation",
+      "pos": "n.",
+      "gloss": "觀察"
+     },
+     {
+      "senseId": "R113-0036-X1",
+      "word": "observation",
+      "pos": "n.",
+      "gloss": "評論"
+     },
+     {
+      "senseId": "R113-0036-X2",
+      "word": "observation",
+      "pos": "n.",
+      "gloss": "評論、看法；make an observation"
+     },
+     {
+      "senseId": "R113-0036-O",
+      "word": "observation",
+      "pos": "n.",
+      "gloss": "觀察"
+     },
+     {
+      "senseId": "R113-0036-X1",
+      "word": "observation",
+      "pos": "n.",
+      "gloss": "評論"
+     },
+     {
+      "senseId": "R113-0036-X2",
+      "word": "observation",
+      "pos": "n.",
+      "gloss": "評論、看法；make an observation"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-023",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "simulation",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-024",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "remote",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R114-0023-O",
+      "word": "remote",
+      "pos": "adj.",
+      "gloss": "偏遠的"
+     },
+     {
+      "senseId": "R114-0023-X1",
+      "word": "remote",
+      "pos": "adj.",
+      "gloss": "微乎其微的；n. 遙控器"
+     },
+     {
+      "senseId": "R114-0023-X2",
+      "word": "remote",
+      "pos": "adj.",
+      "gloss": "微乎其微的；a remote possibility"
+     },
+     {
+      "senseId": "R114-0023-X3",
+      "word": "remote",
+      "pos": "adj.",
+      "gloss": "遠距的；remote work"
+     },
+     {
+      "senseId": "R114-0023-O",
+      "word": "remote",
+      "pos": "adj.",
+      "gloss": "偏遠的"
+     },
+     {
+      "senseId": "R114-0023-X1",
+      "word": "remote",
+      "pos": "adj.",
+      "gloss": "微乎其微的；n. 遙控器"
+     },
+     {
+      "senseId": "R114-0023-X2",
+      "word": "remote",
+      "pos": "adj.",
+      "gloss": "微乎其微的；a remote possibility"
+     },
+     {
+      "senseId": "R114-0023-X3",
+      "word": "remote",
+      "pos": "adj.",
+      "gloss": "遠距的；remote work"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-024",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "urban",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-024",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "central",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-024",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "nearby",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-025",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "rough",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-025",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "porous",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-025",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "slippery",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0004-O",
+      "word": "slippery",
+      "pos": "adj.",
+      "gloss": "滑的"
+     },
+     {
+      "senseId": "R113-0004-X1",
+      "word": "slippery",
+      "pos": "adj.",
+      "gloss": "狡猾的、難以掌握的"
+     },
+     {
+      "senseId": "R113-0004-O",
+      "word": "slippery",
+      "pos": "adj.",
+      "gloss": "滑的"
+     },
+     {
+      "senseId": "R113-0004-X1",
+      "word": "slippery",
+      "pos": "adj.",
+      "gloss": "狡猾的、難以掌握的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-025",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "absorbent",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-026",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "promotion",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-026",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "vacancy",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0010-O",
+      "word": "vacancy",
+      "pos": "n.",
+      "gloss": "職缺：a teaching vacancy"
+     },
+     {
+      "senseId": "R115-0010-X1",
+      "word": "vacancy",
+      "pos": "n.",
+      "gloss": "空房、空缺、茫然；vacancies available；vacant adj. 空置的、空缺的"
+     },
+     {
+      "senseId": "R115-0010-X2",
+      "word": "vacancy",
+      "pos": "n.",
+      "gloss": "空房"
+     },
+     {
+      "senseId": "R115-0010-O",
+      "word": "vacancy",
+      "pos": "n.",
+      "gloss": "職缺：a teaching vacancy"
+     },
+     {
+      "senseId": "R115-0010-X1",
+      "word": "vacancy",
+      "pos": "n.",
+      "gloss": "空房、空缺、茫然；vacancies available；vacant adj. 空置的、空缺的"
+     },
+     {
+      "senseId": "R115-0010-X2",
+      "word": "vacancy",
+      "pos": "n.",
+      "gloss": "空房"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-026",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "transfer",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0040-O",
+      "word": "transfer",
+      "pos": "vt./vi.",
+      "gloss": "轉移、轉乘"
+     },
+     {
+      "senseId": "R111-0040-X1",
+      "word": "transfer",
+      "pos": "n.",
+      "gloss": "轉移；bank transfer"
+     },
+     {
+      "senseId": "R111-0040-X2",
+      "word": "transfer",
+      "pos": "vt.",
+      "gloss": "轉讓(權利、所有權)"
+     },
+     {
+      "senseId": "R111-0040-O",
+      "word": "transfer",
+      "pos": "vt./vi.",
+      "gloss": "轉移、轉乘"
+     },
+     {
+      "senseId": "R111-0040-X1",
+      "word": "transfer",
+      "pos": "n.",
+      "gloss": "轉移；bank transfer"
+     },
+     {
+      "senseId": "R111-0040-X2",
+      "word": "transfer",
+      "pos": "vt.",
+      "gloss": "轉讓(權利、所有權)"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-026",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "dismissal",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-027",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "praised",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-inflection",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R114-0033-O",
+      "word": "praise",
+      "pos": "vt.",
+      "gloss": "讚揚"
+     },
+     {
+      "senseId": "R114-0033-X1",
+      "word": "praise",
+      "pos": "n.",
+      "gloss": "讚美"
+     },
+     {
+      "senseId": "R114-0033-X2",
+      "word": "praise",
+      "pos": "n.",
+      "gloss": "讚揚；in praise of"
+     },
+     {
+      "senseId": "R114-0033-O",
+      "word": "praise",
+      "pos": "vt.",
+      "gloss": "讚揚"
+     },
+     {
+      "senseId": "R114-0033-X1",
+      "word": "praise",
+      "pos": "n.",
+      "gloss": "讚美"
+     },
+     {
+      "senseId": "R114-0033-X2",
+      "word": "praise",
+      "pos": "n.",
+      "gloss": "讚揚；in praise of"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-027",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "criticized",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-027",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "blamed",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-027",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "penalized",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-028",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "lack",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-028",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "underestimate",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-028",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "suppress",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0158-O",
+      "word": "suppress",
+      "pos": "vt.",
+      "gloss": "抑制"
+     },
+     {
+      "senseId": "R111-0158-X1",
+      "word": "suppress",
+      "pos": "vt.",
+      "gloss": "壓制、忍住"
+     },
+     {
+      "senseId": "R111-0158-X2",
+      "word": "suppress",
+      "pos": "vt.",
+      "gloss": "禁止公開、查禁(資訊)"
+     },
+     {
+      "senseId": "R111-0158-O",
+      "word": "suppress",
+      "pos": "vt.",
+      "gloss": "抑制"
+     },
+     {
+      "senseId": "R111-0158-X1",
+      "word": "suppress",
+      "pos": "vt.",
+      "gloss": "壓制、忍住"
+     },
+     {
+      "senseId": "R111-0158-X2",
+      "word": "suppress",
+      "pos": "vt.",
+      "gloss": "禁止公開、查禁(資訊)"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-028",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "possess",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R114-0031-O",
+      "word": "possess",
+      "pos": "vt.",
+      "gloss": "擁有"
+     },
+     {
+      "senseId": "R114-0031-X2",
+      "word": "possess",
+      "pos": "vt.",
+      "gloss": "具有(特質、能力)"
+     },
+     {
+      "senseId": "R114-0031-O",
+      "word": "possess",
+      "pos": "vt.",
+      "gloss": "擁有"
+     },
+     {
+      "senseId": "R114-0031-X2",
+      "word": "possess",
+      "pos": "vt.",
+      "gloss": "具有(特質、能力)"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-029",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "remarkable",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0028-O",
+      "word": "remarkable",
+      "pos": "adj.",
+      "gloss": "非凡的、顯著的"
+     },
+     {
+      "senseId": "R111-0028-O",
+      "word": "remarkable",
+      "pos": "adj.",
+      "gloss": "非凡的、顯著的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-029",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "negligible",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-029",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "illusory",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-029",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "imperceptible",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-030",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "irregular",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-030",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "exceptional",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-030",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "urgent",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-030",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "routine",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0004-O",
+      "word": "routine",
+      "pos": "adj.",
+      "gloss": "例行的、常規的"
+     },
+     {
+      "senseId": "R115-0004-X1",
+      "word": "routine",
+      "pos": "n.",
+      "gloss": "常規、固定程序、表演套式；daily routine；routine check"
+     },
+     {
+      "senseId": "R115-0004-X2",
+      "word": "routine",
+      "pos": "n.",
+      "gloss": "表演套式；a dance routine"
+     },
+     {
+      "senseId": "R115-0004-O",
+      "word": "routine",
+      "pos": "adj.",
+      "gloss": "例行的、常規的"
+     },
+     {
+      "senseId": "R115-0004-X1",
+      "word": "routine",
+      "pos": "n.",
+      "gloss": "常規、固定程序、表演套式；daily routine；routine check"
+     },
+     {
+      "senseId": "R115-0004-X2",
+      "word": "routine",
+      "pos": "n.",
+      "gloss": "表演套式；a dance routine"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-031",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "siblings",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "lexicon-inflection",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R112-0009-O",
+      "word": "sibling",
+      "pos": "n.",
+      "gloss": "兄弟姊妹"
+     },
+     {
+      "senseId": "R112-0009-O",
+      "word": "sibling",
+      "pos": "n.",
+      "gloss": "兄弟姊妹"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-031",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "cousins",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-031",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "spouses",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-031",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "classmates",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-032",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "flexible",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-032",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "receptive",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-032",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "compliant",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-032",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "stubborn",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R114-0016-O",
+      "word": "stubborn",
+      "pos": "adj.",
+      "gloss": "固執的"
+     },
+     {
+      "senseId": "R114-0016-X1",
+      "word": "stubborn",
+      "pos": "adj.",
+      "gloss": "難以去除的"
+     },
+     {
+      "senseId": "R114-0016-X2",
+      "word": "stubborn",
+      "pos": "adj.",
+      "gloss": "難以去除或解決的"
+     },
+     {
+      "senseId": "R114-0016-O",
+      "word": "stubborn",
+      "pos": "adj.",
+      "gloss": "固執的"
+     },
+     {
+      "senseId": "R114-0016-X1",
+      "word": "stubborn",
+      "pos": "adj.",
+      "gloss": "難以去除的"
+     },
+     {
+      "senseId": "R114-0016-X2",
+      "word": "stubborn",
+      "pos": "adj.",
+      "gloss": "難以去除或解決的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-033",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "undoubtedly",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R112-0037-O",
+      "word": "undoubtedly",
+      "pos": "adv.",
+      "gloss": "無疑地"
+     },
+     {
+      "senseId": "R112-0037-O",
+      "word": "undoubtedly",
+      "pos": "adv.",
+      "gloss": "無疑地"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-033",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "tentatively",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-033",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "provisionally",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-033",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "hypothetically",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adv.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-034",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "shortage",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-034",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "surplus",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-034",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "variety",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0012-O",
+      "word": "variety",
+      "pos": "n.",
+      "gloss": "多樣、種類"
+     },
+     {
+      "senseId": "R111-0012-X1",
+      "word": "variety",
+      "pos": "n.",
+      "gloss": "綜藝；variety show"
+     },
+     {
+      "senseId": "R111-0012-X2",
+      "word": "variety",
+      "pos": "n.",
+      "gloss": "品種；a variety of apple"
+     },
+     {
+      "senseId": "R111-0012-O",
+      "word": "variety",
+      "pos": "n.",
+      "gloss": "多樣、種類"
+     },
+     {
+      "senseId": "R111-0012-X1",
+      "word": "variety",
+      "pos": "n.",
+      "gloss": "綜藝；variety show"
+     },
+     {
+      "senseId": "R111-0012-X2",
+      "word": "variety",
+      "pos": "n.",
+      "gloss": "品種；a variety of apple"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-034",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "uniformity",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-035",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "commute",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0171-O",
+      "word": "commute",
+      "pos": "vi.",
+      "gloss": "通勤、往返"
+     },
+     {
+      "senseId": "R113-0171-X1",
+      "word": "commute",
+      "pos": "n.",
+      "gloss": "通勤路程"
+     },
+     {
+      "senseId": "R113-0171-X2",
+      "word": "commute",
+      "pos": "vt.",
+      "gloss": "減輕(刑罰)；commute a sentence"
+     },
+     {
+      "senseId": "R113-0171-O",
+      "word": "commute",
+      "pos": "vi.",
+      "gloss": "通勤、往返"
+     },
+     {
+      "senseId": "R113-0171-X1",
+      "word": "commute",
+      "pos": "n.",
+      "gloss": "通勤路程"
+     },
+     {
+      "senseId": "R113-0171-X2",
+      "word": "commute",
+      "pos": "vt.",
+      "gloss": "減輕(刑罰)；commute a sentence"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-035",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "march",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-035",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "rush",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R113-0007-O",
+      "word": "rush",
+      "pos": "vi./vt.",
+      "gloss": "急衝、匆忙"
+     },
+     {
+      "senseId": "R113-0007-X1",
+      "word": "rush",
+      "pos": "n.",
+      "gloss": "忙碌、急迫；rush hour"
+     },
+     {
+      "senseId": "R113-0007-X2",
+      "word": "rush",
+      "pos": "n.",
+      "gloss": "繁忙時段；the morning rush"
+     },
+     {
+      "senseId": "R113-0007-X3",
+      "word": "rush",
+      "pos": "vt.",
+      "gloss": "催促、使倉促完成"
+     },
+     {
+      "senseId": "R113-0007-O",
+      "word": "rush",
+      "pos": "vi./vt.",
+      "gloss": "急衝、匆忙"
+     },
+     {
+      "senseId": "R113-0007-X1",
+      "word": "rush",
+      "pos": "n.",
+      "gloss": "忙碌、急迫；rush hour"
+     },
+     {
+      "senseId": "R113-0007-X2",
+      "word": "rush",
+      "pos": "n.",
+      "gloss": "繁忙時段；the morning rush"
+     },
+     {
+      "senseId": "R113-0007-X3",
+      "word": "rush",
+      "pos": "vt.",
+      "gloss": "催促、使倉促完成"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-035",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "wander",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0023-O",
+      "word": "wander",
+      "pos": "vi.",
+      "gloss": "漫遊、走神"
+     },
+     {
+      "senseId": "R115-0023-X1",
+      "word": "wander",
+      "pos": "vt.",
+      "gloss": "漫遊某地(較少見)；wander around；one's mind wanders；wander off 走失"
+     },
+     {
+      "senseId": "R115-0023-X2",
+      "word": "wander",
+      "pos": "vi.",
+      "gloss": "走神；one's mind wanders"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-036",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "obscured",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-036",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "hidden",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-036",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "inaccessible",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-036",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "visible",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0026-O",
+      "word": "visible",
+      "pos": "adj.",
+      "gloss": "看得見的"
+     },
+     {
+      "senseId": "R111-0026-X2",
+      "word": "visible",
+      "pos": "adj.",
+      "gloss": "明顯的、可察覺的；visible improvement"
+     },
+     {
+      "senseId": "R111-0026-O",
+      "word": "visible",
+      "pos": "adj.",
+      "gloss": "看得見的"
+     },
+     {
+      "senseId": "R111-0026-X2",
+      "word": "visible",
+      "pos": "adj.",
+      "gloss": "明顯的、可察覺的；visible improvement"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-037",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "scratched",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-037",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "dented",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-037",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "shattered",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-inflection",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0029-O",
+      "word": "shatter",
+      "pos": "vt.",
+      "gloss": "粉碎、使破裂"
+     },
+     {
+      "senseId": "R115-0029-X1",
+      "word": "shatter",
+      "pos": "vi.",
+      "gloss": "碎裂；shatter glass/hopes/illusions；be shattered 精疲力竭(英口語)"
+     },
+     {
+      "senseId": "R115-0029-X2",
+      "word": "shatter",
+      "pos": "vt.",
+      "gloss": "粉碎(希望、信心)"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-037",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "stained",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-inflection",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R114-0117-X1",
+      "word": "stain",
+      "pos": "vt./n.",
+      "gloss": "弄髒、污漬"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-038",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "calmed",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-038",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "provoked",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "lexicon-inflection",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R112-0025-O",
+      "word": "provoke",
+      "pos": "vt.",
+      "gloss": "引起、激怒"
+     },
+     {
+      "senseId": "R112-0025-X2",
+      "word": "provoke",
+      "pos": "vt.",
+      "gloss": "引發(反應、討論)"
+     },
+     {
+      "senseId": "R112-0025-O",
+      "word": "provoke",
+      "pos": "vt.",
+      "gloss": "引起、激怒"
+     },
+     {
+      "senseId": "R112-0025-X2",
+      "word": "provoke",
+      "pos": "vt.",
+      "gloss": "引發(反應、討論)"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-038",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "concealed",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-038",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "prevented",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "v.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-039",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "promising",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R111-0031-O",
+      "word": "promising",
+      "pos": "adj.",
+      "gloss": "有希望的"
+     },
+     {
+      "senseId": "R111-0031-O",
+      "word": "promising",
+      "pos": "adj.",
+      "gloss": "有希望的"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-039",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "futile",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-039",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "unproductive",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0085-O",
+      "word": "unproductive",
+      "pos": "adj.",
+      "gloss": "無生產力的、沒有成效的(E，21)"
+     },
+     {
+      "senseId": "R115-0085-O",
+      "word": "unproductive",
+      "pos": "adj.",
+      "gloss": "無生產力的、沒有成效的(E，21)"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-039",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "hopeless",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "adj.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-040",
+   "active": true,
+   "index": 0,
+   "letter": "A",
+   "text": "resource",
+   "correct": true,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "lexicon-headword",
+    "posDiffers": false,
+    "candidates": [
+     {
+      "senseId": "R115-0025-O",
+      "word": "resource",
+      "pos": "n.",
+      "gloss": "資源、手段"
+     },
+     {
+      "senseId": "R115-0025-X1",
+      "word": "resource",
+      "pos": "n.",
+      "gloss": "財力、智謀；human resources；vt. 提供資源(英式)；resourceful adj. 足智多謀的"
+     },
+     {
+      "senseId": "R115-0025-X2",
+      "word": "resource",
+      "pos": "n.",
+      "gloss": "財力、資源(常複數)"
+     },
+     {
+      "senseId": "R115-0025-O",
+      "word": "resource",
+      "pos": "n.",
+      "gloss": "資源、手段"
+     },
+     {
+      "senseId": "R115-0025-X1",
+      "word": "resource",
+      "pos": "n.",
+      "gloss": "財力、智謀；human resources；vt. 提供資源(英式)；resourceful adj. 足智多謀的"
+     },
+     {
+      "senseId": "R115-0025-X2",
+      "word": "resource",
+      "pos": "n.",
+      "gloss": "財力、資源(常複數)"
+     }
+    ]
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-040",
+   "active": true,
+   "index": 1,
+   "letter": "B",
+   "text": "hazard",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-040",
+   "active": true,
+   "index": 2,
+   "letter": "C",
+   "text": "obstacle",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  },
+  {
+   "file": "data/quiz/mock-gsat.json",
+   "type": "gsat-mock",
+   "questionId": "MOCK-040",
+   "active": true,
+   "index": 3,
+   "letter": "D",
+   "text": "waste",
+   "correct": false,
+   "kind": "lexical-word",
+   "senseId": null,
+   "status": "missing",
+   "note": "選項沒有記錄字義 ID",
+   "questionPos": "n.",
+   "diagnosis": {
+    "cause": "not-in-lexicon",
+    "posDiffers": false,
+    "candidates": []
+   }
+  }
+ ]
+}

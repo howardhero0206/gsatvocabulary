@@ -182,6 +182,7 @@
 .qz-opt-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .qz-opt-text .t { word-break: break-word; }
 .qz-opt-text .d { font-size: calc(12.5px * var(--fs)); color: var(--text-2); margin-top: 2px; }
+.qz-sup-badge { font-size: calc(10.5px * var(--fs)); padding: 2px 5px; margin-left: 2px; vertical-align: 1px; color: var(--text-3); font-weight: 400; } /* v8.2.4 模擬測驗補充字彙 */
 .qz-mark { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; }
 .qz-mark.ok { color: var(--qz-ok); }
 .qz-mark.bad { color: var(--qz-bad); }

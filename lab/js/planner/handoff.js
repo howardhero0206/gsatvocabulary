@@ -5,7 +5,8 @@
    ========================================================================== */
 const KEY = 'gsatVocabLab.planner.handoff.v1';
 const TTL = 60000;
-const SID_RE = /^R\d{3}-\d{4}-(O|X\d+)$/;
+// v8.2.4：也接受「模擬測驗補充字彙」字義（SUP0001-1）；智慧複習與學習計畫會自行略過不在學測字庫中的字義
+const SID_RE = /^(R\d{3}-\d{4}-(O|X\d+)|SUP\d{4}-\d{1,2})$/;
 
 export function put(target, payload) {
   const ids = (payload.ids || []).filter(x => typeof x === 'string' && SID_RE.test(x)).slice(0, 500);
