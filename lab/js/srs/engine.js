@@ -14,6 +14,7 @@ import * as F from './fsrs.js';
 import { dayIndex } from './time.js';
 import { getSrsSettings, exportSrsSettings, importSrsSettings, sanitize as sanitizeSettings, reloadSrsSettings, LS_SRS_SETTINGS } from './settings.js';
 import * as SS from './session.js';
+import { canonId, membersOf, isAlias, occMatch } from '../canon.js';
 
 export const STATE_STORE = 'reviewStates';
 export const LOG_STORE = 'reviewLogs';
@@ -146,7 +147,7 @@ function removeLogLocal(logId) {
   return l;
 }
 export function getLogs() { return logs; }
-export function historyFor(sid) { return (logsBySense.get(sid) || []).slice(); }
+export function historyFor(sid) { return (logsBySense.get(canonId(sid)) || []).slice(); }
 function lastSrsLogId(sid) {
   const a = logsBySense.get(sid) || [];
   for (let i = a.length - 1; i >= 0; i--) if (a[i].source === 'srs') return a[i].logId;
@@ -274,7 +275,16 @@ export async function init(d) {
     const stored = new Map();
     (await idbAllStates()).forEach(r => { const s = sanitizeState(r); if (s) stored.set(s.senseId, s); });
     readMirror().forEach((s, id) => { const c = stored.get(id); if (!c || M.richer(s, c) === s && !M.sameState(s, c)) stored.set(id, s); });
+    /* v8.3.0：舊字義 ID 的排程（遷移前）不再單獨保留：canonical 學習單位的排程由全部成員的作答紀錄依時間順序重播；
+       只有 canonical 沒有任何作答紀錄與排程時（例如只剩 localStorage 備援），才把舊排程改掛到 canonical ID。 */
+    const aliasKeys = [...stored.keys()].filter(isAlias);
+    aliasKeys.forEach(id => {
+      const c = canonId(id), s = stored.get(id);
+      stored.delete(id);
+      if (!stored.has(c) && !(logsBySense.get(c) || []).length) stored.set(c, { ...s, senseId: c });
+    });
     const { puts, dels } = reconcile(stored);
+    aliasKeys.forEach(id => { if (!dels.includes(id)) dels.push(id); });
     migration = await runMigration(stored);
     if (migration.status === 'done' && (puts.length || dels.length)) {
       try { await writeStates(puts, dels); } catch (e) { /* 下次啟動會再對齊 */ }
@@ -319,9 +329,10 @@ export async function reload(reason = 'reload') {
 }
 
 /* ------------------------------ 讀取 ------------------------------ */
-export function getState(sid) { return states.get(sid) || null; }
+export function getState(sid) { return states.get(canonId(sid)) || null; }
 export function allStates() { return [...states.values()]; }
 export function lastActivity(sid) {
+  sid = canonId(sid);
   const st = states.get(sid);
   const r = store.getSenseRec(sid);
   return Math.max((st && st.lastReviewAt) || 0, r.level > 0 ? (r.lastStudiedAt || 0) : 0) || null;
@@ -342,7 +353,7 @@ export function ctx(now = Date.now(), scopeFn) {
 export function scopeFromSettings(s) {
   const Y = s.years.length ? new Set(s.years) : null;
   const P = s.parts.length ? new Set(s.parts) : null;
-  return (sense) => (s.includeExtended || sense.kind === 'original') && (!Y || Y.has(sense._.year)) && (!P || P.has(sense._.part));
+  return (sense) => occMatch(sense, Y, P, s.includeExtended ? null : 'original'); // v8.3.0：學習單位任一出處符合即納入
 }
 export function previewFor(sid, now = Date.now()) {
   const st = states.get(sid);
@@ -361,9 +372,12 @@ function commitIDB(sid, expectLast, log, state) {
     try { t = d.transaction([LOG_STORE, STATE_STORE], 'readwrite'); }
     catch (e) { resolve({ error: e }); return; }
     const ls = t.objectStore(LOG_STORE), ss = t.objectStore(STATE_STORE);
-    const q = ls.index('senseId').getAll(sid);
-    q.onsuccess = () => {
-      const arr = (q.result || []).filter(r => r && r.source === 'srs');
+    /* v8.3.0：同一個學習單位的所有原始字義 ID（遷移前的舊紀錄、舊版分頁寫入的紀錄）一起比對 */
+    const ids = membersOf(sid);
+    const found = [];
+    let pending = ids.length;
+    const onAll = () => {
+      const arr = found.filter(r => r && r.source === 'srs');
       if (arr.some(r => r.logId === log.logId)) { outcome = 'duplicate'; t.abort(); return; }
       arr.sort((a, b) => (a.at - b.at) || (a.logId < b.logId ? -1 : 1));
       const last = arr.length ? arr[arr.length - 1].logId : null;
@@ -371,6 +385,10 @@ function commitIDB(sid, expectLast, log, state) {
       ls.put(log);
       if (state) ss.put(state);
     };
+    ids.forEach(m => {
+      const q = ls.index('senseId').getAll(m);
+      q.onsuccess = () => { (q.result || []).forEach(r => found.push(r)); if (--pending === 0) onAll(); };
+    });
     t.oncomplete = () => resolve({ ok: true });
     t.onabort = () => resolve(outcome === 'ok' ? { error: t.error || new Error('aborted') } : { [outcome]: true });
     t.onerror = () => {};
@@ -384,7 +402,7 @@ function commitIDB(sid, expectLast, log, state) {
 export async function rate(p) {
   if (!ready) throw new Error('srs-not-ready');
   if (!M.RATINGS.includes(p.rating)) throw new Error('invalid rating');
-  const sid = p.sid, eid = p.eid || entryOf(sid);
+  const sid = canonId(p.sid), eid = p.eid || entryOf(sid);
   const cur = states.get(sid) || null;
   const levelBefore = store.getSenseLevel(sid);
   const deviceAt = Number(p.now) || Date.now();
@@ -431,7 +449,7 @@ export async function rate(p) {
 /* 復原一次評價：刪除該筆作答紀錄、依剩下的紀錄重建排程、還原熟悉度 */
 export async function undoRate(u) {
   const removed = removeLogLocal(u.logId);
-  const sid = u.sid;
+  const sid = canonId(u.sid);
   const rebuilt = rebuildOne(sid);
   if (rebuilt) rebuilt.updatedAt = Date.now();
   if (db()) {

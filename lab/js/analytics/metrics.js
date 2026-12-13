@@ -12,6 +12,7 @@ import * as M from '../srs/model.js';
 import { bySense, notebookItems } from '../quiz/notebook.js';
 import { unionByDay, HIGH_FREQ_YEARS } from './facts.js';
 import { buckets as rangeBuckets } from './range.js';
+import { canonId, combineLevelNoTime } from '../canon.js';
 
 export const MIN_SAMPLE = 10;      // 正確率／成功率：樣本少於 10 筆時標示「樣本不足，僅供參考」
 export const TREND_MIN = 5;        // 趨勢圖：單一時段少於 5 筆作答時不畫正確率
@@ -59,14 +60,18 @@ export function groupState(dims, level, scope, keyOf, keys) {
     original: { n: 0, mastered: 0, learned: 0 }, extended: { n: 0, mastered: 0, learned: 0 } }]));
   dims.list.forEach(d => {
     if (!scope.mask[d.i]) return;
-    const r = rows.get(keyOf(d));
-    if (!r) return;
-    const lv = level(d.sid) || 0;
-    r.eids.add(d.eid); r.senses++; r.dist[lv]++;
-    if (lv > 0) r.learned++;
-    if (lv === 4) r.mastered++;
-    if (lv <= 2) r.notYet++;
-    const k = r[d.kind]; k.n++; if (lv === 4) k.mastered++; if (lv > 0) k.learned++;
+    const kv = keyOf(d);
+    /* v8.3.0：keyOf 可回傳陣列（學習單位出現在多個年度／大題時，各組各算一次） */
+    (Array.isArray(kv) ? [...new Set(kv)] : [kv]).forEach(key => {
+      const r = rows.get(key);
+      if (!r) return;
+      const lv = level(d.sid) || 0;
+      r.eids.add(d.eid); r.senses++; r.dist[lv]++;
+      if (lv > 0) r.learned++;
+      if (lv === 4) r.mastered++;
+      if (lv <= 2) r.notYet++;
+      const k = r[d.kind]; k.n++; if (lv === 4) k.mastered++; if (lv > 0) k.learned++;
+    });
   });
   return [...rows.values()].map(r => ({ ...r, entries: r.eids.size, eids: undefined,
     masteryRate: pct(r.mastered, r.senses), originalRate: pct(r.original.mastered, r.original.n), extendedRate: pct(r.extended.mastered, r.extended.n) }));
@@ -141,17 +146,33 @@ export function snapshotDist(snap, dims, scope, mapCache) {
   let map = mapCache && mapCache.get(snap.order);
   if (!map) {
     if (!Array.isArray(snap.ids)) return null;
-    map = snap.ids.map(sid => { const d = dims.byId.get(sid); return d ? d.i : -1; });
+    /* v8.3.0：v8.3.0 之前的快照以原始字義 ID 排列；舊 ID（alias）對應到 canonical 學習單位 */
+    map = snap.ids.map(sid => { const d = dims.byId.get(sid) || dims.byId.get(canonId(sid)); return d ? d.i : -1; });
+    const seen = new Set();
+    map.dup = map.some(di => di >= 0 && (seen.has(di) || !seen.add(di)));
     if (mapCache) mapCache.set(snap.order, map);
   }
   const dist = zero5();
   const L = snap.levels;
+  if (!map.dup) {
+    for (let k = 0; k < map.length && k < L.length; k++) {
+      const di = map[k];
+      if (di < 0 || !scope.mask[di]) continue;
+      const lv = L.charCodeAt(k) - 48;
+      if (lv >= 0 && lv <= 4) dist[lv]++;
+    }
+    return dist;
+  }
+  /* 同一學習單位在舊快照有多個原始字義：學過的優先，都學過取較低者（與遷移的保守規則一致），每個學習單位只算一次 */
+  const per = new Map();
   for (let k = 0; k < map.length && k < L.length; k++) {
     const di = map[k];
     if (di < 0 || !scope.mask[di]) continue;
     const lv = L.charCodeAt(k) - 48;
-    if (lv >= 0 && lv <= 4) dist[lv]++;
+    if (!(lv >= 0 && lv <= 4)) continue;
+    per.set(di, per.has(di) ? combineLevelNoTime(per.get(di), lv) : lv);
   }
+  per.forEach(lv => { dist[lv]++; });
   return dist;
 }
 
@@ -268,7 +289,12 @@ export function quizAnalysis(facts, dims, r, scope, { types = [], notes = {}, at
     addAcc(all, ev);
     const d = dims.byId.get(ev.sid);
     addAcc(get(by.type, ev.type || 'other'), ev);
-    if (d) { addAcc(get(by.year, d.year), ev); addAcc(get(by.part, d.part), ev); addAcc(get(by.pos, d.pos), ev); addAcc(get(by.kind, d.kind), ev); }
+    if (d) {
+      /* v8.3.0：年度／大題依「出題的原始字義」歸類（同一學習單位跨年度時，不會把 113 的題目算到 111） */
+      const ry = dims.rawYear && dims.rawYear.has(ev.src) ? dims.rawYear.get(ev.src) : d.year;
+      const rp = dims.rawPart && dims.rawPart.has(ev.src) ? dims.rawPart.get(ev.src) : d.part;
+      addAcc(get(by.year, ry), ev); addAcc(get(by.part, rp), ev); addAcc(get(by.pos, d.pos), ev); addAcc(get(by.kind, d.kind), ev);
+    }
     const qid = ev.attemptId + '#' + ev.q;
     if (ev.ms) qms.set(qid, (qms.get(qid) || 0) + ev.ms); else if (!qms.has(qid)) qms.set(qid, 0);
     let s = perSense.get(ev.sid); if (!s) { s = { sid: ev.sid, n: 0, wrong: 0, lastWrongAt: 0, types: new Set() }; perSense.set(ev.sid, s); }

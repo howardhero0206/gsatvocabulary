@@ -12,6 +12,7 @@
    - 不會讀寫 senseStates（熟悉度）、reviewStates（排程）或 reviewLogs（單字卡／智慧複習紀錄）。
    ========================================================================== */
 import { getDB, getStatus, lsGet, lsSet, LS_PREFIX } from '../store.js';
+import { canonId, canonList, isAlias } from '../canon.js';
 
 export const RESULT_STORE = 'quizResults';
 export const LS_DRAFT = LS_PREFIX + 'quiz.draft.v1';
@@ -78,7 +79,10 @@ export function cleanResult(r) {
     resultId: r.resultId, v: RESULT_VERSION, at, attemptId: r.attemptId,
     qIndex: Number.isInteger(r.qIndex) ? r.qIndex : null, pair: Number.isInteger(r.pair) ? r.pair : null,
     questionId: str(r.questionId, 120), type: str(r.type, 30),
-    senseId: r.senseId, entryId: typeof r.entryId === 'string' && /^E\d{5}$/.test(r.entryId) ? r.entryId : null,
+    /* v8.3.0：受測字義一律以 canonical 學習單位記錄；出題的原始字義另存 srcSenseId（各年度統計、題目出處） */
+    senseId: canonId(r.senseId),
+    srcSenseId: canonId(r.senseId) !== r.senseId ? r.senseId : (typeof r.srcSenseId === 'string' && SENSE_RE.test(r.srcSenseId) && canonId(r.srcSenseId) === r.senseId ? r.srcSenseId : null),
+    entryId: typeof r.entryId === 'string' && /^E\d{5}$/.test(r.entryId) ? r.entryId : null,
     correct: outcome === 'correct', outcome,
     answer: str(r.answer, 200), correctAnswer: str(r.correctAnswer, 200), chosenSenseId: typeof r.chosenSenseId === 'string' && CHOSEN_RE.test(r.chosenSenseId) ? r.chosenSenseId : null,
     verdict: str(r.verdict, 20), autoReason: str(r.autoReason, 20),
@@ -101,6 +105,38 @@ function cleanNote(n) {
     improvedAt: num(n.improvedAt), hidden: !!n.hidden, hiddenAt: num(n.hiddenAt),
     updatedAt: num(n.updatedAt) || 0,
   };
+}
+
+/*
+  v8.3.0：錯題本附註與測驗複習清單改以 canonical 學習單位為鍵。
+  同一學習單位有多筆附註時：以較新的附註為主，錯誤原因取聯集，另一筆不同的筆記文字接在後面（不遺失學生寫的內容）。
+*/
+export function canonNotes(obj) {
+  const out = {};
+  let changed = false;
+  Object.entries(obj && typeof obj === 'object' ? obj : {}).forEach(([k, v]) => {
+    const c = canonId(k);
+    if (c !== k) changed = true;
+    const n = cleanNote(v);
+    if (!n) return;
+    const cur = out[c];
+    if (!cur) { out[c] = n; return; }
+    changed = true;
+    const [a, b] = (n.updatedAt || 0) > (cur.updatedAt || 0) ? [n, cur] : [cur, n];
+    const note = a.note && b.note && a.note !== b.note && !a.note.includes(b.note) ? `${a.note}\n${b.note}`.slice(0, 2000) : (a.note || b.note);
+    out[c] = cleanNote({ ...a, reasons: [...new Set([...a.reasons, ...b.reasons])], note, improvedAt: a.improvedAt || b.improvedAt || null, updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0) });
+  });
+  return { notes: out, changed };
+}
+export function canonLists(arr) {
+  let changed = false;
+  const out = (Array.isArray(arr) ? arr : []).map(l => {
+    if (!l || !Array.isArray(l.senseIds)) return l;
+    const ids = canonList(l.senseIds);
+    if (ids.length !== l.senseIds.length || ids.some((x, i) => x !== l.senseIds[i])) { changed = true; return { ...l, senseIds: ids }; }
+    return l;
+  });
+  return { lists: out, changed };
 }
 
 /* ------------------------------ IndexedDB ------------------------------ */
@@ -132,6 +168,8 @@ async function loadIDB() {
     else if (m.key === META_REVIEWS && m.value && typeof m.value === 'object') reviews = m.value;
     else if (m.key === META_REPORTS && Array.isArray(m.value)) reports = m.value;
   });
+  notes = canonNotes(notes).notes;
+  lists = canonLists(lists).lists;
 }
 
 /* ------------------------------ localStorage（無 IndexedDB 時） ------------------------------ */
@@ -145,6 +183,8 @@ function loadLS() {
   if (Array.isArray(d.banks)) banks = d.banks;
   if (d.reviews && typeof d.reviews === 'object') reviews = d.reviews;
   if (Array.isArray(d.reports)) reports = d.reports;
+  notes = canonNotes(notes).notes;
+  lists = canonLists(lists).lists;
 }
 function saveLS() {
   if (!useLSOnly() || !getStatus().ls) return;
@@ -196,13 +236,20 @@ async function writeAll() {
   await txDone(t);
 }
 
+/* v8.3.0：遷移後把 canonical 化的作答結果、附註與清單寫回（canonmigrate.js 呼叫；資料內容不變，只換字義 ID） */
+export async function persistCanonical() {
+  if (!db()) { saveLS(); return true; }
+  await writeAll();
+  return true;
+}
+
 /* ------------------------------ 讀取 ------------------------------ */
 export function allAttempts() { return [...attempts.values()].sort((a, b) => (b.submittedAt || b.updatedAt || 0) - (a.submittedAt || a.updatedAt || 0)); }
 export function getAttempt(id) { return attempts.get(id) || null; }
 export function allResults() { return [...results.values()].sort((a, b) => a.at - b.at || (a.qIndex || 0) - (b.qIndex || 0)); }
-export function resultsFor(senseId) { return allResults().filter(r => r.senseId === senseId); }
+export function resultsFor(senseId) { const c = canonId(senseId); return allResults().filter(r => r.senseId === c); }
 export function getNotes() { return { ...notes }; }
-export function getNote(senseId) { return cleanNote(notes[senseId]) || cleanNote({}); }
+export function getNote(senseId) { return cleanNote(notes[canonId(senseId)]) || cleanNote({}); }
 export function getLists() { return lists.slice(); }
 export function getBanks() { return banks.slice(); }
 export function getReviews() { return { ...reviews }; }
@@ -275,8 +322,9 @@ export async function deleteAttempt(id) {
 /* ------------------------------ 錯題本附註、清單、題庫 ------------------------------ */
 export async function updateNotes(patchMap) {
   const now = Date.now();
-  Object.entries(patchMap || {}).forEach(([sid, patch]) => {
-    if (!SENSE_RE.test(sid)) return;
+  Object.entries(patchMap || {}).forEach(([sid0, patch]) => {
+    if (!SENSE_RE.test(sid0)) return;
+    const sid = canonId(sid0);
     const cur = cleanNote(notes[sid]) || cleanNote({});
     notes[sid] = cleanNote({ ...cur, ...patch, updatedAt: now });
   });
@@ -285,7 +333,7 @@ export async function updateNotes(patchMap) {
 }
 export async function saveList(list) {
   const i = lists.findIndex(l => l.id === list.id);
-  const rec = { ...list, updatedAt: Date.now() };
+  const rec = { ...list, ...(Array.isArray(list.senseIds) ? { senseIds: canonList(list.senseIds) } : {}), updatedAt: Date.now() };
   if (i >= 0) lists[i] = rec; else lists.push(rec);
   await metaPut(META_LISTS, lists);
   notify({ type: 'lists' }); broadcast('lists');
@@ -405,8 +453,8 @@ export function parseQuiz(obj) {
   const ns = {};
   if (obj.notes && typeof obj.notes === 'object') Object.entries(obj.notes).forEach(([k, v]) => { if (SENSE_RE.test(k)) { const c = cleanNote(v); if (c) ns[k] = c; } });
   return {
-    present: true, version: obj.version || 1, attempts: as, results: rs, notes: ns,
-    lists: Array.isArray(obj.lists) ? obj.lists.filter(l => l && typeof l.id === 'string' && Array.isArray(l.senseIds)) : [],
+    present: true, version: obj.version || 1, attempts: as, results: rs, notes: canonNotes(ns).notes,
+    lists: canonLists(Array.isArray(obj.lists) ? obj.lists.filter(l => l && typeof l.id === 'string' && Array.isArray(l.senseIds)) : []).lists,
     banks: Array.isArray(obj.banks) ? obj.banks.filter(b => b && typeof b.bankId === 'string' && Array.isArray(b.questions)) : [],
     reviews: obj.reviews && typeof obj.reviews === 'object' ? obj.reviews : {},
     reports: Array.isArray(obj.reports) ? obj.reports.filter(r => r && typeof r.id === 'string') : [],

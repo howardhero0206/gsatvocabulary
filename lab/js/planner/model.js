@@ -7,6 +7,7 @@
    計畫本身不會修改熟悉度、作答紀錄、測驗結果或 FSRS 排程；只讀取它們來計算進度。
    ========================================================================== */
 import { indexOfDayKey, dayKeyOfIndex } from '../srs/time.js';
+import { occMatch, canonId, combineLevelNoTime } from '../canon.js';
 
 export const PLAN_VERSION = 1;
 export const MULTI_SENSE_MIN = 3;
@@ -141,9 +142,7 @@ export function computeScope(data, criteria, ctx) {
     if (WT && !WT.some(w => w.test(e))) continue;
     if (c.highFreq && !((e._ && e._.years ? e._.years.length : 0) >= HIGH_FREQ_YEARS)) continue;
     for (const s of e.senses || []) {
-      if (Y && !Y.has(s._.year)) continue;
-      if (P && !P.has(s._.part)) continue;
-      if (c.kinds !== 'all' && s.kind !== c.kinds) continue;
+      if (!occMatch(s, Y, P, c.kinds !== 'all' ? c.kinds : null)) continue; // v8.3.0：學習單位任一出處同時符合年度、大題與原題／延伸
       const lv = ctx.level(s.senseId);
       if (L && !L.has(lv)) continue;
       if (c.personal.length) {

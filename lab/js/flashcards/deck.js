@@ -6,6 +6,7 @@
    - 例句挖空找不到可靠位置、裝置不支援語音時，該卡片會被略過並計數，不會產生錯誤內容。
    ========================================================================== */
 import { makeCloze } from './cloze.js';
+import { occMatch } from '../canon.js';
 
 export const MODES = [
   { key: 'en-zh', label: '英翻中', desc: '正面英文，背面中文字義', icon: 'cards' },
@@ -88,9 +89,8 @@ export function selectScope(data, cfg, ctx) {
     const entryFav = cfg.fav ? !!ctx.entryFav(e.entryId) : false;
     const senses = (e.senses || []).filter(s => {
       if (baseSet && !baseSet.has(s.senseId)) return false;
-      if (Y && !Y.has(s._.year)) return false;
-      if (P && !P.has(s._.part)) return false;
-      if (cfg.kinds !== 'all' && s.kind !== cfg.kinds) return false;
+      // v8.3.0：學習單位任一出處同時符合年度、大題、原題／延伸條件即納入（跨年度只出現一次）
+      if (!occMatch(s, Y, P, cfg.kinds !== 'all' ? cfg.kinds : null)) return false;
       if (L && !L.has(ctx.level(s.senseId))) return false;
       // 收藏：整個詞條被收藏 → 全部字義；否則只取個別收藏的字義
       if (cfg.fav && !entryFav && !ctx.senseFav(s.senseId)) return false;

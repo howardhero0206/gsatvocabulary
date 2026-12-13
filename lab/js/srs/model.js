@@ -20,6 +20,7 @@
    ========================================================================== */
 import * as F from './fsrs.js';
 import { dayIndex, dayStartOfIndex, DAY, MINUTE } from './time.js';
+import { occMatch } from '../canon.js';
 
 export const STATE_VERSION = 1;
 export const RATINGS = ['again', 'hard', 'good', 'easy'];
@@ -482,9 +483,7 @@ export function sprintTargets(ctx, cfg) {
   const P = cfg.parts && cfg.parts.length ? new Set(cfg.parts) : null;
   const out = [];
   ctx.data.entries.forEach(e => (e.senses || []).forEach(s => {
-    if (Y && !Y.has(s._.year)) return;
-    if (P && !P.has(s._.part)) return;
-    if (cfg.kinds === 'original' && s.kind !== 'original') return;
+    if (!occMatch(s, Y, P, cfg.kinds === 'original' ? 'original' : null)) return; // v8.3.0：依學習單位的出處判斷
     const lv = ctx.level(s.senseId);
     const st = ctx.state(s.senseId);
     const f = ctx.forget(s.senseId);

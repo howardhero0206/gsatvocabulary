@@ -22,6 +22,7 @@ import { noteBlockHTML } from '../mine/organize.js';
 import { clozeFor } from '../flashcards/deck.js';
 import { attachSwipe } from '../flashcards/gesture.js';
 import { getData, splitPos } from '../data.js';
+import { occMatch } from '../canon.js';
 import { LEVELS } from '../levels.js';
 import { esc, icon, fmtNum, fmtPct, toast, modal, createDrawer } from '../ui.js';
 
@@ -365,9 +366,7 @@ export function createReviewView(root) {
     const L = customCfg.levels.length ? new Set(customCfg.levels) : null;
     const out = [];
     data.entries.forEach(e => (e.senses || []).forEach(s => {
-      if (Y && !Y.has(s._.year)) return;
-      if (P && !P.has(s._.part)) return;
-      if (customCfg.kinds !== 'all' && s.kind !== customCfg.kinds) return;
+      if (!occMatch(s, Y, P, customCfg.kinds !== 'all' ? customCfg.kinds : null)) return; // v8.3.0：任一出處同時符合
       if (L && !L.has(store.getSenseLevel(s.senseId))) return;
       const st = srs.getState(s.senseId);
       if (customCfg.status === 'new' && st) return;

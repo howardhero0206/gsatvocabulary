@@ -7,6 +7,7 @@
 import { QUIZ_TYPES, TYPE_BY_KEY, AUTO_TYPES, SIZES, PER_QUESTION_SECONDS, WHOLE_MINUTES } from './types.js';
 import { rngFor, shuffle, balancedPositions, composeMatching, buildIndex, GENERATOR_VERSION } from './generate.js';
 import * as bank from './bank.js';
+import { occMatch, canonId } from '../canon.js';
 
 export const CONFIG_VERSION = 1;
 export const CUSTOM_SIZE_MAX = 200;
@@ -86,9 +87,7 @@ export function scopeSenses(data, cfg, ctx) {
     for (const s of e.senses || []) {
       if (baseSet && !baseSet.has(s.senseId)) continue;
       if (cfg.source === 'list' && !(ctx.list && ctx.list.has(s.senseId))) continue;
-      if (Y && !Y.has(s._.year)) continue;
-      if (P && !P.has(s._.part)) continue;
-      if (cfg.kinds !== 'all' && s.kind !== cfg.kinds) continue;
+      if (!occMatch(s, Y, P, cfg.kinds !== 'all' ? cfg.kinds : null)) continue; // v8.3.0：任一出處同時符合年度、大題與原題／延伸
       if (L && !L.has(ctx.level(s.senseId))) continue;
       if (personal.length) {
         const hit = personal.some(k =>

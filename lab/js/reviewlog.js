@@ -9,6 +9,7 @@
    - 單字卡的「復原」會刪除對應的紀錄，確保作答紀錄與熟悉度一致。
    ========================================================================== */
 import { getDB, getStatus, lsGet, lsSet, LS_PREFIX } from './store.js';
+import { canonId } from './canon.js';
 
 export const LOG_STORE = 'reviewLogs';
 export const LS_LOGS = LS_PREFIX + 'reviewLogs.v1';
@@ -62,7 +63,7 @@ export function cleanLog(r) {
     v: srs ? SRS_LOG_VERSION : LOG_VERSION,
     at,
     source: srs ? 'srs' : 'flashcards',
-    senseId: r.senseId,
+    senseId: canonId(r.senseId), // v8.3.0：一律以 canonical 學習單位記錄（原本評價的原始字義另存 srcSenseId）
     entryId: typeof r.entryId === 'string' && /^E\d+$/.test(r.entryId) ? r.entryId : '',
     rating: r.rating,
     grade: { again: 1, hard: 2, good: 3, mastered: 4, easy: 4 }[r.rating],
@@ -78,6 +79,8 @@ export function cleanLog(r) {
   };
   if (r.typed !== undefined && r.typed !== null) out.typed = String(r.typed).slice(0, 120);
   if (typeof r.correct === 'boolean') out.correct = r.correct;
+  if (out.senseId !== r.senseId) out.srcSenseId = r.senseId;
+  else if (typeof r.srcSenseId === 'string' && SENSE_ID_RE.test(r.srcSenseId) && canonId(r.srcSenseId) === out.senseId && r.srcSenseId !== out.senseId) out.srcSenseId = r.srcSenseId;
   if (srs) {
     // Phase 4 智慧複習：評價前的佇列、是否為衝刺加練、排程前後（供稽核；排程本身由事件重播得到）
     out.queue = SRS_QUEUES.includes(r.queue) ? r.queue : 'new';
