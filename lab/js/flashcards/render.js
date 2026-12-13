@@ -51,7 +51,7 @@ export function visibleSenses(card, model, fc, extOpen) {
 }
 
 export function srcText(s) {
-  if (s && s._ && s._.supplement) return '模擬測驗補充字彙・非歷屆學測字彙';
+  if (s && s._ && s._.supplement) return '學測模擬試題選項用字・非歷屆學測字彙';
   const src = s && s._ && s._.source;
   if (!src) return '';
   return `${src.year} 學測・${src.part ? src.part.label : ''}・${src.src}${src.origin === 'passage' ? '（題幹／文章）' : ''}`;

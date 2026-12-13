@@ -13,7 +13,7 @@
 const PREFIX = 'gsat-vocab-lab-';
 /* ---- BEGIN GENERATED（node lab/tools/build_offline.mjs；請勿手動修改） ---- */
 const VERSION = '8.2.4';
-const BUILD = '104dec2e3301';
+const BUILD = '00b8e975d207';
 const CORE = [
   ["assets/favicon.svg","edc7a418a0a7fa3e1cf66d60eb81fe46584b919a50596696cb5674a44ead7d5a",265],
   ["assets/icons/apple-touch-icon-180.png","461e7a08fe5ddb0410ee8fb51ae481cecf2b2f33371c1770b1f8dc36746d2670",3431],
@@ -58,7 +58,7 @@ const CORE = [
   ["js/flashcards/deck.js","36ab5a718e9062090258ef30f4c92be70302b00b412fc469ce0432b05730988c",11658],
   ["js/flashcards/fcsettings.js","a95fba0add6e232786390ac7fa7c73a52b4352bdb44027a4791aec2ce01a2ea5",4865],
   ["js/flashcards/gesture.js","4e0e1610814dd44e97196cc74dc53064909c1361dd34f42858d4435b614d0e72",4573],
-  ["js/flashcards/render.js","0c9e68815d7af41d1bf63610dd7f201f285cd6f1973d81f84aedf645552f8e95",14723],
+  ["js/flashcards/render.js","413fd3a968b49b20b6920a1756a4629dd4622f3ff50d8ea2e3271d1f9f39b508",14729],
   ["js/flashcards/session.js","6c032853183154b79136ecf18e746713c8bbf951c8570887b2414fa58306c06c",6181],
   ["js/flashcards/speech.js","480804d4a69857598f0fe8b25d1b6d7d3c5d7084f8f6b9d1c5a6c2fe278d475a",5795],
   ["js/guide.js","62f4b38aa4feac32dcccd21f34a755c1a028fcfb13110eac0bc410e290b31029",5578],
