@@ -28,6 +28,7 @@ const SIB = `${origin}/_site6000/`;
 const LS_DRAFT = 'gsatVocabLab.quiz.draft.v1';
 const LS_BACKUP = 'gsatVocabLab.progressBackup.v1';
 const DESK = { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 };
+const TABLET = (w, h) => ({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
 const PHONE = w => ({ viewport: { width: w, height: w <= 320 ? 568 : w <= 375 ? 667 : w >= 430 ? 932 : 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
 
 /* 題目（字義 ID 來自字庫；學生回報的兩個例子） */
@@ -809,8 +810,8 @@ self.addEventListener('fetch', () => {});`);
     const opts = [...document.querySelectorAll('.qz-card .qz-opt')].map(o => Math.round(R(o).height));
     return { bad, opts };
   }
-  async function screenSet(width, dark, tag, { dsf = 1, save = false, oldCompare = false } = {}) {
-    const ctxOpts = width >= 900 ? { ...DESK, deviceScaleFactor: dsf } : { ...PHONE(width), deviceScaleFactor: dsf };
+  async function screenSet(width, dark, tag, { dsf = 1, save = false, oldCompare = false, ctx = null } = {}) {
+    const ctxOpts = ctx ? { ...ctx, deviceScaleFactor: dsf } : width >= 900 ? { ...DESK, deviceScaleFactor: dsf } : { ...PHONE(width), deviceScaleFactor: dsf };
     const { c, p } = await fresh({ ctxOpts, dark });
     const res = { bad: [], heights: [] };
     // 1) see the point：選錯 B → B 有 ✗、D 有 ✓；收藏 A 與 D（實心），B、C 空心
@@ -964,6 +965,26 @@ self.addEventListener('fetch', () => {});`);
     await shot(p, 'mobile-dark-10-matching-320.png');
     await c.close();
     return { ok: sids.length === 4 && !m.bad.length && marker === 'list-item', detail: `${sids.length} 組各一顆星星；li display=${marker}；${m.bad.length ? m.bad.join('；') : '無溢出、無遮擋'}` };
+  });
+
+  await step('D11', '介面', '平板寬度 768×1024／820×1180／1024×768（淺色與深色，Chromium 模擬觸控平板）：星星與 ✓／✗、A～D 代號不重疊、不超出卡片、無水平溢出；see the point 選項高度與 v8.2.2 相同', async () => {
+    const lines = []; let bad = [];
+    for (const [w, h] of [[768, 1024], [820, 1180], [1024, 768]]) {
+      for (const dark of [false, true]) {
+        const r = await screenSet(w, dark, `tablet-${dark ? 'dark' : 'light'}-${w}`, { dsf: 1, save: w === 820, ctx: TABLET(w, h) });
+        bad = bad.concat(r.bad.map(x => `${w}${dark ? '深色' : '淺色'}:${x}`));
+        if (dark) continue;
+        const { c, p } = await fresh({ site: OLD, ctxOpts: TABLET(w, h) });
+        await inject(p, [['meaning-choice', SEE, 3]], { site: OLD });
+        await answer(p, 1);
+        const old = await p.$$eval('.qz-card .qz-opt', os => os.map(o => Math.round(o.getBoundingClientRect().height)));
+        await c.close();
+        const now = r.heights[0][1];
+        lines.push(`${w}px see the point 選項高度 v8.2.2 ${old.join('/')} → ${now.join('/')}`);
+        if (now.some((x, i) => x > old[i])) bad.push(`${w}: 選項變高`);
+      }
+    }
+    return { ok: !bad.length, detail: (bad.length ? bad.slice(0, 6).join('；') + '｜' : '淺色與深色皆無遮擋、無溢出；') + lines.join('；') };
   });
 
   await step('D09', '介面', '觸控與鍵盤：手機點一下（tap）切換；Tab 可移到星星、Enter／空白鍵切換、有焦點外框；aria-pressed 與 aria-label 正確', async () => {

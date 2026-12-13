@@ -24,7 +24,9 @@
 - `js/site.js` 版本 8.2.3（`phase` 改回「Phase 8.2.3」格式，設定頁顯示「v8.2.3（Phase 8.2.3）」）、`data/changelog.json` 新增紀錄、`sw.js` 重建（9 個檔案需要重新下載）。
 
 ### 測試
-- 新增 `tests/unit-v8-2-3.mjs`（M01～M11）與 `tests/e2e-v8-2-3.js`（A01～D10、Z01）全部通過；既有單元測試 175 項、介面用字檢查、離線清單檢查、既有端對端 12 組 280 項全部通過。手機版面為 Chromium 模擬，尚未實機驗收。
+- 新增 `tests/unit-v8-2-3.mjs`（M01～M11）與 `tests/e2e-v8-2-3.js`（A01～D11、Z01，D11 為平板寬度）全部通過。
+- 合併前完整回歸：單元測試 186 項、介面用字檢查、離線清單檢查、端對端 13 組 325 項（含 v4.0.0／v6.0.0／v7.0.0／v8.2.2 實際升級）全部通過。
+- `tests/e2e-phase5.js` Z25：localStorage 改為檢查舊版的每個鍵都保留；原本要求鍵名完全相同，Phase 7 起測驗後會新增 `gsatVocabLab.analytics.v1`，v8.2.2 也同樣失敗。手機版面為 Chromium 模擬，尚未實機驗收。
 
 ## [v8.2.2] — 2026-12-12　手機版介面微調（feature/v8.2.2-mobile-ui）｜網站版本 v8.2.2（Beta）
 
