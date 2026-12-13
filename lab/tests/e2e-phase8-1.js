@@ -25,7 +25,12 @@ fs.mkdirSync(out, { recursive: true });
 const labDir = path.resolve(path.dirname(path.dirname(lexPath)));
 const lex = JSON.parse(fs.readFileSync(lexPath, 'utf8'));
 const E = lex.entries;
-const SENSES = E.flatMap(e => e.senses.map(s => ({ e, s })));
+/* v8.3.0：不同年度相同的義項以 canonical ID 為學習單位；別名字義寫入時會整合到 canonical ID，
+   這裡的逐筆比較只用 canonical ID 本身的字義（別名的整合由 e2e-v8-3-0 驗證） */
+const CM = require('./canon-model.js');
+const CANON = CM.buildUnits(lex, CM.loadCanon(path.dirname(lexPath)));
+const ALIAS = new Set([...CANON.raw.keys()].filter(id => CANON.cid(id) !== id));
+const SENSES = E.flatMap(e => e.senses.filter(s => !ALIAS.has(s.senseId)).map(s => ({ e, s })));
 const BOM = '﻿';
 const SITE_VERSION = /version: '(\d+\.\d+\.\d+)'/.exec(fs.readFileSync(path.join(labDir, 'js/site.js'), 'utf8'))[1];
 
@@ -269,7 +274,7 @@ function faultInit() {
       const r = await P.savePlan(plan, { isNew: true }); P.setSetting('primaryId', r.plan.id); return r.ok; }`, { x: X, ids });
     await mod(p, 'js/quiz/qstore.js', `async (Q, a) => { await Q.saveBank({ bankId: 'B-xss', title: a.x, questions: [{ questionId: 'XSS-1', entryId: a.eid, senseId: a.sid, questionType: 'gsat-mock', questionText: a.x + ' ___ ' + a.x2, options: [{ text: a.x }, { text: 'b' }, { text: 'c' }, { text: 'd' }], correctAnswer: a.x, acceptedAnswers: [a.x], explanation: a.x2, translation: a.x, partOfSpeech: 'n.', source: 'teacher-import', validationStatus: 'passed', reviewStatus: 'pending' }] }); return true; }`, { x: X, x2: X2, sid, eid });
     // 錯題筆記與測驗紀錄：經由備份匯入（同時驗證匯入路徑）
-    const fx = makeFixture(lex, { T0: Date.now(), nSenses: 60 });
+    const fx = makeFixture(lex, { T0: Date.now(), nSenses: 60, skip: ALIAS });
     Object.values(fx.backup.quiz.notes).forEach(n => { n.note = X + X2; });
     fx.backup.mine = undefined;
     await mod(p, 'js/backup.js', 'async (m, o) => { const p = await m.parseBackup(o); return (await m.applyBackup(p, "merge", {})).errors.length; }', fx.backup);
@@ -337,6 +342,8 @@ function faultInit() {
     const r = await p.evaluate(async () => {
       const u = x => new URL(x, location.href).href;
       const bank = await import(u('js/quiz/bank.js')); const B = await import(u('js/quiz/builder.js')); const T = await import(u('js/quiz/types.js')); const D = await import(u('js/data.js'));
+      const C = await import(u('js/canon.js')).catch(() => null);
+      const cidOf = id => (C && C.canonId ? C.canonId(id) : id);
       const data = D.getData();
       await bank.loadBase(); await bank.loadTypes(T.AUTO_TYPES);
       const pend = bank.pendingAuto(); const pendIds = new Set(pend.map(x => x.senseId));
@@ -365,13 +372,15 @@ function faultInit() {
         }
       }
       const rareAvail = avail.byType['rare-sense'], mockAvail = avail.byType['gsat-mock'];
-      return { total, badRare, badMock, rejected, rareN, mockN, runs, pend: pend.length, rare: rareAll.length, rareOk: rareOk.size, mock: bank.mockAll().length, mockPool: mockOk.size,
+      /* v8.3.0：可用題數以學習單位計算（同一義項不同年度的熟字僻義題屬於同一個學習單位，一次只出其中一題） */
+      const rareOkU = new Set([...rareOk].map(cidOf)).size;
+      return { total, badRare, badMock, rejected, rareN, mockN, runs, pend: pend.length, rare: rareAll.length, rareOk: rareOk.size, rareOkU, mock: bank.mockAll().length, mockPool: mockOk.size,
         hasAutoPend: pend.filter(x => bank.hasAuto(x.senseId, x.type)).length, rareAvail, mockAvail };
     });
     await c.close();
     const ok = r.total > 2000 && r.badRare === 0 && r.badMock === 0 && r.rejected === 0 && r.rare === 140 && r.pend + r.rareOk <= 140 && r.mock === 40 && r.hasAutoPend === 0
-      && r.rareAvail.questions === r.rareOk && r.mockAvail.questions === r.mockPool;
-    return { ok, detail: `${r.runs} 次組卷、共 ${r.total} 題（熟字僻義 ${r.rareN}、學測模擬 ${r.mockN}）：待審或未核准的熟字僻義 ${r.badRare}、未核准的模擬題 ${r.badMock}、停用題 ${r.rejected}；熟字僻義 140 題中核准 ${r.rareOk}、待審 ${r.pend}（可出題 ${r.hasAutoPend}）；模擬題池 ${r.mockPool}／${r.mock}` };
+      && r.rareAvail.questions === r.rareOkU && r.mockAvail.questions === r.mockPool;
+    return { ok, detail: `${r.runs} 次組卷、共 ${r.total} 題（熟字僻義 ${r.rareN}、學測模擬 ${r.mockN}）：待審或未核准的熟字僻義 ${r.badRare}、未核准的模擬題 ${r.badMock}、停用題 ${r.rejected}；熟字僻義 140 題中核准 ${r.rareOk}（學習單位 ${r.rareOkU}，可用 ${r.rareAvail.questions}）、待審 ${r.pend}（可出題 ${r.hasAutoPend}）；模擬題池 ${r.mockPool}／${r.mock}` };
   });
 
   /* ------------------------------ 六、首次使用匯入、備份提醒 ------------------------------ */

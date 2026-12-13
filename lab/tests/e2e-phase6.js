@@ -39,6 +39,13 @@ const MIN = 60000, DAY = 86400000, TZ = 8 * 3600000;
 const bit = t => 1 << qindex.types.indexOf(t);
 const ORIG = E.flatMap(e => e.senses.filter(s => s.kind === 'original').map(s => s.senseId));
 const ORIG_SET = new Set(ORIG);
+/* v8.3.0：不同年度相同的義項合併為一個學習單位（ID＝canonical ID；tests/canon-model.js 獨立計算）。
+   計畫範圍以學習單位計算；題目快照保留原始字義 ID，比較時換成 canonical ID。 */
+const CM = require('./canon-model.js');
+const UM = CM.buildUnits(lex, CM.loadCanon(dataDir));
+const cid = UM.cid;
+const UNITS = [...UM.unitById.values()];
+const ORIG_U = UNITS.filter(u => u.kind === 'original').map(u => u.senseId);
 /* 有英翻中四選一題目、且為原題字義的字義（建立測試紀錄用） */
 const MC = Object.entries(qindex.senses).filter(([sid, m]) => (m & bit('meaning-choice')) && ORIG_SET.has(sid)).map(([sid]) => sid);
 
@@ -283,7 +290,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const b = await getPlan(p, id);
     const histTxt = ws(await p.textContent('.pl-detail'));
     await c.close();
-    const y115 = E.flatMap(e => e.senses.filter(s => (s.source && s.source.year || s.year) === 115)).length;
+    const y115 = UNITS.filter(u => u.years.includes(115)).length;
     const ok = a && a.goal === 'year' && a.name === 'E2E 115 年度' && a.mode === 'light' && a.load.minutes === 20 && a.dates.start === '2026-12-14' && a.dates.end === '2027-01-12'
       && a.senseIds.length === y115 && senses === y115 && scopeTxt.includes(`${y115} 字義`) && a.history.length === 1
       && b.name === 'E2E 已編輯' && b.load.minutes === 45 && b.rev > a.rev && b.history.length === 2 && /名稱/.test(b.history[1].note) && /每日學習量/.test(b.history[1].note)
@@ -294,8 +301,8 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
   /* ============================================================ S02 */
   await step('S02', '範圍篩選', '範圍篩選：年度＋原題＋單字的唯一詞條與字義數＝獨立計算；排除已熟練；個人清單（收藏、錯題）為「任一」', async () => {
     const t = T0 - 2 * DAY;
-    const y = sid => { const { s } = senseById.get(sid); return (s.source && s.source.year) || s.year; };
-    const pick = ORIG.filter(sid => [114, 115].includes(y(sid)) && senseById.get(sid).e.type === 'word');
+    /* 學習單位的任一出處同時符合年度與原題 */
+    const pick = UNITS.filter(u => senseById.get(u.senseId).e.type === 'word' && u.occ.some(o => [114, 115].includes(o.year) && o.kind === 'original')).map(u => u.senseId);
     const mastered = pick.slice(0, 5);
     const fav = MC.slice(300, 303), wrong = [MC[302], MC[303]];
     const { c, p } = await fresh();
@@ -318,7 +325,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     await c.close();
     const ents = ids => new Set(ids.map(entryOf)).size;
     const keep = pick.filter(sid => !mastered.includes(sid));
-    const union = new Set(fav.concat(wrong)).size;
+    const union = new Set(fav.concat(wrong).map(cid)).size;
     const ok = n1.s === keep.length && n1.e === ents(keep) && n2.s === pick.length && n2.e === ents(pick) && n3 === union;
     return { ok, detail: `114＋115 原題單字（排除已熟練）：${n1.e} 詞條／${n1.s} 字義（獨立計算 ${ents(keep)}／${keep.length}）；不排除：${n2.e}／${n2.s}（${ents(pick)}／${pick.length}）；收藏∪錯題 ${n3}（${union}）` };
   });
@@ -334,8 +341,9 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     await p.click('[data-wz-act="quick"]'); await p.waitForSelector('[data-preview]');
     const scope = await pv(p, 'scope'), rem = num(await pv(p, 'remaining'));
     await c.close();
-    const scopeIds = ORIG.filter(sid => !mast.includes(sid));
-    const studied = new Set(marked.concat(fc, srs));
+    const mastU = new Set(mast.map(cid));
+    const scopeIds = ORIG_U.filter(sid => !mastU.has(sid));
+    const studied = new Set(marked.concat(fc, srs).map(cid));
     const expRem = scopeIds.filter(sid => !studied.has(sid)).length;
     const expEnt = new Set(scopeIds.map(entryOf)).size;
     const ok = scope === `${expEnt.toLocaleString('en-US')} 詞條・${scopeIds.length.toLocaleString('en-US')} 字義` && rem === expRem;
@@ -423,10 +431,10 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const home = ws(await p.textContent('[data-pl-home]'));
     await c.close();
     const learnDays = idxOfKey('2027-01-14') - idxOfKey('2026-12-14') + 1;
-    const expNew = Math.min(20, Math.ceil((ORIG.length - due.length) / learnDays));
+    const expNew = Math.min(20, Math.ceil((ORIG_U.length - due.length) / learnDays));
     const ok = rv.target === due.length && dueNow === due.length && nw.target === expNew && nw.done === 0 && qz.target === 10 && er.target === 0 && /今天沒有安排/.test(er.text)
       && cont === 'review' && /學測倒數\s*39 天/.test(home) && /繼續今日學習/.test(home);
-    return { ok, detail: `複習 ${rv.text}（到期 ${dueNow}）；新字義 ${nw.text}（⌈${ORIG.length - due.length}÷${learnDays}⌉＝${Math.ceil((ORIG.length - due.length) / learnDays)}，上限 20）；測驗 ${qz.text}；錯題「${er.text}」；繼續→${cont}；首頁「${home.slice(0, 80)}…」` };
+    return { ok, detail: `複習 ${rv.text}（到期 ${dueNow}）；新字義 ${nw.text}（⌈${ORIG_U.length - due.length}÷${learnDays}⌉＝${Math.ceil((ORIG_U.length - due.length) / learnDays)}，上限 20）；測驗 ${qz.text}；錯題「${er.text}」；繼續→${cont}；首頁「${home.slice(0, 80)}…」` };
   });
 
   /* ============================================================ S07 */
@@ -497,10 +505,11 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const res = (await idbAll(p, 'quizResults')).filter(r => r.at >= T0 && r.outcome !== 'unanswered');
     const rs1 = (await records(p)).rs;
     await c.close();
-    const errSenses = new Set(res.filter(r => wrong.includes(r.senseId)).map(r => r.senseId));
-    const quizN = res.filter(r => plan.senseIds.includes(r.senseId) && !wrong.includes(r.senseId)).length;
-    const quizSids = new Set(qq.flatMap(q => (q.pairs ? q.pairs.map(x => x.senseId) : [q.senseId])).filter(Boolean));
-    const learnedSet = new Set(learned.concat(wrong));
+    const wrongU = wrong.map(cid);
+    const errSenses = new Set(res.filter(r => wrongU.includes(cid(r.senseId))).map(r => cid(r.senseId)));
+    const quizN = res.filter(r => plan.senseIds.includes(cid(r.senseId)) && !wrongU.includes(cid(r.senseId))).length;
+    const quizSids = new Set(qq.flatMap(q => (q.pairs ? q.pairs.map(x => x.senseId) : [q.senseId])).filter(Boolean).map(cid));
+    const learnedSet = new Set(learned.concat(wrong).map(cid));
     const ok = er0.target === 3 && eq.length >= 1 && er1.done === errSenses.size && errSenses.size === 3 && qz1.done === Math.min(qz1.target, quizN) && quizN > 0
       && [...quizSids].every(sid => plan.senseIds.includes(sid) && learnedSet.has(sid)) && rs0 === rs1;
     return { ok, detail: `錯題任務 ${er0.text} → ${er1.text}（重新作答的錯題字義 ${errSenses.size}）；自我測驗 ${qq.length} 題 → ${qz1.text}（範圍內非錯題作答 ${quizN}）；測驗字義都在範圍內且學過；FSRS 排程不變 ${rs0 === rs1}` };
@@ -571,12 +580,12 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const plan2 = await getPlan(x.p, id2);
     await x.c.close();
     const learnDays = 32;
-    const expFix = Math.ceil(ORIG.length / learnDays);
+    const expFix = Math.ceil(ORIG_U.length / learnDays);
     const expNew = Math.floor((30 * 60 - 120 * 10 - 10 * 15) / 30);
-    const ok = /可能無法如期完成/.test(w) && Number(fixVal) === expFix && unchanged === 20 && pace === expFix && after.load.newPerDay === expFix && after.senseIds.length === ORIG.length
+    const ok = /可能無法如期完成/.test(w) && Number(fixVal) === expFix && unchanged === 20 && pace === expFix && after.load.newPerDay === expFix && after.senseIds.length === ORIG_U.length
       && !st.warnings.includes('behind') && ss === 0
-      && rv.target === 120 && nw.target === expNew && /目標沒有縮小/.test(budget) && !!backlog && plan2.senseIds.length === ORIG.length;
-    return { ok, detail: `落後提示＋選項「上限改為 ${fixVal}」（⌈${ORIG.length}÷${learnDays}⌉＝${expFix}），按下前計畫仍為 ${unchanged}；儲存後 ${after.load.newPerDay}、落後提示消失 ${!st.warnings.includes('behind')}、熟悉度紀錄 ${ss} 筆；複習過多：複習 ${rv.text}、新字義 ${nw.text}（時間預算 ⌊(1800−1200−150)÷30⌋＝${expNew}），範圍仍 ${plan2.senseIds.length}` };
+      && rv.target === 120 && nw.target === expNew && /目標沒有縮小/.test(budget) && !!backlog && plan2.senseIds.length === ORIG_U.length;
+    return { ok, detail: `落後提示＋選項「上限改為 ${fixVal}」（⌈${ORIG_U.length}÷${learnDays}⌉＝${expFix}），按下前計畫仍為 ${unchanged}；儲存後 ${after.load.newPerDay}、落後提示消失 ${!st.warnings.includes('behind')}、熟悉度紀錄 ${ss} 筆；複習過多：複習 ${rv.text}、新字義 ${nw.text}（時間預算 ⌊(1800−1200−150)÷30⌋＝${expNew}），範圍仍 ${plan2.senseIds.length}` };
   });
 
   /* ============================================================ S12 */
@@ -631,7 +640,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const na = sa.tasks.find(t => t.key === 'new').done, nb = sb.tasks.find(t => t.key === 'new').done;
     const cp = plans.find(x => x.id === copy);
     const ok = na === 2 && nb === 2 && /全站共學習 2 個字義/.test(glob) && sel === 2 && prim === b && /已封存/.test(archived) && cp && cp.status === 'active' && /（副本）/.test(cp.name) && plans.length === 3
-      && cp.senseIds.length === ORIG.length;
+      && cp.senseIds.length === ORIG_U.length;
     return { ok, detail: `兩個計畫的新字義完成各 ${na}、${nb}；「${(glob.match(/今天全站共學習[^（]*/) || [''])[0]}」；主要計畫改為第 2 個 ${prim === b}；複製「${cp && cp.name}」、封存後取消封存 ${cp && cp.status}；共 ${plans.length} 個計畫` };
   });
 
@@ -994,7 +1003,8 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     await c.clock.install({ time: new Date(T0) });
     const p = await c.newPage(); watch(p, 'upgrade');
     const t = T0 - 6 * DAY;
-    const sids = MC.slice(500, 512);
+    /* v8.3.0：升級前後紀錄逐筆相同的比較只用 canonical ID 本身的字義（別名字義升級時會整合到 canonical ID，另由 e2e-v8-3-0 驗證） */
+    const sids = MC.filter(sid => cid(sid) === sid).slice(500, 512);
     const logs = sids.flatMap((sid, i) => [srsLog(`U-${i}-1`, sid, 'good', t, { queue: 'new' }), srsLog(`U-${i}-2`, sid, i % 3 ? 'good' : 'again', t + DAY, { queue: 'review' })]);
     await importBackup(p, backup({ senses: sids.map((sid, i) => senseRec(sid, 1 + (i % 4), t, i % 2 === 0)), entries: [{ id: entryOf(sids[1]), fav: true, favAt: t, updatedAt: t }], logs,
       quiz: { version: 1, attempts: [], results: [qRes('QU0-0', sids[0], 'wrong', t), qRes('QU1-0', sids[2], 'correct', t)] } }), 'merge', oldBase);
@@ -1016,9 +1026,11 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     await c.close();
     const keys = ['ss', 'es', 'logs', 'rs', 'qr'];
     const same = keys.filter(k => before[k] === afterOpen[k] && before[k] === afterPlan[k]);
-    const ok = /v5\.0\.0/.test(oldVer) && same.length === keys.length && JSON.parse(before.logs).length === 24 && JSON.parse(before.rs).length === 12 && lsBefore === lsAfter && theme === 'dark'
-      && st.counts.roundDone === sids.filter((_, i) => 1 + (i % 4) !== 4).length && st.counts.total === ORIG.length - sids.filter((_, i) => 1 + (i % 4) === 4).length && ex.formatVersion >= 4 && ex.planner.plans.length === 1 && ex.reviewLogs.length === 24 && ex.quiz.results.length === 2;
-    return { ok, detail: `舊版「${oldVer}」→ 新版：保留 ${same.join('、')}（作答 ${JSON.parse(before.logs).length}、排程 ${JSON.parse(before.rs).length}、測驗 ${JSON.parse(before.qr).length}）、設定鍵相同 ${lsBefore === lsAfter}、深色 ${theme}；計畫自動認得已學過 ${st.counts.roundDone} 個（已熟練 3 個依預設排除在範圍外）；匯出 v${ex.formatVersion}（計畫 ${ex.planner.plans.length}）` };
+    /* 舊版的設定鍵全部保留（Phase 7 起新增 analytics.v1、v8.3.0 起新增 canonical.migration.v1 等版本標記，不算改變） */
+    const lsKept = JSON.parse(lsBefore).every(k => JSON.parse(lsAfter).includes(k));
+    const ok = /v5\.0\.0/.test(oldVer) && same.length === keys.length && JSON.parse(before.logs).length === 24 && JSON.parse(before.rs).length === 12 && lsKept && theme === 'dark'
+      && st.counts.roundDone === sids.filter((_, i) => 1 + (i % 4) !== 4).length && st.counts.total === ORIG_U.length - sids.filter((_, i) => 1 + (i % 4) === 4).length && ex.formatVersion >= 4 && ex.planner.plans.length === 1 && ex.reviewLogs.length === 24 && ex.quiz.results.length === 2;
+    return { ok, detail: `舊版「${oldVer}」→ 新版：保留 ${same.join('、')}（作答 ${JSON.parse(before.logs).length}、排程 ${JSON.parse(before.rs).length}、測驗 ${JSON.parse(before.qr).length}）、設定鍵保留 ${lsKept}（新版新增 ${JSON.parse(lsAfter).filter(k => !JSON.parse(lsBefore).includes(k)).join('、') || '無'}）、深色 ${theme}；計畫自動認得已學過 ${st.counts.roundDone} 個（已熟練 3 個依預設排除在範圍外）；匯出 v${ex.formatVersion}（計畫 ${ex.planner.plans.length}）` };
   });
 
   /* ============================================================ S29 */
@@ -1076,7 +1088,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
       await flow(PHONE, 'mobile-light', 'light');
       await flow(PHONE, 'mobile-dark', 'dark');
       console.log('shots: OK', fs.readdirSync(shots).length);
-    } catch (e) { console.log('shots: FAIL', e.message.split('\n')[0]); }
+    } catch (e) { const m = e.message.split('\n'); console.log('shots: FAIL', m[0], (m.find(x => /locator\(|waiting for/.test(x)) || '').trim()); }
   }
 
   await browser.close();

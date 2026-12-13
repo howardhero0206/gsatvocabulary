@@ -239,8 +239,16 @@ async function writeAll() {
 /* v8.3.0：遷移後把 canonical 化的作答結果、附註與清單寫回（canonmigrate.js 呼叫；資料內容不變，只換字義 ID） */
 export async function persistCanonical() {
   if (!db()) { saveLS(); return true; }
-  await writeAll();
-  return true;
+  /* 只寫回改用 canonical ID 的作答結果，以及附註、複習清單（原本就有內容時）；測驗快照與其他設定不動，不新增原本沒有的鍵 */
+  const d = db();
+  const t = d.transaction([RESULT_STORE, 'meta'], 'readwrite');
+  const rs = t.objectStore(RESULT_STORE), ms = t.objectStore('meta');
+  let n = 0;
+  results.forEach(r => { if (r.srcSenseId) { rs.put(r); n++; } });
+  if (Object.keys(notes).length) ms.put({ key: META_NOTES, value: notes, updatedAt: Date.now() });
+  if (lists.length) ms.put({ key: META_LISTS, value: lists, updatedAt: Date.now() });
+  await txDone(t);
+  return n;
 }
 
 /* ------------------------------ 讀取 ------------------------------ */

@@ -19,6 +19,7 @@
      C15 自我測驗：合併的學習單位可用任一年度的題目；同一份測驗同一學習單位最多一題；題目仍記錄出題的原始字義 ID
      C16 學習分析：v8.3.0 以前的每日熟悉度快照（原始 ID 排列）對應到 canonical 學習單位、不重複計算
      C17 版本與離線清單：site.js 8.3.0、changelog 一致、sw.js 含 canonical-senses.json、build_offline --check 與介面用字檢查通過
+     C18 儲存：IndexedDB v1、備份 v6 不變；新增的儲存操作只在 canonmigrate.js（兩個專案前綴的鍵）；不清除資料、不刪資料庫或快取
    需要 git（C01 比對 v8.2.4＝d48a48d）。ONLY=C01,C05 只跑指定項目。
    ========================================================================== */
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
@@ -360,6 +361,23 @@ await check('C17', '版本與離線清單：site 8.3.0、changelog 一致、sw.j
   const noName = !/Howard|張/.test(JSON.stringify(cl));
   const ok = ver === '8.3.0' && phase === 'Phase 8.3.0' && cl.version === ver && /"data\/canonical-senses\.json"/.test(sw) && !/data\/canonical\//.test(sw) && chk.status === 0 && ui.status === 0 && noName;
   return { ok, detail: `site ${ver}（${phase}）、changelog ${cl.version}（不含開發者姓名 ${noName}）；sw 含對照檔 ${/canonical-senses/.test(sw)}、不含建置檔 ${!/data\/canonical\//.test(sw)}；build_offline --check ${chk.status === 0 ? '通過' : '失敗'}；介面用字 ${ui.status === 0 ? '通過' : '失敗：' + ui.stdout.slice(-200)}` };
+});
+
+/* ================================================================ C18 */
+await check('C18', '儲存：IndexedDB 仍為 v1、備份格式仍為 v6；新增的儲存操作只在 canonmigrate.js（整合標記與整合前備份，專案前綴）；沒有清除全部資料、刪除資料庫或快取', () => {
+  const BASE = process.env.C18_BASE || 'd48a48d';
+  const diff = execFileSync('git', ['diff', BASE, '--', 'lab/js', 'lab/index.html'], { cwd: repo, maxBuffer: 512 * 1024 * 1024 }).toString().split('\n');
+  let file = '';
+  const hits = [];
+  diff.forEach(l => {
+    if (l.startsWith('+++ ')) { file = l.slice(6); return; }
+    if (l.startsWith('+') && /localStorage\.clear|caches\.delete|deleteDatabase|\.unregister\(|indexedDB\.open|LS_PREFIX \+|localStorage\.(set|remove)Item/.test(l)) hits.push({ file, l });
+  });
+  const outside = hits.filter(h => h.file !== 'lab/js/canonmigrate.js');
+  const banned = hits.filter(h => /localStorage\.clear|caches\.delete|deleteDatabase|\.unregister\(/.test(h.l));
+  const keys = [...new Set(hits.map(h => (h.l.match(/LS_PREFIX \+ '([^']+)'/) || [])[1]).filter(Boolean))].sort();
+  const ok = store.DB_VERSION === 1 && store.EXPORT_FORMAT_VERSION === 6 && !outside.length && !banned.length && JSON.stringify(keys) === JSON.stringify(['canonical.backup.v1', 'canonical.migration.v1']);
+  return { ok, detail: `IndexedDB v${store.DB_VERSION}、備份 v${store.EXPORT_FORMAT_VERSION}；新增儲存操作 ${hits.length} 行（canonmigrate.js 以外 ${outside.length}）；新增 localStorage 鍵 ${keys.map(k => 'gsatVocabLab.' + k).join('、')}；清除／刪除 ${banned.length}` };
 });
 
 const fail = results.filter(r => !r.ok);

@@ -226,7 +226,9 @@ export async function runEarly() {
   const snap = await rawSnapshot();
   const before = countAliases(snap);
   const prev = await readBackup(info.mapVersion);
-  const backup = prev ? { where: 'kept', at: prev.at } : await saveBackup(snap, info);
+  /* 沒有任何舊 ID 紀錄（新使用者、或學過的義項都不是重複義項）時資料不會改變，不需要備份 */
+  const total = Object.values(before).reduce((a, n) => a + (Number(n) || 0), 0);
+  const backup = prev ? { where: 'kept', at: prev.at } : total ? await saveBackup(snap, info) : { where: 'none', at: null };
   const ab = await store.absorbAliases(actAt);
   let logs = 0, logError = null;
   try { logs = await reviewlog.canonicalizeStored(); } catch (e) { logError = String(e && e.message || e); }
@@ -247,9 +249,14 @@ export async function runLate(modules = {}) {
   }
   const step = async (name, fn) => { try { return await fn(); } catch (err) { console.error('[canon]', name, err); return { error: String(err && err.message || err) }; } };
   const { qstore, planner, mine, srs } = modules;
-  const quiz = qstore && qstore.isReady && qstore.isReady() ? await step('quiz', async () => { await qstore.persistCanonical(); return { results: e.before.quizResults, notes: e.before.quizNotes, lists: e.before.quizLists }; }) : { skipped: true };
-  const plans = planner && planner.persistCanonical && (!planner.isReady || planner.isReady()) ? await step('plans', async () => { await planner.persistCanonical(); return { plans: e.before.studyPlans }; }) : { skipped: true };
-  const mineR = mine && mine.isReady && mine.isReady() ? await step('mine', async () => { await mine.persistCanonical(); return { wordListItems: e.before.wordListItems, notes: e.before.notes, tagLinks: e.before.tagLinks }; }) : { skipped: true };
+  const B = e.before;
+  /* 只有該模組確實有舊 ID 紀錄時才寫回（各模組載入時已在記憶體中改用 canonical ID）；新使用者不會因此多出任何儲存鍵 */
+  const quiz = !(B.quizResults || B.quizNotes || B.quizLists) ? { none: true }
+    : qstore && qstore.isReady && qstore.isReady() ? await step('quiz', async () => { await qstore.persistCanonical(); return { results: B.quizResults, notes: B.quizNotes, lists: B.quizLists }; }) : { skipped: true };
+  const plans = !B.studyPlans ? { none: true }
+    : planner && planner.persistCanonical && (!planner.isReady || planner.isReady()) ? await step('plans', async () => { await planner.persistCanonical(); return { plans: B.studyPlans }; }) : { skipped: true };
+  const mineR = !(B.wordListItems || B.notes || B.tagLinks) ? { none: true }
+    : mine && mine.isReady && mine.isReady() ? await step('mine', async () => { await mine.persistCanonical(); return { wordListItems: B.wordListItems, notes: B.notes, tagLinks: B.tagLinks }; }) : { skipped: true };
   const srsR = srs && srs.isReady && srs.isReady() ? { aliasStates: e.before.reviewStates, states: srs.allStates ? srs.allStates().length : null } : { skipped: true };
   const report = {
     before: e.before,

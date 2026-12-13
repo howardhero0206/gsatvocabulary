@@ -21,13 +21,15 @@ function candidatesOf(sid) {
   return [first, ...ms.filter(m => m !== first)];
 }
 export function hasAutoUnit(sid, type) { return candidatesOf(sid).some(m => bank.hasAuto(m, type)); }
-export function autoQuestionUnit(type, sid) {
+/* rnd（選用）：同一學習單位在不同年度都有可用題目時隨機選一題，讓每個年度的題目都有機會出現；沒有 rnd 時取第一個可用題目 */
+export function autoQuestionUnit(type, sid, rnd = null) {
+  const qs = [];
   for (const m of candidatesOf(sid)) {
     if (!bank.hasAuto(m, type)) continue;
     const q = bank.autoQuestion(type, m);
-    if (q && bank.usable(q)) return q;
+    if (q && bank.usable(q)) { if (!rnd) return q; qs.push(q); }
   }
-  return null;
+  return qs.length ? qs[qs.length > 1 ? Math.floor(rnd() * qs.length) : 0] : null;
 }
 export function setBuilderData(data) { DATA_REF = data; }
 
@@ -322,7 +324,7 @@ export function buildQuiz(plan) {
     }
     if (type === 'matching') {
       // 配對題的字義對照表（ix）以學習單位建立，題目換成 canonical ID 後再組合
-      const items = order.filter(sid => !used.has(sid) && hasAutoUnit(sid, 'matching')).map(sid => autoQuestionUnit('matching', sid)).filter(Boolean)
+      const items = order.filter(sid => !used.has(sid) && hasAutoUnit(sid, 'matching')).map(sid => autoQuestionUnit('matching', sid, rnd)).filter(Boolean)
         .map(q => ({ ...q, senseId: canonId(q.senseId) }));
       const ix = ixFor(data);
       let pool = items.filter(q => !usedEntries.has(q.entryId)).concat(items.filter(q => usedEntries.has(q.entryId)));
@@ -350,7 +352,7 @@ export function buildQuiz(plan) {
         if (pass === 0 && usedEntries.has(entryOf(sid))) continue;
         if (plan.preferType && plan.preferType.get(sid) && plan.preferType.get(sid) !== type && pass === 0 && types.includes(plan.preferType.get(sid)) && hasAutoUnit(sid, plan.preferType.get(sid))) continue;
         if (!hasAutoUnit(sid, type)) continue;
-        const q = autoQuestionUnit(type, sid);
+        const q = autoQuestionUnit(type, sid, rnd);
         if (!q) continue;
         if (stemTaken(type, q)) continue;
         make(type, q); got++;
@@ -372,7 +374,7 @@ export function buildQuiz(plan) {
       const t = plan.preferType.get(sid);
       if (!t || used.has(sid) || !types.includes(t) || t === 'matching' || t === 'gsat-mock' || quota[t] <= 0) continue;
       if (!hasAutoUnit(sid, t)) continue;
-      const q = autoQuestionUnit(t, sid);
+      const q = autoQuestionUnit(t, sid, rnd);
       if (!q) continue;
       if (stemTaken(t, q)) continue;
       make(t, q); quota[t]--;

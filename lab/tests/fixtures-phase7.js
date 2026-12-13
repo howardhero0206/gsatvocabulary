@@ -6,11 +6,12 @@
 const DAY = 86400000, MIN = 60000, TZ = 8 * 3600000;
 function rng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
 
-function makeFixture(lex, { T0, seed = 7, nSenses = 220, days = 60, quizDays = 30 } = {}) {
+/* skip（選用，v8.3.0）：不產生紀錄的字義 ID（例如已併入其他學習單位的舊 ID），讓測試資料只使用 canonical 學習單位 */
+function makeFixture(lex, { T0, seed = 7, nSenses = 220, days = 60, quizDays = 30, skip = null } = {}) {
   const R = rng(seed);
   const E = lex.entries;
   const entryOf = new Map(E.flatMap(e => e.senses.map(s => [s.senseId, e.entryId])));
-  const all = E.flatMap(e => e.senses.map(s => s.senseId));
+  const all = E.flatMap(e => e.senses.map(s => s.senseId)).filter(id => !(skip && skip.has(id)));
   /* 每隔固定間距取字義，涵蓋各年度、大題、原題與延伸 */
   const step = Math.floor(all.length / nSenses);
   const picked = all.filter((_, i) => i % step === 3).slice(0, nSenses);

@@ -26,6 +26,12 @@ const LS_DRAFT = 'gsatVocabLab.quiz.draft.v1';
 const CUR = JSON.parse(fs.readFileSync(path.join(labDir, 'data/quiz/curated/rare-sense-revised.json'), 'utf8'));
 const HOLD = new Set(CUR.items.filter(it => it.category === 'hold').map(it => it.questionId));
 const CAT = new Map(CUR.items.map(it => [it.senseId, it]));
+/* v8.3.0：同一義項在不同年度的題目屬於同一個學習單位（tests/canon-model.js），測驗預覽與出題以學習單位計算 */
+const CM = require('./canon-model.js');
+const UM = CM.buildUnits(JSON.parse(fs.readFileSync(lexPath, 'utf8')), CM.loadCanon(path.dirname(lexPath)));
+const PUBD = JSON.parse(fs.readFileSync(path.join(labDir, 'data/quiz/review-overrides.json'), 'utf8')).decisions || {};
+const RARE_UNITS = new Set(Object.keys(PUBD).filter(k => k.startsWith('rare-sense:') && PUBD[k].reviewStatus === 'approved').map(k => UM.cid(k.slice('rare-sense:'.length)))).size;
+const CANON_META = k => k === 'canonicalMigration' || k.startsWith('canonicalMigrationBackup:');
 
 const results = [];
 function rec(id, area, name, ok, detail) { results.push({ id, area, name, ok: !!ok, detail: detail || '' }); console.log((ok ? 'PASS' : 'FAIL'), id, name, detail ? '— ' + detail : ''); }
@@ -156,7 +162,7 @@ function prepareSites() {
 
   /* ============================================================ Y03 */
   let RARE = null;
-  await step('Y03', '正式核准', '熟字僻義測驗：自訂 100 題時預覽自動調整為 75 題；同字義不重複後實際出題數較少並以提示說明；只出熟字僻義分類、沒有 spring up；作答 10 題後成績正確', async () => {
+  await step('Y03', '正式核准', '熟字僻義測驗：自訂 100 題時預覽自動調整為可用題數（75 題、v8.3.0 起依學習單位 62 個）；同字義不重複後實際出題數較少並以提示說明；只出熟字僻義分類、沒有 spring up；作答 10 題後成績正確', async () => {
     const { c, p } = await fresh(SIM, { tag: 'sim' });
     await goQuiz(p, SIM);
     await setTypes(p, ['rare-sense']);
@@ -188,8 +194,8 @@ function prepareSites() {
     const correct = attempt.graded.filter(g => g.correct).length;
     const results = (await idbAll(p, 'quizResults')).filter(r => r.attemptId === d.attemptId);
     RARE = { c, p, attemptId: d.attemptId, wrong: log.filter((x, i) => !pattern[i]).map(x => x.q.senseId) };
-    return { ok: avail === '75' && /^75題/.test(nShown) && /本次實際出 \d+ 題/.test(toast) && qs.length < 75 && qs.length >= 55 && groups.length === new Set(groups).size && okType && prompt && fbOk && srcLine && correct === 7 && results.length >= 10,
-      detail: `預覽可用 ${avail}、本次 ${nShown}；提示「${toast.trim().slice(0, 40)}…」；實際 ${qs.length} 題、同字義重複 ${groups.length - new Set(groups).size}、全部熟字僻義分類 ${okType}；回饋與來源說明 ${fbOk}/${srcLine}；成績答對 ${correct}、作答紀錄 ${results.length}` };
+    return { ok: avail === String(RARE_UNITS) && new RegExp(`^${RARE_UNITS}題`).test(nShown) && /本次實際出 \d+ 題/.test(toast) && qs.length < RARE_UNITS && qs.length >= 55 && groups.length === new Set(groups).size && okType && prompt && fbOk && srcLine && correct === 7 && results.length >= 10,
+      detail: `預覽可用 ${avail}（學習單位 ${RARE_UNITS}）、本次 ${nShown}；提示「${toast.trim().slice(0, 40)}…」；實際 ${qs.length} 題、同字義重複 ${groups.length - new Set(groups).size}、全部熟字僻義分類 ${okType}；回饋與來源說明 ${fbOk}/${srcLine}；成績答對 ${correct}、作答紀錄 ${results.length}` };
   });
 
   /* ============================================================ Y04 */
@@ -211,7 +217,8 @@ function prepareSites() {
       retest = await draftOf(p);
     }
     const retestOk = retest && retest.questions.length > 0 && retest.questions.every(q => !HOLD.has(q.questionId));
-    const hasWrong = retest ? wrong.every(sid => retest.questions.some(q => q.senseId === sid)) : false;
+    /* 題目快照保留出題的原始字義 ID；同一學習單位可能改出另一年度的題目，比較時用 canonical ID */
+    const hasWrong = retest ? wrong.every(sid => retest.questions.some(q => UM.cid(q.senseId) === UM.cid(sid))) : false;
     await p.goto(SIM + '#/'); await p.waitForSelector('.stats');
     await p.evaluate(async u => (await import(u)).clearDraft(), new URL('js/quiz/qstore.js', SIM).href);
     await p.goto(SIM + '#/quiz?tab=history'); await p.waitForSelector('.view h1'); await p.waitForTimeout(400);
@@ -275,7 +282,7 @@ function prepareSites() {
     const cur = d.questions.filter(q => q.source === 'curated');
     const contentOk = cur.every(q => { const it = CAT.get(q.senseId); return it && it.category === 'polysemy' && q.questionText === it.question.questionText && q.correctAnswer === it.question.correctAnswer; });
     const groups = cur.map(stemKeyOf).filter(Boolean);
-    const sids = d.questions.map(q => q.senseId);
+    const sids = d.questions.map(q => UM.cid(q.senseId));
     const promptOk = (await p.textContent('.qz-card')).includes('依例句判斷標示字詞在這裡的意思');
     await c.close();
     return { ok: cur.length >= 20 && groups.length === cur.length && contentOk && groups.length === new Set(groups).size && sids.length === new Set(sids).size && promptOk,
@@ -349,7 +356,8 @@ function prepareSites() {
     await start(p);
     const d = await draftOf(p);
     await finishPractice(p, d.questions.map((_, i) => i % 2 === 0));
-    const snap = async () => ({ res: (await idbAll(p, 'quizResults')).length, meta: (await idbAll(p, 'meta')).map(m => m.key).sort().join(','), ss: (await idbAll(p, 'senseStates')).length,
+    /* v8.3.0 新增的整合標記與整合前備份（只在需要時建立）不算在比較內 */
+    const snap = async () => ({ res: (await idbAll(p, 'quizResults')).length, meta: (await idbAll(p, 'meta')).map(m => m.key).filter(k => !CANON_META(k)).sort().join(','), ss: (await idbAll(p, 'senseStates')).length,
       ls: await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('gsatVocabLab')).sort().join(',')) });
     const before = await snap();
     await p.goto(SIM + '#/'); await p.waitForSelector('.stats'); await quizReady(p, SIM);

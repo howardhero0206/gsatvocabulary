@@ -30,6 +30,14 @@ const lex = JSON.parse(fs.readFileSync(lexPath, 'utf8'));
 const E = lex.entries;
 const senseById = new Map(E.flatMap(e => e.senses.map(s => [s.senseId, { e, s }])));
 const entryOf = sid => senseById.get(sid).e.entryId;
+/* v8.3.0：測驗範圍以「學習單位」計算（跨年度相同義項合併；tests/canon-model.js 由對照檔獨立計算） */
+const CM = require('./canon-model.js');
+const U = CM.buildUnits(lex, CM.loadCanon(dataDir));
+/* 題目快照保留出題的原始字義 ID（同一學習單位可能出任一年度的題目）；與學習紀錄、錯題本比較時換成 canonical ID */
+const cid = U.cid;
+/* 字庫原文中本來就有的「你／您」（例句、字義，依規定保留原文）；檢查介面用字時先去除 */
+const LEX_YOU = [...new Set(E.flatMap(e => e.senses.flatMap(s => [s.text, s.example && s.example.zh, s.example && s.example.en])).filter(t => t && /[你您]/.test(t)).map(t => String(t).replace(/\s+/g, ' ').trim()))].sort((a, b) => b.length - a.length);
+const stripLex = t => LEX_YOU.reduce((a, x) => a.split(x).join(' '), String(t || '').replace(/\s+/g, ' ').trim());
 const mock = JSON.parse(fs.readFileSync(path.join(dataDir, 'quiz/mock-gsat.json'), 'utf8'));
 const qindex = JSON.parse(fs.readFileSync(path.join(dataDir, 'quiz/index.json'), 'utf8'));
 const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
@@ -214,15 +222,16 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     const all = await summaryNum(p, 'senses');
     await setup(p, { years: [113], kinds: 'original' });
     const a = await summaryNum(p, 'senses');
-    const wantA = E.reduce((n, e) => n + e.senses.filter(s => s.year === 113 && s.kind === 'original').length, 0);
+    const occ113 = u => u.occ.some(o => o.year === 113 && o.kind === 'original');
+    const wantA = E.reduce((n, e) => n + U.unitsOf(e).filter(occ113).length, 0);
     await p.click(cfgBtn('multiSense', 1));
     const b = await summaryNum(p, 'senses');
-    const wantB = E.filter(e => e.senses.length >= 3).reduce((n, e) => n + e.senses.filter(s => s.year === 113 && s.kind === 'original').length, 0);
+    const wantB = E.filter(e => U.unitsOf(e).length >= 3).reduce((n, e) => n + U.unitsOf(e).filter(occ113).length, 0);
     await setup(p, { size: 100 });
     const avail = await summaryNum(p, 'available'), n = await summaryNum(p, 'n');
     const note = await p.locator('.fc-sum-note').count();
     await c.close();
-    const total = E.reduce((x, e) => x + e.senses.length, 0);
+    const total = U.total;
     return { ok: all === total && a === wantA && b === wantB && n === Math.min(100, avail) && avail <= b && (n < 100 ? note > 0 : true),
       detail: `全部 ${all}/${total}；113＋原題 ${a}/${wantA}；再加多義字 ${b}/${wantB}；可用 ${avail}，100 題調整為 ${n}` };
   });
@@ -237,7 +246,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     const fb1 = await p.textContent('.qz-card');
     await p.click('.qz-feedback [data-qz="fav"]');
     await p.waitForSelector('.qz-feedback [data-qz="fav"][aria-pressed="true"]');
-    const favRec = (await idbAll(p, 'senseStates')).find(r => r.id === q1.senseId);
+    const favRec = (await idbAll(p, 'senseStates')).find(r => r.id === cid(q1.senseId));
     await nextQ(p);
     const q2 = await practiceOne(p, false);
     const fb2 = await p.textContent('.qz-feedback');
@@ -248,7 +257,8 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     const sc = await scoreOf(p);
     const ex = senseById.get(q1.senseId).s.example;
     await c.close();
-    return { ok: /答對了/.test(fb1) && fb1.includes(senseById.get(q1.senseId).s.gloss) && (!ex || !ex.zh || fb1.includes(ex.zh)) && favRec && favRec.fav === true
+    const g1 = [senseById.get(q1.senseId).s.gloss, U.unitById.get(cid(q1.senseId)).base.gloss];
+    return { ok: /答對了/.test(fb1) && g1.some(g => fb1.includes(g)) && (!ex || !ex.zh || fb1.includes(ex.zh)) && favRec && favRec.fav === true
       && /答錯了/.test(fb2) && fb2.includes(`正確答案是 ${letter}`) && /得分 4 \/ 5/.test(sc),
       detail: `第 1 題回饋含字義與例句翻譯、已收藏 ${!!(favRec && favRec.fav)}；第 2 題顯示正確答案 ${letter}；${sc}` };
   });
@@ -481,7 +491,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await setup(p, { size: 5 });
     await start(p);
     const qs = await finishPractice(p, [false, false, true, false, true]);
-    const wrong = [qs[0], qs[1], qs[3]].map(q => q.senseId);
+    const wrong = [qs[0], qs[1], qs[3]].map(q => cid(q.senseId));
     await p.goto(base + '#/my?tab=errors'); await p.waitForSelector('.eb-view');
     const active = num(await p.textContent('.eb-summary .stat:nth-child(1) .stat-value'));
     const listed = await p.locator('.eb-item').evaluateAll(els => els.map(e => e.dataset.sid));
@@ -508,8 +518,8 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     const hist = (await idbAll(p, 'quizResults')).filter(r => r.senseId === sid).length;
     await c.close();
     return { ok: active === 3 && wrong.every(s => listed.includes(s)) && note && note.reasons.includes('meaning') && note.note === '和另一個字搞混'
-      && rq.length === 1 && rq[0].senseId === sid && /retested/.test(st1) && improved === 1 && hist === 2,
-      detail: `待加強 ${active}（答錯 3 個字義）；原因與筆記已存 ${!!note}；重測題目 ${rq.length} 題（同字義 ${rq[0] && rq[0].senseId === sid}）→ 狀態 ${st1.replace('card eb-item ', '')} → 已改善；作答歷史 ${hist} 筆保留` };
+      && rq.length === 1 && cid(rq[0].senseId) === sid && /retested/.test(st1) && improved === 1 && hist === 2,
+      detail: `待加強 ${active}（答錯 3 個字義）；原因與筆記已存 ${!!note}；重測題目 ${rq.length} 題（同字義 ${rq[0] && cid(rq[0].senseId) === sid}）→ 狀態 ${st1.replace('card eb-item ', '')} → 已改善；作答歷史 ${hist} 筆保留` };
   });
 
   /* ============================================================ Z13 */
@@ -533,7 +543,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     const lv = (await idbAll(p, 'senseStates')).filter(r => sids.includes(r.id)).map(r => r.level).sort().join('');
     const afterManual = await snap();
     await c.close();
-    return { ok: qs.every(q => sids.includes(q.senseId)) && before.rs === after.rs && before.logs === after.logs && before.ss === after.ss && adjust === 5 && lv === '24444' && afterManual.rs === before.rs && afterManual.logs === before.logs,
+    return { ok: qs.every(q => sids.map(cid).includes(cid(q.senseId))) && before.rs === after.rs && before.logs === after.logs && before.ss === after.ss && adjust === 5 && lv === '24444' && afterManual.rs === before.rs && afterManual.logs === before.logs,
       detail: `5 個已熟練字義全部答錯：排程不變 ${before.rs === after.rs}、作答紀錄 ${before.logs}→${after.logs}、熟悉度不變 ${before.ss === after.ss}；成績頁手動調整按鈕 ${adjust} 個，按一次後熟悉度 ${lv}（排程仍不變）` };
   });
 
@@ -739,7 +749,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await setup(p, { size: 5 });
     await start(p);
     const qs = await finishPractice(p, [false, false, false, true, true]);
-    const wrong = qs.slice(0, 3).map(q => q.senseId);
+    const wrong = qs.slice(0, 3).map(q => cid(q.senseId));
     await goQuiz(p, '?tab=weak');
     const sections = await p.locator('.qz-weak-list, [data-qa="weak-list"], .qz-wl').count();
     const text = await p.textContent('#qz-panel');
@@ -747,7 +757,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await p.click('[data-qa="weak-start"]');
     await p.waitForSelector('.qz-card', { timeout: 15000 });
     const d = await draftOf(p);
-    const sids = d.questions.flatMap(q => (q.type === 'matching' ? q.pairs.map(x => x.senseId) : [q.senseId]));
+    const sids = d.questions.flatMap(q => (q.type === 'matching' ? q.pairs.map(x => x.senseId) : [q.senseId])).map(cid);
     await c.close();
     const titles = ['最常答錯', '最近答錯', '反覆遺忘', '熟悉度高但測驗表現不佳', '容易混淆詞性', '容易混淆多重字義', '曾答對但近期再次答錯', '歷屆高頻但尚未掌握'];
     return { ok: disabled0 && titles.every(t => text.includes(t)) && sids.length >= 3 && wrong.every(s => sids.includes(s)) && d.config.mode === 'weakness',
@@ -795,9 +805,10 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await p.goto(base + '#/my?tab=errors'); await p.waitForSelector('.eb-view'); texts.push(await pageText(p));
     const footer = await p.textContent('#site-footer');
     await c.close();
-    const bad = texts.map((t, i) => (/[你您]/.test(t.replace(/[^一-鿿]/g, '')) ? i : -1)).filter(i => i >= 0);
+    const bad = texts.map((t, i) => (/[你您]/.test(stripLex(t).replace(/[^一-鿿]/g, '')) ? i : -1)).filter(i => i >= 0);
     const credit = ['Designed & Developed by Howard Chang', "Kaohsiung Girls' Senior High School", 'Every word brings you one step closer.'].every(s => footer.includes(s));
-    return { ok: !bad.length && credit, detail: `檢查 ${texts.length} 個畫面，含「你／您」的畫面 ${bad.length ? bad.join(',') : '無'}；署名 ${credit}` };
+    const snip = bad.map(i => { const t = stripLex(texts[i]); const k = t.search(/[你您]/); return k >= 0 ? `#${i}「…${t.slice(Math.max(0, k - 30), k + 15)}…」` : `#${i}`; });
+    return { ok: !bad.length && credit, detail: `檢查 ${texts.length} 個畫面，含「你／您」的畫面 ${bad.length ? snip.join('；') : '無'}；署名 ${credit}` };
   });
 
   /* ============================================================ Z23 */

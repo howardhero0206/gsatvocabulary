@@ -20,6 +20,10 @@ const shots = path.join(out, 'shots');
 fs.mkdirSync(shots, { recursive: true });
 const lex = JSON.parse(fs.readFileSync(lexPath, 'utf8'));
 const E = lex.entries;
+/* v8.3.0：字庫以「學習單位」顯示與計數（跨年度相同義項合併；tests/canon-model.js 由對照檔獨立計算） */
+const CM = require('./canon-model.js');
+const U = CM.buildUnits(lex, CM.loadCanon(path.dirname(lexPath)));
+const unitsOf = e => U.unitsOf(e);
 
 const results = [];
 function rec(id, area, name, ok, detail) {
@@ -36,19 +40,21 @@ const norm = s => String(s == null ? '' : s).replace(/[‘’ʼ＇]/g, "'").repl
 const senseSrc = (e, s) => e.sources.find(x => x.recordId === s.recordId) || null;
 const posGroup = t => { t = String(t).toLowerCase(); return t === 'n' ? 'n' : ['v', 'vt', 'vi', 'linking-v', 'pp'].includes(t) ? 'v' : t === 'adj' ? 'adj' : t === 'adv' ? 'adv' : 'other'; };
 const sGroups = s => (s.pos && s.pos.length ? s.pos.map(posGroup) : ['other']);
+/* 學習單位的任一出處（原始字義）符合條件即納入 */
 function expectSenses(pred) {
   let entries = 0, senses = 0;
-  E.forEach(e => { const n = e.senses.filter(s => pred(e, s)).length; if (n) { entries++; senses += n; } });
+  E.forEach(e => { const n = unitsOf(e).filter(u => u.members.some(s => pred(e, s))).length; if (n) { entries++; senses += n; } });
   return { entries, senses };
 }
-const totalSenses = E.reduce((n, e) => n + e.senses.length, 0);
+const rawSenses = E.reduce((n, e) => n + e.senses.length, 0);
+const totalSenses = U.total;
 const hwHay = e => norm([e.headword, ...(e.variants || []), ...e.sources.map(s => s.headwordRaw), ...e.sources.map(s => s.surfaceForm)].filter(Boolean).join(' \u0001 '));
 function expectEnSearch(q) {
   const nq = norm(q);
   let entries = 0, senses = 0;
   E.forEach(e => {
-    if (hwHay(e).includes(nq)) { entries++; senses += e.senses.length; return; }
-    const n = e.senses.filter(s => norm(String(s.text || '') + ' ' + (s.form || '')).includes(nq)).length;
+    if (hwHay(e).includes(nq)) { entries++; senses += unitsOf(e).length; return; }
+    const n = unitsOf(e).filter(u => u.members.some(s => norm(String(s.text || '') + ' ' + (s.form || '')).includes(nq))).length;
     if (n) { entries++; senses += n; }
   });
   return { entries, senses };
@@ -102,7 +108,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     await goLib();
     const c = await counts();
     const domEntries = await page.$$eval('#list-library [data-eid]', a => a.length);
-    return { ok: c.entries === E.length && c.senses === totalSenses && E.length === 868 && totalSenses === 2616, detail: `頁面顯示 ${c.entries} / ${c.senses}；首批繪製 ${domEntries} 個詞條（分批載入），${Date.now() - t0} ms` };
+    return { ok: c.entries === E.length && c.senses === totalSenses && E.length === 868 && rawSenses === 2616 && totalSenses === (U.unitById.size), detail: `頁面顯示 ${c.entries} / ${c.senses}；首批繪製 ${domEntries} 個詞條（分批載入），${Date.now() - t0} ms` };
   });
   await step('T03', '資料載入', '逐一比對全部詞條、字義原文、詞性、例句（中英文）與來源', async () => {
     await page.evaluate(async () => {
@@ -122,7 +128,10 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
       id: a.dataset.eid,
       word: a.querySelector('.entry-word').textContent.trim(),
       src: [...a.querySelectorAll('.entry-meta .src-badge')].map(b => b.textContent.replace(/\s+/g, ' ').trim()),
-      senses: [...a.querySelectorAll('.sense')].map(s => ({ id: s.dataset.sid, def: s.querySelector('.sense-def').textContent.replace(/\s+/g, ' ').trim(), en: (s.querySelector('.ex-en') || {}).textContent || '', zh: (s.querySelector('.ex-zh') || {}).textContent || '' })),
+      senses: [...a.querySelectorAll('.sense')].map(s => {
+        const txt = el => { const c = el.cloneNode(true); c.querySelectorAll('.ex-year').forEach(y => y.remove()); return c.textContent; };
+        return { id: s.dataset.sid, def: s.querySelector('.sense-def').textContent.replace(/\s+/g, ' ').trim(), ens: [...s.querySelectorAll('.ex-en')].map(txt), zhs: [...s.querySelectorAll('.ex-zh')].map(txt) };
+      }),
     })));
     const byId = new Map(dom.map(d => [d.id, d]));
     let missE = 0, missS = 0, badDef = 0, badEx = 0, badSrc = 0, badWord = 0, seen = 0;
@@ -133,12 +142,15 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
       if (d.word !== e.headword) badWord++;
       if (d.src.length !== e.sources.length) badSrc++;
       const sm = new Map(d.senses.map(s => [s.id, s]));
-      e.senses.forEach(s => {
-        const x = sm.get(s.senseId);
+      if (d.senses.length !== unitsOf(e).length) missS++;
+      unitsOf(e).forEach(u => {
+        const x = sm.get(u.senseId);
         if (!x) { missS++; return; }
         seen++;
-        if (x.def !== ws(s.text)) badDef++;
-        if (s.example && ((s.example.en && ws(x.en) !== ws(s.example.en)) || (s.example.zh && ws(x.zh) !== ws(s.example.zh)))) badEx++;
+        if (x.def !== ws(u.text)) badDef++;
+        /* 學習單位的全部不重複例句（各年度），依顯示出處在前的順序 */
+        const wantEn = u.examples.filter(z => z.en).map(z => ws(z.en)), wantZh = u.examples.filter(z => z.zh).map(z => ws(z.zh));
+        if (JSON.stringify(x.ens.map(ws)) !== JSON.stringify(wantEn) || JSON.stringify(x.zhs.map(ws)) !== JSON.stringify(wantZh)) badEx++;
       });
     });
     await page.evaluate(async () => { const s = await import(new URL('js/settings.js', location.href).href); s.setSetting('expandAll', false); });
@@ -197,16 +209,16 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     const cases = [
       [[chip('types', 'phrase')], e => e.type === 'phrase' && e.subtype === 'phrase', '片語／詞組'],
       [[chip('types', 'word')], e => e.type === 'word', '單字'],
-      [[chip('minSenses', 4)], e => e.senses.length >= 4, '4 個以上字義'],
+      [[chip('minSenses', 4)], e => unitsOf(e).length >= 4, '4 個以上字義'],
       [[chip('repeated', true)], e => yearsOf(e).length >= 2, '歷屆重複'],
       [[chip('multiPos', true)], e => new Set((e.pos || []).map(p => p.toLowerCase()).filter(p => p !== 'phr' && p !== 'idiom').map(p => ['v', 'vt', 'vi', 'linking-v', 'pp'].includes(p) ? 'v' : p)).size >= 2, '多詞性'],
-      [[chip('repeated', true), chip('minSenses', 3)], e => yearsOf(e).length >= 2 && e.senses.length >= 3, '重複＋3 個以上字義'],
+      [[chip('repeated', true), chip('minSenses', 3)], e => yearsOf(e).length >= 2 && unitsOf(e).length >= 3, '重複＋3 個以上字義'],
     ];
     for (const [sels, pred, label] of cases) {
       for (const s of sels) { await page.click(s); await page.waitForTimeout(100); }
       const c = await counts();
       const exE = E.filter(pred);
-      const exS = exE.reduce((n, e) => n + e.senses.length, 0);
+      const exS = exE.reduce((n, e) => n + unitsOf(e).length, 0);
       if (c.entries !== exE.length || c.senses !== exS) ok = false;
       det.push(`${label} ${c.entries}/${c.senses}${c.entries === exE.length && c.senses === exS ? '' : `≠${exE.length}/${exS}`}`);
       await clearAll();
@@ -536,11 +548,11 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     const lv = s => L.get(s.senseId) || 0;
     const exp = {
       entries: E.length, senses: totalSenses,
-      learnedEntries: E.filter(e => e.senses.some(s => lv(s) > 0)).length,
-      masteredEntries: E.filter(e => e.senses.every(s => lv(s) === 4)).length,
-      masteredSenses: E.reduce((n, e) => n + e.senses.filter(s => lv(s) === 4).length, 0),
-      unlearned: E.filter(e => !e.senses.some(s => lv(s) > 0)).length,
-      fav: E.filter(e => EF.has(e.entryId) || e.senses.some(s => SF.has(s.senseId))).length,
+      learnedEntries: E.filter(e => unitsOf(e).some(s => lv(s) > 0)).length,
+      masteredEntries: E.filter(e => unitsOf(e).every(s => lv(s) === 4)).length,
+      masteredSenses: E.reduce((n, e) => n + unitsOf(e).filter(s => lv(s) === 4).length, 0),
+      unlearned: E.filter(e => !unitsOf(e).some(s => lv(s) > 0)).length,
+      fav: E.filter(e => EF.has(e.entryId) || unitsOf(e).some(s => SF.has(s.senseId))).length,
     };
     exp.mastery = (() => { const n = exp.masteredSenses, d = totalSenses; if (!n) return '0%'; const v = n / d * 100; return v < 1 ? '<1%' : Math.floor(v) + '%'; })();
     const got = {};
@@ -551,8 +563,9 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     const yrows = await P.$$eval('.year-table tbody tr', rows => rows.map(r => [...r.querySelectorAll('td')].slice(0, 4).map(td => td.textContent.replace(/[^\d%<]/g, ''))));
     let yearOk = true;
     lex.years.forEach((y, i) => {
-      const ss = E.flatMap(e => e.senses.filter(s => s.year === y));
-      const ents = E.filter(e => e.senses.some(s => s.year === y)).length;
+      /* 各年度：該年度出現的學習單位（跨年度的同一義項在每個出現年度各算一次） */
+      const ss = E.flatMap(e => unitsOf(e).filter(u => u.years.includes(y)));
+      const ents = E.filter(e => unitsOf(e).some(u => u.years.includes(y))).length;
       const exRow = [String(ents), String(ss.length), String(ss.filter(s => lv(s) > 0).length)];
       if (!yrows[i] || yrows[i][0] !== exRow[0] || yrows[i][1] !== exRow[1] || yrows[i][2] !== exRow[2]) yearOk = false;
     });
@@ -675,7 +688,9 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     if (!p) ok = false;
     await setS('expandAll', true); await P.waitForTimeout(150);
     const exAll = await P.$$eval('#list-library .sense-ex', a => a.length);
-    const expectedEx = await P.$$eval('#list-library .sense', a => a.length);
+    /* v8.3.0：學習單位列出全部不重複例句（跨年度可能多於一句） */
+    const shownSids = await P.$$eval('#list-library .sense', a => a.map(x => x.dataset.sid));
+    const expectedEx = shownSids.reduce((n, sid) => n + (U.unitById.get(sid) ? U.unitById.get(sid).examples.length : 1), 0);
     await setS('showExEn', false); await setS('showExZh', false); await P.waitForTimeout(150);
     const exMasks = await P.$$eval('#list-library .sense-ex .masked', a => a.length);
     await setS('showExEn', true); await setS('showExZh', true);

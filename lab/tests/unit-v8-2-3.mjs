@@ -286,8 +286,10 @@ await check('M09', 'store.whenSaved()：沒有任何可用儲存空間時回報 
 
 await check('M10', '沒有新的儲存鍵、IndexedDB 版本仍為 1、備份格式仍為 6；新程式不呼叫 localStorage.clear／caches.delete／deleteDatabase', async () => {
   const src = readFileSync(resolve(lab, 'js/favstar.js'), 'utf8');
-  const changed = git('diff', '--name-only', 'origin/main', '--', 'lab/js').toString().trim().split('\n').filter(Boolean);
-  const added = git('diff', 'origin/main', '--', 'lab/js', 'lab/index.html').toString().split('\n').filter(l => l.startsWith('+') && !l.startsWith('+++'));
+  /* 檢查 v8.2.3 這次修改（v8.2.2＝6bf9de1 → v8.2.3＝1b7de36）。之後的版本另有自己的儲存檢查（v8.3.0：unit-v8-3-0 C18） */
+  const BASE = process.env.M10_BASE || '6bf9de1', HEAD = process.env.M10_HEAD || '1b7de36';
+  const changed = git('diff', '--name-only', BASE, HEAD, '--', 'lab/js').toString().trim().split('\n').filter(Boolean);
+  const added = git('diff', BASE, HEAD, '--', 'lab/js', 'lab/index.html').toString().split('\n').filter(l => l.startsWith('+') && !l.startsWith('+++'));
   const danger = added.filter(l => /localStorage\.clear|caches\.delete|deleteDatabase|\.unregister\(|indexedDB\.open|LS_PREFIX \+|localStorage\.(set|remove)Item/.test(l));
   const ok = store.DB_VERSION === 1 && store.EXPORT_FORMAT_VERSION === 6 && !/localStorage|indexedDB|caches\./.test(src) && !danger.length;
   return { ok, detail: `IndexedDB v${store.DB_VERSION}、備份 v${store.EXPORT_FORMAT_VERSION}；修改的程式 ${changed.join('、')}；新增行中的儲存操作 ${danger.length}${danger.length ? '：' + danger.slice(0, 2).join(' | ') : ''}` };

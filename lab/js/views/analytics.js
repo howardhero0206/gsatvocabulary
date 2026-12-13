@@ -429,8 +429,8 @@ export function createAnalyticsView(root) {
     const rare = PI.rare;
     const rareHTML = !rareInfo ? '<p class="an-muted">正在讀取題庫審查狀態…</p>'
       : rareInfo.failed ? '<p>目前無法讀取題庫的審查狀態，暫不提供熟字僻義統計。延伸字義不等於熟字僻義。</p>'
-      : rare && rare.approved.length ? `<p>已通過教師審查的熟字僻義：${fmtNum(rare.stats.senses)} 個字義，掌握率 ${pct(rare.stats.masteryRate, 1)}（已熟練 ${fmtNum(rare.stats.mastered)}）。另有 ${fmtNum(rare.pending)} 題待審查，暫不列入。</p>`
-      : `<p>熟字僻義題庫目前有 <b>${fmtNum(rare ? rare.pending : 0)}</b> 題尚待教師審查，還沒有可靠的分類依據，因此暫不提供熟字僻義統計。延伸字義不等於熟字僻義，不會把所有延伸字義當成熟字僻義。</p>`;
+      : rare && rare.approved.length ? `<p>已通過教師審查的熟字僻義：${fmtNum(rare.stats.senses)} 個字義，掌握率 ${pct(rare.stats.masteryRate, 1)}（已熟練 ${fmtNum(rare.stats.mastered)}）。另有 ${fmtNum(rare.pendingQ)} 題待審查，暫不列入。</p>`
+      : `<p>熟字僻義題庫目前有 <b>${fmtNum(rare ? rare.pendingQ : 0)}</b> 題尚待教師審查，還沒有可靠的分類依據，因此暫不提供熟字僻義統計。延伸字義不等於熟字僻義，不會把所有延伸字義當成熟字僻義。</p>`;
     const practice = PI.practice;
     return `${sec('多義字掌握情形', groups + kindFig, { tag: stateTag(), note: '同一個詞條的不同字義各自記錄熟悉度；「已學習中熟練比例」只看已經學過的字義，比較原題與延伸字義時較公平。' })}
       ${sec('部分字義已熟悉、其他字義仍不熟的詞條', mixedHTML + actions('poly:mixed', mixedIds, '多義字：待加強字義'), { note: '同一個詞條中，有字義已達「大致熟悉」以上，但其他字義仍是「不熟悉」或「模糊印象」。' })}
@@ -442,14 +442,15 @@ export function createAnalyticsView(root) {
   }
   function loadRare() {
     bank.loadBase().then(() => {
-      const pend = new Set(), ap = new Set();
+      const pend = new Set(), ap = new Set(), pendQ = new Map();
       bank.pendingAuto().filter(x => x.type === 'rare-sense').forEach(x => {
         pend.add(canonId(x.senseId));
+        pendQ.set(canonId(x.senseId), (pendQ.get(canonId(x.senseId)) || 0) + 1);   // v8.3.0：同一學習單位可能有不同年度的待審題
         if (bank.reviewOf({ questionId: x.questionId, reviewStatus: 'pending' }).status === 'approved') ap.add(canonId(x.senseId));
       });
       /* 已發布核准的熟字僻義題（Phase 8.2.1 起）建置時已列入可出題索引、不在待審清單，也要算進「已通過教師審查」 */
       dims.list.forEach(d => { if (hasAutoUnit(d.sid, 'rare-sense')) ap.add(d.sid); });
-      rareInfo = { pending: pend, approved: ap, v: Date.now() };
+      rareInfo = { pending: pend, approved: ap, pendingQ: pendQ, v: Date.now() };
       if (!destroyed && tab === 'poly') renderBody();
     }).catch(() => { rareInfo = { pending: new Set(), approved: new Set(), v: -1, failed: true }; if (!destroyed && tab === 'poly') renderBody(); });
   }

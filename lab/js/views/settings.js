@@ -441,6 +441,7 @@ export function createSettingsView(root) {
             <dt>整合詞條</dt><dd>${fmtNum(data.counts.entries)}（單字 ${fmtNum(data.counts.words)}、片語 ${fmtNum(data.counts.phrases)}）</dd>
             <dt>原始詞卡（出處）</dt><dd>${fmtNum(data.counts.records)}</dd>
             <dt>字義／例句</dt><dd>${fmtNum(data.counts.senses)}／${fmtNum(data.counts.examples)}</dd>
+            ${data.canonical && data.canonical.ok && data.counts.rawSenses !== data.counts.senses ? `<dt>跨年度相同義項</dt><dd data-k="canon-counts">原始字義 ${fmtNum(data.counts.rawSenses)} 個；不同年度相同的義項合併為一個學習單位（${fmtNum(data.canonical.groups)} 組），熟悉度、收藏與複習紀錄共用</dd>` : ''}
             ${data.sup && data.sup.counts.entries ? `<dt>模擬測驗補充字彙</dt><dd data-k="sup-counts">${fmtNum(data.sup.counts.entries)} 個詞條、${fmtNum(data.sup.counts.senses)} 個字義（學測模擬試題選項用字，另外統計，不是歷屆學測字彙）</dd>` : ''}
             <dt>字庫資料版本</dt><dd>${esc(data.dataVersion || '—')}（資料結構 ${esc(data.schemaVersion || '—')}）</dd>
             <dt>待審題庫</dt><dd>熟字僻義 ${quizM.rare} 題、學測詞彙模擬題 ${quizM.mock} 題，等待教師審查，尚未開放出題</dd>

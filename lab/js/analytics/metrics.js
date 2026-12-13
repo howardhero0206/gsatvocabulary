@@ -435,7 +435,7 @@ export function polysemy(dims, level, facts, scope, { rare = null, types = [] } 
     const r = grp();
     ap.forEach(sid => { const v = level(sid) || 0; r.senses++; if (v === 4) r.mastered++; if (v > 0) r.learned++; if (v === 1 || v === 2) r.weak++; });
     r.masteryRate = pct(r.mastered, r.senses);
-    rareOut = { approved: ap, pending: pend.length, stats: r };
+    rareOut = { approved: ap, pending: pend.length, pendingQ: pend.reduce((n, sid) => n + ((rare.pendingQ && rare.pendingQ.get(sid)) || 1), 0), stats: r };
   }
   /* 專屬多義字練習清單：部分字義已熟悉但其他字義仍弱的字義＋多義字測驗答錯的字義（去重，依詞條排列） */
   const practice = [];

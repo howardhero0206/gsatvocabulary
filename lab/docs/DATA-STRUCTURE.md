@@ -6,6 +6,7 @@
 > Phase 4～6 也沒有修改字庫資料；Phase 5 的題庫在 `lab/data/quiz/`（第 10 節），Phase 6 學習計畫使用的欄位見第 11 節。
 > Phase 8.2.2（v8.2.2 手機版介面微調）只修改介面樣式，沒有修改字庫、題庫或任何資料結構。
 > v8.2.3（測驗個別字義收藏）沒有修改字庫、題庫或資料結構：測驗中的字義星星沿用既有的 `senseStates.fav`（見 `STORAGE.md`），IndexedDB 仍為 v1、備份格式仍為 v6。
+> v8.3.0（跨年度重複義項整合）**沒有修改 `lexicon.json`**（2,616 個原始字義與 ID 全部保留），另外新增跨年度相同義項的對照層 `data/canonical-senses.json`（第 15 節）：網站把同一詞條、同詞性、同語義的原始字義當作一個學習單位（canonical sense，2,454 個）。
 > Phase 3 的例句挖空在瀏覽器中即時計算（`lab/js/flashcards/cloze.js`），不寫回字庫；無法可靠挖空的例句直接略過，不會產生或修改任何例句。
 
 GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/build_lexicon.py` 從 repo 根目錄的
@@ -20,7 +21,8 @@ GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/bui
 |---|---|---:|
 | **原始詞條**（record） | 原始 HTML 裡的一張詞卡，也就是 `VOC.sections[].groups[].items[]` 的一筆。同一個字出現在不同題目就是不同的原始詞條。 | 941 |
 | **整合詞條**（entry） | 把「相同字詞」的所有原始詞條（跨年度、跨題目）合併成一個詞條，方便查詢與學習紀錄。 | 868 |
-| **字義**（sense） | 每張詞卡上的「原題義」（1 個）與「延伸義」（1～3 個：延伸義、補充 1、補充 2）。**每個字義都分開保存，絕不合併。** | 2,616 |
+| **字義**（sense） | 每張詞卡上的「原題義」（1 個）與「延伸義」（1～3 個：延伸義、補充 1、補充 2）。**每個字義在 `lexicon.json` 都分開保存，絕不合併。** | 2,616 |
+| **學習單位**（canonical sense，v8.3.0） | 同一整合詞條中，詞性與語義相同的原始字義（不同年度或同一年度不同題目）合為一個學習單位，共用熟悉度與學習紀錄；ID＝最早出現的原始字義 ID（第 15 節）。只存在於對照層，不改字庫。 | 2,454 |
 | **例句** | 每個字義各有一組英文例句＋中文翻譯，存在該字義的 `example` 中。 | 2,616 組 |
 | **出處**（source） | 整合詞條中，每一個原始詞條的年度、大題、題號等資訊。 | 941 |
 
@@ -28,7 +30,8 @@ GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/bui
 - 只有「字詞文字相同」才會合併為同一個整合詞條（比對時忽略大小寫、彎引號／直引號、多餘空白）。
 - 115 年的 `dread (dreads)` 格式：括號前 `dread` 為詞條、括號內 `dreads` 為原題字形（存於 `surfaceForm`）。
 - 不做詞形還原（例如 `sprang`、`had sprung` 不會併入 `spring`），以免產生原檔沒有的判斷。
-- 字義**一律不合併**：即使不同年度的字義文字完全相同，也各自保留，並在品質報告中列為「疑似相同，供人工確認」。
+- 字義在 `lexicon.json` **一律不合併**：即使不同年度的字義文字完全相同，也各自保留，並在品質報告中列為「疑似相同，供人工確認」。
+- v8.3.0 起，網站另依 `data/canonical-senses.json`（第 15 節）把同一義項的多個原始字義當作一個學習單位；這是對照層，不改寫字庫，原始字義 ID 永久保留並對照到 canonical ID。
 
 ---
 
@@ -43,6 +46,9 @@ GSAT Vocabulary Lab 的字庫資料全部放在 `lab/data/`，由 `lab/tools/bui
 | `lab/data/id-registry.json` | **ID 登錄表**：讓重新轉換時所有 ID 永久不變 | ❌ 僅轉換程式使用 |
 | `lab/data/supplement/mock-vocab.json` | **模擬測驗補充字彙**（v8.2.4）：學測模擬題選項用字，不是歷屆學測字彙，另外統計（見第 14 節） | ✅（自我測驗、收藏、單字卡） |
 | `lab/data/supplement/id-registry.json` | 補充字彙永久 ID 對照（v8.2.4） | ❌ 僅建置與稽核工具使用 |
+| `lab/data/canonical-senses.json` | **跨年度相同義項對照**（v8.3.0）：146 組、162 個原始字義 ID → canonical ID（第 15 節） | ✅（載入失敗時退回 2,616 個原始字義） |
+| `lab/data/canonical/decisions.json` | 語義相同、文字不同的合併判斷與理由（46 組）、不合併清單（24 組）；人工維護（v8.3.0） | ❌ 僅建置工具使用 |
+| `lab/data/canonical/registry.json` | 已發布的 alias → canonical 永久對照（v8.3.0） | ❌ 僅建置工具使用 |
 
 網站中請以相對路徑載入，例如 `lab/index.html` 內使用 `fetch('data/lexicon.json')`。
 
@@ -408,3 +414,60 @@ Phase 7 **沒有新增或修改 `lab/data/` 下的任何檔案**；字庫、索�
 
 學生的收藏與熟悉度沿用 `senseStates`（字義 ID 為 `SUP…`）；學習分析、學習計畫、智慧複習只使用學測字庫字義。檢查規則在 `js/quiz/optsense.js` 的 `validateSupplement()`，由 `tools/build_quiz_bank.mjs` 與 `tools/audit_option_senses.mjs` 執行。
 
+---
+
+## 15. 跨年度相同義項對照 `lab/data/canonical-senses.json`（v8.3.0 起）
+
+同一個字或片語在不同年度（或同一年度的不同題目）出現時，原題義、延伸義、補充義常常重複。v8.3.0 起，網站把**同一個整合詞條中詞性與語義相同**的原始字義視為一個學習單位（canonical sense），熟悉度、收藏、單字卡、智慧複習、測驗、單字本、學習計畫與統計都以它為單位。`lexicon.json` 與原始 HTML 完全不改。
+
+### 15.1 判斷規則
+1. 必須是同一個整合詞條（`entryId`），不跨詞條合併（例如 stick 的延伸字 stick to 與詞條 stick to 不合併，列在報告第 6 節）。
+2. 詞性集合相同（由 `posRaw` 拆出；vi./vt. 與 vi. 視為不同），延伸字的字形欄位相同。
+3. 語義相同：去除詞性後的中文字義完全相同者自動判定（`identical-text`，100 組）；文字不同但語義相同者逐組人工判斷並寫明理由（`same-meaning`，46 組，`decisions.json`）。
+4. 一個字義同時涵蓋多個義項、與另一字義只有部分重疊者不合併（報告第 5 節，64 組）；詞性或語義不同者列入 `notMerged`（24 組）。
+5. 同一張詞卡內文字不同的兩個字義視為作者刻意分列，不合併；文字完全相同的 16 組則合併。
+
+### 15.2 ID
+- **canonical ID**＝該義項最早出現的原始字義 ID（年度 → 原始詞條序 → 字義位置 O、X1、X2、X3），例如 call for「要求」111 的 `R111-0087-O` 與 113 的 `R113-0041-O` → canonical `R111-0087-O`，`R113-0041-O` 為 alias。
+- alias 永久對照到 canonical ID（`canonical/registry.json`）；`tools/build_canonical.mjs --check` 會擋下刪除或改指已發布的對照。新年度加入時，與既有義項相同者沿用既有 canonical ID。
+- canonical lemma＝既有的整合詞條 `entryId`（不新增 ID）。
+
+### 15.3 檔案格式
+
+```json
+{
+  "format": "gsat-vocabulary-lab/canonical-senses", "formatVersion": 1,
+  "mapVersion": 1, "mapHash": "01047c71b7a9", "generator": "lab/tools/build_canonical.mjs",
+  "lexicon": { "dataVersion": "1.0.0", "schemaVersion": "1.0.0", "sha256": "72f5b02a97fb731d" },
+  "rule": "canonical sense ID＝該義項最早出現（年度→原始詞條序→字義位置）的原始字義 ID；…",
+  "counts": { "entries": 868, "records": 941, "rawSenses": 2616, "canonicalSenses": 2454, "mergedGroups": 146, "aliasIds": 162,
+              "entriesWithMerges": 77, "crossYearGroups": 118, "sameYearGroups": 28, "withinRecordGroups": 16,
+              "originalRaw": 941, "originalCanonical": 899, "examplesRaw": 2616, "examplesUnique": 2566,
+              "byBasis": { "identical-text": 100, "same-meaning": 46 }, "byYear": { "111": { "rawSenses": 480, "canonicalSenses": 477 }, "…": {} } },
+  "groups": [
+    { "id": "R111-0004-X1", "entryId": "E00756", "members": ["R111-0004-X1", "R115-0114-O"], "basis": "same-meaning",
+      "examples": ["R111-0004-X1", "R115-0114-O"], "note": "stretch vi. 延伸；…同義。" }
+  ]
+}
+```
+
+| 欄位 | 說明 |
+|---|---|
+| `mapVersion`、`mapHash` | 對照版本與內容雜湊；學生端的遷移標記記錄這兩個值，對照改版時會再遷移一次 |
+| `groups[].id` | canonical ID（＝`members[0]`） |
+| `groups[].members` | 這個學習單位的全部原始字義 ID（依年度 → 詞條序 → 字義位置） |
+| `groups[].basis` | `identical-text`（文字完全相同）或 `same-meaning`（人工判斷語義相同） |
+| `groups[].examples` | 保留的例句來源（英文與中文都完全相同的例句只留第一句） |
+| `groups[].note` | 人工判斷的理由（`same-meaning`） |
+
+沒有列在 `groups` 的原始字義自己就是一個學習單位（canonical ID＝原始 ID）。
+
+### 15.4 網站中的資料（`js/data.js`、`js/canon.js`）
+- `data.entries[].senses`：學習單位（2,454）。每個學習單位的 `senseId` 是 canonical ID，顯示的字義與詞性取第一個原題義出處（沒有原題義就取最早出處，記在 `_.displayFrom`）。
+- `_.members`（原始字義 ID）、`_.occ`（每個出處：`senseId`、`year`、`part`、`kind`、`text`）、`_.years`、`_.examples`（不重複的例句與年度）、`_.texts`（不同年度寫法）。含任一原題義出處就是原題義。
+- `data.senseById`／`data.senseToEntry` 為 AliasMap：用舊 ID 查詢會得到同一個學習單位；原始字義保留在 `data.rawSenseById`（2,616）。
+- `data.counts.senses`＝2,454、`data.counts.rawSenses`＝2,616；`data.canonical` 記錄對照版本、組數與是否載入成功。
+- 篩選：年度、大題、原題／延伸以 `occMatch()` 判斷，任一出處**同時**符合全部條件才算（例：111＋原題義不包含 edge「優勢」，因為它在 111 是延伸義、113 才是原題義）。
+- 對照表無法載入時，網站退回 2,616 個原始字義照常使用，且不執行學習紀錄遷移。
+
+學習紀錄如何改用 canonical ID，見 [`STORAGE.md`](STORAGE.md) 第 11 節；整合結果與完整清單見 `docs/reports/canonical-report.md`、`canonical-groups.csv`。

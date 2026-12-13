@@ -27,6 +27,9 @@ const repoRoot = path.dirname(labDir);
 const lex = JSON.parse(fs.readFileSync(lexPath, 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(dataDir, 'manifest.json'), 'utf8'));
 const E = lex.entries;
+/* v8.3.0：跨年度相同義項合併為學習單位（data/canonical-senses.json）；字義與例句的顯示數字依學習單位計算，原始字義仍全部保留 */
+const canonPath = path.join(dataDir, 'canonical-senses.json');
+const CANON = fs.existsSync(canonPath) ? JSON.parse(fs.readFileSync(canonPath, 'utf8')) : null;
 const siteSrc = fs.readFileSync(path.join(labDir, 'js', 'site.js'), 'utf8');
 const field = k => { const m = siteSrc.match(new RegExp(`${k}:\\s*(['"])(.*?)\\1`)); return m ? m[2] : null; };
 const CREDIT = { lead: 'Designed & Developed by', author: 'Howard Chang', school: "Kaohsiung Girls' Senior High School", motto: 'Every word brings you one step closer.' };
@@ -260,8 +263,9 @@ async function uiText(page) {
     const footerVer = await p.textContent('.footer-ver');
     await c.close();
     const words = E.filter(e => e.type === 'word').length, phrases = E.filter(e => e.type === 'phrase').length;
-    const senses = E.reduce((n, e) => n + e.senses.length, 0);
-    const examples = E.reduce((n, e) => n + e.senses.filter(s => s.example && (s.example.en || s.example.zh)).length, 0);
+    const rawSenses = E.reduce((n, e) => n + e.senses.length, 0);
+    const senses = CANON ? CANON.counts.canonicalSenses : rawSenses;
+    const examples = CANON ? CANON.counts.examplesUnique : E.reduce((n, e) => n + e.senses.filter(s => s.example && (s.example.en || s.example.zh)).length, 0);
     const records = E.reduce((n, e) => n + e.sources.length, 0);
     const f = n => n.toLocaleString('zh-TW');
     const kv = t.kv;
@@ -269,8 +273,9 @@ async function uiText(page) {
       && kv['開發者'] === CREDIT.author && kv['學校'] === CREDIT.school && kv['目前版本'].startsWith(`v${VERSION}`) && footerVer.trim() === `v${VERSION}`
       && kv['整合詞條'] === `${f(E.length)}（單字 ${f(words)}、片語 ${f(phrases)}）` && kv['原始詞卡（出處）'] === f(records)
       && kv['字義／例句'] === `${f(senses)}／${f(examples)}` && kv['收錄年度'] === lex.years.join('、')
+      && (!CANON || (kv['跨年度相同義項'] || '').startsWith(`原始字義 ${f(rawSenses)} 個；`) && (kv['跨年度相同義項'] || '').includes(`${f(CANON.counts.mergedGroups)} 組`))
       && kv['字庫資料版本'] === `${manifest.dataVersion}（資料結構 ${manifest.schemaVersion}）` && t.links === 5;
-    return { ok, detail: `開發者 ${kv['開發者']}；學校 ${kv['學校']}；版本 ${kv['目前版本']}（頁尾 ${footerVer.trim()}）；整合詞條 ${kv['整合詞條']}；字義／例句 ${kv['字義／例句']}；字庫 ${kv['字庫資料版本']}；原始網站連結 ${t.links}` };
+    return { ok, detail: `開發者 ${kv['開發者']}；學校 ${kv['學校']}；版本 ${kv['目前版本']}（頁尾 ${footerVer.trim()}）；整合詞條 ${kv['整合詞條']}；字義／例句 ${kv['字義／例句']}${CANON ? `（${kv['跨年度相同義項']}）` : ''}；字庫 ${kv['字庫資料版本']}；原始網站連結 ${t.links}` };
   });
   await step('P13', '關於本站', '側邊署名、頁尾「關於本站」連結可直接開啟並定位；重複點擊仍會定位', async () => {
     const { c, p } = await open(DESK, '#/library', '#count-library');
@@ -353,7 +358,9 @@ async function uiText(page) {
       'gsatVocabLab.flashcards.v1', 'gsatVocabLab.flashcards.session.v1', 'gsatVocabLab.reviewLogs.v1',
       'gsatVocabLab.srs.settings.v1', 'gsatVocabLab.srs.session.v1', 'gsatVocabLab.srs.sprint.v1', 'gsatVocabLab.srs.states.v1', 'gsatVocabLab.srs.migration.v1',
       // Phase 8 新增（docs/STORAGE.md 第 10 節）
-      'gsatVocabLab.mine.v1', 'gsatVocabLab.voice.v1', 'gsatVocabLab.guide.v1', 'gsatVocabLab.backupMeta.v1', 'gsatVocabLab.tools.v1', 'gsatVocabLab.pwa.v1'];
+      'gsatVocabLab.mine.v1', 'gsatVocabLab.voice.v1', 'gsatVocabLab.guide.v1', 'gsatVocabLab.backupMeta.v1', 'gsatVocabLab.tools.v1', 'gsatVocabLab.pwa.v1',
+      // v8.3.0 新增：跨年度義項整合的完成標記與整合前備份（docs/STORAGE.md 第 11 節）
+      'gsatVocabLab.canonical.migration.v1', 'gsatVocabLab.canonical.backup.v1'];
     const ok = info.dbs.length === 1 && info.dbs[0] === 'gsat-vocabulary-lab' && info.keys.every(k => allowed.includes(k));
     return { ok, detail: `IndexedDB：${info.dbs.join('、')}；localStorage：${info.keys.join('、') || '（無）'}` };
   });
@@ -396,7 +403,10 @@ async function uiText(page) {
       const same = JSON.stringify(before.s) === JSON.stringify(after.s) && JSON.stringify(before.e) === JSON.stringify(after.e)
         && JSON.stringify(before.settings) === JSON.stringify(after.settings) && before.last && after.last && before.last.entryId === after.last.entryId;
       const expectS = picks[0].senses.length + 2;
-      const ok = same && before.s.length === expectS && JSON.stringify(oldStats) === JSON.stringify(newStats) && resume === picks[1].headword
+      /* v8.3.0：舊版（v8.3.0 以前）的「全部字義」是原始字義數 2,616，新版是學習單位數 2,454；其他數字必須相同 */
+      const fN = n => n.toLocaleString('zh-TW');
+      const expStats = oldStats.map((v, i) => (i === 1 && CANON && v === fN(CANON.counts.rawSenses) ? fN(CANON.counts.canonicalSenses) : v));
+      const ok = same && before.s.length === expectS && JSON.stringify(expStats) === JSON.stringify(newStats) && resume === picks[1].headword
         && ex.format === 'gsat-vocabulary-lab/progress' && ex.formatVersion >= 6 && ex.senses.length === before.s.length;
       return { ok, detail: `接續上次瀏覽 預期 ${picks[1].headword}／實際 ${resume}；字義紀錄 ${before.s.length}（預期 ${expectS}）→ ${after.s.length}、詞條紀錄 ${before.e.length} → ${after.e.length}（逐欄相同 ${same}）；總覽數字 ${oldStats.join('/')} → ${newStats.join('/')}；匯出格式 v${ex.formatVersion}` };
     });

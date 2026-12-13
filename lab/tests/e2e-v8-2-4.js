@@ -291,7 +291,7 @@ function prepareOld() {
     return { ok, detail: `牌組 ${ids.join('、')}；正面「${front.slice(0, 50)}」；背面含字義 ${/(微不足道|虛幻|不真實)/.test(back)}；評「會」後熟悉度 ${lv}；複習紀錄 ${logsBefore}→${logsAfter}；智慧複習待複習中的補充字彙 ${due}` };
   });
 
-  await step('F08', '統計口徑', '統計口徑不變：字庫頁 868 詞條、2,616 字義；設定頁另列補充字彙 94 詞條、95 字義；學習分析與學習計畫不計入補充字彙', async () => {
+  await step('F08', '統計口徑', '統計口徑不變：字庫頁 868 詞條、學習單位數（v8.3.0 起跨年度相同義項合併：2,454）；設定頁另列補充字彙 94 詞條、95 字義；學習分析與學習計畫不計入補充字彙', async () => {
     const { c, p } = await fresh();
     await p.evaluate(async u => { const s = await import(u); s.change([{ kind: 'sense', id: 'SUP0053-1', entryId: 'SUP0053', fav: true, level: 3 }], 't'); }, U(base, 'js/store.js'));
     await p.goto(base + '#/library'); await p.waitForSelector('#count-library');
@@ -306,7 +306,12 @@ function prepareOld() {
       return { facts: JSON.stringify(Object.keys(f)), supFacts: JSON.stringify(f).includes('SUP0053'), supAct: keys(act.sense).some(k => /^SUP/.test(k)) };
     }, [U(base, 'js/analytics/engine.js'), U(base, 'js/planner/engine.js')]).catch(e => ({ err: e.message }));
     await c.close();
-    const ok = /868 個詞條、2,616 個字義/.test(lib) && /v8\.2\.4（Phase 8\.2\.4）/.test(ver) && /94 個詞條、95 個字義/.test(supRow) && an && !an.err && !an.supFacts && !an.supAct;
+    /* v8.3.0：字義數＝學習單位數（tests/canon-model.js 由對照檔獨立計算）；版本號不低於 8.2.4 */
+    const CM = require('./canon-model.js');
+    const nUnits = CM.buildUnits(JSON.parse(fs.readFileSync(lexPath, 'utf8')), CM.loadCanon(path.dirname(lexPath))).total;
+    const vm = String(ver).match(/v(\d+)\.(\d+)\.(\d+)（Phase (\d+\.\d+\.\d+)）/);
+    const verOk = !!vm && `${vm[1]}.${vm[2]}.${vm[3]}` === vm[4] && (Number(vm[1]) * 1e6 + Number(vm[2]) * 1e3 + Number(vm[3])) >= 8002004;
+    const ok = new RegExp(`868 個詞條、${nUnits.toLocaleString('en-US')} 個字義`).test(lib) && verOk && /94 個詞條、95 個字義/.test(supRow) && an && !an.err && !an.supFacts && !an.supAct;
     return { ok, detail: `字庫「${lib.replace(/\s+/g, ' ').slice(0, 60)}」；版本 ${ver}；補充字彙「${supRow}」；學習分析含補充字彙 ${an && an.supFacts}、學習計畫含補充字彙 ${an && an.supAct}${an && an.err ? '；' + an.err : ''}` };
   });
 
