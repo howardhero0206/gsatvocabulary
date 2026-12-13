@@ -858,9 +858,13 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     const ex = JSON.parse(fs.readFileSync(file, 'utf8'));
     await c.close();
     const same = k => before[k] === afterOpen[k] && before[k] === afterQuiz[k];
-    const ok = /v4\.0\.0/.test(oldVer) && ['ss', 'es', 'logs', 'rs', 'ls'].every(same) && nLogs === 24 && nRs === 12 && theme === 'dark'
+    /* v8.2.3：localStorage 只要求舊版的每個鍵（與深色設定）都完整保留；之後的版本會新增自己的鍵
+       （例如 Phase 7 測驗後建立 gsatVocabLab.analytics.v1），新增的鍵列在說明中，不算遺失 */
+    const lsKept = [afterOpen, afterQuiz].every(a => { const now = new Set(JSON.parse(a.ls).map(x => JSON.stringify(x))); return JSON.parse(before.ls).every(x => now.has(JSON.stringify(x))); });
+    const lsAdded = JSON.parse(afterQuiz.ls).map(x => x[0]).filter(k => !JSON.parse(before.ls).some(x => x[0] === k));
+    const ok = /v4\.0\.0/.test(oldVer) && ['ss', 'es', 'logs', 'rs'].every(same) && lsKept && nLogs === 24 && nRs === 12 && theme === 'dark'
       && ex.formatVersion >= 4 && ex.quiz && ex.quiz.attempts.length === 1 && ex.reviewLogs.length === nLogs && ex.senses.length === JSON.parse(before.ss).length;
-    return { ok, detail: `舊版「${oldVer}」→ 新版；熟悉度與收藏 ${same('ss')}、詞條收藏 ${same('es')}、作答紀錄 ${nLogs} 筆 ${same('logs')}、智慧複習排程 ${nRs} 筆 ${same('rs')}、個人設定 ${same('ls')}（深色 ${theme}）；測驗後匯出 v${ex.formatVersion}：測驗 ${ex.quiz && ex.quiz.attempts.length} 份、作答紀錄 ${ex.reviewLogs.length}、字義紀錄 ${ex.senses.length}` };
+    return { ok, detail: `舊版「${oldVer}」→ 新版；熟悉度與收藏 ${same('ss')}、詞條收藏 ${same('es')}、作答紀錄 ${nLogs} 筆 ${same('logs')}、智慧複習排程 ${nRs} 筆 ${same('rs')}、個人設定 ${lsKept}（深色 ${theme}；新版新增的鍵 ${lsAdded.join('、') || '無'}）；測驗後匯出 v${ex.formatVersion}：測驗 ${ex.quiz && ex.quiz.attempts.length} 份、作答紀錄 ${ex.reviewLogs.length}、字義紀錄 ${ex.senses.length}` };
   });
 
   /* ============================================================ Z24 */

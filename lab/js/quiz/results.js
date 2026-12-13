@@ -12,6 +12,7 @@ import { breakdown, KEY } from './scoring.js';
 import { stemHTML, optionsHTML, explainHTML } from './render.js';
 import { LETTERS, senseInfo, typeLabel, sourceBadge, fmtDuration, POS_GROUP_ZH } from './qview.js';
 import { lexiconLookups } from './validate.js';
+import * as favstar from '../favstar.js';
 
 let LOOKUPS = null;
 const VIEW_FILTERS = [['all', '全部'], ['wrong', '答錯'], ['unanswered', '未作答'], ['correct', '答對'], ['flagged', '曾標記']];
@@ -38,7 +39,7 @@ export function createResultView(root, attempt, hooks) {
   const paper = !!hooks.paper;
   // 完整試卷顯示全部題目；結果頁預設先看答錯的題目
   let filter = !paper && attempt.graded.some(g => !g.correct) ? 'wrong' : 'all';
-  const ctx = { data, lookups: LOOKUPS, speechOK: false, playLimit: 0 };
+  const ctx = { data, lookups: LOOKUPS, speechOK: false, playLimit: 0, favStars: true }; // v8.2.3：結果回顧顯示個別字義星星
   const ansOf = i => ({ ...(attempt.answers[i] || {}), result: attempt.graded[i], checked: true });
 
   function tableHTML(title, map, labelFn) {
@@ -94,7 +95,7 @@ export function createResultView(root, attempt, hooks) {
         ${optionsHTML(q, ansOf(i), 'review', ctx)}
         ${(TYPE_BY_KEY[q.type] || {}).input === 'choice' ? `<p class="qz-ans-line">妳的答案：<strong>${Number.isInteger(a.value) ? `${LETTERS[a.value]}　${esc(q.options[a.value].text)}` : '未作答'}</strong>　正確答案：<strong>${LETTERS[q.correctIndex]}　${esc(q.correctAnswer)}</strong></p>` : ''}
         ${explainHTML(q, ansOf(i), ctx, { related: !paper })}
-        ${q.type !== 'matching' ? `<div class="qz-item-actions"><button type="button" class="btn sm" data-res="fav" data-sid="${esc(q.senseId)}" data-eid="${esc(q.entryId || '')}">${icon('star')}${store.isSenseFav(q.senseId) ? '已收藏' : '收藏這個字義'}</button></div>` : ''}
+        ${q.type !== 'matching' ? `<div class="qz-item-actions"><button type="button" class="btn sm${store.isSenseFav(q.senseId) ? ' on' : ''}" data-res="fav" data-sid="${esc(q.senseId)}" data-eid="${esc(q.entryId || '')}" data-fav-main="${esc(q.senseId)}" aria-pressed="${store.isSenseFav(q.senseId)}">${favstar.mainLabelHTML(store.isSenseFav(q.senseId))}</button></div>` : ''}
       </div></details>`;
   }
   function summaryWord(q) {
@@ -178,6 +179,7 @@ export function createResultView(root, attempt, hooks) {
     toast(`已建立複習清單（${sids.length} 個字義）${v.fav ? '，並加入收藏' : ''}`);
   }
   function onClick(e) {
+    if (e.target.closest('[data-fav-sid]')) return; // 星星只負責收藏（favstar.js 已處理）
     const f = e.target.closest('[data-res-filter]');
     if (f) { filter = f.dataset.resFilter; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
     const b = e.target.closest('[data-res]');
@@ -191,11 +193,9 @@ export function createResultView(root, attempt, hooks) {
     else if (act === 'print') window.print();
     else if (act === 'list') makeList();
     else if (act === 'fav') {
+      // v8.2.3：與星星共用同一個收藏流程（favstar.toggle）；按鈕文字由 favstar.sync() 同步
       const sid = b.dataset.sid;
-      const on = !store.isSenseFav(sid);
-      store.change([{ kind: 'sense', id: sid, entryId: data.senseToEntry.get(sid), fav: on }], on ? '收藏字義' : '取消收藏字義');
-      b.innerHTML = `${icon('star')}${on ? '已收藏' : '收藏這個字義'}`;
-      toast(on ? '已收藏這個字義' : '已取消收藏');
+      favstar.toggle(sid, b.dataset.eid || data.senseToEntry.get(sid));
     } else if (act === 'level') {
       const sid = b.dataset.sid, v = Number(b.dataset.v);
       const si = senseInfo(data, sid);

@@ -6,8 +6,23 @@ import { esc, icon } from '../ui.js';
 import { TYPE_BY_KEY } from './types.js';
 import { VERDICT_LABEL, diffChars } from './answer.js';
 import { LETTERS, markSpans, blankHTML, hintHTML, optionDetail, senseInfo, relatedSenses, lexiconGlossOf } from './qview.js';
+import { starHTML, isValidSense } from '../favstar.js';
 
 const inputOf = q => (TYPE_BY_KEY[q.type] || {}).input;
+
+/*
+  v8.2.3 個別字義星星收藏：只在答案公布後（mode 不是 'run'）且呼叫端開啟 ctx.favStars 時顯示；
+  只使用題目資料中明確記錄的 senseId（選項 senseId、配對 pairs[].senseId、同詞條字義），且必須存在於字庫。
+  作答中（練習模式作答前、考試模式交卷前）完全不輸出星星，避免收藏狀態或字義說明洩漏答案。
+*/
+const starsOn = (mode, ctx) => mode !== 'run' && !!(ctx && ctx.favStars && ctx.data);
+function senseLabel(data, sid) {
+  const si = senseInfo(data, sid);
+  return si ? `${si.word}（${si.pos || '—'}）${si.gloss}` : sid;
+}
+function senseStar(ctx, sid, cls = '') {
+  return isValidSense(ctx.data, sid) ? starHTML(ctx.data, sid, senseLabel(ctx.data, sid), cls) : '';
+}
 
 /* 題幹（不含選項） */
 export function stemHTML(q, ans, mode, ctx) {
@@ -61,7 +76,8 @@ export function optionsHTML(q, ans, mode, ctx) {
   if (input === 'typed') return typedHTML(q, ans, mode, ctx);
   const reveal = mode !== 'run';
   const chosen = ans && Number.isInteger(ans.value) ? ans.value : null;
-  return `<div class="qz-options" role="radiogroup" aria-label="選項">${q.options.map((o, i) => {
+  const stars = starsOn(mode, ctx) && q.options.some(o => isValidSense(ctx.data, o.senseId));
+  return `<div class="qz-options${stars ? ' has-stars' : ''}" role="radiogroup" aria-label="選項">${q.options.map((o, i) => {
     const isCorrect = i === q.correctIndex;
     const cls = ['qz-opt'];
     if (chosen === i) cls.push('sel');
@@ -70,12 +86,14 @@ export function optionsHTML(q, ans, mode, ctx) {
     const detail = reveal && ctx && ctx.data ? optionDetail(ctx.data, q, o) : '';
     const lex = reveal && !o.senseId && q.type === 'gsat-mock' && ctx && ctx.lookups ? lexiconGlossOf(ctx.data, o.text, ctx.lookups) : null;
     const lang = /[A-Za-z]/.test(o.text) && !/[一-鿿]/.test(o.text) ? ' lang="en"' : '';
-    return `<button type="button" class="${cls.join(' ')}" role="radio" aria-checked="${chosen === i}" data-opt="${i}" ${reveal ? 'aria-disabled="true"' : ''}>
+    const btn = `<button type="button" class="${cls.join(' ')}" role="radio" aria-checked="${chosen === i}" data-opt="${i}" ${reveal ? 'aria-disabled="true"' : ''}>
       <span class="qz-letter-badge" aria-hidden="true">${LETTERS[i]}</span>
       <span class="qz-opt-text"><span class="t"${lang}>${esc(o.text)}</span>${detail ? `<span class="d">${esc(detail)}</span>` : ''}${lex ? `<span class="d">字庫字義：${esc(lex)}</span>` : (reveal && q.type === 'gsat-mock' && !o.senseId && !isCorrect ? '<span class="d muted">字庫未收錄這個選項的字義</span>' : '')}</span>
       ${reveal && isCorrect ? `<span class="qz-mark ok" aria-label="正確答案">${icon('check')}</span>` : ''}
       ${reveal && chosen === i && !isCorrect ? `<span class="qz-mark bad" aria-label="妳的答案">${icon('x')}</span>` : ''}
     </button>`;
+    // 星星與選項是兩個並列的按鈕（不巢狀）；選項沒有字庫字義 ID 時不顯示星星
+    return stars ? `<div class="qz-opt-wrap">${btn}${senseStar(ctx, o.senseId, 'qz-opt-star')}</div>` : btn;
   }).join('')}</div>`;
 }
 
@@ -118,7 +136,11 @@ function matchingHTML(q, ans, mode, ctx) {
         <span class="qz-letter-badge" aria-hidden="true">${LETTERS[j]}</span><span class="t">${esc(q.pairs[pi].meaning)}</span>
         <span class="qz-mtag">${who >= 0 ? `← ${who + 1}` : ''}</span></button>`;
     }).join('')}</div>
-    ${reveal ? `<div class="qz-match-key"><div class="fc-label">正確配對</div><ul>${q.pairs.map((p, i) => `<li class="${g && g.pairs && g.pairs[i].ok ? 'ok' : 'bad'}"><span lang="en">${esc(p.word)}</span>（${esc(p.pos || '')}）＝ ${esc(p.meaning)}${g && g.pairs && !g.pairs[i].ok ? `<span class="muted">　妳的配對：${val[i] !== null && val[i] !== undefined ? esc(q.pairs[val[i]].meaning) : '未配對'}</span>` : ''}</li>`).join('')}</ul></div>` : ''}
+    ${reveal ? `<div class="qz-match-key"><div class="fc-label">正確配對</div><ul>${q.pairs.map((p, i) => {
+      const text = `<span lang="en">${esc(p.word)}</span>（${esc(p.pos || '')}）＝ ${esc(p.meaning)}${g && g.pairs && !g.pairs[i].ok ? `<span class="muted">　妳的配對：${val[i] !== null && val[i] !== undefined ? esc(q.pairs[val[i]].meaning) : '未配對'}</span>` : ''}`;
+      const star = starsOn(mode, ctx) ? senseStar(ctx, p.senseId) : '';
+      return `<li class="${g && g.pairs && g.pairs[i].ok ? 'ok' : 'bad'}${star ? ' has-star' : ''}">${star ? `<div class="qz-star-row"><span class="qz-star-text">${text}</span>${star}</div>` : text}</li>`;
+    }).join('')}</ul></div>` : ''}
   </div>`;
 }
 
@@ -142,7 +164,11 @@ export function explainHTML(q, ans, ctx, opts = {}) {
       ${si.source ? `<p class="qz-src-line">學測來源：${esc(si.source)}</p>` : ''}</div>`);
     if (opts.related !== false) {
       const rel = relatedSenses(data, q.senseId);
-      if (rel.length) parts.push(`<details class="qz-related"><summary>查看同一詞條的其他字義（${rel.length}）</summary><ul>${rel.map(r => `<li><span class="badge ${r.kind === 'original' ? 'accent' : ''}">${esc(r.kindLabel)}</span> <span lang="en">${esc(r.word)}</span>　${esc(r.text)}${r.year ? `<span class="muted">（${r.year}）</span>` : ''}</li>`).join('')}</ul></details>`);
+      if (rel.length) parts.push(`<details class="qz-related"><summary>查看同一詞條的其他字義（${rel.length}）</summary><ul>${rel.map(r => {
+        const text = `<span class="badge ${r.kind === 'original' ? 'accent' : ''}">${esc(r.kindLabel)}</span> <span lang="en">${esc(r.word)}</span>　${esc(r.text)}${r.year ? `<span class="muted">（${r.year}）</span>` : ''}`;
+        const star = ctx.favStars ? senseStar(ctx, r.senseId) : '';
+        return `<li${star ? ' class="has-star"' : ''}>${star ? `<div class="qz-star-row"><span class="qz-star-text">${text}</span>${star}</div>` : text}</li>`;
+      }).join('')}</ul></details>`);
     }
   }
   if (q.type === 'gsat-mock') parts.push(`<p class="qz-src-line">本題為另行撰寫的學測詞彙模擬題，不是學測原題${q.difficulty ? `；目標難度 ${esc(q.difficulty)} 為命題者預估，非官方 CEFR 分級` : ''}。</p>`);
