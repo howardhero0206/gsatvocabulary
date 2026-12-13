@@ -1,7 +1,7 @@
 /* ==========================================================================
    v8.2.4 題庫選項字義稽核（Node.js 20+，不需安裝套件）
    用法（在 repo 根目錄）：
-     node lab/tools/audit_option_senses.mjs [--lab <lab 資料夾>] [--out <報告資料夾>] [--name <報告檔名前綴>] [--strict]
+     node lab/tools/audit_option_senses.mjs [--lab <lab 資料夾>] [--label <報告中的名稱>] [--out <報告資料夾>] [--name <報告檔名前綴>] [--strict]
    - 掃描全部題庫：data/quiz/auto/<12 種題型>.json、data/quiz/mock-gsat.json，以及建置輸入 data/quiz/curated/*.json。
    - 逐題、逐個選項（含誘答、配對組）以 js/quiz/optsense.js 分類並檢查字義 ID：
        字彙選項必須對應到學測字庫或模擬測驗補充字彙中確實存在、而且與選項文字一致的字義；
@@ -12,12 +12,13 @@
    - --lab 可指向其他版本的 lab 資料夾（例如修復前的 v8.2.3），用同一套規則比較修復前後。
    ========================================================================== */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
-import { resolve, dirname, join } from 'node:path';
+import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 const LAB = resolve(arg('--lab', resolve(here, '..')));   // 被稽核的資料
+const LABEL = arg('--label', relative(process.cwd(), LAB) || '.');   // 報告中顯示的資料名稱（不寫入本機絕對路徑）
 const CODE = resolve(here, '..');                         // 稽核規則（一律使用目前版本的程式）
 const OUT = arg('--out');
 const NAME = arg('--name', 'option-sense-audit');
@@ -144,7 +145,7 @@ problems.filter(r => r.diagnosis).forEach(r => { byCause[r.diagnosis.cause] = (b
 const nonLexTotal = {};
 types.forEach(t => Object.entries(t.nonLexical).forEach(([k, n]) => { nonLexTotal[k] = (nonLexTotal[k] || 0) + n; }));
 const summary = {
-  lab: LAB, generatedAt: new Date().toISOString(),
+  lab: LABEL, generatedAt: new Date().toISOString(),
   lexicon: { entries: data.counts.entries, senses: data.counts.senses },
   supplement: { entries: data.sup.counts.entries, senses: data.sup.counts.senses, invalid: data.sup.invalid },
   questions: sum('questions'), activeQuestions: sum('activeQuestions'), options: sum('options'),
@@ -171,7 +172,7 @@ const tz = t => (t.startsWith('curated:') ? `修訂稿（建置輸入）・${TYP
 function md() {
   const L = [];
   L.push(`# 題庫選項字義稽核（${NAME}）`, '');
-  L.push(`- 稽核資料：\`${LAB}\``, `- 產生時間：${summary.generatedAt}`, `- 學測字庫：${n(summary.lexicon.entries)} 個詞條、${n(summary.lexicon.senses)} 個字義；模擬測驗補充字彙：${n(summary.supplement.entries)} 個詞條、${n(summary.supplement.senses)} 個字義（另外統計）`, '');
+  L.push(`- 稽核資料：\`${LABEL}\``, `- 產生時間：${summary.generatedAt}`, `- 學測字庫：${n(summary.lexicon.entries)} 個詞條、${n(summary.lexicon.senses)} 個字義；模擬測驗補充字彙：${n(summary.supplement.entries)} 個詞條、${n(summary.supplement.senses)} 個字義（另外統計）`, '');
   L.push('## 總覽', '');
   L.push('| 項目 | 全部題目 | 學生可作答的題目 |', '|---|---:|---:|');
   L.push(`| 題目數 | ${n(summary.questions)} | ${n(summary.activeQuestions)} |`);

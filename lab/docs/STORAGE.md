@@ -70,6 +70,8 @@ GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽
 
 ### `senseStates`（keyPath `id`，索引 `entryId`）
 
+> v8.2.4：在測驗中收藏、或用單字卡複習「模擬測驗補充字彙」時，也寫入這個資料表（`id` 為 `SUP0053-1`、`entryId` 為 `SUP0053`）。不需要遷移，IndexedDB 版本仍為 1、備份格式仍為 v6。學習分析、學習計畫只統計學測字庫字義（`R…`）；`reviewLogs`、`reviewStates`（FSRS）不記錄補充字彙。
+
 ```json
 {
   "id": "R111-0001-X1",
@@ -180,7 +182,7 @@ GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽
 匯入時的驗證：
 
 - `format` 必須是 `gsat-vocabulary-lab/progress`；`formatVersion` 必須是 1 以上、且不大於網站支援的版本（版本較新時要求先更新網站）。
-- 必須有 `entries` 與 `senses` 陣列；詞條 ID 必須符合 `E` ＋數字、字義 ID 必須符合 `R年度-序號-O／X序號`、熟悉度必須是 0～4，不符合的紀錄略過並顯示筆數。
+- 必須有 `entries` 與 `senses` 陣列；詞條 ID 必須符合 `E` ＋數字、字義 ID 必須符合 `R年度-序號-O／X序號`（v8.2.4 起也接受模擬測驗補充字彙的 `SUP0001-1`）、熟悉度必須是 0～4，不符合的紀錄略過並顯示筆數。
 - 檔案不是 JSON 或超過 20 MB 時直接拒絕，現有紀錄不受影響。
 - ID 不在目前字庫中的紀錄仍會保留，待字庫更新後可再次對應。
 

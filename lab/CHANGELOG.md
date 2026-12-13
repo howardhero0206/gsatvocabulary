@@ -2,6 +2,40 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
+## [v8.2.4] — 2026-12-13　題庫與字庫一致性稽核及修復（claude/project-thread-qizfvz）｜網站版本 v8.2.4（Beta）
+
+學測詞彙模擬題作答後，部分選項顯示「字庫未收錄這個選項的字義」（例如 MOCK-029 的 negligible、imperceptible、illusory），但題目解析已寫出這些字的中文。這次從資料層稽核全部題庫，並修復所有同類問題。
+歷屆學測字庫（`lexicon.json`：868 詞條／2,616 字義）、所有既有 entryId／senseId、題幹、選項文字與順序、正解、解析、出題與計分、FSRS、IndexedDB（v1）、localStorage 鍵名、備份格式（v6）都沒有改變。
+修改說明見 `docs/v8.2.4-notes.md`，稽核報告見 `docs/reports/v8.2.4-audit-report.md`，測試見 `docs/reports/v8.2.4-test-report.md`。
+
+### 稽核
+- 新增 `tools/audit_option_senses.mjs`：掃描 12 種自動題型、學測模擬題與教師修訂稿共 16,203 題、40,301 個選項，逐一檢查每個選項（不只正解）的字義 ID 是否存在、是否與選項文字相符，並分析缺漏原因（字庫缺漏、詞形差異、詞性差異、衍生字形、ID 缺漏）。
+- 修復前：字彙選項 30,779 個，已對應 30,619 個（99.48%）；未對應 160 個，全部在學測模擬題（40 題全部受影響，157 個不重複英文字）：字庫沒有收錄 95、字庫有此詞條但沒有記錄 ID 53、衍生字形 6、詞形變化 6。其他 12 種題型 100%。
+- 修復後：30,779／30,779（100%）。詞性標籤 8,004、介系詞題誘答 489、審查修訂題自寫的中文語境誘答 1,029 依設計不是字彙，另外統計。
+
+### 修復
+- `data/quiz/mock-gsat.json`：只新增 `options[].senseId`。正解 40 個對應題目字義；誘答中字庫已有的 24 個對應既有字義（不重複建立詞條）；其餘 96 個對應補充字彙。
+- 新增「模擬測驗補充字彙」`data/supplement/mock-vocab.json`（94 詞條、95 字義，ID `SUP0001`／`SUP0001-1`，永久對照表 `id-registry.json`）：英文、詞性、繁體中文字義（依題目語境）、英文例句、例句翻譯、使用的題目。`isGsatSource: false`，沒有學測年度與出處，不列入 868／2,616，網站上標示「補充字彙」。transfer 字庫已有，但沒有題目所需的「調職」字義，只補這一個字義並記錄 `lexiconEntryId`。
+- 例句與翻譯是新撰寫的內容，教師審查表在 `docs/review/v8.2.4/`。
+
+### 網站
+- 學測模擬題作答後（練習回饋、考試交卷後的結果回顧），每個選項都顯示中文字義與星星；補充字彙加「補充字彙」標示；選項是變化形時註明原形（如 praised → 原形 praise）。v8.2.3 留下的作答（快照沒有選項 ID）依 questionId＋選項文字對照已發布題庫，不依拼字猜測。
+- 原本的「字庫未收錄這個選項的字義」訊息與舊的拼字查詢方式移除（不是只隱藏訊息）；只有本機教師匯入題沒有提供 ID 時才顯示「教師匯入題沒有提供這個選項的字義」。
+- 補充字彙可以個別收藏（同一份 `senseStates`），列在「我的單字本 › 收藏單字」與智慧單字本「我的收藏」上方的「模擬測驗補充字彙」區，可用單字卡複習；不排入智慧複習、學習計畫，不列入學習分析。設定頁「關於本站」另列補充字彙數量。
+- 備份匯入接受補充字彙字義 ID（格式仍為 v6）；學習分析與學習計畫只統計學測字庫字義。
+
+### 自動驗證
+- `tools/build_quiz_bank.mjs`：建置時檢查每一題每個字彙選項的字義 ID 與補充字彙檔（格式、永久 ID、例句、usedIn 與題目一致、不可標示學測年度），任何一項不符就停止；manifest 新增 `optionSenses`（覆蓋率）與 `supplement`。
+- `js/quiz/validate.js` 可選擇檢查選項字義；教師匯入（CSV `optionASenseId`～`optionDSenseId`、JSON `options[].senseId`）會保留字義 ID，缺少時列出提醒。
+
+### 程式與版本
+- 新增 `js/quiz/optsense.js`；修改 `js/data.js`、`js/quiz/{render,qview,bank,results,runner,qstore,validate,teacher}.js`、`js/favstar.js`、`js/store.js`、`js/views/{library,flashcards,settings}.js`、`js/flashcards/render.js`、`js/planner/{handoff,engine}.js`、`js/analytics/engine.js`、`css/{quiz,mine}.css`、`tools/build_offline.mjs`。
+- `js/site.js` 8.2.4（Phase 8.2.4）、`data/changelog.json` 新增紀錄、`sw.js` 重建（補充字彙檔加入核心快取）。
+
+### 測試
+- 新增 `tests/unit-v8-2-4.mjs`（S01～S16）與 `tests/e2e-v8-2-4.js`（F01～F13、Z01）。
+- `tests/unit-v8-2-3.mjs` M01／M04／M06／M11 依 v8.2.4 刻意的改變更新（模擬題選項現在有字義 ID 與星星；版本號改為不低於 8.2.3）。
+
 ## [v8.2.3] — 2026-12-13　測驗個別字義收藏（feature/quiz-sense-bookmarks）｜網站版本 v8.2.3（Beta）
 
 測驗中可以直接收藏某一個字義，不用離開測驗頁。收藏沿用既有以字義為單位的 `senseStates.fav`（與字庫、單字卡、單字本、「收藏這個字義」按鈕是同一筆紀錄），沒有建立第二套收藏系統，**不需要資料遷移**。
