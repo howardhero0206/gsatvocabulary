@@ -8,6 +8,7 @@
    本頁只讀取紀錄，不寫入任何學習紀錄。
    ========================================================================== */
 import { getData, splitPos, KIND_LABELS } from '../data.js';
+import { occKindLabel } from '../canon.js';
 import * as store from '../store.js';
 import { levelLabel } from '../levels.js';
 import { entryLevel } from '../progress.js';
@@ -105,7 +106,7 @@ export function createGsatView(root) {
     const src = s._.source;
     return `<li class="gs-sense${s.kind === 'original' ? ' orig' : ''}"><span class="gs-kind">${esc(KIND_LABELS[s.kind] || s.kind)}</span>
       <span class="gs-def">${p.pos ? `<span class="sense-pos">${esc(p.pos)}</span> ` : ''}${esc(p.rest)}</span>
-      ${src ? `<span class="gs-src-mini">${src.year}・${esc(src.part ? src.part.label : '')}</span>` : ''}
+      ${(s._.occ && s._.occ.length > 1) ? s._.occ.map(o => `<span class="gs-src-mini">${o.year}・${esc(o.source && o.source.part ? o.source.part.label : '')}・${esc(occKindLabel(o))}</span>`).join('') : src ? `<span class="gs-src-mini">${src.year}・${esc(src.part ? src.part.label : '')}</span>` : ''}
       <span class="gs-level"><span class="lv-dot lv-${lv}"></span>${esc(levelLabel(lv))}</span></li>`;
   }
   function polyHTML() {
@@ -126,7 +127,7 @@ export function createGsatView(root) {
       <ul class="gs-list poly">${items.slice(0, st.polyShown).map(e => {
         const orig = (e.senses || []).filter(s => s.kind === 'original');
         const ext = (e.senses || []).filter(s => s.kind !== 'original');
-        const yearsWithOrig = [...new Set(orig.map(s => s._.year))];
+        const yearsWithOrig = [...new Set(orig.flatMap(s => ((s._ && s._.occ) || [{ year: s._.year, kind: s.kind }]).filter(o => o.kind === 'original').map(o => o.year)))];
         return `<li class="card gs-item">
           <div class="gs-item-head"><a class="gs-word" lang="en" href="#/library" data-open="${e.entryId}">${esc(e.headword)}</a>
             <span class="gs-nums"><span><b>${fmtNum((e.senses || []).length)}</b> 個字義</span>${(e.pos || []).length ? `<span lang="en">${esc(e.pos.map(p => p + '.').join(' '))}</span>` : ''}</span></div>

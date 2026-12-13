@@ -6,13 +6,16 @@ import { TYPE_BY_KEY, SOURCE_LABEL, REVIEW_LABEL } from './types.js';
 import { posLabelOf, sourceText } from './generate.js';
 import { BLANK_RE } from './validate.js';
 import { senseAny, entryOfSense, isSupplementSense, SUP_KIND_LABEL } from '../data.js';
+import { canonId } from '../canon.js';
 
 export const LETTERS = ['A', 'B', 'C', 'D'];
 export const POS_GROUP_ZH = { n: '名詞', v: '動詞', adj: '形容詞', adv: '副詞', other: '其他詞性', multi: '多種詞性' };
 
 /* 字義資訊（v8.2.4：也可查詢模擬測驗補充字彙；補充字彙沒有學測出處，kindLabel 為「模擬測驗補充字彙」） */
-export function senseInfo(data, sid) {
-  const s = senseAny(data, sid);
+export function senseInfo(data, sid, opts = {}) {
+  /* v8.3.0：預設顯示學習單位（跨年度合併後的義項）；opts.raw：題目解析與選項說明顯示出題那一年的原始字義內容。
+     熟悉度與收藏一律由 store 對應到 canonical ID。 */
+  const s = (opts.raw && data && data.rawSenseById && data.rawSenseById.get(sid)) || senseAny(data, sid);
   if (!s) return null;
   const e = entryOfSense(data, sid);
   const sup = isSupplementSense(data, sid);
@@ -40,7 +43,8 @@ export function briefGloss(s) {
 export function relatedSenses(data, sid) {
   const e = data.byId.get(data.senseToEntry.get(sid));
   if (!e) return [];
-  return (e.senses || []).filter(s => s.senseId !== sid).map(s => senseInfo(data, s.senseId));
+  const cid = canonId(sid);
+  return (e.senses || []).filter(s => s.senseId !== cid).map(s => senseInfo(data, s.senseId));
 }
 
 /* 例句：標示指定位置 spans=[[start,end]] */
@@ -73,7 +77,7 @@ export function sourceBadge(q) {
 /* 選項的補充說明（結果頁、錯題本）：有字義 ID 時顯示該字詞、詞性與中文 */
 export function optionDetail(data, q, opt, sid = opt && opt.senseId) {
   if (sid) {
-    const si = senseInfo(data, sid);
+    const si = senseInfo(data, sid, { raw: true });
     if (si) {
       if (q.type === 'meaning-choice' || q.type === 'listening') return `${si.word}（${si.pos || '—'}）`;
       if (q.type === 'polysemy' || q.type === 'rare-sense') return si.senseId === q.senseId ? '' : `${si.word}`;

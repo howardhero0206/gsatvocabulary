@@ -3,9 +3,20 @@
    並建立網站需要的查找表、搜尋索引與排序鍵。字庫內容一律原樣使用，不做增刪或改寫。
    ========================================================================== */
 import { normalizeForMatch } from './ui.js';
+import { setCanonical, canonId, occMatch, occIn } from './canon.js';
+export { occMatch, occIn };
 
 export const DATA_URL = 'data/lexicon.json';
 export const MANIFEST_URL = 'data/manifest.json';
+/*
+  v8.3.0 跨年度重複義項整合：data/canonical-senses.json（tools/build_canonical.mjs 產生）。
+  - 載入後 entries[].senses 只列出「學習單位」（canonical sense）：同詞條、同詞性、同語義的字義只出現一次。
+  - 原始字義（2,616 個，ID 不變）保留在 rawSenseById 與 e._.groups（依出處分組），供單一年度、原題出處顯示。
+  - senseById／senseToEntry 查詢 alias（舊 ID）時自動回傳 canonical 學習單位；逐一列舉時只會列出 canonical（不會重複計算）。
+  - 每個學習單位的 _.occ 列出所有出處（年度、大題、題號、原題義／延伸義），_.years 為出現年度，_.examples 為不重複的例句。
+  - 讀取失敗時網站照常運作（不整合，等同 v8.2.4），並由 canonmigrate.js 略過遷移。
+*/
+export const CANONICAL_URL = 'data/canonical-senses.json';
 /*
   v8.2.4 模擬測驗補充字彙（data/supplement/mock-vocab.json）：學測詞彙模擬題選項中出現、但 111～115 學測字庫沒有收錄的字詞。
   - 不是歷屆學測字彙：不放進 entries／senseById／counts（868 個詞條、2,616 個字義的統計口徑不變），另存於 data.sup。
@@ -66,13 +77,15 @@ export async function loadData() {
   catch (err) { const e = new Error('fetch-failed'); e.detail = err && err.message; throw e; }
   if (!res.ok) { const e = new Error('http-' + res.status); e.status = res.status; throw e; }
   const lex = await res.json();
-  let manifest = null, sup = null;
+  let manifest = null, sup = null, canon = null;
   const supP = fetch(SUPPLEMENT_URL, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const canonP = fetch(CANONICAL_URL, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   try { const m = await fetch(MANIFEST_URL, { cache: 'no-cache' }); if (m.ok) manifest = await m.json(); }
   catch (e) { /* manifest 為選用 */ }
   // 補充字彙為選用：讀取失敗時網站照常運作（測驗選項改顯示「沒有字義資料」，不會影響學測字庫與學習紀錄）
   try { sup = await supP; } catch (e) { sup = null; }
-  DATA = build(lex, manifest, sup);
+  try { canon = await canonP; } catch (e) { canon = null; }
+  DATA = build(lex, manifest, sup, canon);
   return DATA;
 }
 
@@ -102,16 +115,78 @@ export function splitPos(s) {
   return { pos: null, gap: '', rest: text };
 }
 
-function build(lex, manifest, supRaw = null) {
+/*
+  查詢 alias（舊字義 ID）時自動對應到 canonical 學習單位；size、keys()、values()、forEach 只含 canonical，避免重複計算。
+*/
+export class AliasMap extends Map {
+  get(k) { const v = super.get(k); if (v !== undefined) return v; const c = canonId(k); return c !== k ? super.get(c) : undefined; }
+  has(k) { if (super.has(k)) return true; const c = canonId(k); return c !== k && super.has(c); }
+}
+
+/* 原始字義 → 出處描述（年度、大題、題號、原題義／延伸義、字義文字） */
+function occOf(s) {
+  const x = s._ || {};
+  return { senseId: s.senseId, recordId: s.recordId, year: x.year, part: x.part, origin: x.origin, kind: s.kind, slot: s.slot, slotLabel: s.slotLabel, source: x.source, text: s.text };
+}
+function exKey(ex) { return ex ? String(ex.en || '').replace(/\s+/g, ' ').trim().toLowerCase() + '\u0001' + String(ex.zh || '').replace(/\s+/g, ' ').trim() : ''; }
+/* 不重複例句（完全相同的英文＋中文只保留最早一筆）；每筆附上來源字義 ID 與年度 */
+function exampleList(raws) {
+  const seen = new Set();
+  const out = [];
+  raws.forEach(r => {
+    const ex = r.example;
+    if (!ex || !(ex.en || ex.zh)) return;
+    const k = exKey(ex);
+    if (seen.has(k)) return;
+    seen.add(k);
+    out.push({ en: ex.en || '', zh: ex.zh || '', senseId: r.senseId, year: r._ ? r._.year : r.year });
+  });
+  return out;
+}
+/*
+  合併的學習單位：以 canonical（最早出現）的原始字義為顯示基準，另外記錄所有出處。
+  kind：任一出處是原題義即為 'original'（「原題字義」模式、統計都會納入）；各年度的角色見 _.occ。
+*/
+function unitOf(canon, g, rawSenseById) {
+  const raws = g.members.map(id => rawSenseById.get(id)).filter(Boolean);
+  const occ = raws.map(occOf);
+  /* 顯示內容（文字、詞性、類別、出處、例句）取第一個「原題義」出處，沒有就用最早出處；ID 一律是 canonical */
+  const base = raws.find(r => r.kind === 'original') || canon;
+  const years = [...new Set(occ.map(o => o.year))].sort((a, b) => a - b);
+  const texts = [...new Set(raws.map(r => String(r.text || '')))];
+  const hay = { en: [], zh: [], ex: [], exzh: [], src: [] };
+  raws.forEach(r => { const h = r._.hay; hay.en.push(h.en); hay.zh.push(h.zh); hay.ex.push(h.ex); hay.exzh.push(h.exzh); hay.src.push(h.src); });
+  const u = { ...base, senseId: canon.senseId, kind: raws.some(r => r.kind === 'original') ? 'original' : 'extended', displayFrom: base.senseId };
+  u._ = {
+    ...base._,
+    occ,
+    years,
+    members: g.members.slice(),
+    canonical: canon.senseId,
+    examples: exampleList([base, ...raws.filter(r => r !== base)]),
+    texts,
+    merged: true,
+    basis: g.basis || null,
+    hay: { ...base._.hay, en: hay.en.join(' \u0001 '), zh: hay.zh.join(' \u0001 '), ex: hay.ex.join(' \u0001 '), exzh: hay.exzh.join(' \u0001 '), src: hay.src.join(' \u0001 ') },
+  };
+  return u;
+}
+
+function build(lex, manifest, supRaw = null, canonRaw = null) {
   if (!lex || !Array.isArray(lex.entries)) throw new Error('invalid-lexicon');
+  const canonOk = setCanonical(canonRaw);
   const entries = lex.entries;
   const posNames = { ...POS_NAMES, ...(lex.posLabels && typeof lex.posLabels === 'object' ? lex.posLabels : {}) };
   const originLabels = { ...ORIGIN_LABELS };
   (Array.isArray(lex.origins) ? lex.origins : []).forEach(o => { if (o && o.code && o.label) originLabels[o.code] = o.label; });
   const byId = new Map();
-  const senseById = new Map();
-  const senseToEntry = new Map();
+  const senseById = new AliasMap();
+  const senseToEntry = new AliasMap();
   const senseIdsByEntry = new Map();
+  const rawSenseById = new Map();
+  const groupById = new Map();
+  if (canonOk && canonRaw && Array.isArray(canonRaw.groups)) canonRaw.groups.forEach(g => { if (g && g.id) groupById.set(g.id, g); });
+  let rawTotal = 0, rawExampleTotal = 0;
   const years = Array.isArray(lex.years) ? lex.years.slice() : [];
   const parts = Array.isArray(lex.parts) ? lex.parts.slice().sort((a, b) => (a.no || 0) - (b.no || 0)) : [];
   const yearSet = new Set(years), partSet = new Set(parts.map(p => p.code));
@@ -125,13 +200,11 @@ function build(lex, manifest, supRaw = null) {
       if (!yearSet.has(src.year)) { yearSet.add(src.year); years.push(src.year); }
       if (src.part && !partSet.has(src.part.code)) { partSet.add(src.part.code); parts.push(src.part); }
     });
-    const sids = [];
-    (e.senses || []).forEach(s => {
-      senseById.set(s.senseId, s);
-      senseToEntry.set(s.senseId, e.entryId);
-      sids.push(s.senseId);
-      senseTotal++;
-      if (s.example && (s.example.en || s.example.zh)) exampleTotal++;
+    const rawList = e.senses || [];
+    rawList.forEach(s => {
+      rawSenseById.set(s.senseId, s);
+      rawTotal++;
+      if (s.example && (s.example.en || s.example.zh)) rawExampleTotal++;
       const src = srcByRecord.get(s.recordId) || null;
       const text = String(s.text || '');
       const withoutPos = s.posRaw ? text.replace(s.posRaw, ' ') : text;
@@ -153,14 +226,37 @@ function build(lex, manifest, supRaw = null) {
           src: src ? normalizeForMatch([src.year, src.year + '學測', src.part ? src.part.label : '', src.src, src.section ? src.section.label : '', src.group || '', originLabels[src.origin] || ''].join(' ')) : '',
         },
       };
+      s._.occ = [occOf(s)];
+    });
+
+    // 依出處分組的原始字義（顯示用），保持原始順序；防呆：未被引用的字義另列一組，確保不遺漏
+    const groups = sources.map(src => ({ source: src, senses: (src.senseIds || []).map(id => rawSenseById.get(id)).filter(Boolean) }));
+    const shown = new Set(groups.flatMap(g => g.senses.map(s => s.senseId)));
+    const orphan = rawList.filter(s => !shown.has(s.senseId));
+    if (orphan.length) groups.push({ source: null, senses: orphan });
+
+    /* v8.3.0：學習單位（canonical sense）。沒有合併的字義直接沿用原始物件；合併的字義建立新的學習單位物件（原始物件不改動）。 */
+    const units = [];
+    rawList.forEach(s => {
+      const cid = canonId(s.senseId);
+      if (cid !== s.senseId) return; // alias：併入 canonical 學習單位
+      const g = groupById.get(s.senseId);
+      const unit = g ? unitOf(s, g, rawSenseById) : s;
+      if (!g) { s._.canonical = s.senseId; s._.members = [s.senseId]; s._.years = [s._.year]; s._.examples = exampleList([s]); s._.texts = [s.text]; }
+      units.push(unit);
+    });
+    rawList.forEach(s => { s._.canonical = canonId(s.senseId); });
+    e._raw = rawList;
+    e.senses = units;
+    const sids = [];
+    units.forEach(u => {
+      senseById.set(u.senseId, u);
+      senseToEntry.set(u.senseId, e.entryId);
+      sids.push(u.senseId);
+      senseTotal++;
+      exampleTotal += u._.examples.length;
     });
     senseIdsByEntry.set(e.entryId, sids);
-
-    // 依出處分組的字義（顯示用），保持原始順序；防呆：未被引用的字義另列一組，確保不遺漏
-    const groups = sources.map(src => ({ source: src, senses: (src.senseIds || []).map(id => senseById.get(id)).filter(Boolean) }));
-    const shown = new Set(groups.flatMap(g => g.senses.map(s => s.senseId)));
-    const orphan = (e.senses || []).filter(s => !shown.has(s.senseId));
-    if (orphan.length) groups.push({ source: null, senses: orphan });
 
     const ys = [...new Set(sources.map(s => s.year))];
     const minYear = Math.min(...ys), maxYear = Math.max(...ys);
@@ -185,6 +281,8 @@ function build(lex, manifest, supRaw = null) {
       alpha,
       letter: /^[a-z]/.test(alpha) ? alpha[0] : '#',
       hayWord: normalizeForMatch(variants.join(' \u0001 ')),
+      rawSenses: rawList,
+      rawCount: rawList.length,
     };
   });
 
@@ -206,17 +304,22 @@ function build(lex, manifest, supRaw = null) {
     senseById,
     senseToEntry,
     senseIdsByEntry,
+    rawSenseById,
+    canonical: canonOk ? { ok: true, mapVersion: Number(canonRaw.mapVersion) || 0, mapHash: String(canonRaw.mapHash || ''), groups: groupById.size, aliases: rawTotal - senseTotal, counts: canonRaw.counts || null } : { ok: false, mapVersion: 0, mapHash: '', groups: 0, aliases: 0, counts: null },
     years,
     parts,
     letters,
     counts: {
       entries: entries.length,
-      senses: senseTotal,
-      examples: exampleTotal,
+      senses: senseTotal,            // v8.3.0：學習單位（不重複義項）數
+      rawSenses: rawTotal,           // 原始字義紀錄數（2,616，全部保留）
+      examples: exampleTotal,        // 不重複例句數
+      rawExamples: rawExampleTotal,
       records: entries.reduce((n, e) => n + (e.sources || []).length, 0),
       words: entries.filter(e => e.type === 'word').length,
       phrases: entries.filter(e => e.type === 'phrase').length,
       original: entries.reduce((n, e) => n + (e.senses || []).filter(s => s.kind === 'original').length, 0),
+      rawOriginal: entries.reduce((n, e) => n + (e._raw || []).filter(s => s.kind === 'original').length, 0),
     },
     datasetInfo: {
       dataset: lex.dataset || 'gsat',
@@ -224,6 +327,8 @@ function build(lex, manifest, supRaw = null) {
       dataVersion: lex.dataVersion || (manifest && manifest.dataVersion) || null,
       entries: entries.length,
       senses: senseTotal,
+      rawSenses: rawTotal,
+      canonicalMap: canonOk ? `${Number(canonRaw.mapVersion) || 0}:${String(canonRaw.mapHash || '')}` : null,
     },
     sup: buildSupplement(supRaw, byId, senseById, posNames),
   };

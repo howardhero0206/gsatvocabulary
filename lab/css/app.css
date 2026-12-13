@@ -471,6 +471,15 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .sense-ex.orig { border-left-color: var(--accent); }
 .ex-en { font-family: var(--font-serif); font-size: calc(15px * var(--fs)); line-height: 1.7; margin: 0; color: var(--text); }
 .ex-zh { font-size: calc(13.5px * var(--fs)); color: var(--text-2); margin: 3px 0 0; line-height: 1.7; }
+.sense-ex + .sense-ex { margin-top: 6px; }
+/* v8.3.0：跨年度相同義項的出處（同一筆熟悉度與收藏） */
+.sense-occ { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 6px; font-size: calc(11.5px * var(--fs)); color: var(--text-3); }
+.sense-occ-lbl { color: var(--text-3); }
+.occ-chip { padding: 1px 7px; border-radius: 6px; background: var(--surface-2); color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.occ-chip b { font-weight: 600; color: var(--text); }
+.occ-chip.orig { color: var(--accent-ink); background: var(--accent-soft); }
+.sense-alt { margin-top: 4px; font-size: calc(12.5px * var(--fs)); color: var(--text-2); line-height: 1.6; word-break: break-word; }
+.ex-year { display: inline-block; font-family: var(--font-sans, inherit); font-size: calc(11px * var(--fs)); color: var(--text-3); background: var(--surface-2); border-radius: 5px; padding: 0 5px; margin-right: 6px; vertical-align: 2px; }
 @media (max-width: 640px) {
   .sense { grid-template-columns: minmax(0, 1fr); padding: 12px 14px; }
   .sense-ctrl { justify-content: flex-end; }

@@ -10,6 +10,7 @@ import * as reviewlog from '../reviewlog.js';
 import * as sess from '../flashcards/session.js';
 import * as speech from '../flashcards/speech.js';
 import { getData, senseAny, entryOfSense } from '../data.js';
+import { yearsOf, partsOf } from '../canon.js';
 import { LEVELS, levelLabel } from '../levels.js';
 import { getSettings, onSettings, getViewState } from '../settings.js';
 import { defaultState, sanitizeState, filterAndSort } from '../search.js';
@@ -122,8 +123,8 @@ export function createFlashcardsView(root) {
     let fav = 0, multi = 0, multiPos = 0, repeated = 0;
     data.entries.forEach(e => {
       (e.senses || []).forEach(s => {
-        years.set(s._.year, (years.get(s._.year) || 0) + 1);
-        parts.set(s._.part, (parts.get(s._.part) || 0) + 1);
+        yearsOf(s).forEach(y => years.set(y, (years.get(y) || 0) + 1)); // v8.3.0：學習單位在每個出現年度各算一次
+        partsOf(s).forEach(p => parts.set(p, (parts.get(p) || 0) + 1));
         levels[store.getSenseLevel(s.senseId)]++;
       });
       if (store.isEntryFav(e.entryId) || (e.senses || []).some(s => store.isSenseFav(s.senseId))) fav++;
@@ -701,10 +702,11 @@ export function createFlashcardsView(root) {
     if (!model) return;
     speech.speak(model.target, voiceOpts());
   }
-  function speakExample(sid) {
+  function speakExample(sid, idx = 0) {
     if (!speechOK) { toast('此裝置不支援語音播放'); return; }
     const s = senseAny(data, sid);
-    if (s && s.example && s.example.en) speech.speak(s.example.en, { ...voiceOpts(), repeat: 1 });
+    const ex = s && s._ && Array.isArray(s._.examples) && s._.examples[idx] ? s._.examples[idx] : s && s.example;
+    if (ex && ex.en) speech.speak(ex.en, { ...voiceOpts(), repeat: 1 });
   }
 
   /* ------------------------------ 評價 ------------------------------ */
@@ -1158,7 +1160,7 @@ export function createFlashcardsView(root) {
       case 'master': rate('mastered'); break;
       case 'fav': toggleFav(); break;
       case 'speak': markInteraction(); speakTarget(false); break;
-      case 'speak-ex': markInteraction(); speakExample(a.dataset.sid); break;
+      case 'speak-ex': markInteraction(); speakExample(a.dataset.sid, Number(a.dataset.ex) || 0); break;
       case 'hint': cardState.hint = true; refreshFaces(); { const i = root.querySelector('.fc-spell-input'); if (i) i.focus(); } break;
       case 'ext': cardState.extOpen = true; refreshFaces(); break;
       case 'again-all': practiceSubset('all'); break;

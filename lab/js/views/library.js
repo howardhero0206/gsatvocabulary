@@ -6,6 +6,7 @@
 import * as store from '../store.js';
 import { LEVELS, levelLabel } from '../levels.js';
 import { getData, splitPos, POS_GROUPS, TYPE_FILTERS, KIND_LABELS } from '../data.js';
+import { occMatch, homeOf, occSourceLabel, occKindLabel } from '../canon.js';
 import { SCOPES, SORTS, SENSE_THRESHOLDS, defaultState, sanitizeState, activeFilterCount, hasSenseFilters, filterAndSort } from '../search.js';
 import { getSettings, setSetting, onSettings, getViewState, saveViewState, saveLastView, VIEW_MODES, DISPLAY_OPTIONS, FONT_SCALES } from '../settings.js';
 import { entryLevel, entryMarkedCount, isLearned, isFavAny } from '../progress.js';
@@ -642,16 +643,40 @@ export function createLibraryView(root, { mode, listKey }) {
       </div>
     </div>`;
   }
+  /*
+    v8.3.0：字庫依出處分組顯示原始字義，但同一個學習單位（canonical 義項）只出現一次。
+    - 全部年度：合併的義項放在第一個「原題義」出處（沒有就放最早出處），並列出它在各年度的出處與類別。
+    - 有年度／大題／來源／類別條件時：顯示符合條件那一年的原始內容（文字、例句、類別），熟悉度與收藏仍是同一筆。
+  */
+  function occFilters() {
+    const Y = state.years.length ? new Set(state.years) : null, P = state.parts.length ? new Set(state.parts) : null;
+    const O = state.origins.length ? new Set(state.origins) : null, K = state.kinds.length ? new Set(state.kinds) : null;
+    return Y || P || O || K ? { Y, P, O, K } : null;
+  }
   function visibleSenses(e, matched) {
     const id = e.entryId;
     const filterOn = matched && !showAll.has(id);
-    let hiddenByFilter = 0, hiddenExt = 0;
+    const of = filterOn ? occFilters() : null;
+    const extOk = S.showExtended || extOpen.has(id);
+    const seen = new Set();
+    let hiddenExt = 0;
     const groups = e._.groups.map(g => {
-      let list = g.senses;
-      if (filterOn) { const before = list.length; list = list.filter(s => matched.has(s.senseId)); hiddenByFilter += before - list.length; }
-      if (!S.showExtended && !extOpen.has(id)) { const before = list.length; list = list.filter(s => s.kind === 'original'); hiddenExt += before - list.length; }
+      const list = [];
+      g.senses.forEach(r => {
+        const u = data.senseById.get(r.senseId) || r;
+        if (seen.has(u.senseId)) return;
+        if (filterOn && !matched.has(u.senseId)) return;
+        if (of) { if (!occMatch(r, of.Y, of.P, of.K, of.O)) return; }
+        else if (homeOf(u) !== r.senseId) return;
+        const kind = of ? r.kind : u.kind;
+        seen.add(u.senseId);
+        if (!extOk && kind !== 'original') { hiddenExt++; return; }
+        list.push({ u, r, single: !!of });
+      });
       return { source: g.source, senses: list };
     }).filter(g => g.senses.length);
+    const total = (e.senses || []).length;
+    const hiddenByFilter = filterOn ? total - seen.size : 0;
     return { groups, hiddenByFilter, hiddenExt };
   }
   function showExFor(e) {
@@ -667,7 +692,7 @@ export function createLibraryView(root, { mode, listKey }) {
     const multi = e._.groups.length > 1 && S.showSource;
     const showEx = showExFor(e);
     let html = groups.map(g => (multi && g.source ? `<div class="src-group"><span class="badge accent" title="${esc(srcTitle(g.source))}">${esc(srcLabel(g.source))}</span></div>` : '')
-      + g.senses.map(s => senseHTML(e, s, showEx)).join('')).join('');
+      + g.senses.map(v => senseHTML(e, v.u, showEx, v)).join('')).join('');
     const notes = [];
     if (hiddenByFilter) notes.push(`<button type="button" class="link-btn" data-act="allsenses">另有 ${hiddenByFilter} 個字義不符合目前條件，顯示全部</button>`);
     if (showAll.has(e.entryId) && matched) notes.push(`<button type="button" class="link-btn" data-act="allsenses">只顯示符合條件的字義</button>`);
@@ -675,28 +700,49 @@ export function createLibraryView(root, { mode, listKey }) {
     if (notes.length) html += `<div class="sense-notes">${notes.join('')}</div>`;
     return html;
   }
-  function senseHTML(e, s, showEx) {
+  /* s：學習單位（熟悉度、收藏、排程、筆記都用它的 canonical ID）；view.r：顯示的原始字義；view.single：只顯示該年度內容 */
+  function senseHTML(e, s, showEx, view = null) {
     const q = nq();
     const sc = state.scopes;
     const rec = store.getSenseRec(s.senseId);
-    const orig = s.kind === 'original';
-    const { pos, gap, rest } = splitPos(s);
+    const r = (view && view.r) || s;
+    const single = !!(view && view.single);
+    const occ = (s._ && s._.occ) || [];
+    const orig = single ? r.kind === 'original' : s.kind === 'original';
+    const { pos, gap, rest } = splitPos(r);
     const hlDef = q && (sc.includes('en') || sc.includes('zh'));
     const posHTML = pos ? masked(s.senseId + ':p', `<span class="sense-pos">${esc(pos)}</span>`, '詞性', S.showPos, 'mask-pos') + esc(gap) : '';
     const restHTML = masked(s.senseId + ':d', hlDef ? highlight(rest, q) : esc(rest), '點擊顯示中文意思', S.showMeaning, 'mask-def');
+    const exs = single ? (r.example && (r.example.en || r.example.zh) ? [{ ...r.example, year: r._ ? r._.year : null }] : [])
+      : (s._ && s._.examples ? s._.examples : (s.example && (s.example.en || s.example.zh) ? [s.example] : []));
     let ex = '';
-    if (showEx && s.example && (s.example.en || s.example.zh)) {
+    if (showEx && exs.length) {
       const hlEx = q && sc.includes('ex');
-      const en = s.example.en ? `<p class="ex-en">${masked(s.senseId + ':en', hlEx ? highlight(s.example.en, q) : esc(s.example.en), '點擊顯示英文例句', S.showExEn)}</p>` : '';
-      const zh = s.example.zh ? `<p class="ex-zh">${masked(s.senseId + ':zh', hlEx ? highlight(s.example.zh, q) : esc(s.example.zh), '點擊顯示中文翻譯', S.showExZh)}</p>` : '';
-      ex = `<div class="sense-ex${orig ? ' orig' : ''}">${en}${zh}</div>`;
+      const yTag = !single && exs.length > 1;
+      ex = exs.map((x, i) => {
+        const k = s.senseId + (i ? ':' + i : '');
+        const en = x.en ? `<p class="ex-en">${yTag && x.year ? `<span class="ex-year">${x.year}</span>` : ''}${masked(k + ':en', hlEx ? highlight(x.en, q) : esc(x.en), '點擊顯示英文例句', S.showExEn)}</p>` : '';
+        const zh = x.zh ? `<p class="ex-zh">${masked(k + ':zh', hlEx ? highlight(x.zh, q) : esc(x.zh), '點擊顯示中文翻譯', S.showExZh)}</p>` : '';
+        return `<div class="sense-ex${orig ? ' orig' : ''}">${en}${zh}</div>`;
+      }).join('');
     }
     const time = rec.lastStudiedAt ? `<span class="sense-time" title="首次學習 ${fmtFull(rec.firstStudiedAt)}｜最近學習 ${fmtFull(rec.lastStudiedAt)}">最近學習 ${fmtDate(rec.lastStudiedAt)}</span>` : '';
     const srsChip = srsChipHTML(s.senseId);
+    const kindLabel = r.slotLabel || (orig ? '原題義' : '延伸義');
+    /* 跨年度出處：列出這個義項在每個年度的出處與類別（同一筆熟悉度、收藏、複習排程） */
+    let occHTML = '';
+    if (occ.length > 1) {
+      const others = single ? occ.filter(o => o.senseId !== r.senseId) : occ;
+      const texts = single ? [] : [...new Set(occ.map(o => String(o.text || '')))].filter(t => t && t !== String(r.text || ''));
+      occHTML = `<div class="sense-occ">${single ? '<span class="sense-occ-lbl">也出現在</span>' : '<span class="sense-occ-lbl">歷屆出處</span>'}${others.map(o =>
+        `<span class="occ-chip${o.kind === 'original' ? ' orig' : ''}" title="${esc(o.source ? srcTitle(o.source) : String(o.year))}"><b>${esc(String(o.year))}</b> ${esc(occSourceLabel(o).replace(/^\d+\s*/, ''))}・${esc(occKindLabel(o))}</span>`).join('')}</div>`
+        + (texts.length ? `<div class="sense-alt">其他年度寫法：${texts.map(t => `<span>${esc(t)}</span>`).join('；')}</div>` : '');
+    }
     return `<div class="sense${orig ? ' orig' : ''}" data-sid="${esc(s.senseId)}" tabindex="-1">
       <div class="sense-main">
-        <div class="sense-kind"><span class="k${orig ? ' orig' : ''}">${esc(s.slotLabel || (orig ? '原題義' : '延伸義'))}</span>${time}${srsChip}${tagChipsHTML(mine.isReady() ? mine.tagsOf('s:' + s.senseId) : [])}</div>
+        <div class="sense-kind"><span class="k${orig ? ' orig' : ''}">${esc(kindLabel)}</span>${time}${srsChip}${tagChipsHTML(mine.isReady() ? mine.tagsOf('s:' + s.senseId) : [])}</div>
         <p class="sense-def">${posHTML}${restHTML}</p>
+        ${occHTML}
       </div>
       <div class="sense-ctrl">
         ${lvseg(rec.level, 'slv', `data-sid="${esc(s.senseId)}"`, `字義熟悉度：${s.text}`, true, true)}
@@ -734,7 +780,7 @@ export function createLibraryView(root, { mode, listKey }) {
       ${noteBlockHTML('e:' + id)}`;
   }
   function exFootHTML(e) {
-    const exCount = (e.senses || []).filter(s => s.example && (s.example.en || s.example.zh)).length;
+    const exCount = (e.senses || []).reduce((n, s) => n + (s._ && s._.examples ? s._.examples.length : (s.example && (s.example.en || s.example.zh) ? 1 : 0)), 0);
     if (S.expandAll || !exCount) return '';
     const open = showExFor(e);
     return `<div class="entry-foot"><button type="button" class="ex-toggle" data-act="ex" data-open="${open ? 1 : 0}" aria-expanded="${open}">${open ? '收合例句' : `展開例句（${exCount}）`}${icon('chevron')}</button></div>`;

@@ -7,7 +7,7 @@
 > Kaohsiung Girls' Senior High School
 > *Every word brings you one step closer.*
 
-目前網站版本：**v8.2.4**（Phase 8.2.4 題庫選項字義一致性修復，Beta）。可安裝到主畫面（PWA），離線也能使用。
+目前網站版本：**v8.3.0**（Phase 8.3.0 跨年度重複義項整合及學習紀錄同步，Beta）。可安裝到主畫面（PWA），離線也能使用。
 
 > 學習紀錄只存在學生自己的瀏覽器，不需要登入、沒有雲端同步。iPhone／iPad 的 Safari 網頁版和主畫面 App 是分開的兩份紀錄，請用「匯出備份 → 匯入」搬移。學生說明：`lab/docs/STUDENT-GUIDE.md`（LINE 精簡版 `STUDENT-GUIDE-LINE.md`）。
 
@@ -29,7 +29,8 @@
 | Phase 8.2.1 | 最終題庫品質修正與教師核准：Howard Chang 核准 178 題審查修訂題（熟字僻義 75、改列多義字辨識 63、學測模擬 40；spring up 2 題維持停用）；21 題已開放題目複核（換誘答、例句修正、停用 4 題）、spectacles、文法說明不當選項、同音異義字說明、英式拼法；題數不足提示；中文品牌名稱改為「學測英文字彙學習平台」、側邊欄中英兩行；之後進入功能凍結 | ✅ 完成（已合併） |
 | v8.2.2 | 手機版介面微調：自我測驗下方固定的「本次測驗」面板改為三層緊湊排版（2×2 資訊格、全寬 44px「開始練習（N 題）」、單行錯題本入口），面板高度 222～308px → 207px、不再逐字換行；電腦版與其他功能不變 | ✅ 完成（PR #14 已合併） |
 | v8.2.3 | 測驗中個別收藏字義：答案解析「查看同一詞條的其他字義」與作答後的每個選項（正解、選錯的答案、沒選的誘答）、配對題正確配對、結果回顧都有星星，可單獨收藏某一個字義；沿用既有的字義收藏紀錄（senseStates.fav），不需資料遷移；作答前不顯示，避免洩漏答案 | ✅ 完成（PR #15 已合併） |
-| v8.2.4 | 題庫與字庫一致性稽核及修復：全部 16,203 題、40,301 個選項逐一稽核；學測模擬題 160 個選項全部記錄字義 ID（64 個對應學測字庫、96 個對應新增的「模擬測驗補充字彙」94 詞條／95 字義，另外統計、不是歷屆學測字彙）；字彙選項字義覆蓋率 99.48% → 100%，不再出現「字庫未收錄這個選項的字義」；補充字彙可收藏並用單字卡複習；建置與稽核工具自動擋下缺字義的選項 | ✅ 完成（PR 審核中） |
+| v8.2.4 | 題庫與字庫一致性稽核及修復：全部 16,203 題、40,301 個選項逐一稽核；學測模擬題 160 個選項全部記錄字義 ID（64 個對應學測字庫、96 個對應新增的「模擬測驗補充字彙」94 詞條／95 字義，另外統計、不是歷屆學測字彙）；字彙選項字義覆蓋率 99.48% → 100%，不再出現「字庫未收錄這個選項的字義」；補充字彙可收藏並用單字卡複習；建置與稽核工具自動擋下缺字義的選項 | ✅ 完成（PR #16 已合併） |
+| v8.3.0 | 跨年度重複義項整合及學習紀錄同步：同一詞條、同詞性、同語義的字義在不同年度（或同一年度不同題目）出現時合併為一個學習單位（canonical sense ID；2,616 個原始字義 → 2,454 個學習單位，146 組、162 個舊 ID 永久對照）；全部年度只顯示一次並列出每個年度的出處，單一年度篩選仍正確；熟悉度、星號、單字卡、智慧複習排程、測驗與錯題、單字本、筆記、學習計畫、統計都依 canonical ID 同步與去重；既有學習紀錄自動遷移（先備份、冪等、可還原），原始字庫與 ID 全部保留 | ✅ 完成 |
 | 未來 | Google 登入、教師後台等（Phase 8 保持模組化，未建立任何假登入或後台） | 尚未開始 |
 
 網站入口：`lab/index.html`（部署到 GitHub Pages 後為 `https://howardhero0206.github.io/gsatvocabulary/lab/`）。
@@ -124,9 +125,15 @@ Every word brings you one step closer.
     ├── tests/unit-v8-2-4.mjs      v8.2.4 單元測試（S01～S16）：字庫不變、全部選項字義 100%、模擬題只加 senseId、補充字彙檢查與錯誤攔截、作答中 HTML 與 v8.2.3 相同、舊快照相容、教師匯入、建置關卡、統計口徑
     ├── tests/e2e-v8-2-4.js        v8.2.4 端對端測試（F01～F13、Z01）：40 題模擬題作答後每個選項有中文字義、考試模式、舊作答相容、收藏補充字彙、收藏單字頁與單字卡複習、統計口徑、v8.2.3 升級、備份、離線、手機與桌機版面
     ├── tests/e2e-v8-2-2.js        v8.2.2 端對端測試（N01～N11）：手機版測驗摘要面板在 320～430px／淺深色／四種字體大小／底部安全區域／平板的排版、即時更新、捲動不遮擋、電腦版逐像素不變、舊紀錄升級、離線
+    ├── tests/unit-v8-3-0.mjs      v8.3.0 單元測試（C01～C18）：字庫與原始網頁不變、對照表完整性與穩定 ID、不跨詞條／詞性合併、學習單位與出處、篩選、熟悉度合併規則、遷移冪等與備份、各模組去重、儲存格式不變
+    ├── tests/e2e-v8-3-0.js        v8.3.0 端對端測試（H01～H17）：全部年度／單一年度顯示、跨年度熟悉度與星號同步、單字卡／複習／單字本／計畫去重、統計、舊版紀錄實際升級與遷移、冪等、舊分頁與舊備份、還原、手機／平板／電腦、PWA 更新
+    ├── tests/canon-model.js       v8.3.0 測試共用：由 lexicon.json＋canonical-senses.json 獨立計算學習單位（舊測試的預期值改用學習單位計算）
     ├── tests/e2e-phase8-2.js      Phase 8.2 端對端測試（X01～X07）：瀏覽器中實際作答，驗證選項打亂、正解同步、歷史與錯題本保留選項順序、重做與立即重練、填空提示
     ├── data/                      字庫（由轉換程式產生，請勿手動修改）
     │   ├── lexicon.json           整合字庫：868 個整合詞條、941 個出處、2,616 個字義與例句
+    │   ├── canonical-senses.json  跨年度相同義項對照（v8.3.0，由 tools/build_canonical.mjs 產生，網站載入）：146 組、162 個原始字義 ID → canonical ID；2,454 個學習單位
+    │   ├── canonical/decisions.json  語義相同、文字不同的合併判斷（46 組，含理由）與不合併清單（notMerged）；人工維護
+    │   ├── canonical/registry.json   已發布的對照永久登錄（建置工具檢查不得刪除或改指）
     │   ├── index.json             索引：依年度／大題／詞性／類型／字母分組，ID 對照表
     │   ├── years/gsat-111.json …  各年度字庫（保留原檔結構與行號）
     │   ├── manifest.json          版本、雜湊、數量
@@ -156,7 +163,8 @@ Every word brings you one step closer.
     │   ├── export_review.mjs      匯出待審 180 題、各題型抽樣、16 個字庫 warning（Phase 8.1，JSON／CSV）
     │   ├── export_review_xlsx.py  把上述匯出轉成 Excel（Phase 8.1，需要 openpyxl）
     │   ├── audit_option_senses.mjs  題庫選項字義稽核（v8.2.4；逐題逐選項檢查字義 ID、原因分析、--lab 比較其他版本、--strict 自動驗證）
-    │   └── export_option_review.mjs 學測模擬題選項字義與補充字彙教師審查表（v8.2.4，CSV）
+    │   ├── export_option_review.mjs 學測模擬題選項字義與補充字彙教師審查表（v8.2.4，CSV）
+    │   └── build_canonical.mjs    跨年度相同義項對照產生與檢查（v8.3.0；--check 只檢查不寫檔）
     └── docs/
         ├── DATA-STRUCTURE.md      字庫資料結構說明
         ├── STORAGE.md             學習紀錄資料結構（IndexedDB／localStorage／匯出格式）
@@ -184,6 +192,7 @@ Every word brings you one step closer.
         ├── v8.2.2-notes.md        v8.2.2 修改說明：手機版測驗摘要面板三層排版、高度比較、修改檔案
         ├── v8.2.3-notes.md        v8.2.3 修改說明：測驗個別字義收藏的資料模型、senseId 對應、各題型支援、防洩漏規則、版面高度、修改檔案
         ├── v8.2.4-notes.md        v8.2.4 修改說明：選項字義稽核結果、修復原則、模擬測驗補充字彙、前端支援範圍、自動驗證、修改檔案、待確認事項
+        ├── v8.3.0-notes.md        v8.3.0 修改說明：跨年度重複義項的判斷原則、資料層、網站變更、學習紀錄遷移、沒有改變的部分、待確認事項、修改檔案
         ├── STUDENT-GUIDE.md       學生使用指南（v8.2.1，14 項）
         ├── STUDENT-GUIDE-LINE.md  LINE 公告精簡版
         ├── review/phase8.1/       教師審查用匯出（待審 180 題、題型抽樣、16 個字庫 warning；Excel／CSV／JSON）
@@ -217,6 +226,9 @@ Every word brings you one step closer.
             ├── v8.2.4-audit-report.md  v8.2.4 題庫與字庫一致性稽核報告（修復前後統計、原因分類、缺漏處理）
             ├── v8.2.4/                 稽核工具完整輸出：audit-before-v8.2.3（修復前缺漏清單 160 個選項）、audit-after-v8.2.4（JSON／Markdown）
             ├── v8.2.4-test-report.md  v8.2.4 測試報告（新增單元／端對端測試、完整回歸、實機確認清單）
+            ├── canonical-report.md    v8.3.0 跨年度相同義項整合報告（自動產生：數量、各年度、合併組、不合併、部分重疊、跨詞條）
+            ├── canonical-groups.csv   v8.3.0 合併組完整清單（每個原始字義一列）
+            ├── v8.3.0-test-report.md  v8.3.0 測試報告（新增測試、完整回歸、遷移驗證、實機確認清單）
             ├── quiz-bank-report.md    題庫產生報告（各題型題數、略過原因、自動檢查提醒）
             ├── verification.md    驗證程式輸出
             └── build-report.json  機器可讀的完整檢查結果
@@ -234,6 +246,21 @@ Every word brings you one step closer.
 | **合計** | **941** | **2,616（941＋1,675）** | **2,616** |
 
 整合後共 **868** 個詞條（單字 694、片語 174），其中 56 個跨年度出現。
+
+### 跨年度相同義項（v8.3.0）
+
+同一詞條、同詞性、同語義的字義在不同年度（或同一年度不同題目）重複出現時，網站把它們當作一個學習單位（canonical sense），共用熟悉度、收藏與複習紀錄；`lexicon.json` 的 2,616 個原始字義與 ID 全部保留不變。
+
+| 年度 | 原始字義 | 該年度學習單位 |
+|---|---:|---:|
+| 111 | 480 | 477 |
+| 112 | 496 | 489 |
+| 113 | 502 | 493 |
+| 114 | 512 | 504 |
+| 115 | 626 | 618 |
+| **全部年度** | **2,616** | **2,454** |
+
+合併 146 組（文字完全相同 100 組、語義相同 46 組），162 個原始字義 ID 對照到 canonical ID（最早出現的 ID），涉及 77 個詞條；含原題義的學習單位 899 個；例句 2,566 句（只去除 50 句完全相同的重複例句）。跨年度的同一義項在每個出現年度各算一次，所以各年度加總大於 2,454。詳見 [`docs/v8.3.0-notes.md`](docs/v8.3.0-notes.md) 與 [`docs/reports/canonical-report.md`](docs/reports/canonical-report.md)。
 
 ## Phase 2：網站核心介面與個人化字庫
 
@@ -367,6 +394,8 @@ lab/
 │   ├── app.js            # 進入點：主題與字體、儲存初始化、載入字庫、九大區塊路由、全站快捷鍵、署名與頁尾
 │   ├── data.js           # 載入 lexicon.json，建立查找表、字義層搜尋索引、排序鍵（buildData 供單元測試使用）；
 │   │                     #   v8.2.4 另載入模擬測驗補充字彙到 data.sup（不進入 entries／senseById／counts；senseAny／entryOfSense 查詢）
+│   ├── canon.js          # v8.3.0 跨年度相同義項：canonical ID 對照（AliasMap）、學習單位與出處（occ）、出處篩選 occMatch、熟悉度合併規則
+│   ├── canonmigrate.js   # v8.3.0 學習紀錄遷移（先備份 → 熟悉度／收藏／作答／排程／測驗／單字本／計畫改用 canonical ID；冪等、可還原）
 │   ├── search.js         # 兩層篩選（詞條層／字義層）、搜尋、排序（純函式）
 │   ├── progress.js       # 熟悉度計算規則與學習統計（詞條＝最低字義等級）
 │   ├── store.js          # 學習紀錄：IndexedDB＋localStorage、復原、跨分頁同步、匯出／匯入
@@ -633,6 +662,7 @@ Phase 8.2 起，人工審查發現的題目品質問題記在 `data/quiz/quality
 
 ### 維護：修改任何網站檔案後
 ```bash
+node lab/tools/build_canonical.mjs --check  # v8.3.0：跨年度相同義項對照與字庫一致、已發布的對照沒有改指
 node lab/tools/build_offline.mjs          # 重建 sw.js 的離線清單（必做）
 node lab/tools/build_offline.mjs --check  # 確認已重建
 node lab/tests/unit-phase8.mjs            # Phase 8 單元測試
@@ -654,6 +684,25 @@ node lab/tests/e2e-phase8.js http://localhost:8000/lab/ lab/data/lexicon.json /t
 - IndexedDB 仍為 v1，沒有資料遷移；字庫、題庫與 111～115 原始網頁未修改。
 - Service Worker 只作用於 lab/，只清理 `gsat-vocab-lab-` 開頭的本網站快取，從不讀寫 IndexedDB／localStorage，不快取學生的備份檔。
 - 不收集個人資料、沒有追蹤或廣告；所有匯出、下載、列印都由學生按下按鈕才發生。
+
+## v8.3.0：跨年度重複義項整合及學習紀錄同步
+
+### 功能
+- **字庫**：全部年度時每個義項只出現一次，「歷屆出處」列出每個年度的大題、題號與原題義／延伸義；不同年度寫法不同時列「其他年度寫法」，不同例句全部保留並標示年度。單一年度篩選時顯示該年度的原始字義與出處，另列「也出現在」其他年度。年度、大題、原題／延伸的篩選以「任一出處同時符合」判斷。
+- **同步與去重**：熟悉度、星號、學習時間、單字卡標記、智慧複習排程、測驗結果與錯題、複習清單、單字本、筆記、標籤、學習計畫都使用 canonical ID；舊 ID 仍可查到同一個學習單位。統計（學習總覽、學習分析、學測專區）不重複計算。
+- **出題**：題庫不變；同一學習單位可用任一年度的題目，同一份測驗只出一題。
+
+### 資料安全
+- 開啟新版時自動遷移一次：先把整合前的全部紀錄備份到 IndexedDB `meta`（`canonicalMigrationBackup:1`，失敗時存 localStorage），再合併（最近一次有效操作優先，無法判斷時取較保守的熟悉度；收藏任一即保留；作答紀錄一筆不刪、另存原始字義 ID `srcSenseId`）。完成標記 `canonicalMigration` 讓重複開啟不會再遷移。沒有舊 ID 紀錄的使用者不建立備份、不改寫任何資料。
+- 設定頁「資料與隱私」可下載整合前的原始資料，或「還原並重新整合」。IndexedDB 仍為 v1、備份格式仍為 v6；字庫、題庫與 111～115 原始網頁未修改。
+
+### 維護與測試
+```bash
+node lab/tools/build_canonical.mjs          # 修改 data/canonical/decisions.json 後重建對照與報告
+node lab/tools/build_canonical.mjs --check  # 只檢查
+node lab/tests/unit-v8-3-0.mjs              # 單元測試（C01～C18）
+node lab/tests/e2e-v8-3-0.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/v8-3-0-out   # 端對端（H01～H17；自動建立 _old830＝v8.2.4 舊版）
+```
 
 ## 如何更新字庫
 

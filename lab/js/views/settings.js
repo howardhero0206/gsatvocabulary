@@ -27,6 +27,7 @@ import * as planner from '../planner/pstore.js';
 import * as analytics from '../analytics/engine.js';
 import * as mine from '../mine/mstore.js';
 import * as backup from '../backup.js';
+import * as canonmigrate from '../canonmigrate.js';
 import * as pwa from '../pwa.js';
 import { resetGuide, GUIDE_STEPS, guideState } from '../guide.js';
 
@@ -78,6 +79,7 @@ export function createSettingsView(root) {
   let off = null;         // 離線檔案狀態
   let log = null;         // 版本更新紀錄
   let busyOffline = '';
+  let canonB = null;
   let destroyed = false;
   function srsText() {
     const ps = srsSession.peek();
@@ -123,6 +125,7 @@ export function createSettingsView(root) {
   async function refreshAsync() {
     try { ov = await backup.localOverview(); } catch (e) { ov = null; }
     try { safety = await backup.safetyInfo(); } catch (e) { safety = null; }
+    try { canonB = await canonmigrate.backupInfo(); } catch (e) { canonB = null; }
     try { off = await pwa.offlineStatus(); } catch (e) { off = null; }
     if (!log) { try { const r = await fetch('data/changelog.json', { cache: 'no-cache' }); if (r.ok) log = await r.json(); } catch (e) { log = null; } }
     if (!destroyed) paintAsync();
@@ -131,6 +134,7 @@ export function createSettingsView(root) {
     const set = (k, html) => { const el = root.querySelector(`[data-async="${k}"]`); if (el) el.innerHTML = html; };
     set('overview', overviewHTML());
     set('safety', safetyHTML());
+    set('canon', canonHTML());
     set('offline', offlineHTML());
     set('changelog', changelogHTML());
   }
@@ -157,6 +161,14 @@ export function createSettingsView(root) {
     if (!safety) return '<p class="section-note">目前沒有匯入前安全備份（匯入學習紀錄時會自動建立）。</p>';
     return `<p>匯入前安全備份：<strong>${esc(fmtTime(safety.at))}</strong>（${esc(safety.reason || '')}，網站 v${esc(safety.siteVersion || '')}）</p>
       <div class="setting-actions wrap"><button type="button" class="btn sm" data-act="safety-restore">${icon('undo')}還原到匯入前</button><button type="button" class="btn sm" data-act="safety-download">${icon('download')}下載這份安全備份</button></div>`;
+  }
+
+  /* v8.3.0：跨年度義項整合前的原始資料（自動保存；一般不需要使用） */
+  function canonHTML() {
+    if (!canonB) return '<p class="section-note">跨年度義項整合前的原始資料：目前沒有（全新使用或已清除紀錄）。</p>';
+    return `<div class="setting-title">跨年度義項整合前的原始資料</div>
+      <div class="setting-desc">v8.3.0 起，不同年度重複出現的相同義項共用一筆熟悉度、收藏與複習排程。整合前，網站已在這台裝置自動保存一份原始資料（${esc(fmtTime(canonB.at))}，網站 v${esc(canonB.siteVersion || '')}）。一般不需要使用。</div>
+      <div class="setting-actions wrap"><button type="button" class="btn sm" data-act="canon-download">${icon('download')}下載整合前資料</button><button type="button" class="btn sm" data-act="canon-restore">${icon('undo')}還原並重新整合</button></div>`;
   }
 
   /* ------------------------------ 離線與 App ------------------------------ */
@@ -313,6 +325,7 @@ export function createSettingsView(root) {
             <dt>智慧複習排程</dt><dd data-k="srs-states">${srsStatesText()}</dd>
             <dt>智慧複習進度</dt><dd data-k="srs-session">${srsText()}</dd>
             <dt>排程資料遷移</dt><dd data-k="srs-migration">${esc(migrationText())}</dd>
+            <dt>跨年度義項整合</dt><dd data-k="canon-migration">${esc(canonmigrate.summaryText())}</dd>
             <dt>自我測驗</dt><dd data-k="quiz">${esc(quizText())}</dd>
           </dl>
           <div data-async="overview">${overviewHTML()}</div>
@@ -336,6 +349,7 @@ export function createSettingsView(root) {
             </div>
           </div>
           <div class="setting"><div class="setting-text" data-async="safety">${safetyHTML()}</div></div>
+          <div class="setting"><div class="setting-text" data-async="canon">${canonHTML()}</div></div>
           <div class="setting">
             <div class="setting-text"><div class="setting-title">申請持久儲存</div><div class="setting-desc">請瀏覽器盡量不要在空間不足時自動清除本站資料。是否同意由瀏覽器決定，即使同意也不能取代備份。</div></div>
             <div class="setting-actions"><button type="button" class="btn sm" data-act="persist">${icon('shield')}申請</button></div>
@@ -427,6 +441,7 @@ export function createSettingsView(root) {
             <dt>整合詞條</dt><dd>${fmtNum(data.counts.entries)}（單字 ${fmtNum(data.counts.words)}、片語 ${fmtNum(data.counts.phrases)}）</dd>
             <dt>原始詞卡（出處）</dt><dd>${fmtNum(data.counts.records)}</dd>
             <dt>字義／例句</dt><dd>${fmtNum(data.counts.senses)}／${fmtNum(data.counts.examples)}</dd>
+            ${data.canonical && data.canonical.ok && data.counts.rawSenses !== data.counts.senses ? `<dt>跨年度相同義項</dt><dd data-k="canon-counts">原始字義 ${fmtNum(data.counts.rawSenses)} 個；不同年度相同的義項合併為一個學習單位（${fmtNum(data.canonical.groups)} 組），熟悉度、收藏與複習紀錄共用</dd>` : ''}
             ${data.sup && data.sup.counts.entries ? `<dt>模擬測驗補充字彙</dt><dd data-k="sup-counts">${fmtNum(data.sup.counts.entries)} 個詞條、${fmtNum(data.sup.counts.senses)} 個字義（學測模擬試題選項用字，另外統計，不是歷屆學測字彙）</dd>` : ''}
             <dt>字庫資料版本</dt><dd>${esc(data.dataVersion || '—')}（資料結構 ${esc(data.schemaVersion || '—')}）</dd>
             <dt>待審題庫</dt><dd>熟字僻義 ${quizM.rare} 題、學測詞彙模擬題 ${quizM.mock} 題，等待教師審查，尚未開放出題</dd>
@@ -482,6 +497,7 @@ export function createSettingsView(root) {
     try { await analytics.astore.clearAll(); } catch (e) { console.error(e); }
     try { await mine.clearAll(); } catch (e) { console.error(e); }
     try { await backup.clearSafety(); } catch (e) { console.error(e); }
+    try { await canonmigrate.clearBackups(); } catch (e) { console.error(e); }
     await store.clearAll();
     toast('已清除所有學習紀錄');
     render();
@@ -544,6 +560,27 @@ export function createSettingsView(root) {
       render(); refreshLogCount(); refreshAsync();
     }
     if (act === 'safety-download') { const ok = await backup.downloadSafety(); toast(ok ? '已下載匯入前安全備份' : '沒有可下載的安全備份'); }
+    if (act === 'canon-download') {
+      const txt = await canonmigrate.backupBlob();
+      if (!txt) { toast('沒有整合前的原始資料'); return; }
+      const d = new Date(); const p2 = x => String(x).padStart(2, '0');
+      const blob = new Blob([txt], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = `gsat-vocab-lab-before-canonical-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.json`;
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      toast('已下載整合前的原始資料');
+    }
+    if (act === 'canon-restore') {
+      const ok = await modal({ title: '還原整合前的原始資料？', html: `<p>這台裝置的學習紀錄會回到整合前（${esc(canonB ? fmtTime(canonB.at) : '')}）的狀態，之後的學習紀錄不會保留；接著網頁會重新整理，並依目前的規則重新整合。建議先匯出目前的紀錄。</p>`, actions: [{ label: '先匯出目前紀錄', value: 'export' }, { label: '取消', kind: 'ghost', value: null }, { label: '確定還原', kind: 'danger-solid', value: 'ok' }] });
+      if (ok === 'export') { await backup.doExport(); return; }
+      if (ok !== 'ok') return;
+      const r = await canonmigrate.restoreBackup();
+      if (!r.ok) { toast(`還原失敗：${r.error}`); return; }
+      toast('已還原，正在重新整理…');
+      setTimeout(() => location.reload(), 600);
+    }
     if (act === 'persist') {
       let r = null;
       try { if (navigator.storage && navigator.storage.persist) r = await navigator.storage.persist(); } catch (err) { r = null; }

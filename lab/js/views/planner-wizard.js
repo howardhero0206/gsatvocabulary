@@ -6,6 +6,7 @@
    - 預覽使用與正式計畫相同的計算（calc.computeStatus），所以預覽看到的就是建立後的結果。
    ========================================================================== */
 import * as store from '../store.js';
+import { yearsOf, partsOf } from '../canon.js';
 import * as qstore from '../quiz/qstore.js';
 import * as E from '../planner/engine.js';
 import * as P from '../planner/pstore.js';
@@ -223,8 +224,8 @@ export function createWizard(root, opts) {
     const lists = qstore.getLists();
     const counts = { years: new Map(), parts: new Map(), levels: [0, 0, 0, 0, 0] };
     data.entries.forEach(e => (e.senses || []).forEach(s => {
-      counts.years.set(s._.year, (counts.years.get(s._.year) || 0) + 1);
-      counts.parts.set(s._.part, (counts.parts.get(s._.part) || 0) + 1);
+      yearsOf(s).forEach(y => counts.years.set(y, (counts.years.get(y) || 0) + 1)); // v8.3.0
+      partsOf(s).forEach(p => counts.parts.set(p, (counts.parts.get(p) || 0) + 1));
       counts.levels[store.getSenseLevel(s.senseId)]++;
     }));
     const basisNote = draft.basis === 'plan'

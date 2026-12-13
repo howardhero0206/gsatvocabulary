@@ -8,6 +8,7 @@
    - 所有名稱皆加上本專案前綴，避免與同網域其他網站衝突。
    ========================================================================== */
 import { isValidLevel } from './levels.js';
+import { canonId, isAlias, pickLevel, isCanonicalReady } from './canon.js';
 
 export const DB_NAME = 'gsat-vocabulary-lab';
 export const DB_VERSION = 1;
@@ -98,7 +99,7 @@ function idbGetAll(storeName) {
     req.onerror = () => reject(req.error);
   });
 }
-function idbWrite(entryRecs, senseRecs, clearFirst) {
+function idbWrite(entryRecs, senseRecs, clearFirst, senseDels = []) {
   return new Promise((resolve, reject) => {
     let tx;
     try { tx = db.transaction([STORE_ENTRY, STORE_SENSE], 'readwrite'); } catch (e) { reject(e); return; }
@@ -108,6 +109,7 @@ function idbWrite(entryRecs, senseRecs, clearFirst) {
       if (clearFirst) { es.clear(); ss.clear(); }
       entryRecs.forEach(r => es.put(r));
       senseRecs.forEach(r => ss.put(r));
+      senseDels.forEach(id => ss.delete(id)); // v8.3.0：已併入 canonical 學習單位的舊字義紀錄
     } catch (e) {
       /* Phase 8.1：同步錯誤（例如資料無法複製）時中止整筆交易，避免「已清除、未寫入」只完成一半 */
       try { tx.abort(); } catch (e2) { /* noop */ }
@@ -261,6 +263,8 @@ async function reloadAll() {
   const fresh = await loadSources();
   entries.clear(); senses.clear();
   mergeInto(fresh.idb, fresh.ls);
+  /* v8.3.0：其他分頁（例如尚未更新的舊版）寫入的舊字義 ID，立即併入 canonical 學習單位 */
+  if (isCanonicalReady()) { try { await absorbAliases(); } catch (e) { /* 下次啟動再整理 */ } }
   notify({ type: 'external' });
 }
 
@@ -322,11 +326,75 @@ export async function listStores() {
 /* ---------------------------------- 讀取 ---------------------------------- */
 export function getEntryRec(id) { return entries.get(id) || defaultEntry(id); }
 export function isEntryFav(id) { const r = entries.get(id); return r ? r.fav : false; }
-export function getSenseRec(id) { return senses.get(id) || defaultSense(id); }
-export function getSenseLevel(id) { const r = senses.get(id); return r ? r.level : 0; }
-export function isSenseFav(id) { const r = senses.get(id); return r ? r.fav : false; }
+/* v8.3.0：字義紀錄一律以 canonical ID 讀寫；傳入舊字義 ID（alias）時自動對應到同一個學習單位 */
+export function getSenseRec(id) { const c = canonId(id); return senses.get(c) || defaultSense(c); }
+export function getSenseLevel(id) { const r = senses.get(canonId(id)); return r ? r.level : 0; }
+export function isSenseFav(id) { const r = senses.get(canonId(id)); return r ? r.fav : false; }
 export function allEntryRecs() { return [...entries.values()]; }
-export function allSenseRecs() { return [...senses.values()]; }
+export function allSenseRecs() { return [...senses.values()].filter(r => !isAlias(r.id)); }
+
+/*
+  v8.3.0：合併同一個學習單位的多筆字義紀錄（遷移、匯入舊備份、其他分頁的舊版紀錄都用這個規則）。
+  - 熟悉度：最近一次有效的使用者操作優先（lastStudiedAt 與作答紀錄時間 actAt 取較晚者）；無法判斷先後時取較低者（canon.js pickLevel）。
+  - 收藏：任一筆有收藏就保留收藏（favAt 取最早），不會因合併而失去收藏。
+  - 第一次學習取最早、最近學習取最晚；updatedAt 取最晚（之後的匯入、跨分頁同步仍以新紀錄為準）。
+  回傳 { rec, rule }。
+*/
+export function mergeSenseRecs(cid, recs, actAt = null) {
+  const list = recs.filter(Boolean).map(cleanSense).filter(Boolean);
+  const at = r => {
+    const a = r.level > 0 && Number.isFinite(r.lastStudiedAt) ? r.lastStudiedAt : 0;
+    const b = actAt && Number.isFinite(actAt.get(r.id)) ? actAt.get(r.id) : 0;
+    return Math.max(a, b) || null;
+  };
+  const lv = pickLevel(list.map(r => ({ level: r.level, at: at(r) })));
+  const favs = list.filter(r => r.fav);
+  const favAts = favs.map(r => r.favAt).filter(Number.isFinite);
+  const firsts = list.filter(r => r.level > 0).map(r => r.firstStudiedAt).filter(Number.isFinite);
+  const lasts = list.filter(r => r.level > 0).map(r => r.lastStudiedAt).filter(Number.isFinite);
+  const rec = {
+    id: cid,
+    entryId: (list.find(r => r.id === cid && r.entryId) || list.find(r => r.entryId) || {}).entryId || '',
+    level: lv.level,
+    fav: favs.length > 0,
+    favAt: favs.length ? (favAts.length ? Math.min(...favAts) : null) : null,
+    firstStudiedAt: lv.level > 0 ? (firsts.length ? Math.min(...firsts) : (lv.at || null)) : null,
+    lastStudiedAt: lv.level > 0 ? (lasts.length ? Math.max(...lasts) : (lv.at || null)) : null,
+    updatedAt: Math.max(0, ...list.map(r => r.updatedAt || 0)),
+  };
+  return { rec, rule: lv.rule };
+}
+
+/*
+  v8.3.0：把記憶體中的舊字義紀錄（alias）併入 canonical 學習單位，並寫回 IndexedDB（刪除舊紀錄）與 localStorage 快照。
+  actAt：Map<senseId, 最後一次作答紀錄時間>（遷移時由作答紀錄計算，用來判斷「最近一次有效操作」）。
+  回傳 { aliases, groups, conflicts:[{ id, members, levels, level, rule }], puts, dels }；重複執行沒有 alias 時不做任何事（冪等）。
+*/
+export async function absorbAliases(actAt = null) {
+  const byCanon = new Map();
+  senses.forEach(r => { if (isAlias(r.id)) { const c = canonId(r.id); if (!byCanon.has(c)) byCanon.set(c, []); byCanon.get(c).push(r); } });
+  const out = { aliases: 0, groups: byCanon.size, conflicts: [], puts: [], dels: [] };
+  if (!byCanon.size) return out;
+  byCanon.forEach((als, cid) => {
+    const cur = senses.get(cid) || null;
+    const recs = cur ? [cur, ...als] : als;
+    const { rec, rule } = mergeSenseRecs(cid, recs, actAt);
+    const studied = recs.filter(r => r.level > 0);
+    if (studied.length > 1 && new Set(studied.map(r => r.level)).size > 1) {
+      out.conflicts.push({ id: cid, members: recs.map(r => r.id), levels: recs.map(r => r.level), level: rec.level, rule });
+    }
+    als.forEach(r => { senses.delete(r.id); out.dels.push(r.id); out.aliases++; });
+    senses.set(cid, rec);
+    out.puts.push(rec);
+  });
+  if (db) {
+    try { await idbWrite([], out.puts, false, out.dels); }
+    catch (e) { status.error = 'IndexedDB 寫入失敗，已改由 localStorage 備援保存。'; }
+  }
+  writeSnapshotNow();
+  broadcast();
+  return out;
+}
 
 /* ---------------------------------- 寫入 ---------------------------------- */
 function stamp() {
@@ -354,6 +422,7 @@ function applyOps(ops) {
       const rec = { ...base, fav: !!op.fav, favAt: op.fav ? t : null, updatedAt: t };
       entries.set(op.id, rec); eOut.push(rec); touchedEntries.add(op.id);
     } else {
+      op = { ...op, id: canonId(op.id) }; // v8.3.0：舊字義 ID 一律寫到 canonical 學習單位
       const cur = senses.get(op.id);
       const base = cur || defaultSense(op.id, op.entryId);
       const rec = { ...base, entryId: op.entryId || base.entryId };
@@ -447,9 +516,9 @@ export function exportData(datasetInfo, settings) {
     exportedAt: new Date().toISOString(),
     dataset: datasetInfo || null,
     idScheme: { entry: 'entryId（例：E00012）', sense: 'senseId（例：R111-0001-O）' },
-    counts: { entries: entries.size, senses: senses.size },
+    counts: { entries: entries.size, senses: allSenseRecs().length },
     entries: [...entries.values()].map(r => ({ id: r.id, fav: r.fav, favAt: r.favAt, updatedAt: r.updatedAt })),
-    senses: [...senses.values()].map(r => ({
+    senses: allSenseRecs().map(r => ({
       id: r.id, entryId: r.entryId, level: r.level, fav: r.fav, favAt: r.favAt,
       firstStudiedAt: r.firstStudiedAt, lastStudiedAt: r.lastStudiedAt, updatedAt: r.updatedAt,
     })),
@@ -470,12 +539,21 @@ export function parseImport(obj) {
     if (!r || typeof r.id !== 'string' || !/^E\d+$/.test(r.id)) { invalid++; return; }
     es.push(cleanEntry(r));
   });
+  const raw = [];
   obj.senses.forEach(r => {
     if (!r || typeof r.id !== 'string' || !(SENSE_ID_RE.test(r.id) || SUP_SENSE_ID_RE.test(r.id)) || (r.level !== undefined && !isValidLevel(r.level))) { invalid++; return; }
-    ss.push(cleanSense(r));
+    raw.push(cleanSense(r));
+  });
+  /* v8.3.0：舊版備份裡同一個學習單位的多筆紀錄（例：111 與 113 的 call for）先依合併規則整合成一筆 canonical 紀錄 */
+  const byCanon = new Map();
+  let canonicalized = 0;
+  raw.forEach(r => { const c = canonId(r.id); if (c !== r.id) canonicalized++; if (!byCanon.has(c)) byCanon.set(c, []); byCanon.get(c).push(r); });
+  byCanon.forEach((list, cid) => {
+    if (list.length === 1 && list[0].id === cid) ss.push(list[0]);
+    else ss.push(mergeSenseRecs(cid, list).rec);
   });
   return {
-    ok: true, entries: es, senses: ss, invalid,
+    ok: true, entries: es, senses: ss, invalid, canonicalized,
     settings: obj.settings && typeof obj.settings === 'object' ? obj.settings : null,
     info: { exportedAt: obj.exportedAt || null, dataset: obj.dataset || null, formatVersion: obj.formatVersion },
   };

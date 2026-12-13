@@ -281,7 +281,7 @@ function measurePanel() {
   });
 
   /* ============================================================ N07 */
-  await step('N07', '不受影響', '電腦版自我測驗（960／1100／1280px，淺色／深色）與單字卡設定頁（手機／電腦）和 origin/main 逐像素相同（頁尾版本號除外）', async () => {
+  await step('N07', '不受影響', '電腦版自我測驗（960／1100／1280px，淺色／深色）與單字卡設定頁（手機／電腦）和 origin/main 逐像素相同（頁尾版本號除外；v8.3.0 起數字一律換成 0 後比較）', async () => {
     const cases = [
       ['quiz-1280', '#/quiz', '.qz-summary [data-qa="start"]', { width: 1280, height: 900 }, 'light'],
       ['quiz-1280-dark', '#/quiz', '.qz-summary [data-qa="start"]', { width: 1280, height: 900 }, 'dark'],
@@ -299,6 +299,8 @@ function measurePanel() {
         const { c, p } = await open(site, { viewport: vp, isMobile: mob, hasTouch: mob, colorScheme: scheme }, { tag: 'N07' });
         await p.goto(site + hash); await p.waitForSelector(sel, { timeout: 20000 }); await p.waitForTimeout(800);
         await p.evaluate(() => document.querySelectorAll('#site-footer, .net-pill, .pwa-update, .toast-stack').forEach(e => e.remove()));
+        /* v8.3.0：跨年度相同義項合併後字義數、可用題數等數字會改變；比較版面時兩個版本的數字都換成 0（只比較排版，數字另有測試） */
+        await p.evaluate(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/\d/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/\d[\d,]*/g, '0'); });
         bufs.push(await p.screenshot({ fullPage: true }));
         await c.close();
       }
@@ -329,7 +331,8 @@ function measurePanel() {
       const r = indexedDB.open('gsat-vocabulary-lab');
       r.onsuccess = () => {
         const db = r.result; const names = [...db.objectStoreNames]; const counts = {}; let left = names.length;
-        names.forEach(n => { const q = db.transaction(n, 'readonly').objectStore(n).count(); q.onsuccess = () => { counts[n] = q.result; if (!--left) { db.close(); res({ counts, ls: Object.keys(localStorage).filter(k => k.startsWith('gsatVocabLab.')).sort(), version: db.version }); } }; });
+        /* v8.3.0：跨年度義項整合的完成標記與整合前備份（meta 鍵 canonicalMigration*）是新版新增的版本標記，不算在筆數比較內 */
+        names.forEach(n => { const q = n === 'meta' ? db.transaction(n, 'readonly').objectStore(n).getAllKeys() : db.transaction(n, 'readonly').objectStore(n).count(); q.onsuccess = () => { counts[n] = n === 'meta' ? q.result.filter(k => !/^canonicalMigration/.test(String(k))).length : q.result; if (!--left) { db.close(); res({ counts, ls: Object.keys(localStorage).filter(k => k.startsWith('gsatVocabLab.')).sort(), version: db.version }); } }; });
       };
       r.onerror = () => rej(r.error);
     }));

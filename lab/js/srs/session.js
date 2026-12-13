@@ -7,6 +7,7 @@
    另存考前衝刺計畫：localStorage `gsatVocabLab.srs.sprint.v1`。
    ========================================================================== */
 import { getDB, lsGet, lsSet, LS_PREFIX } from '../store.js';
+import { canonId } from '../canon.js';
 
 export const LS_SRS_SESSION = LS_PREFIX + 'srs.session.v1';
 export const LS_SPRINT = LS_PREFIX + 'srs.sprint.v1';
@@ -37,6 +38,8 @@ export function sanitizeSession(s) {
   }
   return {
     ...s,
+    /* v8.3.0：舊字義 ID 換成 canonical ID（卡片數量、順序與作答紀錄不變） */
+    cards: s.cards.map(c => { const sid = canonId(c.sid); return sid === c.sid ? c : { ...c, sid }; }),
     status: s.status === 'finished' ? 'finished' : 'active',
     pos: Number.isInteger(s.pos) ? Math.max(0, Math.min(s.pos, s.cards.length)) : 0,
     results,

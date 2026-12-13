@@ -6,6 +6,7 @@ import { esc, icon } from '../ui.js';
 import { splitPos, KIND_LABELS, senseAny, entryAny } from '../data.js';
 import { LEVELS } from '../levels.js';
 import { verbForms, nounForms, adjForms } from './cloze.js';
+import { occKindLabel } from '../canon.js';
 import { targetOf } from './deck.js';
 
 export const RATING_UI = [
@@ -52,6 +53,14 @@ export function visibleSenses(card, model, fc, extOpen) {
 
 export function srcText(s) {
   if (s && s._ && s._.supplement) return '學測模擬試題選項用字・非歷屆學測字彙';
+  /* v8.3.0：跨年度合併的義項列出每個出處與該年度的類別 */
+  const occ = s && s._ && s._.occ;
+  if (occ && occ.length > 1) {
+    return [...new Set(occ.map(o => {
+      const x = o.source;
+      return x ? `${x.year} 學測・${x.part ? x.part.label : ''}・${x.src}${x.origin === 'passage' ? '（題幹／文章）' : ''}（${occKindLabel(o)}）` : String(o.year || '');
+    }).filter(Boolean))].join('；');
+  }
   const src = s && s._ && s._.source;
   if (!src) return '';
   return `${src.year} 學測・${src.part ? src.part.label : ''}・${src.src}${src.origin === 'passage' ? '（題幹／文章）' : ''}`;
@@ -232,13 +241,14 @@ function senseItem(s, card, ctx, perSense) {
   const { fc } = ctx;
   const st = ctx.state || {};
   const sp = splitPos(s);
-  const ex = s.example || {};
+  /* 合併的義項：顯示所有不重複的例句（完全相同的只留一句） */
+  const exs = s._ && Array.isArray(s._.examples) && s._.examples.length ? s._.examples : (s.example && (s.example.en || s.example.zh) ? [s.example] : []);
   const pr = (st.ps && st.ps[s.senseId]) || '';
   return `<li class="fc-sense${s.kind === 'original' ? ' orig' : ''}" data-sid="${esc(s.senseId)}">
     <div class="fc-sense-top">${kindChip(s)}${fc.showSource ? `<span class="fc-src">${esc(srcText(s))}</span>` : ''}${levelTag(ctx.level(s.senseId))}</div>
     <p class="fc-def">${fc.showPos && sp.pos ? `<span class="sense-pos" lang="en">${esc(sp.pos)}</span>${esc(sp.gap)}` : ''}${esc(sp.rest)}</p>
-    ${fc.showExEn && ex.en ? `<p class="fc-ex-en" lang="en">${esc(ex.en)}${speakBtn('播放例句', 'speak-ex', `data-sid="${esc(s.senseId)}"`, 'fc-ex-speak')}</p>` : ''}
-    ${fc.showExZh && ex.zh ? `<p class="fc-ex-zh">${esc(ex.zh)}</p>` : ''}
+    ${exs.map((ex, i) => `${fc.showExEn && ex.en ? `<p class="fc-ex-en" lang="en">${esc(ex.en)}${speakBtn('播放例句', 'speak-ex', `data-sid="${esc(s.senseId)}"${i ? ` data-ex="${i}"` : ''}`, 'fc-ex-speak')}</p>` : ''}
+    ${fc.showExZh && ex.zh ? `<p class="fc-ex-zh">${esc(ex.zh)}</p>` : ''}`).join('')}
     ${ctx.note ? ctx.note('s:' + s.senseId) : ''}
     ${perSense ? `<div class="fc-srate" role="group" aria-label="評價此字義：${esc(s.text)}">${SENSE_RATINGS.map(r =>
       `<button type="button" class="fc-srate-btn ${r.key}" data-srate="${r.key}" data-sid="${esc(s.senseId)}" aria-pressed="${pr === r.key}">${r.label}</button>`).join('')}</div>` : ''}

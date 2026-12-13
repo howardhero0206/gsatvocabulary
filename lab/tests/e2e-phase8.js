@@ -33,6 +33,12 @@ const lex = JSON.parse(fs.readFileSync(lexPath, 'utf8'));
 const E = lex.entries;
 const byId = new Map(E.map(e => [e.entryId, e]));
 const SENSES = E.flatMap(e => e.senses.map(s => ({ e, s })));
+/* v8.3.0：不同年度相同的義項合併為一個學習單位（tests/canon-model.js 獨立計算）。網站的字義數、單字本、智慧單字本都以學習單位計算 */
+const CM = require('./canon-model.js');
+const UM = CM.buildUnits(lex, CM.loadCanon(dataDir));
+const ALIAS = new Set([...UM.raw.keys()].filter(id => UM.cid(id) !== id));
+const USENSES = E.flatMap(e => UM.unitsOf(e).map(s => ({ e, s })));
+const unitIdsOf = e => UM.unitsOf(e).map(u => u.senseId);
 const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
 const ws = x => String(x || '').replace(/\s+/g, ' ').trim();
 const num = s => Number(String(s || '').replace(/[^\d.]/g, ''));
@@ -163,6 +169,14 @@ function makeVariant(version, { breakFile = null } = {}) {
     };
     r.onerror = () => rej(r.error);
   }));
+  /* v8.3.0：學習計畫的字義範圍改用 canonical 學習單位 ID（舊 ID 對應並去除重複、順序不變），基準熟悉度依同一順序重新排列；其他欄位必須完全保留 */
+  const keptPlan = (a, b) => {
+    if (!a || !b) return false;
+    const exp = Array.isArray(a.senseIds) ? [...new Set(a.senseIds.map(UM.cid))] : a.senseIds;
+    const { senseIds: s1, baseline: b1, ...ra } = a, { senseIds: s2, baseline: b2, ...rb } = b;
+    const baseOk = !b1 || (!!b2 && b2.at === b1.at && typeof b2.levels === 'string' && b2.levels.length === (exp || []).length);
+    return kept(ra, rb) && JSON.stringify(s2) === JSON.stringify(exp) && baseOk;
+  };
   /* a 的內容在 b 中完全保留（物件可以多出新欄位；陣列與數值必須相同） */
   const kept = (a, b) => { if (a === b) return true; if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((x, i) => kept(x, b[i])); if (a && typeof a === 'object') return !!b && typeof b === 'object' && !Array.isArray(b) && Object.keys(a).every(k => kept(a[k], b[k])); return false; };
   /* 「今天」的每日快照（學習分析 analyticsDay、學習計畫 planDay）在 v7 與 v8 每次開啟網站時都會依目前紀錄重新計算，
@@ -177,11 +191,12 @@ function makeVariant(version, { breakFile = null } = {}) {
         n++;
         if (!m.has(k)) { diffs.push(`${st} ${k} 遺失`); continue; }
         if (st === 'meta' && isTodaySnap(JSON.parse(k))) { recomputed.push(JSON.parse(k)); continue; }
-        if (!kept(v, m.get(k))) diffs.push(`${st} ${k} 改變`);
+        if (st === 'studyPlans' ? !keptPlan(v, m.get(k)) : !kept(v, m.get(k))) diffs.push(`${st} ${k} 改變`);
       }
     }
     const MIRROR = ['gsatVocabLab.analytics.v1', 'gsatVocabLab.planner.v1'];   // IndexedDB 的備援複本（含今天的快照與儲存時間）
-    const strip = o => { if (!o || typeof o !== 'object') return o; const c = { ...o }; delete c.savedAt; if (Array.isArray(c.days)) c.days = c.days.filter(d => !d || d.day !== today); return c; };
+    /* v8.3.0：每日快照的字義順序表（orders）跟著快照走；今天的快照依 2,454 個學習單位重新計算，順序表因此不同 */
+    const strip = o => { if (!o || typeof o !== 'object') return o; const c = { ...o }; delete c.savedAt; if (Array.isArray(c.days)) { c.days = c.days.filter(d => !d || d.day !== today); if (!c.days.length) delete c.orders; } if (Array.isArray(c.plans)) c.plans = c.plans.map(x => ({ ...x, senseIds: x && Array.isArray(x.senseIds) ? [...new Set(x.senseIds.map(UM.cid))] : x && x.senseIds, baseline: undefined })); return c; };
     for (const [k, v] of Object.entries(A.ls)) {
       n++; per.localStorage = (per.localStorage || 0) + 1;
       if (!(k in B.ls)) { diffs.push(`${k} 遺失`); continue; }
@@ -355,14 +370,14 @@ function makeVariant(version, { breakFile = null } = {}) {
     await P.check(`input[name="blist"][value="${listId}"]`); await modalPrimary(P);
     await P.click('[data-sel="done"]').catch(() => {});
     const ids = await mineDo(P, (m, id) => m.senseIdsOf(id), listId);
-    const exp = new Set([A, ...firstThree.map(id => byId.get(id))].flatMap(e => e.senses.map(s => s.senseId)));
+    const exp = new Set([A, ...firstThree.map(id => byId.get(id))].flatMap(unitIdsOf));
     // 後續測試使用：再加入 A（整個詞條，應不重複）、B、C
     const again = await mineDo(P, (m, a) => m.addToList(a.id, [{ k: 'e', id: a.a }]), { id: listId, a: A.entryId });
     await mineDo(P, (m, a) => m.addToList(a.id, a.items), { id: listId, items: [B, C].map(e => ({ k: 'e', id: e.entryId })) });
     listSenses = await mineDo(P, (m, id) => m.senseIdsOf(id), listId);
     await go(P, `#/my?tab=list&id=${listId}`, '#count-list [data-count="senses"]');
     const shown = num(await P.textContent('#count-list [data-count="senses"]'));
-    const exp2 = new Set([...exp, ...[B, C].flatMap(e => e.senses.map(s => s.senseId))]);
+    const exp2 = new Set([...exp, ...[B, C].flatMap(unitIdsOf)]);
     return { ok: ids.length === exp.size && ids.every(x => exp.has(x)) && again === 0 && listSenses.length === exp2.size && shown === exp2.size,
       detail: `「整理」加入 ${A.headword}，再批次加入 ${firstThree.map(id => byId.get(id).headword).join('、')} → ${ids.length} 個字義（預期 ${exp.size}）；再加入 ${A.headword} 新增 ${again} 項（不重複）；加入 ${B.headword}、${C.headword} 後單字本頁顯示 ${shown}（預期 ${exp2.size}）` };
   });
@@ -375,7 +390,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     await P.fill('#sl-name', '113 原題字義'); await modalPrimary(P); await P.waitForTimeout(300);
     const lists = await mineDo(P, m => m.allLists().map(l => ({ id: l.id, name: l.name, n: m.senseIdsOf(l.id).length })));
     const l = lists.find(x => x.name === '113 原題字義');
-    const exp = SENSES.filter(({ e, s }) => s.kind === 'original' && (s.year != null ? s.year : (e.sources.find(r => r.recordId === s.recordId) || {}).year) === 113).length;
+    const exp = USENSES.filter(({ s }) => s.occ.some(o => o.kind === 'original' && o.year === 113)).length;
     await P.click('.filter-panel [data-act="clear-all"]'); await P.waitForTimeout(200);
     return { ok: !!l && l.n === shownSenses && l.n === exp, detail: `篩選 113＋原題：畫面 ${shownSenses} 個字義 → 單字本 ${l ? l.n : '—'}（獨立計算 ${exp}）` };
   });
@@ -389,7 +404,8 @@ function makeVariant(version, { breakFile = null } = {}) {
     const ids = await mineDo(P, (m, id) => m.senseIdsOf(id), listId);
     // 放回 C，後續測試使用
     await mineDo(P, (m, a) => m.addToList(a.id, [{ k: 'e', id: a.eid }]), { id: listId, eid: C.entryId });
-    return { ok: before === listSenses.length && ids.length === before - C.senses.length && !ids.some(x => C.senses.some(s => s.senseId === x)), detail: `移除前 ${before}、移除 ${C.headword}（${C.senses.length} 個字義）後 ${ids.length}` };
+    const cU = unitIdsOf(C);
+    return { ok: before === listSenses.length && ids.length === before - cU.length && !ids.some(x => cU.includes(x)), detail: `移除前 ${before}、移除 ${C.headword}（${cU.length} 個字義）後 ${ids.length}` };
   });
   await step('V07', '單字本', '10 個智慧單字本的數量與學習紀錄獨立計算一致（收藏、不熟悉、模糊、已熟練、高頻、多義字加強、考前必背、錯題、反覆遺忘）', async () => {
     await go(P, '#/my?tab=lists', '[data-wl-smart="fav"]');
@@ -400,13 +416,13 @@ function makeVariant(version, { breakFile = null } = {}) {
     const lv = sid => L.get(sid) || 0;
     const high = e => yearsOf(e).length >= 2;
     const exp = {
-      fav: SENSES.filter(({ e, s }) => SF.has(s.senseId) || EF.has(e.entryId)).length,
-      weak: SENSES.filter(({ s }) => lv(s.senseId) === 1).length,
-      vague: SENSES.filter(({ s }) => lv(s.senseId) === 2).length,
-      mastered: SENSES.filter(({ s }) => lv(s.senseId) === 4).length,
-      highfreq: SENSES.filter(({ e }) => high(e)).length,
-      poly: SENSES.filter(({ e, s }) => e.senses.length >= 3 && e.senses.some(x => lv(x.senseId) > 0) && lv(s.senseId) < 4).length,
-      exam: SENSES.filter(({ e, s }) => s.kind === 'original' && lv(s.senseId) < 4 && high(e)).length,
+      fav: USENSES.filter(({ e, s }) => SF.has(s.senseId) || EF.has(e.entryId)).length,
+      weak: USENSES.filter(({ s }) => lv(s.senseId) === 1).length,
+      vague: USENSES.filter(({ s }) => lv(s.senseId) === 2).length,
+      mastered: USENSES.filter(({ s }) => lv(s.senseId) === 4).length,
+      highfreq: USENSES.filter(({ e }) => high(e)).length,
+      poly: USENSES.filter(({ e, s }) => UM.unitsOf(e).length >= 3 && UM.unitsOf(e).some(x => lv(x.senseId) > 0) && lv(s.senseId) < 4).length,
+      exam: USENSES.filter(({ e, s }) => s.kind === 'original' && lv(s.senseId) < 4 && high(e)).length,
       errors: 0, leech: 0,
     };
     const bad = Object.keys(exp).filter(k => got[k] !== exp[k]);
@@ -432,7 +448,8 @@ function makeVariant(version, { breakFile = null } = {}) {
     await go(P, `#/my?tab=list&id=${listId}`, '[data-wl="quiz"]');
     await P.click('[data-wl="quiz"]'); await P.waitForFunction(() => !!localStorage.getItem('gsatVocabLab.quiz.draft.v1'), null, { timeout: 15000 });
     const draft = await P.evaluate(() => JSON.parse(localStorage.getItem('gsatVocabLab.quiz.draft.v1')));
-    const qs = draft.questions.flatMap(q => q.type === 'matching' ? q.pairs.map(x => x.senseId) : [q.senseId]);
+    /* 題目快照保留出題的原始字義 ID（v8.3.0），比較時換成 canonical 學習單位 ID */
+    const qs = draft.questions.flatMap(q => q.type === 'matching' ? q.pairs.map(x => x.senseId) : [q.senseId]).map(UM.cid);
     const noNote = !(await P.$('.qz-view .my-note'));
     const qOk = qs.length > 0 && qs.every(x => set.has(x));
     if (!qOk || !noNote) ok = false; det.push(`測驗 ${draft.questions.length} 題（全部在單字本內 ${qOk}；作答前不顯示筆記 ${noNote}）`);
@@ -551,7 +568,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     await P.click('[data-mv="tag-del"][data-id="T-exam"]'); await P.waitForSelector('.modal-actions .btn.danger-solid'); await P.click('.modal-actions .btn.danger-solid'); await P.waitForTimeout(300);
     const usage = await mineDo(P, m => [...m.tagUsage().entries()]);
     const after = await snapRecords(P);
-    const exp = new Set([A, ...firstTwo.map(id => byId.get(id))].flatMap(e => e.senses.map(s => s.senseId)));
+    const exp = new Set([A, ...firstTwo.map(id => byId.get(id))].flatMap(unitIdsOf));
     const nExp = new Set([A.entryId, ...firstTwo]).size;
     const ok = nE === nExp && custom && /^#[0-9a-f]{6}$/i.test(custom.color) && exam >= exp.size && guarded && !raw && !usage.some(([k]) => k === 'T-exam') && before === after;
     return { ok, detail: `T-exam 篩選 ${nE} 個詞條（預期 ${nExp}）；自訂標籤顏色 ${custom && custom.color}；考前必背 ${exam} 個字義（至少含標籤的 ${exp.size}）；CSV 以單引號防公式 ${guarded}；刪除 T-exam 後無殘留連結 ${!usage.some(([k]) => k === 'T-exam')}；學習紀錄不變 ${before === after}` };
@@ -571,7 +588,7 @@ function makeVariant(version, { breakFile = null } = {}) {
   await step('V12', '學測專區', '多義字／多詞性專區數字一致；熟字僻義已審查／待審與題庫清單（manifest）一致、模擬題 40（Phase 8.2.1 起由教師核准開放）', async () => {
     await go(P, '#/gsat?tab=poly', '.gs-count');
     const cnt = num(await P.textContent('.gs-count strong'));
-    const exp = E.filter(e => e.senses.length >= 3).length;
+    const exp = E.filter(e => UM.unitsOf(e).length >= 3).length;
     await shot(P, 'desktop-gsat-poly');
     await go(P, '#/gsat?tab=rare', '[data-k="approved"]');
     await P.waitForTimeout(500);
@@ -710,7 +727,7 @@ function makeVariant(version, { breakFile = null } = {}) {
   });
   await step('V21', '備份', '可匯入 Phase 2～7 的舊備份（v1～v5）；完整覆蓋前自動保存安全備份，可一鍵還原', async () => {
     const { c, p } = await fresh(DESK, { tag: 'old' });
-    const fx = makeFixture(lex, { T0: Date.UTC(2026, 11, 14, 1, 0) });
+    const fx = makeFixture(lex, { T0: Date.UTC(2026, 11, 14, 1, 0), skip: ALIAS });
     const v5 = JSON.parse(JSON.stringify(fx.backup));
     const pick = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => keys.includes(k)));
     const core = ['format', 'formatVersion', 'exportedAt', 'dataset', 'settings', 'counts', 'entries', 'senses'];
@@ -946,7 +963,7 @@ function makeVariant(version, { breakFile = null } = {}) {
       srv.root = path.resolve(oldDir);
       await p.goto(srv.base + '#/'); await p.waitForSelector('.stats');
       oldVer = ws(await p.textContent('.footer-ver'));
-      const fx = makeFixture(lex, { T0: Date.now() - 86400000 });
+      const fx = makeFixture(lex, { T0: Date.now() - 86400000, skip: ALIAS });
       fx.backup.entries = [{ id: B.entryId, fav: true, favAt: Date.now() - 86400000, updatedAt: Date.now() - 86400000 }];
       await importBackup(p, fx.backup, 'merge', { site: srv.base });
       // 舊版：建立學習計畫（快速建立）
@@ -1087,8 +1104,8 @@ function makeVariant(version, { breakFile = null } = {}) {
     await c.close();
     const zero = Object.values(s).every(v => v === 0);
     // 新使用者：只有「歷屆高頻」與「考前必背」（尚未熟練的高頻原題字義）由字庫決定、不是 0，其餘都必須是 0
-    const expExam = SENSES.filter(({ e, s: x }) => x.kind === 'original' && yearsOf(e).length >= 2).length;
-    const smartZero = Object.entries(smart).filter(([k]) => !['highfreq', 'exam'].includes(k)).every(([, v]) => v === 0) && smart.exam === expExam && smart.highfreq === SENSES.filter(({ e }) => yearsOf(e).length >= 2).length;
+    const expExam = USENSES.filter(({ e, s: x }) => x.kind === 'original' && yearsOf(e).length >= 2).length;
+    const smartZero = Object.entries(smart).filter(([k]) => !['highfreq', 'exam'].includes(k)).every(([, v]) => v === 0) && smart.exam === expExam && smart.highfreq === USENSES.filter(({ e }) => yearsOf(e).length >= 2).length;
     return { ok: zero && smartZero && home === 1 && !keys.some(k => /mine|backupMeta/.test(k)), detail: `新使用者 ${JSON.stringify(s)}；智慧單字本 ${JSON.stringify(smart)}（除高頻 ${smart.highfreq}、考前必背 ${smart.exam}＝預期 ${expExam} 外皆 0：${smartZero}）；localStorage ${keys.join('、') || '（無）'}` };
   });
   await step('V34', '手機', '360／390 寬度：主要新頁面沒有水平捲動，底部導覽不遮住內容', async () => {

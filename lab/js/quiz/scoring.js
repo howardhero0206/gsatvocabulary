@@ -117,11 +117,13 @@ export function breakdown(questions, graded, keyFn, data) {
   map.forEach(x => { x.pct = x.n ? Math.round((x.points / x.n) * 1000) / 10 : 0; });
   return map;
 }
+/* v8.3.0：題目來自哪一年度、哪個大題、原題義或延伸義，以出題的原始字義為準（合併的學習單位有多個出處） */
+const rawOf = (q, data) => (data && data.rawSenseById && data.rawSenseById.get(q.senseId)) || (data && data.senseById.get(q.senseId));
 export const KEY = {
   type: q => q.type,
-  year: (q, i, data) => { const s = data && data.senseById.get(q.senseId); return s && s._ ? s._.year : null; },
-  part: (q, i, data) => { const s = data && data.senseById.get(q.senseId); return s && s._ ? s._.part : null; },
-  kind: (q, i, data) => { const s = data && data.senseById.get(q.senseId); return s ? s.kind : null; },
+  year: (q, i, data) => { const s = rawOf(q, data); return s && s._ ? s._.year : null; },
+  part: (q, i, data) => { const s = rawOf(q, data); return s && s._ ? s._.part : null; },
+  kind: (q, i, data) => { const s = rawOf(q, data); return s ? s.kind : null; },
   pos: (q, i, data) => {
     const s = data && data.senseById.get(q.senseId);
     const groups = s && s._ && s._.posGroups ? [...s._.posGroups] : [];

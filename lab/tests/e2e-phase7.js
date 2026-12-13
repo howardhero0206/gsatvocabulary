@@ -33,6 +33,15 @@ const SENSE = new Map();
 E.forEach(e => { const rec = new Map(e.sources.map(s => [s.recordId, s])); e.senses.forEach(s => { const src = rec.get(s.recordId); SENSE.set(s.senseId, { e, s, year: s.year != null ? s.year : src.year, part: src && src.part ? src.part.code : null }); }); });
 const entryOf = sid => SENSE.get(sid).e.entryId;
 const ALL_SIDS = [...SENSE.keys()];
+/* v8.3.0：學習分析以「學習單位」計算（跨年度相同義項合併；tests/canon-model.js 由對照檔獨立計算）。
+   年度、大題：學習單位在每個出現的年度／大題各算一次；年度＋原題／延伸篩選：任一出處同時符合。 */
+const CM = require('./canon-model.js');
+const U = CM.buildUnits(lex, CM.loadCanon(dataDir));
+const UNIT_SIDS = [...U.unitById.keys()];
+const UY = sid => U.unitById.get(sid).years;
+const UP = sid => [...new Set(U.unitById.get(sid).occ.map(o => o.part).filter(Boolean))];
+const UK = sid => U.unitById.get(sid).kind;
+const ALIAS = new Set([...SENSE.keys()].filter(id => U.cid(id) !== id));
 const sha = buf => crypto.createHash('sha256').update(buf).digest('hex');
 const num = s => Number(String(s || '').replace(/[^\d.]/g, ''));
 const ws = x => String(x || '').replace(/\s+/g, ' ').trim();
@@ -48,7 +57,7 @@ const inLast = (ts, n) => dIdx(ts) >= TD - n + 1 && dIdx(ts) <= TD;
 const minutesOf = t => { const s = ws(t); const h = s.match(/(\d+)\s*小時/); const m = s.match(/(\d+)\s*分/); return (h ? Number(h[1]) * 60 : 0) + (m ? Number(m[1]) : 0); };
 
 /* ------------------------------ 測試資料與獨立計算 ------------------------------ */
-const FX = makeFixture(lex, { T0 });
+const FX = makeFixture(lex, { T0, skip: ALIAS });   // 測試紀錄只使用 canonical 學習單位（舊 ID 的合併另由 e2e-v8-3-0 驗證）
 const fxBackup = () => JSON.parse(JSON.stringify(FX.backup));
 const ex = {
   learned: FX.senses.filter(s => s.level > 0).length,
@@ -223,13 +232,13 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     await c.close();
     const e = expErrors();
     const m = sen.match(/([\d,]+)\s*\/\s*([\d,]+)/), n = ent.match(/([\d,]+)\s*\/\s*([\d,]+)/), em = err.match(/([\d,]+)\s*\/\s*([\d,]+)/);
-    const ok = num(m[1]) === ex.learned && num(m[2]) === ALL_SIDS.length && num(n[1]) === ex.learnedEntries && num(n[2]) === E.length
-      && mas === `${(ex.mastered / ALL_SIDS.length * 100).toFixed(1)}%` && senF.includes(`已熟練 ${ex.mastered}`) && num(em[1]) === e.good && num(em[2]) === e.total;
-    return { ok, detail: `字義 ${sen}（預期 ${ex.learned}/${ALL_SIDS.length}）、詞條 ${ent}（${ex.learnedEntries}/${E.length}）、掌握率 ${mas}（${ex.mastered} ÷ ${ALL_SIDS.length}）、錯題改善 ${err}（預期 ${e.good}/${e.total}）` };
+    const ok = num(m[1]) === ex.learned && num(m[2]) === UNIT_SIDS.length && num(n[1]) === ex.learnedEntries && num(n[2]) === E.length
+      && mas === `${(ex.mastered / UNIT_SIDS.length * 100).toFixed(1)}%` && senF.includes(`已熟練 ${ex.mastered}`) && num(em[1]) === e.good && num(em[2]) === e.total;
+    return { ok, detail: `字義 ${sen}（預期 ${ex.learned}/${UNIT_SIDS.length}）、詞條 ${ent}（${ex.learnedEntries}/${E.length}）、掌握率 ${mas}（${ex.mastered} ÷ ${UNIT_SIDS.length}）、錯題改善 ${err}（預期 ${e.good}/${e.total}）` };
   });
 
   /* ============================================================ A02 */
-  await step('A02', '去重', '詞條與字義去重：各年度詞條加總 930＞唯一詞條 868；各年度字義加總＝2,616；重複匯入同一份備份不重複計算', async () => {
+  await step('A02', '去重', '詞條與字義去重：各年度詞條加總 930＞唯一詞條 868；各年度字義加總＝各年度出現的學習單位加總（跨年度義項每個年度各算一次）；重複匯入同一份備份不重複計算', async () => {
     const { c, p } = await withFixture();
     await goAn(p, 'years');
     const rows = await firstTable(p);
@@ -242,7 +251,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     const logsN = (await idbAll(p, 'reviewLogs')).length, resN = (await idbAll(p, 'quizResults')).length;
     await c.close();
     const sumE = rows.reduce((a, r) => a + num(r[1]), 0), sumS = rows.reduce((a, r) => a + num(r[2]), 0);
-    const ok = rows.length === 5 && sumE === 930 && sumS === ALL_SIDS.length && note.includes('930') && note.includes('868') && JSON.stringify(before) === JSON.stringify(after) && logsN === FX.logs.length && resN === FX.results.length;
+    const ok = rows.length === 5 && sumE === 930 && sumS === UNIT_SIDS.reduce((n, s) => n + UY(s).length, 0) && note.includes('930') && note.includes('868') && JSON.stringify(before) === JSON.stringify(after) && logsN === FX.logs.length && resN === FX.results.length;
     return { ok, detail: `年度表 ${rows.map(r => `${r[0]} ${r[1]} 詞/${r[2]} 義`).join('、')}；加總 ${sumE} 詞條／${sumS} 字義，說明含唯一 868；重複匯入後 單字卡 ${after.fc}、事件 ${after.ev}、時間 ${after.t} 與之前相同；紀錄 ${logsN}／${resN} 筆` };
   });
 
@@ -256,13 +265,13 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     const lv = new Map(FX.senses.map(s => [s.id, s.level]));
     const bad = [];
     yr.forEach(r => {
-      const y = num(r[0]); const sids = ALL_SIDS.filter(s => SENSE.get(s).year === y);
+      const y = num(r[0]); const sids = UNIT_SIDS.filter(s => UY(s).includes(y));
       const L = sids.filter(s => (lv.get(s) || 0) > 0).length, Mn = sids.filter(s => lv.get(s) === 4).length;
       if (num(r[2]) !== sids.length || num(r[3]) !== L || num(r[4]) !== Mn || num(r[1]) !== new Set(sids.map(entryOf)).size) bad.push(r[0]);
     });
     const PL = { vocab: '詞彙題', cloze: '綜合測驗', wordbank: '文意選填', structure: '篇章結構', reading: '閱讀測驗', mixed: '混合題' };
     pt.forEach(r => {
-      const code = Object.keys(PL).find(k => PL[k] === r[0]); const sids = ALL_SIDS.filter(s => SENSE.get(s).part === code);
+      const code = Object.keys(PL).find(k => PL[k] === r[0]); const sids = UNIT_SIDS.filter(s => UP(s).includes(code));
       if (!code || num(r[2]) !== sids.length || num(r[3]) !== sids.filter(s => (lv.get(s) || 0) > 0).length) bad.push(r[0]);
     });
     return { ok: !bad.length && yr.length === 5 && pt.length === 6, detail: `年度：${yr.map(r => `${r[0]} 已學習 ${r[3]}／已熟練 ${r[4]}`).join('、')}；大題：${pt.map(r => `${r[0]} ${r[2]}`).join('、')}${bad.length ? '；不符 ' + bad.join('、') : ''}` };
@@ -276,9 +285,10 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     const kind = await p.$$eval('.an-body .an-fig', fs => { const f = fs.find(x => x.querySelector('.an-fig-title').textContent.includes('原題字義與延伸字義')); return [...f.querySelectorAll('table tbody tr')].map(tr => [...tr.children].map(x => x.textContent.trim())); });
     await c.close();
     const lv = new Map(FX.senses.map(s => [s.id, s.level]));
-    const dist = [0, 1, 2, 3, 4].map(v => ALL_SIDS.filter(s => (lv.get(s) || 0) === v).length);
-    const origDist = [0, 1, 2, 3, 4].map(v => ALL_SIDS.filter(s => SENSE.get(s).s.kind === 'original' && (lv.get(s) || 0) === v).length);
-    const ok = leg.length === 5 && leg.every((x, i) => num(x[1]) === dist[i]) && kind[0].slice(1, 6).map(num).join() === origDist.join() && num(kind[0][6]) === 941 && num(kind[1][6]) === 1675;
+    const dist = [0, 1, 2, 3, 4].map(v => UNIT_SIDS.filter(s => (lv.get(s) || 0) === v).length);
+    const origDist = [0, 1, 2, 3, 4].map(v => UNIT_SIDS.filter(s => UK(s) === 'original' && (lv.get(s) || 0) === v).length);
+    const nOrig = UNIT_SIDS.filter(s => UK(s) === 'original').length;
+    const ok = leg.length === 5 && leg.every((x, i) => num(x[1]) === dist[i]) && kind[0].slice(1, 6).map(num).join() === origDist.join() && num(kind[0][6]) === nOrig && num(kind[1][6]) === UNIT_SIDS.length - nOrig;
     return { ok, detail: `圖例 ${leg.map(x => `${x[0]} ${x[1]}`).join('、')}（預期 ${dist.join('/')}）；原題 ${kind[0].slice(1, 6).join('/')}（預期 ${origDist.join('/')}）` };
   });
 
@@ -307,7 +317,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     const sen = await kpiVal(p, 'senses');
     const chips = await p.$$eval('.an-fchip', a => a.map(x => x.textContent.trim()));
     const fc113 = num(await kpiVal(p, 'fc'));
-    const scope = ALL_SIDS.filter(s => SENSE.get(s).year === 113 && SENSE.get(s).s.kind === 'original');
+    const scope = UNIT_SIDS.filter(s => U.unitById.get(s).occ.some(o => o.year === 113 && o.kind === 'original'));
     const lv = new Map(FX.senses.map(s => [s.id, s.level]));
     const scopeSet = new Set(scope);
     const expFc113 = FX.logs.filter(l => l.source === 'flashcards' && inLast(l.at, 30) && scopeSet.has(l.senseId)).length;
@@ -515,7 +525,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     const libE2 = num(await p.textContent('#count-library [data-count="entries"]')), libS2 = num(await p.textContent('#count-library [data-count="senses"]'));
     await c.close();
     const lv3 = FX.senses.filter(s => s.level === 3);
-    const y113 = FX.senses.filter(s => s.level > 0 && SENSE.get(s.id).year === 113);
+    const y113 = FX.senses.filter(s => s.level > 0 && UY(s.id).includes(113));
     const ym = yt.match(/([\d,]+) 個字義（([\d,]+) 個詞條）/);
     const ok = num(mm[1]) === lv3.length && num(mm[2]) === new Set(lv3.map(s => s.entryId)).size && libE === num(mm[2]) && libS === num(mm[1]) && num(ym[1]) === y113.length && libE2 === num(ym[2]) && libS2 === num(ym[1]);
     return { ok, detail: `大致熟悉：分析 ${mm[1]} 字義／${mm[2]} 詞條 → 字庫 ${libS}／${libE}；113 已學習：分析 ${ym[1]}／${ym[2]} → 字庫 ${libS2}／${libE2}` };
@@ -662,7 +672,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     await c.close();
     const d = ex1.analytics && ex1.analytics.days[0];
     const ok = /0%/.test(home) && k0.length === 0 && ex0.formatVersion >= 6 && ex0.analytics && ex0.analytics.days.length === 0
-      && k1.includes('analyticsDay:2026-12-14') && k1.some(k => k.startsWith('analyticsOrder:')) && d && d.counts[0] === ALL_SIDS.length - 1 && d.counts.slice(1).reduce((a, b) => a + b, 0) === 1;
+      && k1.includes('analyticsDay:2026-12-14') && k1.some(k => k.startsWith('analyticsOrder:')) && d && d.counts[0] === UNIT_SIDS.length - 1 && d.counts.slice(1).reduce((a, b) => a + b, 0) === 1;
     return { ok, detail: `首頁「${home.slice(0, 50)}…」；空白時快照 ${k0.length} 筆、匯出 days ${ex0.analytics && ex0.analytics.days.length}；評價 1 張後 ${k1.join(',')}，快照分布 ${d && d.counts.join('/')}；首頁「${home1.slice(0, 40)}…」` };
   });
 
@@ -756,7 +766,8 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
   /* ============================================================ A26 */
   await step('A26', '待審題庫', '熟字僻義只採用教師核准的題目：分析頁顯示已核准字義的統計（Phase 8.2.1 起 75 個）與待審數量，不把延伸字義當熟字僻義；題庫不出待審題', async () => {
     const PUBD = JSON.parse(fs.readFileSync(path.join(dataDir, 'quiz/review-overrides.json'), 'utf8')).decisions || {};
-    const nOk = Object.keys(PUBD).filter(k => k.startsWith('rare-sense:') && PUBD[k].reviewStatus === 'approved').length;
+    /* v8.3.0：已核准題目的字義依學習單位計算（同一義項在不同年度的題目只算一個字義） */
+    const nOk = new Set(Object.keys(PUBD).filter(k => k.startsWith('rare-sense:') && PUBD[k].reviewStatus === 'approved').map(k => U.cid(k.slice('rare-sense:'.length)))).size;
     const { c, p } = await withFixture();
     await goAn(p, 'poly'); await p.waitForTimeout(1500); await goAn(p, 'poly'); await p.waitForTimeout(800);
     const txt = ws(await p.textContent('.an-body'));

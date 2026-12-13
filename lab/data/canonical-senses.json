@@ -1,0 +1,2085 @@
+{
+ "format": "gsat-vocabulary-lab/canonical-senses",
+ "formatVersion": 1,
+ "mapVersion": 1,
+ "mapHash": "01047c71b7a9",
+ "generator": "lab/tools/build_canonical.mjs",
+ "lexicon": {
+  "dataVersion": "1.0.0",
+  "schemaVersion": "1.0.0",
+  "sha256": "72f5b02a97fb731d"
+ },
+ "rule": "canonical sense ID＝該義項最早出現（年度→原始詞條序→字義位置）的原始字義 ID；alias（其他原始字義 ID）永久對照到 canonical ID。",
+ "counts": {
+  "entries": 868,
+  "records": 941,
+  "rawSenses": 2616,
+  "canonicalSenses": 2454,
+  "mergedGroups": 146,
+  "aliasIds": 162,
+  "entriesWithMerges": 77,
+  "crossYearGroups": 118,
+  "sameYearGroups": 28,
+  "withinRecordGroups": 16,
+  "multiYearCanonicalSenses": 118,
+  "originalRaw": 941,
+  "originalCanonical": 899,
+  "examplesRaw": 2616,
+  "examplesUnique": 2566,
+  "byBasis": {
+   "identical-text": 100,
+   "same-meaning": 46,
+   "mixed": 0
+  },
+  "byYear": {
+   "111": {
+    "rawSenses": 480,
+    "canonicalSenses": 477
+   },
+   "112": {
+    "rawSenses": 496,
+    "canonicalSenses": 489
+   },
+   "113": {
+    "rawSenses": 502,
+    "canonicalSenses": 493
+   },
+   "114": {
+    "rawSenses": 512,
+    "canonicalSenses": 504
+   },
+   "115": {
+    "rawSenses": 626,
+    "canonicalSenses": 618
+   }
+  }
+ },
+ "groups": [
+  {
+   "id": "R111-0004-X1",
+   "entryId": "E00756",
+   "members": [
+    "R111-0004-X1",
+    "R115-0114-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0004-X1",
+    "R115-0114-O"
+   ],
+   "note": "stretch vi. 延伸；stretch across／延伸：stretch back to；同義。"
+  },
+  {
+   "id": "R111-0004-X2",
+   "entryId": "E00756",
+   "members": [
+    "R111-0004-X2",
+    "R115-0114-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0004-X2",
+    "R115-0114-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0020-X1",
+   "entryId": "E00718",
+   "members": [
+    "R111-0020-X1",
+    "R112-0008-X1"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0020-X1",
+    "R112-0008-X1"
+   ],
+   "note": "snap vi./vt. 突然折斷；snap in two／vt./vi. 折斷；兩句皆為 The branch snapped in the wind。"
+  },
+  {
+   "id": "R111-0020-X2",
+   "entryId": "E00718",
+   "members": [
+    "R111-0020-X2",
+    "R112-0008-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0020-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0020-X3",
+   "entryId": "E00718",
+   "members": [
+    "R111-0020-X3",
+    "R112-0008-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0020-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0021-O",
+   "entryId": "E00298",
+   "members": [
+    "R111-0021-O",
+    "R114-0028-O"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0021-O",
+    "R114-0028-O"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0021-X1",
+   "entryId": "E00298",
+   "members": [
+    "R111-0021-X1",
+    "R114-0028-X1"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0021-X1",
+    "R114-0028-X1"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0033-X2",
+   "entryId": "E00813",
+   "members": [
+    "R111-0033-X2",
+    "R111-0159-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0033-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0035-X2",
+   "entryId": "E00757",
+   "members": [
+    "R111-0035-X2",
+    "R114-0064-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0035-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0035-X3",
+   "entryId": "E00757",
+   "members": [
+    "R111-0035-X3",
+    "R114-0064-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0035-X3",
+    "R114-0064-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0044-O",
+   "entryId": "E00479",
+   "members": [
+    "R111-0044-O",
+    "R115-0048-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0044-O",
+    "R115-0048-O"
+   ],
+   "note": "manipulate vt. 操控／操控、操縱；同義。"
+  },
+  {
+   "id": "R111-0044-X1",
+   "entryId": "E00479",
+   "members": [
+    "R111-0044-X1",
+    "R115-0048-X3"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0044-X1",
+    "R115-0048-X3"
+   ],
+   "note": "manipulate vt. 熟練操作／操作(物體、工具)；皆為「用手熟練操作（儀器、工具）」。"
+  },
+  {
+   "id": "R111-0044-X2",
+   "entryId": "E00479",
+   "members": [
+    "R111-0044-X2",
+    "R115-0048-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0044-X2",
+    "R115-0048-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0053-O",
+   "entryId": "E00812",
+   "members": [
+    "R111-0053-O",
+    "R114-0008-O"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0053-O",
+    "R114-0008-O"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0053-X1",
+   "entryId": "E00812",
+   "members": [
+    "R111-0053-X1",
+    "R114-0008-X1"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0053-X1",
+    "R114-0008-X1"
+   ],
+   "note": "trend vi. 呈現趨勢；trending 話題熱門的／trending adj. 熱門的；內容相同。"
+  },
+  {
+   "id": "R111-0053-X2",
+   "entryId": "E00812",
+   "members": [
+    "R111-0053-X2",
+    "R114-0008-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0053-X2",
+    "R114-0008-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0055-X2",
+   "entryId": "E00028",
+   "members": [
+    "R111-0055-X2",
+    "R112-0104-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0055-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0087-O",
+   "entryId": "E00119",
+   "members": [
+    "R111-0087-O",
+    "R113-0041-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0087-O",
+    "R113-0041-O"
+   ],
+   "note": "call for phr. 需要、要求／需要、呼籲；兩年原題例句皆為「（情況、工作）需要」（calls for immediate action / calls for patience）。"
+  },
+  {
+   "id": "R111-0087-X1",
+   "entryId": "E00119",
+   "members": [
+    "R111-0087-X1",
+    "R113-0041-X1"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0087-X1",
+    "R113-0041-X1"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0087-X2",
+   "entryId": "E00119",
+   "members": [
+    "R111-0087-X2",
+    "R113-0041-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0087-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0087-X3",
+   "entryId": "E00119",
+   "members": [
+    "R111-0087-X3",
+    "R113-0041-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0087-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0090-O",
+   "entryId": "E00123",
+   "members": [
+    "R111-0090-O",
+    "R115-0009-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0090-O",
+    "R115-0009-O"
+   ],
+   "note": "career n. 職業生涯／職業生涯(非職缺)；括號只是補充說明。"
+  },
+  {
+   "id": "R111-0102-O",
+   "entryId": "E00282",
+   "members": [
+    "R111-0102-O",
+    "R113-0103-X1"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0102-O",
+    "R113-0103-X1"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0102-X1",
+   "entryId": "E00282",
+   "members": [
+    "R111-0102-X1",
+    "R113-0103-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0102-X1",
+    "R113-0103-O"
+   ],
+   "note": "edge n. 優勢；have an edge over（111 延伸義）＝113 原題義 n. 優勢。"
+  },
+  {
+   "id": "R111-0102-X2",
+   "entryId": "E00282",
+   "members": [
+    "R111-0102-X2",
+    "R113-0103-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0102-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0104-O",
+   "entryId": "E00153",
+   "members": [
+    "R111-0104-O",
+    "R115-0209-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0104-O",
+    "R115-0209-O"
+   ],
+   "note": "commercial adj. 商業的／商業的：commercial zone；冒號後為原題語境。"
+  },
+  {
+   "id": "R111-0104-X2",
+   "entryId": "E00153",
+   "members": [
+    "R111-0104-X2",
+    "R115-0209-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0104-X2",
+    "R115-0209-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0106-O",
+   "entryId": "E00731",
+   "members": [
+    "R111-0106-O",
+    "R115-0113-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0106-O",
+    "R115-0113-O"
+   ],
+   "note": "spot n. 地點、部位／地點：same spot；皆為「某個地點、部位」。"
+  },
+  {
+   "id": "R111-0106-X2",
+   "entryId": "E00731",
+   "members": [
+    "R111-0106-X2",
+    "R115-0113-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0106-X2",
+    "R115-0113-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0106-X3",
+   "entryId": "E00731",
+   "members": [
+    "R111-0106-X3",
+    "R115-0113-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0106-X3",
+    "R115-0113-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0107-X2",
+   "entryId": "E00755",
+   "members": [
+    "R111-0107-X2",
+    "R115-0022-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0107-X2",
+    "R115-0022-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0111-O",
+   "entryId": "E00439",
+   "members": [
+    "R111-0111-O",
+    "R112-0019-X1"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0111-O",
+    "R112-0019-X1"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0111-X1",
+   "entryId": "E00439",
+   "members": [
+    "R111-0111-X1",
+    "R112-0019-O"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0111-X1",
+    "R112-0019-O"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0113-O",
+   "entryId": "E00226",
+   "members": [
+    "R111-0113-O",
+    "R114-0138-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0113-O",
+    "R114-0138-O"
+   ],
+   "note": "deem vt. 認為、視為／認為；同義。"
+  },
+  {
+   "id": "R111-0113-X1",
+   "entryId": "E00226",
+   "members": [
+    "R111-0113-X1",
+    "R114-0138-X1"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0113-X1",
+    "R114-0138-X1"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0120-X2",
+   "entryId": "E00577",
+   "members": [
+    "R111-0120-X2",
+    "R111-0126-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0120-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0120-X3",
+   "entryId": "E00577",
+   "members": [
+    "R111-0120-X3",
+    "R111-0126-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0120-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0131-X2",
+   "entryId": "E00740",
+   "members": [
+    "R111-0131-X2",
+    "R113-0020-X1",
+    "R113-0020-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0131-X2",
+    "R113-0020-X1"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0131-X3",
+   "entryId": "E00740",
+   "members": [
+    "R111-0131-X3",
+    "R113-0020-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0131-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0135-O",
+   "entryId": "E00649",
+   "members": [
+    "R111-0135-O",
+    "R114-0084-O"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0135-O",
+    "R114-0084-O"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0135-X2",
+   "entryId": "E00649",
+   "members": [
+    "R111-0135-X2",
+    "R114-0084-X2",
+    "R115-0081-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0135-X2",
+    "R114-0084-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0143-X2",
+   "entryId": "E00413",
+   "members": [
+    "R111-0143-X2",
+    "R115-0026-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0143-X2",
+    "R115-0026-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0145-O",
+   "entryId": "E00307",
+   "members": [
+    "R111-0145-O",
+    "R115-0100-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0145-O",
+    "R115-0100-O"
+   ],
+   "note": "evolve vi. 演變／演變(Q43C)；括號為題號註記。112 的「演化」（生物演化）語義不同，不合併。"
+  },
+  {
+   "id": "R111-0145-X2",
+   "entryId": "E00307",
+   "members": [
+    "R111-0145-X2",
+    "R112-0107-X2",
+    "R115-0100-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0145-X2",
+    "R115-0100-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0146-O",
+   "entryId": "E00489",
+   "members": [
+    "R111-0146-O",
+    "R115-0220-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0146-O",
+    "R115-0220-O"
+   ],
+   "note": "meet vt. 滿足／滿足：meet the shopper's taste；冒號後為原題語境。"
+  },
+  {
+   "id": "R111-0146-X2",
+   "entryId": "E00489",
+   "members": [
+    "R111-0146-X2",
+    "R115-0220-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0146-X2",
+    "R115-0220-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0157-O",
+   "entryId": "E00814",
+   "members": [
+    "R111-0157-O",
+    "R112-0124-O",
+    "R114-0153-O"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0157-O",
+    "R112-0124-O",
+    "R114-0153-O"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0157-X1",
+   "entryId": "E00814",
+   "members": [
+    "R111-0157-X1",
+    "R112-0124-X1",
+    "R114-0153-X1"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0157-X1",
+    "R112-0124-X1",
+    "R114-0153-X1"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0157-X2",
+   "entryId": "E00814",
+   "members": [
+    "R111-0157-X2",
+    "R112-0124-X2",
+    "R114-0153-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0157-X2",
+    "R114-0153-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0165-O",
+   "entryId": "E00143",
+   "members": [
+    "R111-0165-O",
+    "R113-0116-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R111-0165-O",
+    "R113-0116-O"
+   ],
+   "note": "claim vt. 奪走(生命)／奪去生命；同義。"
+  },
+  {
+   "id": "R111-0165-X2",
+   "entryId": "E00143",
+   "members": [
+    "R111-0165-X2",
+    "R113-0116-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0165-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R111-0165-X3",
+   "entryId": "E00143",
+   "members": [
+    "R111-0165-X3",
+    "R113-0116-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R111-0165-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0007-O",
+   "entryId": "E00564",
+   "members": [
+    "R112-0007-O",
+    "R112-0155-X1"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0007-O",
+    "R112-0155-X1"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0007-X1",
+   "entryId": "E00564",
+   "members": [
+    "R112-0007-X1",
+    "R112-0155-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R112-0007-X1",
+    "R112-0155-O"
+   ],
+   "note": "pose vt. 造成；pose a threat／造成；同義（pose a threat / pose a risk）。"
+  },
+  {
+   "id": "R112-0007-X2",
+   "entryId": "E00564",
+   "members": [
+    "R112-0007-X2",
+    "R112-0155-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0007-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0031-O",
+   "entryId": "E00633",
+   "members": [
+    "R112-0031-O",
+    "R113-0122-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R112-0031-O",
+    "R113-0122-O"
+   ],
+   "note": "render vt. 使成為、使處於某狀態／使成為；同義。"
+  },
+  {
+   "id": "R112-0031-X2",
+   "entryId": "E00633",
+   "members": [
+    "R112-0031-X2",
+    "R113-0122-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0031-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0031-X3",
+   "entryId": "E00633",
+   "members": [
+    "R112-0031-X3",
+    "R113-0122-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0031-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0048-O",
+   "entryId": "E00503",
+   "members": [
+    "R112-0048-O",
+    "R114-0027-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R112-0048-O",
+    "R114-0027-O"
+   ],
+   "note": "multiple adj. 多重的／多個的、多重的；同一義項。"
+  },
+  {
+   "id": "R112-0048-X1",
+   "entryId": "E00503",
+   "members": [
+    "R112-0048-X1",
+    "R114-0027-X1"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0048-X1",
+    "R114-0027-X1"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0052-O",
+   "entryId": "E00474",
+   "members": [
+    "R112-0052-O",
+    "R114-0053-O"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0052-O",
+    "R114-0053-O"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0052-X1",
+   "entryId": "E00474",
+   "members": [
+    "R112-0052-X1",
+    "R114-0053-X1"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R112-0052-X1",
+    "R114-0053-X1"
+   ],
+   "note": "make up for 的延伸字 make up 編造、組成／組成、編造；內容相同、只是順序不同。"
+  },
+  {
+   "id": "R112-0052-X2",
+   "entryId": "E00474",
+   "members": [
+    "R112-0052-X2",
+    "R114-0053-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0052-X2",
+    "R114-0053-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0091-O",
+   "entryId": "E00184",
+   "members": [
+    "R112-0091-O",
+    "R113-0101-O"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0091-O",
+    "R113-0101-O"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0091-X1",
+   "entryId": "E00184",
+   "members": [
+    "R112-0091-X1",
+    "R113-0101-X1"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R112-0091-X1",
+    "R113-0101-X1"
+   ],
+   "note": "consistency n. 質地、稠度／稠度；兩句皆為湯、醬汁的稠度。"
+  },
+  {
+   "id": "R112-0093-O",
+   "entryId": "E00510",
+   "members": [
+    "R112-0093-O",
+    "R115-0115-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R112-0093-O",
+    "R115-0115-O"
+   ],
+   "note": "network n. 網絡／網絡：network of trade routes；冒號後為原題語境。"
+  },
+  {
+   "id": "R112-0093-X2",
+   "entryId": "E00510",
+   "members": [
+    "R112-0093-X2",
+    "R115-0115-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0093-X2",
+    "R115-0115-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0096-O",
+   "entryId": "E00591",
+   "members": [
+    "R112-0096-O",
+    "R113-0029-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R112-0096-O",
+    "R113-0029-O"
+   ],
+   "note": "propose vt. 提出／提議；皆為「提出（解釋、計畫）」。"
+  },
+  {
+   "id": "R112-0096-X1",
+   "entryId": "E00591",
+   "members": [
+    "R112-0096-X1",
+    "R113-0029-X1"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R112-0096-X1",
+    "R113-0029-X1"
+   ],
+   "note": "propose vi. 求婚／求婚；propose to；同義。"
+  },
+  {
+   "id": "R112-0096-X2",
+   "entryId": "E00591",
+   "members": [
+    "R112-0096-X2",
+    "R113-0029-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0096-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0100-X1",
+   "entryId": "E00760",
+   "members": [
+    "R112-0100-X1",
+    "R115-0036-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R112-0100-X1",
+    "R115-0036-O"
+   ],
+   "note": "struggle vi. 努力、掙扎／奮力、掙扎(括號為解題說明)；同義。"
+  },
+  {
+   "id": "R112-0113-X2",
+   "entryId": "E00473",
+   "members": [
+    "R112-0113-X2",
+    "R112-0134-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0113-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0123-X2",
+   "entryId": "E00172",
+   "members": [
+    "R112-0123-X2",
+    "R115-0107-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0123-X2",
+    "R115-0107-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0123-X3",
+   "entryId": "E00172",
+   "members": [
+    "R112-0123-X3",
+    "R115-0107-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0123-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0131-O",
+   "entryId": "E00017",
+   "members": [
+    "R112-0131-O",
+    "R115-0135-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R112-0131-O",
+    "R115-0135-O"
+   ],
+   "note": "acquire vt. 習得、獲得／獲得：acquired knowledge；兩句皆為「習得、取得（知識、能力）」。"
+  },
+  {
+   "id": "R112-0131-X2",
+   "entryId": "E00017",
+   "members": [
+    "R112-0131-X2",
+    "R115-0135-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0131-X2",
+    "R115-0135-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0133-O",
+   "entryId": "E00068",
+   "members": [
+    "R112-0133-O",
+    "R115-0154-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R112-0133-O",
+    "R115-0154-O"
+   ],
+   "note": "associate vt. 聯想、連結／聯繫：be associated with；皆為「把 A 與 B 聯想在一起」。"
+  },
+  {
+   "id": "R112-0133-X1",
+   "entryId": "E00068",
+   "members": [
+    "R112-0133-X1",
+    "R112-0133-X2",
+    "R115-0154-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0133-X1",
+    "R112-0133-X2",
+    "R115-0154-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0133-X3",
+   "entryId": "E00068",
+   "members": [
+    "R112-0133-X3",
+    "R115-0154-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0133-X3",
+    "R115-0154-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0141-X2",
+   "entryId": "E00329",
+   "members": [
+    "R112-0141-X2",
+    "R114-0128-X2",
+    "R115-0182-X2",
+    "R115-0223-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0141-X2",
+    "R114-0128-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0141-X3",
+   "entryId": "E00329",
+   "members": [
+    "R112-0141-X3",
+    "R114-0128-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0141-X3",
+    "R114-0128-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0149-O",
+   "entryId": "E00507",
+   "members": [
+    "R112-0149-O",
+    "R113-0118-X1"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R112-0149-O",
+    "R113-0118-X1"
+   ],
+   "note": "navigate vt. 在…中辨路／導航；皆為「找路、導航」（navigate forests / navigated unfamiliar waters）。"
+  },
+  {
+   "id": "R112-0149-X2",
+   "entryId": "E00507",
+   "members": [
+    "R112-0149-X2",
+    "R113-0118-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0149-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0159-O",
+   "entryId": "E00693",
+   "members": [
+    "R112-0159-O",
+    "R115-0163-O"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0159-O",
+    "R115-0163-O"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0159-X1",
+   "entryId": "E00693",
+   "members": [
+    "R112-0159-X1",
+    "R112-0159-X2",
+    "R115-0163-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0159-X1",
+    "R112-0159-X2",
+    "R115-0163-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R112-0169-X1",
+   "entryId": "E00334",
+   "members": [
+    "R112-0169-X1",
+    "R112-0169-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R112-0169-X1",
+    "R112-0169-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0005-O",
+   "entryId": "E00288",
+   "members": [
+    "R113-0005-O",
+    "R114-0100-O",
+    "R115-0151-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R113-0005-O",
+    "R114-0100-O",
+    "R115-0151-O"
+   ],
+   "note": "emerge vi. 出現、浮現／浮現／出現；皆為「出現、浮現」（與 113 延伸義「顯露、得知」及補充義「逐漸明朗」不同）。"
+  },
+  {
+   "id": "R113-0005-X2",
+   "entryId": "E00288",
+   "members": [
+    "R113-0005-X2",
+    "R115-0151-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0005-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0016-X1",
+   "entryId": "E00072",
+   "members": [
+    "R113-0016-X1",
+    "R113-0016-X2",
+    "R115-0083-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0016-X1",
+    "R113-0016-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0019-X2",
+   "entryId": "E00688",
+   "members": [
+    "R113-0019-X2",
+    "R113-0115-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0019-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0019-X3",
+   "entryId": "E00688",
+   "members": [
+    "R113-0019-X3",
+    "R113-0115-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0019-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0028-X2",
+   "entryId": "E00212",
+   "members": [
+    "R113-0028-X2",
+    "R114-0036-X2",
+    "R114-0132-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0028-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0028-X3",
+   "entryId": "E00212",
+   "members": [
+    "R113-0028-X3",
+    "R114-0036-X3",
+    "R114-0132-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0028-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0033-X2",
+   "entryId": "E00052",
+   "members": [
+    "R113-0033-X2",
+    "R115-0191-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0033-X2",
+    "R115-0191-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0033-X3",
+   "entryId": "E00052",
+   "members": [
+    "R113-0033-X3",
+    "R115-0191-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0033-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0044-O",
+   "entryId": "E00296",
+   "members": [
+    "R113-0044-O",
+    "R115-0144-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R113-0044-O",
+    "R115-0144-O"
+   ],
+   "note": "engage in phr. 參與、從事／從事、參與；同義。"
+  },
+  {
+   "id": "R113-0044-X2",
+   "entryId": "E00296",
+   "members": [
+    "R113-0044-X2",
+    "R115-0144-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0044-X2",
+    "R115-0144-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0045-O",
+   "entryId": "E00419",
+   "members": [
+    "R113-0045-O",
+    "R115-0076-O"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0045-O",
+    "R115-0076-O"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0055-X1",
+   "entryId": "E00185",
+   "members": [
+    "R113-0055-X1",
+    "R113-0055-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0055-X1",
+    "R113-0055-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0058-O",
+   "entryId": "E00314",
+   "members": [
+    "R113-0058-O",
+    "R115-0011-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R113-0058-O",
+    "R115-0011-O"
+   ],
+   "note": "expectation n. 期待／期待、預期；同一義項。"
+  },
+  {
+   "id": "R113-0058-X2",
+   "entryId": "E00314",
+   "members": [
+    "R113-0058-X2",
+    "R115-0011-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0058-X2",
+    "R115-0011-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0079-X2",
+   "entryId": "E00483",
+   "members": [
+    "R113-0079-X2",
+    "R115-0051-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0079-X2",
+    "R115-0051-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0079-X3",
+   "entryId": "E00483",
+   "members": [
+    "R113-0079-X3",
+    "R115-0051-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0079-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0090-O",
+   "entryId": "E00107",
+   "members": [
+    "R113-0090-O",
+    "R113-0090-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0090-O",
+    "R113-0090-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0091-O",
+   "entryId": "E00294",
+   "members": [
+    "R113-0091-O",
+    "R115-0205-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R113-0091-O",
+    "R115-0205-O"
+   ],
+   "note": "end up phr. 最後成為、結果做了…／最終處於；皆為「最後落得、結果成為」。"
+  },
+  {
+   "id": "R113-0113-O",
+   "entryId": "E00574",
+   "members": [
+    "R113-0113-O",
+    "R115-0200-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R113-0113-O",
+    "R115-0200-O"
+   ],
+   "note": "practice n. 慣例／慣例：north up practice；冒號後為原題語境。"
+  },
+  {
+   "id": "R113-0121-O",
+   "entryId": "E00742",
+   "members": [
+    "R113-0121-O",
+    "R115-0221-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R113-0121-O",
+    "R115-0221-O"
+   ],
+   "note": "state vt. 陳述／陳述：he states；冒號後為原題語境。"
+  },
+  {
+   "id": "R113-0121-X3",
+   "entryId": "E00742",
+   "members": [
+    "R113-0121-X3",
+    "R115-0221-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0121-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0127-O",
+   "entryId": "E00407",
+   "members": [
+    "R113-0127-O",
+    "R113-0127-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0127-O",
+    "R113-0127-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0128-X1",
+   "entryId": "E00732",
+   "members": [
+    "R113-0128-X1",
+    "R113-0128-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0128-X1",
+    "R113-0128-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0147-O",
+   "entryId": "E00093",
+   "members": [
+    "R113-0147-O",
+    "R115-0130-X1"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R113-0147-O",
+    "R115-0130-X1"
+   ],
+   "note": "boost n. 推動、提升／提升、推動力；皆為名詞「提升、推動」（a boost in popularity / a boost in confidence）。"
+  },
+  {
+   "id": "R113-0147-X1",
+   "entryId": "E00093",
+   "members": [
+    "R113-0147-X1",
+    "R115-0130-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R113-0147-X1",
+    "R115-0130-O"
+   ],
+   "note": "boost vt. 提升／提升：boost cognition；皆為動詞「提升（情緒、記憶）」。"
+  },
+  {
+   "id": "R113-0167-X1",
+   "entryId": "E00389",
+   "members": [
+    "R113-0167-X1",
+    "R113-0167-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0167-X1",
+    "R113-0167-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0169-O",
+   "entryId": "E00060",
+   "members": [
+    "R113-0169-O",
+    "R114-0162-O",
+    "R115-0198-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R113-0169-O",
+    "R114-0162-O",
+    "R115-0198-O"
+   ],
+   "note": "arise vi. 發生、產生／出現／出現、產生；三句皆為「（問題、偏好）出現、產生」。"
+  },
+  {
+   "id": "R113-0169-X2",
+   "entryId": "E00060",
+   "members": [
+    "R113-0169-X2",
+    "R114-0162-X2",
+    "R115-0198-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0169-X2",
+    "R114-0162-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R113-0177-X2",
+   "entryId": "E00019",
+   "members": [
+    "R113-0177-X2",
+    "R114-0134-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R113-0177-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0012-X1",
+   "entryId": "E00368",
+   "members": [
+    "R114-0012-X1",
+    "R114-0012-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0012-X1",
+    "R114-0012-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0029-X1",
+   "entryId": "E00388",
+   "members": [
+    "R114-0029-X1",
+    "R114-0029-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0029-X1",
+    "R114-0029-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0032-O",
+   "entryId": "E00622",
+   "members": [
+    "R114-0032-O",
+    "R115-0064-O"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0032-O",
+    "R115-0064-O"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0032-X1",
+   "entryId": "E00622",
+   "members": [
+    "R114-0032-X1",
+    "R115-0064-X3"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R114-0032-X1",
+    "R115-0064-X3"
+   ],
+   "note": "reinforce vt. 加深觀念／強化(觀念、學習)；皆為「強化觀念、信念」。"
+  },
+  {
+   "id": "R114-0052-O",
+   "entryId": "E00578",
+   "members": [
+    "R114-0052-O",
+    "R115-0133-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R114-0052-O",
+    "R115-0133-O"
+   ],
+   "note": "preserve vt. 保存、保護／保存、維持；皆為「使保持原狀、保存」（preserve historical buildings / preserve brain function）。"
+  },
+  {
+   "id": "R114-0052-X2",
+   "entryId": "E00578",
+   "members": [
+    "R114-0052-X2",
+    "R115-0133-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0052-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0052-X3",
+   "entryId": "E00578",
+   "members": [
+    "R114-0052-X3",
+    "R115-0133-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0052-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0056-O",
+   "entryId": "E00468",
+   "members": [
+    "R114-0056-O",
+    "R115-0212-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R114-0056-O",
+    "R115-0212-O"
+   ],
+   "note": "look out for phr. 留意、照顧／照顧、留意；兩個義項相同、只是順序不同。"
+  },
+  {
+   "id": "R114-0061-O",
+   "entryId": "E00208",
+   "members": [
+    "R114-0061-O",
+    "R115-0033-O"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0061-O",
+    "R115-0033-O"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0061-X2",
+   "entryId": "E00208",
+   "members": [
+    "R114-0061-X2",
+    "R115-0033-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0061-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0061-X3",
+   "entryId": "E00208",
+   "members": [
+    "R114-0061-X3",
+    "R115-0033-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0061-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0063-X1",
+   "entryId": "E00113",
+   "members": [
+    "R114-0063-X1",
+    "R114-0063-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0063-X1",
+    "R114-0063-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0081-O",
+   "entryId": "E00616",
+   "members": [
+    "R114-0081-O",
+    "R115-0180-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R114-0081-O",
+    "R115-0180-O"
+   ],
+   "note": "reference n. 記載、提及／提及：reference is made to；同一義項。"
+  },
+  {
+   "id": "R114-0081-X2",
+   "entryId": "E00616",
+   "members": [
+    "R114-0081-X2",
+    "R115-0180-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0081-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0081-X3",
+   "entryId": "E00616",
+   "members": [
+    "R114-0081-X3",
+    "R115-0180-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0081-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0094-O",
+   "entryId": "E00432",
+   "members": [
+    "R114-0094-O",
+    "R115-0232-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R114-0094-O",
+    "R115-0232-O"
+   ],
+   "note": "innovation n. 創新／創新(47：innovative 的名詞形式)；括號為題目說明。"
+  },
+  {
+   "id": "R114-0099-X1",
+   "entryId": "E00779",
+   "members": [
+    "R114-0099-X1",
+    "R114-0099-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0099-X1",
+    "R114-0099-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0127-X1",
+   "entryId": "E00134",
+   "members": [
+    "R114-0127-X1",
+    "R114-0127-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0127-X1",
+    "R114-0127-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0128-O",
+   "entryId": "E00329",
+   "members": [
+    "R114-0128-O",
+    "R115-0223-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R114-0128-O",
+    "R115-0223-O"
+   ],
+   "note": "feature vt. 以…為特色／以…為特色：store features accessories；冒號後為原題語境。"
+  },
+  {
+   "id": "R114-0128-X1",
+   "entryId": "E00329",
+   "members": [
+    "R114-0128-X1",
+    "R115-0182-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R114-0128-X1",
+    "R115-0182-O"
+   ],
+   "note": "feature n. 特徵／特色：feature of castles；皆為「顯著的特點、特色」（a striking feature of the park / a feature of castles）。"
+  },
+  {
+   "id": "R114-0173-X1",
+   "entryId": "E00292",
+   "members": [
+    "R114-0173-X1",
+    "R115-0164-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R114-0173-X1",
+    "R115-0164-O"
+   ],
+   "note": "encounter vt. 遭遇／遭遇：encountered floating ice；同義。"
+  },
+  {
+   "id": "R114-0173-X2",
+   "entryId": "E00292",
+   "members": [
+    "R114-0173-X2",
+    "R115-0164-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0173-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R114-0175-X1",
+   "entryId": "E00394",
+   "members": [
+    "R114-0175-X1",
+    "R114-0175-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R114-0175-X1",
+    "R114-0175-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R115-0110-X2",
+   "entryId": "E00124",
+   "members": [
+    "R115-0110-X2",
+    "R115-0227-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R115-0110-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R115-0110-X3",
+   "entryId": "E00124",
+   "members": [
+    "R115-0110-X3",
+    "R115-0227-X3"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R115-0110-X3"
+   ],
+   "note": null
+  },
+  {
+   "id": "R115-0116-O",
+   "entryId": "E00736",
+   "members": [
+    "R115-0116-O",
+    "R115-0208-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R115-0116-O",
+    "R115-0208-O"
+   ],
+   "note": "spring up phr. 突然出現、興起／興起、突然出現；115 兩題同一義項。"
+  },
+  {
+   "id": "R115-0116-X2",
+   "entryId": "E00736",
+   "members": [
+    "R115-0116-X2",
+    "R115-0208-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R115-0116-X2"
+   ],
+   "note": null
+  },
+  {
+   "id": "R115-0137-O",
+   "entryId": "E00849",
+   "members": [
+    "R115-0137-O",
+    "R115-0195-O"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R115-0137-O",
+    "R115-0195-O"
+   ],
+   "note": "vital adj. 極重要的：be vital for／vital to livelihood；冒號後為原題語境。"
+  },
+  {
+   "id": "R115-0137-X1",
+   "entryId": "E00849",
+   "members": [
+    "R115-0137-X1",
+    "R115-0195-X1"
+   ],
+   "basis": "same-meaning",
+   "examples": [
+    "R115-0137-X1",
+    "R115-0195-X1"
+   ],
+   "note": "vital adj. 生命攸關的、充滿活力的；vital signs…；兩筆內容相同（只差搭配詞寫法）。"
+  },
+  {
+   "id": "R115-0218-X2",
+   "entryId": "E00086",
+   "members": [
+    "R115-0218-X2",
+    "R115-0233-X2"
+   ],
+   "basis": "identical-text",
+   "examples": [
+    "R115-0218-X2"
+   ],
+   "note": null
+  }
+ ]
+}

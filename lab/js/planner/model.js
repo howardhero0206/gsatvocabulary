@@ -7,6 +7,7 @@
    計畫本身不會修改熟悉度、作答紀錄、測驗結果或 FSRS 排程；只讀取它們來計算進度。
    ========================================================================== */
 import { indexOfDayKey, dayKeyOfIndex } from '../srs/time.js';
+import { occMatch, canonId, combineLevelNoTime } from '../canon.js';
 
 export const PLAN_VERSION = 1;
 export const MULTI_SENSE_MIN = 3;
@@ -141,9 +142,7 @@ export function computeScope(data, criteria, ctx) {
     if (WT && !WT.some(w => w.test(e))) continue;
     if (c.highFreq && !((e._ && e._.years ? e._.years.length : 0) >= HIGH_FREQ_YEARS)) continue;
     for (const s of e.senses || []) {
-      if (Y && !Y.has(s._.year)) continue;
-      if (P && !P.has(s._.part)) continue;
-      if (c.kinds !== 'all' && s.kind !== c.kinds) continue;
+      if (!occMatch(s, Y, P, c.kinds !== 'all' ? c.kinds : null)) continue; // v8.3.0：學習單位任一出處同時符合年度、大題與原題／延伸
       const lv = ctx.level(s.senseId);
       if (L && !L.has(lv)) continue;
       if (c.personal.length) {
@@ -213,6 +212,24 @@ export function sanitizeLoad(l, mode) {
 }
 
 /*
+  v8.3.0：計畫範圍的字義 ID 換成 canonical ID（舊 ID 仍可辨識），同一義項只留第一次出現的位置；
+  基準熟悉度（與 senseIds 同順序）跟著合併：兩筆都有值時取較低的（建立當下的先後無法得知，採保守值）。
+  回傳 { senseIds, levels, merged }
+*/
+export function canonPlanIds(rawIds, rawLevels) {
+  const out = [], pos = new Map(), lv = rawLevels ? [] : null;
+  let merged = false;
+  rawIds.forEach((id, i) => {
+    const c = canonId(id);
+    if (c !== id) merged = true;
+    const b = rawLevels ? Number(rawLevels[i]) : 0;
+    if (pos.has(c)) { merged = true; if (lv) lv[pos.get(c)] = combineLevelNoTime(lv[pos.get(c)], b); return; }
+    pos.set(c, out.length); out.push(c); if (lv) lv.push(b);
+  });
+  return { senseIds: out, levels: lv ? lv.join('') : null, merged };
+}
+
+/*
   正規化計畫紀錄；不合格回傳 null。所有外部資料（匯入檔、其他分頁、舊版本）都經過這裡。
 */
 export function sanitizePlan(p) {
@@ -221,11 +238,19 @@ export function sanitizePlan(p) {
   const mode = MODE_BY_KEY[p.mode] ? p.mode : 'custom';
   const dates = p.dates && typeof p.dates === 'object' ? p.dates : {};
   if (!validKey(dates.start) || !validKey(dates.end) || keyToIdx(dates.end) < keyToIdx(dates.start)) return null;
-  const senseIds = arr(p.senseIds, x => typeof x === 'string' && SENSE_RE.test(x));
+  const rawIds = arr(p.senseIds, x => typeof x === 'string' && SENSE_RE.test(x));
   const tasks = { ...defaultTasks() };
   if (p.tasks && typeof p.tasks === 'object') Object.keys(tasks).forEach(k => { if (k in p.tasks) tasks[k] = !!p.tasks[k]; });
   const base = p.baseline && typeof p.baseline === 'object' ? p.baseline : {};
-  const levels = typeof base.levels === 'string' && /^[0-4]*$/.test(base.levels) && base.levels.length === senseIds.length ? base.levels : null;
+  const rawLevels = typeof base.levels === 'string' && /^[0-4]*$/.test(base.levels) && base.levels.length === rawIds.length ? base.levels : null;
+  /* v8.3.0：跨年度相同義項改用 canonical ID；同一義項只留一次，基準熟悉度取較保守者（不知道先後） */
+  const { senseIds, levels, merged } = canonPlanIds(rawIds, rawLevels);
+  let baseCounts = base.counts && typeof base.counts === 'object' ? { ...base.counts } : null;
+  if (merged && levels) {
+    const c = [0, 0, 0, 0, 0];
+    for (const ch of levels) c[Number(ch)]++;
+    baseCounts = { ...(baseCounts || {}), levels: c, senses: senseIds.length };
+  } else if (merged && baseCounts) baseCounts = { ...baseCounts, senses: senseIds.length };
   const prio = p.priority && typeof p.priority === 'object' ? p.priority : {};
   const span = keyToIdx(dates.end) - keyToIdx(dates.start) + 1;
   return {
@@ -236,7 +261,7 @@ export function sanitizePlan(p) {
     mode,
     criteria: sanitizeCriteria(p.criteria),
     senseIds,
-    baseline: { at: numOrNull(base.at), levels, counts: base.counts && typeof base.counts === 'object' ? { ...base.counts } : null },
+    baseline: { at: numOrNull(base.at), levels, counts: baseCounts },
     dates: {
       start: dates.start, end: dates.end,
       examDate: validKey(dates.examDate) ? dates.examDate : null,

@@ -39,19 +39,32 @@ const senseSrc = (e, s) => e.sources.find(x => x.recordId === s.recordId) || nul
 const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
 const VERB = new Set(['v', 'vt', 'vi', 'linking-v', 'pp']);
 const multiPos = e => new Set((e.pos || []).map(p => String(p).toLowerCase()).filter(p => p !== 'phr' && p !== 'idiom').map(p => (VERB.has(p) ? 'v' : p))).size >= 2;
+/* v8.3.0：跨年度相同的義項合併為一個學習單位（data/canonical-senses.json），單字卡以學習單位製卡（與網站 data.js 相同）。
+   學習單位的任一出處同時符合年度、大題、原題／延伸條件即納入；學習單位含原題義出處時為原題義。 */
+const canonPath = path.join(dataDir, 'canonical-senses.json');
+const CANON = fs.existsSync(canonPath) ? JSON.parse(fs.readFileSync(canonPath, 'utf8')) : null;
+const canonOf = new Map();
+if (CANON) CANON.groups.forEach(g => g.members.forEach(m => canonOf.set(m, g.id)));
+const cid = id => canonOf.get(id) || id;
+function unitsOf(e) {
+  const m = new Map();
+  e.senses.forEach(s => {
+    const k = cid(s.senseId);
+    if (!m.has(k)) m.set(k, { id: k, occ: [] });
+    const src = senseSrc(e, s);
+    m.get(k).occ.push({ year: s.year, part: src && src.part ? src.part.code : null, kind: s.kind });
+  });
+  return [...m.values()].map(u => ({ ...u, original: u.occ.some(o => o.kind === 'original') }));
+}
+const unitById = new Map(E.flatMap(e => unitsOf(e).map(u => [u.id, u])));
 function expectScope(f) {
   let entries = 0, senses = 0;
   for (const e of E) {
-    if (f.multiSense && e.senses.length < 3) continue;
+    const units = unitsOf(e);
+    if (f.multiSense && units.length < 3) continue;
     if (f.multiPos && !multiPos(e)) continue;
     if (f.repeated && yearsOf(e).length < 2) continue;
-    const n = e.senses.filter(s => {
-      const src = senseSrc(e, s);
-      if (f.years && !f.years.includes(s.year)) return false;
-      if (f.parts && !(src && src.part && f.parts.includes(src.part.code))) return false;
-      if (f.kinds && s.kind !== f.kinds) return false;
-      return true;
-    }).length;
+    const n = units.filter(u => u.occ.some(o => (!f.years || f.years.includes(o.year)) && (!f.parts || (o.part && f.parts.includes(o.part))) && (!f.kinds || o.kind === f.kinds))).length;
     if (n) { entries++; senses += n; }
   }
   return { entries, senses };
@@ -307,7 +320,8 @@ function speechInit(on) {
     let k = await card(p);
     await p.waitForTimeout(400);
     const spoken1 = await p.evaluate(() => window.__spoken.filter(x => x.text).map(x => x.text));
-    const ok1 = spoken1.includes(targetOf(k.key)) && !(await p.textContent('.fc-front')).includes(targetOf(k.key));
+    const k1key = k.key, front1 = ws(await p.textContent('.fc-front'));
+    const ok1 = spoken1.includes(targetOf(k.key)) && !front1.includes(targetOf(k.key));
     await start(p, [['mode', 'listen-spell'], ['size', 10]]);
     k = await card(p);
     const ans = targetOf(k.key);
@@ -331,6 +345,7 @@ function speechInit(on) {
     const typedLog = logs.find(l => l.typed === 'zzzz');
     const ok = ok1 && s1.pos === 0 && s1.results.every(r => !r) && typed === 'sx u' && favNow === 'false' && /正確/.test(okRes) && suggest === 'good'
       && badRes.includes(targetOf(k.key)) && badRes.includes('zzzz') && typedLog && typedLog.correct === false;
+    if (!ok) console.log('F07 debug', JSON.stringify({ ok1, key1: k1key, spoken1, front1, pos: s1.pos, results: s1.results, typed, favNow, okRes: ws(okRes), suggest, target2: targetOf(k.key), badRes, typedLog: typedLog || null }));
     return { ok, detail: `聽音辨義朗讀「${spoken1[spoken1.length - 1]}」且正面不顯示答案；拼字框輸入 sxu＋←＋Space 未觸發評價／收藏；大寫輸入判定「${ws(okRes)}」、建議按鈕 ${suggest}；錯誤時顯示「${badRes.slice(0, 40)}」；作答紀錄保存輸入與正誤` };
   });
 
@@ -525,7 +540,7 @@ function speechInit(on) {
     await setup(p); await cfg(p, 'mode', 'original'); await cfg(p, 'size', 0); await p.waitForTimeout(100);
     const sSense = await sum(p);
     const note = ws(await p.textContent('.fc-summary'));
-    const origN = E.reduce((n, e) => n + e.senses.filter(x => x.kind === 'original').length, 0);
+    const origN = E.reduce((n, e) => n + unitsOf(e).filter(u => u.original).length, 0);
     // 詞條卡：多字義詞條
     await start(p, [['mode', 'original'], ['unit', 'entry'], ['multiSense', 1], ['size', 10], ['order', 'original']]);
     const sv = await session(p);
@@ -540,12 +555,12 @@ function speechInit(on) {
     const lv = await levels(p);
     const logs = await idbAll(p, 'reviewLogs');
     await c.close();
-    const o1 = e1.senses.filter(x => x.kind === 'original').map(x => x.senseId), x1 = e1.senses.filter(x => x.kind !== 'original').map(x => x.senseId);
-    const o2 = e2.senses.filter(x => x.kind === 'original').map(x => x.senseId), x2 = e2.senses.filter(x => x.kind !== 'original').map(x => x.senseId);
+    const o1 = unitsOf(e1).filter(u => u.original).map(u => u.id), x1 = unitsOf(e1).filter(u => !u.original).map(u => u.id);
+    const o2 = unitsOf(e2).filter(u => u.original).map(u => u.id), x2 = unitsOf(e2).filter(u => !u.original).map(u => u.id);
     const ok = sSense.available === origN && /延伸字義不製成卡片/.test(note)
       && viewIds.length === x1.length && viewIds.every(id => x1.includes(id)) && viewRateBtns === 0 && ratedIds.every(id => o1.includes(id))
       && o1.every(id => lv[id] === 3) && x1.every(id => !lv[id]) && o2.every(id => lv[id] === 4) && x2.every(id => !lv[id])
-      && logs.length === o1.length + o2.length && logs.every(l => senseById.get(l.senseId).s.kind === 'original');
+      && logs.length === o1.length + o2.length && logs.every(l => unitById.get(l.senseId) && unitById.get(l.senseId).original);
     return { ok, detail: `個別字義單位可製成 ${sSense.available} 張（原題字義 ${origN}）；${e1.headword} 展開後 ${viewIds.length} 個字義僅供查看（評價按鈕 ${viewRateBtns} 個），按「會」→ 原題義 ${o1.map(id => lv[id]).join('、')}、其他字義未變動；${e2.headword} 標記已熟練 → 原題義 ${o2.map(id => lv[id]).join('、')}、其他字義未變動；作答紀錄 ${logs.length} 筆皆為原題義` };
   });
 

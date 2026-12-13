@@ -195,6 +195,9 @@ async function writeAll() {
   writeLS();
 }
 
+/* v8.3.0：載入時已把計畫範圍換成 canonical ID（sanitizePlan），寫回儲存空間（由 canonical 遷移呼叫） */
+export async function persistCanonical() { await writeAll(); return plans.size; }
+
 /* ------------------------------ 讀取 ------------------------------ */
 export function allPlans() { return [...plans.values()].sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1)); }
 export function getPlan(id) { return plans.get(id) || null; }

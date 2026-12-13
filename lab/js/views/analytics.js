@@ -11,6 +11,8 @@ import * as srs from '../srs/engine.js';
 import * as M0 from '../srs/model.js';
 import * as qstore from '../quiz/qstore.js';
 import * as bank from '../quiz/bank.js';
+import { hasAutoUnit } from '../quiz/builder.js';
+import { canonId } from '../canon.js';
 import * as planner from '../planner/engine.js';
 import * as P from '../planner/pstore.js';
 import * as H from '../planner/handoff.js';
@@ -324,8 +326,8 @@ export function createAnalyticsView(root) {
     const S = c.S;
     const rate = r => `<b>${pct(r.masteryRate, 1)}</b><span class="an-muted">掌握率</span>`;
     const kindRows = M.groupState(dims, level, c.scope, d => d.kind, ['original', 'extended']).map(r => ({ ...r, label: KIND_LABEL[r.key], total: r.senses }));
-    const yearRows = M.groupState(dims, level, c.scope, d => d.year, data.years).map(r => ({ ...r, label: `${r.key} 學測`, total: r.senses }));
-    const partRows = M.groupState(dims, level, c.scope, d => d.part, data.parts.map(p => p.code)).map(r => ({ ...r, label: partLabel(r.key), total: r.senses }));
+    const yearRows = M.groupState(dims, level, c.scope, d => d.ys, data.years).map(r => ({ ...r, label: `${r.key} 學測`, total: r.senses }));
+    const partRows = M.groupState(dims, level, c.scope, d => d.ps, data.parts.map(p => p.code)).map(r => ({ ...r, label: partLabel(r.key), total: r.senses }));
     const posRows = M.groupState(dims, level, c.scope, d => d.pos, POS_CATS.map(p => p.key)).map(r => ({ ...r, label: POS_LABEL[r.key], total: r.senses }));
     const tableOf = (rows, head) => C.table([head, ...C.LEVEL_NAMES, '字義數', '掌握率'], rows.filter(r => r.senses).map(r => [esc(r.label), ...r.dist.map(n => fmtNum(n)), fmtNum(r.senses), pct(r.masteryRate, 1)]));
     const block = (title, rows, key, head) => C.figure({ title, chart: C.stackRows(rows.filter(r => r.senses), { segAttrs: (r, lv) => catAttr({ [key]: [r.key], levels: [lv] }), right: rate }), legendHTML: C.legend(C.LEVEL_NAMES.map((l, i) => ({ label: l, cls: LEVEL_CLS[i] }))), tableHTML: tableOf(rows, head) });
@@ -360,8 +362,8 @@ export function createAnalyticsView(root) {
   /* ------------------------------ 年度與大題 ------------------------------ */
   function tabYears(c) {
     const QI = quizInfo(c);
-    const yr = M.groupState(dims, level, c.scope, d => d.year, data.years);
-    const pr = M.groupState(dims, level, c.scope, d => d.part, data.parts.map(p => p.code));
+    const yr = M.groupState(dims, level, c.scope, d => d.ys, data.years);
+    const pr = M.groupState(dims, level, c.scope, d => d.ps, data.parts.map(p => p.code));
     const posr = M.groupState(dims, level, c.scope, d => d.pos, POS_CATS.map(p => p.key));
     /* 各年度最常答錯的字義（期間內） */
     const topWrongBy = keyOf => {
@@ -369,7 +371,7 @@ export function createAnalyticsView(root) {
       c.f.quiz.forEach(ev => {
         if (ev.correct || ev.day < c.r.from || ev.day > c.r.to || !c.scope.has(ev.sid) || (c.types.length && !c.types.includes(ev.type))) return;
         const d = dims.byId.get(ev.sid); if (!d) return;
-        const k = keyOf(d);
+        const k = keyOf(d, ev);
         let x = m.get(k); if (!x) { x = new Map(); m.set(k, x); }
         x.set(ev.sid, (x.get(ev.sid) || 0) + 1);
       });
@@ -377,7 +379,8 @@ export function createAnalyticsView(root) {
       m.forEach((x, k) => { const best = [...x.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]; out.set(k, best); });
       return out;
     };
-    const twY = topWrongBy(d => d.year), twP = topWrongBy(d => d.part);
+    /* v8.3.0：依出題的原始字義歸類年度／大題 */
+    const twY = topWrongBy((d, ev) => (dims.rawYear && dims.rawYear.has(ev.src) ? dims.rawYear.get(ev.src) : d.year)), twP = topWrongBy((d, ev) => (dims.rawPart && dims.rawPart.has(ev.src) ? dims.rawPart.get(ev.src) : d.part));
     const acc = (m, k) => { const x = m.get(k); return x ? `${pct(x.accuracy, 0)}<span class="an-muted">${nText(x.n)}</span>` : '<span class="an-muted">—</span>'; };
     const tw = (m, k) => { const x = m.get(k); if (!x) return '<span class="an-muted">—</span>'; const w = word(x[0]); return w ? `<button type="button" class="an-word" data-an-word="${esc(w.headword || w.word)}" lang="en">${esc(w.word)}</button><span class="an-muted">${esc(w.gloss)}・錯 ${x[1]} 次</span>` : '—'; };
     const cell = (n, cat) => `<button type="button" class="an-link num" ${catAttr(cat)}>${fmtNum(n)}</button>`;
@@ -426,8 +429,8 @@ export function createAnalyticsView(root) {
     const rare = PI.rare;
     const rareHTML = !rareInfo ? '<p class="an-muted">正在讀取題庫審查狀態…</p>'
       : rareInfo.failed ? '<p>目前無法讀取題庫的審查狀態，暫不提供熟字僻義統計。延伸字義不等於熟字僻義。</p>'
-      : rare && rare.approved.length ? `<p>已通過教師審查的熟字僻義：${fmtNum(rare.stats.senses)} 個字義，掌握率 ${pct(rare.stats.masteryRate, 1)}（已熟練 ${fmtNum(rare.stats.mastered)}）。另有 ${fmtNum(rare.pending)} 題待審查，暫不列入。</p>`
-      : `<p>熟字僻義題庫目前有 <b>${fmtNum(rare ? rare.pending : 0)}</b> 題尚待教師審查，還沒有可靠的分類依據，因此暫不提供熟字僻義統計。延伸字義不等於熟字僻義，不會把所有延伸字義當成熟字僻義。</p>`;
+      : rare && rare.approved.length ? `<p>已通過教師審查的熟字僻義：${fmtNum(rare.stats.senses)} 個字義，掌握率 ${pct(rare.stats.masteryRate, 1)}（已熟練 ${fmtNum(rare.stats.mastered)}）。另有 ${fmtNum(rare.pendingQ)} 題待審查，暫不列入。</p>`
+      : `<p>熟字僻義題庫目前有 <b>${fmtNum(rare ? rare.pendingQ : 0)}</b> 題尚待教師審查，還沒有可靠的分類依據，因此暫不提供熟字僻義統計。延伸字義不等於熟字僻義，不會把所有延伸字義當成熟字僻義。</p>`;
     const practice = PI.practice;
     return `${sec('多義字掌握情形', groups + kindFig, { tag: stateTag(), note: '同一個詞條的不同字義各自記錄熟悉度；「已學習中熟練比例」只看已經學過的字義，比較原題與延伸字義時較公平。' })}
       ${sec('部分字義已熟悉、其他字義仍不熟的詞條', mixedHTML + actions('poly:mixed', mixedIds, '多義字：待加強字義'), { note: '同一個詞條中，有字義已達「大致熟悉」以上，但其他字義仍是「不熟悉」或「模糊印象」。' })}
@@ -439,14 +442,15 @@ export function createAnalyticsView(root) {
   }
   function loadRare() {
     bank.loadBase().then(() => {
-      const pend = new Set(), ap = new Set();
+      const pend = new Set(), ap = new Set(), pendQ = new Map();
       bank.pendingAuto().filter(x => x.type === 'rare-sense').forEach(x => {
-        pend.add(x.senseId);
-        if (bank.reviewOf({ questionId: x.questionId, reviewStatus: 'pending' }).status === 'approved') ap.add(x.senseId);
+        pend.add(canonId(x.senseId));
+        pendQ.set(canonId(x.senseId), (pendQ.get(canonId(x.senseId)) || 0) + 1);   // v8.3.0：同一學習單位可能有不同年度的待審題
+        if (bank.reviewOf({ questionId: x.questionId, reviewStatus: 'pending' }).status === 'approved') ap.add(canonId(x.senseId));
       });
       /* 已發布核准的熟字僻義題（Phase 8.2.1 起）建置時已列入可出題索引、不在待審清單，也要算進「已通過教師審查」 */
-      dims.list.forEach(d => { if (bank.hasAuto(d.sid, 'rare-sense')) ap.add(d.sid); });
-      rareInfo = { pending: pend, approved: ap, v: Date.now() };
+      dims.list.forEach(d => { if (hasAutoUnit(d.sid, 'rare-sense')) ap.add(d.sid); });
+      rareInfo = { pending: pend, approved: ap, pendingQ: pendQ, v: Date.now() };
       if (!destroyed && tab === 'poly') renderBody();
     }).catch(() => { rareInfo = { pending: new Set(), approved: new Set(), v: -1, failed: true }; if (!destroyed && tab === 'poly') renderBody(); });
   }
@@ -680,8 +684,8 @@ export function createAnalyticsView(root) {
   function reportInput(c) {
     const Q = quizInfo(c);
     const R = srsInfo(c);
-    const yr = M.groupState(dims, level, c.scope, d => d.year, data.years).filter(r => r.senses);
-    const prt = M.groupState(dims, level, c.scope, d => d.part, data.parts.map(p => p.code)).filter(r => r.senses);
+    const yr = M.groupState(dims, level, c.scope, d => d.ys, data.years).filter(r => r.senses);
+    const prt = M.groupState(dims, level, c.scope, d => d.ps, data.parts.map(p => p.code)).filter(r => r.senses);
     const plans = P.allPlans().filter(p => p.status === 'active' || p.status === 'paused' || p.status === 'completed').map(p => { const I = planInfo(p, c.now); return { name: p.name, total: I.st.counts.total, roundDone: I.st.counts.roundDone, mastered: I.st.counts.mastered, taskRate: I.taskRate, taskTarget: I.taskTarget }; });
     const dg = diagAll(c);
     const reasonOf = new Map();
@@ -839,7 +843,7 @@ export function createAnalyticsView(root) {
   }
   async function catAction(cat) {
     const c = ctx();
-    const ids = M.sensesWhere(dims, level, c.scope, (d, lv) => (!cat.levels || cat.levels.includes(lv)) && (!cat.years || cat.years.includes(d.year)) && (!cat.parts || cat.parts.includes(d.part)) && (!cat.pos || cat.pos.includes(d.pos)) && (!cat.kinds || cat.kinds.includes(d.kind)));
+    const ids = M.sensesWhere(dims, level, c.scope, (d, lv) => (!cat.levels || cat.levels.includes(lv)) && (!cat.years || (d.ys || [d.year]).some(y => cat.years.includes(y))) && (!cat.parts || (d.ps || [d.part]).some(x => cat.parts.includes(x))) && (!cat.pos || cat.pos.includes(d.pos)) && (!cat.kinds || cat.kinds.includes(d.kind)));
     const ents = new Set(ids.map(sid => dims.byId.get(sid).eid)).size;
     const desc = catDesc(cat);
     const pos = cat.pos || c.filters.pos;

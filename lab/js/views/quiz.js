@@ -10,6 +10,7 @@ import * as M from '../srs/model.js';
 import * as bank from '../quiz/bank.js';
 import * as qstore from '../quiz/qstore.js';
 import { getData } from '../data.js';
+import { yearsOf, partsOf, occMatch } from '../canon.js';
 import { LEVELS } from '../levels.js';
 import { getViewState, getSettings } from '../settings.js';
 import { defaultState, sanitizeState, filterAndSort } from '../search.js';
@@ -209,8 +210,8 @@ export function createQuizView(root) {
   function staticCounts() {
     const years = new Map(), parts = new Map(), levels = [0, 0, 0, 0, 0];
     data.entries.forEach(e => (e.senses || []).forEach(s => {
-      years.set(s._.year, (years.get(s._.year) || 0) + 1);
-      parts.set(s._.part, (parts.get(s._.part) || 0) + 1);
+      yearsOf(s).forEach(y => years.set(y, (years.get(y) || 0) + 1)); // v8.3.0：學習單位在每個出現年度各算一次
+      partsOf(s).forEach(p => parts.set(p, (parts.get(p) || 0) + 1));
       levels[store.getSenseLevel(s.senseId)]++;
     }));
     return { years, parts, levels };
@@ -497,8 +498,8 @@ export function createQuizView(root) {
     if (f.from && a.submittedAt < new Date(f.from + 'T00:00:00+08:00').getTime()) return false;
     if (f.to && a.submittedAt > new Date(f.to + 'T23:59:59+08:00').getTime()) return false;
     const senses = a.questions.flatMap(x => (x.type === 'matching' ? x.pairs.map(p => p.senseId) : [x.senseId])).map(sid => data.senseById.get(sid)).filter(Boolean);
-    if (f.years.length && !senses.some(s => f.years.includes(s._.year))) return false;
-    if (f.parts.length && !senses.some(s => f.parts.includes(s._.part))) return false;
+    if (f.years.length && !senses.some(s => occMatch(s, new Set(f.years), null, null))) return false;
+    if (f.parts.length && !senses.some(s => occMatch(s, null, new Set(f.parts), null))) return false;
     if (f.types.length && !a.questions.some(x => f.types.includes(x.type))) return false;
     return true;
   }

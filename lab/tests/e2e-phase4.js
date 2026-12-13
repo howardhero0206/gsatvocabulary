@@ -37,7 +37,10 @@ const ws = x => String(x || '').replace(/\s+/g, ' ').trim();
 const num = s => Number(String(s || '').replace(/[^\d]/g, ''));
 const MIN = 60000, HOUR = 3600000, DAY = 86400000;
 const tw = (y, m, d, hh = 0, mm = 0) => Date.UTC(y, m - 1, d, hh - 8, mm);
-const ORIG = E.flatMap(e => e.senses).filter(s => s.kind === 'original').map(s => s.senseId);
+/* v8.3.0：跨年度相同義項合併為學習單位（tests/canon-model.js）；測試用的原題字義只取本身就是 canonical ID 的字義 */
+const CM = require('./canon-model.js');
+const U = CM.buildUnits(lex, CM.loadCanon(dataDir));
+const ORIG = E.flatMap(e => e.senses).filter(s => s.kind === 'original' && U.cid(s.senseId) === s.senseId).map(s => s.senseId);
 const multiOrig = E.filter(e => e.senses.length >= 3).map(e => e.senses.find(s => s.kind === 'original')).filter(Boolean).map(s => s.senseId);
 
 const results = [];
@@ -164,7 +167,8 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     const tabs = await pp.$$eval('#tab-nav .tab', a => a.map(x => x.textContent.trim()));
     await pc.close(); await c.close();
     const ok = rv && !rv.soon && /今日智慧複習/.test(homeCard) && /開始妳的第一次智慧複習/.test(empty) && /15/.test(empty) && startN
-      && counts.new === 2616 && counts.original === 941 && counts.highfreq === 371 && zeroLists && tabs.join() === '總覽,字庫,單字卡,複習,單字本,更多';
+      && counts.new === U.total && counts.original === [...U.unitById.values()].filter(u => u.kind === 'original').length
+      && counts.highfreq === E.filter(e => new Set(e.sources.map(x => x.year)).size >= 2).reduce((n, e) => n + U.unitsOf(e).length, 0) && zeroLists && tabs.join() === '總覽,字庫,單字卡,複習,單字本,更多';
     return { ok, detail: `側邊欄「智慧複習」開發中=${rv && rv.soon}；首頁「${homeCard.slice(0, 40)}…」；空狀態提示每日 15 個新字義；清單：尚未學習 ${counts.new}、原題 ${counts.original}、高頻 ${counts.highfreq}、其他個人清單皆 0；手機底部：${tabs.join('、')}` };
   });
 
@@ -458,7 +462,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     const cards = (await p.$$('[data-list-card]')).length;
     await p.click('[data-list="original"]'); await p.waitForSelector('#fc-card');
     const sess = await rvSession(p);
-    const allOrig = sess.cards.every(x => senseById.get(x.sid).s.kind === 'original');
+    const allOrig = sess.cards.every(x => U.unitById.get(x.sid) && U.unitById.get(x.sid).kind === 'original');
     await rateCard(p, 'again'); await rateCard(p, 'good');
     await p.click('[data-rv="pause"]'); await p.waitForSelector('.rv-view');
     await p.click('[data-tab="lists"]'); await p.waitForTimeout(200);
@@ -466,10 +470,10 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     const newN = await cnt('new'), weak = await cnt('weak'), learning = await cnt('learning');
     await p.click('[data-cus="years"][data-v="114"]'); await p.click('[data-cus="parts"][data-v="vocab"]'); await p.click('[data-cus="kinds"][data-v="extended"]'); await p.waitForTimeout(200);
     const custom = num(await p.textContent('[data-k="custom-count"]'));
-    const expCustom = E.flatMap(e => e.senses.map(s => ({ e, s }))).filter(({ e, s }) => { const src = e.sources.find(x => x.recordId === s.recordId); return s.year === 114 && src && src.part && src.part.code === 'vocab' && s.kind === 'extended'; }).length;
+    const expCustom = [...U.unitById.values()].filter(u => u.occ.some(o => o.year === 114 && o.part === 'vocab' && o.kind === 'extended')).length;
     const logs = await srsLogs(p);
     await c.close();
-    const ok = cards === 14 && sess.kind === 'list' && allOrig && newN === 2614 && weak === 1 && learning === 2 && custom === expCustom && logs.length === 2 && logs.every(l => l.scope === 'list:original');
+    const ok = cards === 14 && sess.kind === 'list' && allOrig && newN === U.total - 2 && weak === 1 && learning === 2 && custom === expCustom && logs.length === 2 && logs.every(l => l.scope === 'list:original');
     return { ok, detail: `清單卡片 ${cards} 個（含自訂）；原題清單本輪全為原題義 ${allOrig}；評價 2 張後：尚未學習 ${newN}、不熟悉 ${weak}、學習中 ${learning}；自訂（114・詞彙題・延伸）${custom}＝預期 ${expCustom}` };
   });
 

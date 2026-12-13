@@ -29,6 +29,10 @@ GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽
 > 以及 localStorage `gsatVocabLab.analytics.v1`（備援）與 `gsatVocabLab.analytics.settings.v1`（分析頁設定）（第 9 節）。
 > 匯出檔升為 `formatVersion: 5`（新增 `analytics` 區塊），仍可匯入 v1～v4。
 >
+> **v8.3.0（跨年度重複義項整合）**：**仍然沒有升級資料庫版本（v1），沒有新增資料表，備份格式仍為 v6**。字義紀錄改以 canonical 學習單位 ID 為鍵（舊 ID 自動對應）；
+> 第一次開啟時執行**整合遷移 v1**：先原樣備份，再把舊 ID 的紀錄併入 canonical ID（不清除、不重設任何紀錄；作答紀錄一筆不刪），冪等、可還原（第 11 節）。
+> 新增 `meta` 鍵 `canonicalMigration`、`canonicalMigrationBackup:1` 與 localStorage `gsatVocabLab.canonical.migration.v1`、`gsatVocabLab.canonical.backup.v1`（只在 IndexedDB 無法使用時）。
+>
 > **學習邏輯規範**（Howard 已確認；Phase 4 智慧間隔複習、Phase 5 測驗系統必須遵守）：已熟練答「不會」／「不確定」要降級、答「會」維持，
 > 一次「會」不會升為已熟練；「原題字義」模式只評價原題字義，其他字義只供查看、不得修改。詳見第 5 節〈學習邏輯規範〉。
 
@@ -779,3 +783,48 @@ sessionStorage：`gsatVocabLab.pwa.updating`、`gsatVocabLab.pwa.reloadedAt`、`
 ### 10.7 Service Worker 快取
 - Cache Storage 名稱 `gsat-vocab-lab-<版本>-<組建>`，只存放網站檔案（見 `docs/PWA.md`）。
 - 學習紀錄從不放進 Cache Storage；Service Worker 不讀寫 IndexedDB／localStorage；清理時只刪除 `gsat-vocab-lab-` 開頭的舊快取。
+
+## 11. v8.3.0：跨年度相同義項（canonical 學習單位）與整合遷移
+
+### 11.1 以 canonical ID 為鍵
+- 不同年度相同的義項合併為一個學習單位（`lab/data/canonical-senses.json`，見 `DATA-STRUCTURE.md` 第 15 節）。`senseStates`、`reviewStates`、`reviewLogs`、`quizResults`、錯題筆記與複習清單、`wordLists` 的字義項目、筆記與標籤、`studyPlans.senseIds`、單字卡與智慧複習的練習進度，一律以 **canonical ID** 記錄。
+- 程式傳入舊 ID（alias）時自動對應到同一個學習單位（`store.getSenseRec`／`change`、`reviewlog`、`qstore`、`mstore`、`pstore`）。尚未更新的舊版分頁寫入舊 ID，或匯入 v8.2.4 以前的備份時，立即依同一規則併入。
+- `reviewLogs` 與 `quizResults` 另存 `srcSenseId`：實際評價或出題的原始字義 ID（與 canonical ID 相同時省略），讓各年度統計（例如測驗的各年度正確率）仍依原始出處計算。
+- 詞條紀錄（`entryStates`，`entryId`）不受影響。
+
+### 11.2 遷移流程（`js/canonmigrate.js`，`MIGRATION_VERSION = 1`）
+開啟網站、字庫與對照表載入後自動執行（`runEarly` 在其他模組啟動前、`runLate` 在測驗／計畫／單字本模組就緒後）：
+
+1. **判斷**：有完成標記、`state: 'done'`、`mapHash` 與目前對照相同時，只做零星整理（舊分頁或匯入留下的舊 ID；沒有就不寫入），不再完整遷移。
+2. **備份**：統計各資料表的舊 ID 筆數。有舊 ID 紀錄時，把 IndexedDB 全部資料表（`meta` 的匯入前安全備份 `safetyBackup` 除外）與全部 `gsatVocabLab.` localStorage 鍵**原樣**存到 `meta` 鍵 `canonicalMigrationBackup:<mapVersion>`；IndexedDB 無法寫入時改存 localStorage `gsatVocabLab.canonical.backup.v1`。已有同版本備份時保留最早的一份、不覆蓋。沒有任何舊 ID 紀錄（新使用者、或學過的義項都不是重複義項）時資料不會改變，不建立備份。備份失敗（兩處都無法寫入）時仍繼續整合，並在完成標記記錄 `backup.where: 'failed'`。
+3. **熟悉度與收藏**（`store.absorbAliases`，`canon.js` `pickLevel`）：
+   - 熟悉度：最近一次有效操作優先，時間＝`max(lastStudiedAt, 該原始字義最後一筆作答紀錄的 at)`；時間相同或無法判斷時取較低（較保守）的等級；0（未學習）不算操作。
+   - 收藏：任一筆收藏即保留（`favAt` 取最早）；`firstStudiedAt` 取最早、`lastStudiedAt` 取最晚、`updatedAt` 取最晚。
+   - 等級不同的義項記錄在完成標記 `report.senses.conflicts`（最多 200 筆：`{ id, members, levels, level, rule }`，`rule` 為 `latest`（最近操作優先）、`tie-conservative`（時間相同取較低）或 `unknown-conservative`（無法判斷先後取較低）），並統計 `conflictCount` 與各規則筆數。
+   - 舊 ID 的 `senseStates` 紀錄併入後刪除（內容已在 canonical 紀錄與備份中）。
+4. **作答紀錄**（`reviewlog.canonicalizeStored`）：`senseId` 改為 canonical ID、原本的 ID 存 `srcSenseId`；`logId` 不變、一筆都不刪。
+5. **智慧複習排程**：舊 ID 的 `reviewStates` 移除，依合併後的完整作答紀錄重新計算 canonical ID 的排程（同一學習單位只有一個排程）。
+6. **測驗**（`qstore.persistCanonical`）：`quizResults` 改用 canonical ID（原 ID 存 `srcSenseId`）；錯題筆記（`quizNotes`）與複習清單（`quizLists`）以 canonical ID 合併，筆記文字不同時兩段都保留。測驗紀錄（`quizAttempt:*`）內的題目快照保留原始字義 ID，不改寫。
+7. **單字本、筆記、標籤**（`mstore.persistCanonical`）：單字本的字義項目改用 canonical ID 並去除重複；同一學習單位的兩份筆記合併時保留全部文字（相同欄位只留一份、不同就兩段都留）、自訂例句去重；標籤取聯集。
+8. **學習計畫**（`pstore.persistCanonical`）：`senseIds` 改用 canonical ID 並去重；計畫的基準熟悉度取較保守者（`combineLevelNoTime`）。
+9. 只有確實含舊 ID 紀錄的模組才寫回；新使用者不會因此多出任何儲存鍵（例如不會建立 `planner.v1`、`mine.v1`）。
+10. **完成標記**：`meta` 鍵 `canonicalMigration`（同步寫 localStorage `gsatVocabLab.canonical.migration.v1`，不含 conflicts 明細）：
+
+```json
+{ "version": 1, "state": "done", "at": 1765600000000, "siteVersion": "8.3.0", "mapVersion": 1, "mapHash": "01047c71b7a9",
+  "previous": null,
+  "report": { "before": { "senseStates": 3, "reviewLogs": 12, "reviewStates": 2, "quizResults": 4, "quizNotes": 1, "quizLists": 0, "wordListItems": 2, "notes": 1, "tagLinks": 0, "studyPlans": 1 },
+              "senses": { "aliasRecords": 3, "units": 3, "conflicts": [{ "id": "R111-0087-O", "members": ["R111-0087-O", "R113-0041-O"], "levels": [3, 1], "level": 1, "rule": "latest" }], "conflictCount": 1, "rules": { "latest": 1 } },
+              "reviewLogs": { "alias": 12, "rewritten": 12, "error": null },
+              "srs": { "aliasStates": 2, "states": 40 }, "quiz": { "results": 4, "notes": 1, "lists": 0 }, "plans": { "plans": 1 }, "mine": { "wordListItems": 2, "notes": 1, "tagLinks": 0 },
+              "backup": { "where": "idb", "at": 1765600000000 }, "durationMs": 180 },
+  "sweeps": 0 }
+```
+（數字為示意。）之後的零星整理會累加 `sweeps` 並記錄 `lastSweep`。
+
+### 11.3 冪等、版本與還原
+- **冪等**：完成標記存在且 `mapHash` 相同時不再完整遷移；重新整理多次、多個分頁同時開啟，結果都相同。
+- **對照改版**：`mapVersion` 加 1 後 `mapHash` 不同，學生端會再完整遷移一次（同樣先備份到新的 `canonicalMigrationBackup:<新版本>`）。
+- **還原**：個人設定 › 資料與隱私 ›「跨年度義項整合」可下載整合前的原始資料（JSON，儲存空間原樣複本，與一般備份檔不同），或按「還原並重新整合」：把備份中的資料表與 localStorage 鍵原樣寫回（`meta` 只寫回備份中的鍵）、清除完成標記；重新整理後依目前規則重新整合。還原後，整合之後新增的紀錄不會保留，畫面會先提醒匯出備份。
+- 「清除全部學習紀錄」會一併清除整合前備份與完成標記。
+- 對照表無法載入時（例如舊快取），網站以原始字義運作，不執行遷移、不改寫任何紀錄。

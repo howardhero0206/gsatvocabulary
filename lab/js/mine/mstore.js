@@ -47,6 +47,9 @@ function parseBlock(lists, notes, tags) {
   Object.keys(defs).forEach(k => { const c = M.cleanTagDef(defs[k]); if (c) out.tagDefs[c.id] = c; });
   const links = tags && tags.links ? tags.links : {};
   Object.keys(links).forEach(k => { const c = M.cleanTagLink(k, links[k]); if (c) out.tagLinks[k] = c; });
+  /* v8.3.0：舊字義 ID 的筆記與標籤換成 canonical ID（每次讀取都套用，跨分頁、備援複本也一致） */
+  out.notes = M.canonNotes(out.notes).map;
+  out.tagLinks = M.canonLinks(out.tagLinks).map;
   return out;
 }
 async function readIDB() {
@@ -227,6 +230,7 @@ export function removeFromList(id, items) {
 export function senseIdsOf(id) { const l = getList(id); return l ? M.listSenseIds(l, data) : []; }
 /* 包含某個詞條或字義的單字本；mode：'entry'＝詞條項目、'sense'＝該字義（含整個詞條在單字本中） */
 export function listsWith(kind, id) {
+  if (kind === 's') id = M.canonKey('s:' + id).slice(2);
   const eid = kind === 'e' ? id : data.senseToEntry.get(id);
   return allLists().filter(l => l.items.some(i => (i.k === 'e' && i.id === eid) || (kind === 's' && i.k === 's' && i.id === id) || (kind === 'e' && i.k === 's' && data.senseToEntry.get(i.id) === id)));
 }
@@ -281,6 +285,7 @@ export function restorePresets() {
 }
 function validTagSet() { return new Set(allTags().map(t => t.id)); }
 export function tagsOf(key) {
+  key = M.canonKey(key);
   const v = st.tagLinks[key];
   if (!v || !v.t.length) return [];
   const ok = validTagSet();
@@ -288,6 +293,7 @@ export function tagsOf(key) {
 }
 export function setTags(key, ids) {
   if (!M.TARGET_RE.test(key)) return false;
+  key = M.canonKey(key);
   st.tagLinks[key] = { t: [...new Set(ids)].slice(0, M.TAG_MAX), u: stamp() };
   touchMeta();
   notify({ type: 'tagLinks', keys: [key] });
@@ -299,6 +305,7 @@ export function applyTag(keys, tagId, on) {
   const changed = [];
   keys.forEach(k => {
     if (!M.TARGET_RE.test(k)) return;
+    k = M.canonKey(k);
     const cur = (st.tagLinks[k] && st.tagLinks[k].t) || [];
     const has = cur.includes(tagId);
     if (on === has) return;
@@ -337,11 +344,12 @@ export function senseIdsForTags(ids, mode = 'any') {
 export function hasAnyTags() { return Object.values(st.tagLinks).some(v => v.t.length); }
 
 /* ------------------------------ 筆記 ------------------------------ */
-export function getNote(key) { const n = st.notes[key]; return n && !M.noteIsEmpty(n) ? n : null; }
+export function getNote(key) { key = M.canonKey(key); const n = st.notes[key]; return n && !M.noteIsEmpty(n) ? n : null; }
 export function allNotes() { return Object.values(st.notes).filter(n => !M.noteIsEmpty(n)).sort((a, b) => b.updatedAt - a.updatedAt); }
 export function noteCount() { return allNotes().length; }
 export function saveNote(key, { f, ex }) {
   if (!M.TARGET_RE.test(key)) return { ok: false, error: '無效的目標。' };
+  key = M.canonKey(key);
   const cur = st.notes[key];
   if (!cur && noteCount() >= M.NOTES_MAX) return { ok: false, error: `筆記最多 ${M.NOTES_MAX} 筆。` };
   const t = stamp();
@@ -353,6 +361,7 @@ export function saveNote(key, { f, ex }) {
   return { ok: true, note: n };
 }
 export function deleteNote(key) {
+  key = M.canonKey(key);
   const cur = st.notes[key];
   if (!cur || cur.deleted) return false;
   st.notes[key] = M.cleanNote(key, { deleted: true, createdAt: cur.createdAt, updatedAt: stamp() });
@@ -414,6 +423,13 @@ export async function clearAll() {
 }
 export function counts() {
   return { lists: allLists().length, archived: allLists().filter(l => l.archived).length, notes: noteCount(), tags: allTags().filter(t => !t.preset).length, tagged: Object.values(st.tagLinks).filter(v => v.t.length).length };
+}
+/* v8.3.0：載入時已換成 canonical ID，寫回 IndexedDB 與備援複本（由 canonical 遷移呼叫） */
+export async function persistCanonical() {
+  Object.keys(st.lists).forEach(id => dirtyLists.add(id));
+  dirtyMeta = true;
+  await flush();
+  return { lists: Object.keys(st.lists).length, notes: Object.keys(st.notes).length, tagLinks: Object.keys(st.tagLinks).length };
 }
 /* 測試與除錯用 */
 export function _state() { return st; }

@@ -2,6 +2,38 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
+## [v8.3.0] — 2026-12-13　跨年度重複義項整合及學習紀錄同步（claude/project-thread-p64h6k）｜網站版本 v8.3.0（Beta）
+
+同一個字或片語出現在不同年度（例如 call for 在 111 與 113）時，原題義、延伸義、補充義會重複出現，而且每一份各自有熟悉度、星號、單字卡標記與複習紀錄。這次在全站建立跨年度的「學習單位」（canonical sense），相同的義項只學一次、紀錄全站同步，並把學生既有紀錄安全地合併。
+歷屆學測字庫（`lexicon.json`：868 詞條／2,616 個原始字義）、111～115 原始 HTML、題庫、所有既有 entryId／senseId（舊 ID 仍可查到）、IndexedDB（v1）、備份格式（v6）都沒有改變。
+修改說明見 `docs/v8.3.0-notes.md`，整合報告見 `docs/reports/canonical-report.md`（完整清單 `canonical-groups.csv`），測試見 `docs/reports/v8.3.0-test-report.md`。
+
+### 資料
+- 新增 `tools/build_canonical.mjs`、`data/canonical/decisions.json`（人工判斷與不合併清單）、`data/canonical/registry.json`（已發布對照，永久不可刪除或改指）與網站載入的 `data/canonical-senses.json`。
+- 判斷：同一整合詞條＋相同詞性＋相同字形＋相同實際語義。文字完全相同 100 組自動判定；文字不同但語義相同 46 組逐組寫明理由；詞性不同、語義不同、多義彙整與單一義項部分重疊、同一詞卡內文字不同者一律不合併。
+- 結果：2,616 個原始字義 → **2,454 個學習單位**；合併 146 組（162 個原始 ID 對照到 canonical ID），涉及 77 個詞條（跨年度 118 組、同年度 28 組）；顯示的例句 2,616 → 2,566（只去除完全相同者）。canonical ID＝最早出現的原始字義 ID。
+- 列出供審查：不合併 24 組、部分重疊 64 組、跨詞條延伸字 67 筆（本版不合併）。
+
+### 網站
+- 字庫「全部年度」每個義項只出現一次，列出「歷屆出處」（年度、大題、題號、原題義／延伸義／補充）與「其他年度寫法」，多句不同例句都顯示並標示年度；篩選單一年度時顯示該年度的原始字義與例句，另列「也出現在」。年度、大題、原題／延伸篩選改為任一出處同時符合。
+- 熟悉度、收藏、學習時間、單字卡、智慧複習排程、自我測驗、錯題本、單字本、筆記、標籤、學習計畫、學習分析一律以 canonical ID 記錄與去重；字義總數與各項統計不重複計算（2,454）。
+- 學測專區、學習工具（列印、匯出）列出全部出處；個人設定「資料與隱私」顯示整合結果與整合前資料的下載、還原。
+
+### 學習紀錄遷移
+- 新增 `js/canonmigrate.js`（遷移版本 1）：先完整備份（`meta` `canonicalMigrationBackup:1`），再合併熟悉度與收藏（最近一次有效操作優先；時間相同或無法判斷時取較保守的等級；收藏取聯集）、作答紀錄改用 canonical ID 並保留原始 ID（`srcSenseId`）、排程依合併後的作答紀錄重算、測驗與單字本等去重；完成標記 `canonicalMigration`。冪等，不清除任何資料；可在設定頁還原後重新整合。
+- 尚未更新的舊版分頁寫入的舊 ID、匯入 v8.2.4 以前的備份，都會立即依同一規則併入。
+- 沒有舊 ID 紀錄的使用者（例如新使用者）不建立備份、不改寫任何資料；測驗、學習計畫、單字本只在確實有舊 ID 紀錄時才寫回，測驗紀錄（`quizAttempt:*`）不改寫。
+
+### 程式與版本
+- 自我測驗：同一學習單位從各年度的題目中隨機選一題（每個年度的題目都會出現），可用題數以學習單位計算（熟字僻義已核准 75 題＝62 個學習單位）；學習分析的熟字僻義「待審」以題數顯示。
+- 新增 `js/canon.js`、`js/canonmigrate.js`；修改 `js/data.js`、`js/store.js`、`js/reviewlog.js`、`js/search.js`、`js/progress.js`、`js/favstar.js`、`js/app.js`、`js/srs/*`、`js/flashcards/*`、`js/quiz/*`、`js/mine/*`、`js/planner/*`、`js/analytics/*`、`js/tools/export.js`、`js/views/*`、`css/app.css`、`tools/build_offline.mjs`。
+- `js/site.js` 8.3.0（Phase 8.3.0）、`data/changelog.json` 新增紀錄、`sw.js` 重建（對照檔加入核心快取）。
+
+### 測試
+- 新增 `tests/unit-v8-3-0.mjs`（C01～C18）與 `tests/e2e-v8-3-0.js`（H01～H17，含從 v8.2.4 實際升級、舊版分頁、匯入舊備份、還原、PWA 更新）。
+- 調整 `unit-phase8-2-1.mjs` L13（比對基準固定為 v8.2.0）、`unit-v8-2-3.mjs` M10（只檢查 v8.2.3 那次修改）、`unit-v8-2-4.mjs` S16（版本號不低於 8.2.4）。
+- 新增 `tests/canon-model.js`（由字庫＋對照表獨立計算學習單位）；既有端對端測試原本依 2,616 個原始字義計算的預期值改用學習單位，逐筆比對升級前後紀錄的測試只用 canonical ID 本身的字義，`meta`／localStorage 鍵的比較排除新增的整合標記（詳見 `docs/v8.3.0-notes.md` 第 9 節）。
+
 ## [v8.2.4] — 2026-12-13　題庫與字庫一致性稽核及修復（claude/project-thread-qizfvz）｜網站版本 v8.2.4（Beta）
 
 學測詞彙模擬題作答後，部分選項顯示「字庫未收錄這個選項的字義」（例如 MOCK-029 的 negligible、imperceptible、illusory），但題目解析已寫出這些字的中文。這次從資料層稽核全部題庫，並修復所有同類問題。

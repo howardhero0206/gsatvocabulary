@@ -31,6 +31,8 @@ import { createToolsView } from './views/tools.js';
 import * as speech from './flashcards/speech.js';
 import * as pwa from './pwa.js';
 import * as favstar from './favstar.js';
+import * as canonmigrate from './canonmigrate.js';
+import * as plannerStore from './planner/pstore.js';
 
 const main = document.getElementById('main');
 let current = null;
@@ -292,6 +294,8 @@ async function boot() {
     window.__gsatBooted = 'error';
     return;
   }
+  /* v8.3.0：跨年度相同義項整合 — 先備份，再把舊字義 ID 的熟悉度、收藏與作答紀錄併入 canonical 學習單位（冪等；失敗時不影響其他功能） */
+  try { await canonmigrate.runEarly(); } catch (err) { console.error('[canon] migrate failed', err); }
   /* Phase 4：智慧複習排程引擎（讀取作答紀錄 → 重建／遷移每個字義的排程）。失敗時不影響其他功能，原始紀錄不會被修改。 */
   try {
     await srsSession.load();
@@ -309,6 +313,8 @@ async function boot() {
   /* Phase 8：個人單字本、筆記、標籤（IndexedDB wordLists＋meta；失敗時不影響其他功能）與智慧單字本 */
   try { await mine.init(getData()); } catch (err) { console.error('[mine] init failed', err); }
   try { smart.init(getData()); } catch (err) { console.error('[smart] init failed', err); }
+  /* v8.3.0：測驗結果、學習計畫、單字本／筆記／標籤寫回 canonical ID，並記錄遷移報告 */
+  try { await canonmigrate.runLate({ qstore, planner: plannerStore, mine, srs }); } catch (err) { console.error('[canon] migrate (late) failed', err); }
   window.addEventListener('hashchange', mount);
   mount();
   window.__gsatBooted = true;

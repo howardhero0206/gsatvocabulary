@@ -11,6 +11,7 @@
    - 收藏與熟悉度各自獨立；「已收藏詞條」＝詞條本身或其任一字義被收藏。
    ========================================================================== */
 import * as store from './store.js';
+import { yearsOf } from './canon.js';
 
 export const RULES = [
   '熟悉度以「字義」為單位記錄；未標記的字義視為「尚未學習」。',
@@ -62,14 +63,16 @@ export function computeStats(data) {
       if (r.fav) st.favSenses++;
       if (r.firstStudiedAt && (!st.firstStudiedAt || r.firstStudiedAt < st.firstStudiedAt)) st.firstStudiedAt = r.firstStudiedAt;
       if (r.lastStudiedAt && (!st.lastStudiedAt || r.lastStudiedAt > st.lastStudiedAt)) st.lastStudiedAt = r.lastStudiedAt;
-      const y = yearMap.get(s._.year);
-      if (y) {
+      /* v8.3.0：跨年度的同一學習單位在每個出現年度各算一次（年度統計＝該年度內容）；全部統計只算一次 */
+      yearsOf(s).forEach(yr => {
+        const y = yearMap.get(yr);
+        if (!y) return;
         y.entries.add(e.entryId);
         y.senses++;
         y.dist[l]++;
         if (l > 0) y.learned++;
         if (l === 4) y.mastered++;
-      }
+      });
     });
   });
   st.byYear = [...yearMap.values()].map(y => ({ ...y, entries: y.entries.size }));

@@ -17,7 +17,7 @@ const inputOf = q => (TYPE_BY_KEY[q.type] || {}).input;
 */
 const starsOn = (mode, ctx) => mode !== 'run' && !!(ctx && ctx.favStars && ctx.data);
 function senseLabel(data, sid) {
-  const si = senseInfo(data, sid);
+  const si = senseInfo(data, sid, { raw: true });
   return si ? `${si.word}（${si.pos || '—'}）${si.gloss}` : sid;
 }
 function senseStar(ctx, sid, cls = '') {
@@ -163,13 +163,13 @@ function matchingHTML(q, ans, mode, ctx) {
 export function explainHTML(q, ans, ctx, opts = {}) {
   const data = ctx.data;
   const g = ans && ans.result;
-  const si = q.type !== 'matching' ? senseInfo(data, q.senseId) : null;
+  const si = q.type !== 'matching' ? senseInfo(data, q.senseId, { raw: true }) : null;
   const parts = [];
   if (q.explanation) parts.push(`<div class="qz-exp-sec"><div class="qz-exp-h">判斷依據</div><p>${esc(q.explanation)}</p></div>`);
   // 妳選的選項：作答時記錄的字義 ID；v8.2.3 以前的學測模擬題作答沒有記錄，改由選項的字義 ID 取得
   const chosenSid = g && !g.correct ? (g.chosenSenseId || (Number.isInteger(ans && ans.value) && q.options ? optionSenseId(q, q.options[ans.value], ctx) : null)) : null;
   if (chosenSid && chosenSid !== q.senseId) {
-    const ci = senseInfo(data, chosenSid);
+    const ci = senseInfo(data, chosenSid, { raw: true });
     if (ci) parts.push(`<div class="qz-exp-sec"><div class="qz-exp-h">妳選的選項</div><p><span lang="en">${esc(ci.word)}</span>（${esc(ci.pos || '—')}）${esc(q.type === 'gsat-mock' ? (ci.brief || ci.gloss) : ci.gloss)}${g.autoReason === 'polysemy' ? '，這是同一個字的其他字義。' : ''}${g.lookAlike ? '，拼法和正確答案相近。' : ''}${ci.supplement ? ` ${SUP_BADGE}` : ''}</p></div>`);
   }
   if (si) {

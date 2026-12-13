@@ -62,16 +62,23 @@ export function buildDims(data) {
     const ent = { eid: e.entryId, word: e.headword, sids: [], years: ys, multi: (e.senses || []).length >= MULTI_SENSE_MIN, multiPos: !!(e._ && e._.multiPos), type: e.type };
     entries.set(e.entryId, ent);
     (e.senses || []).forEach(s => {
+      const occ = (s._ && s._.occ) || [{ year: s._ ? s._.year : s.year, part: s._ ? s._.part : null, kind: s.kind }];
       const d = {
         sid: s.senseId, eid: e.entryId, i: list.length,
         year: s._ ? s._.year : s.year, part: s._ ? s._.part : null, kind: s.kind === 'original' ? 'original' : 'extended',
+        /* v8.3.0：學習單位的全部出處（跨年度的同一義項在每個年度、大題都算一次；全部統計只算一次） */
+        ys: [...new Set(occ.map(o => o.year))], ps: [...new Set(occ.map(o => o.part).filter(Boolean))],
+        occ: occ.map(o => ({ year: o.year, part: o.part, kind: o.kind === 'original' ? 'original' : 'extended' })),
         pos: posCat(s, e), multi: ent.multi, multiPos: ent.multiPos, years: ys, siblings: (e.senses || []).length,
       };
       list.push(d); byId.set(d.sid, d); ent.sids.push(d.sid);
     });
   });
   const order = list.map(d => d.sid).sort();
-  return { list, byId, entries, order, orderHash: hash32(order.join(',')) + '-' + order.length };
+  /* v8.3.0：原始字義 → 年度／大題（測驗題目是由哪一年的原始字義出題，用於「各年度正確率」） */
+  const rawYear = new Map(), rawPart = new Map();
+  data.entries.forEach(e => ((e._ && e._.rawSenses) || e.senses || []).forEach(s => { rawYear.set(s.senseId, s._ ? s._.year : s.year); rawPart.set(s.senseId, s._ ? s._.part : null); }));
+  return { list, byId, entries, order, orderHash: hash32(order.join(',')) + '-' + order.length, rawYear, rawPart };
 }
 
 /* 依篩選條件判斷字義是否在範圍內（各類條件之間為「且」，同類多選為「任一」） */
@@ -83,10 +90,9 @@ export function scopeOf(dims, f = {}, planSet = null) {
   const mask = new Uint8Array(dims.list.length);
   let n = 0;
   dims.list.forEach(d => {
-    if (Y && !Y.has(d.year)) return;
-    if (P && !P.has(d.part)) return;
+    /* v8.3.0：任一出處同時符合年度、大題與原題／延伸即納入 */
+    if ((Y || P || K) && !(d.occ || [d]).some(o => (!Y || Y.has(o.year)) && (!P || P.has(o.part)) && (!K || K.has(o.kind)))) return;
     if (S && !S.has(d.pos)) return;
-    if (K && !K.has(d.kind)) return;
     if (planSet && !planSet.has(d.sid)) return;
     mask[d.i] = 1; n++;
   });
@@ -142,7 +148,7 @@ export function buildFacts({ logs = [], results = [], attempts = [], senseRecs =
     if (!r || !r.senseId || !Number.isFinite(r.at) || seenR.has(r.resultId)) return;
     seenR.add(r.resultId);
     const day = dayIndex(r.at);
-    const ev = { id: r.resultId, sid: r.senseId, at: r.at, day, ms: capMs(r.elapsedMs), outcome: r.outcome, correct: r.outcome === 'correct', type: r.type || null,
+    const ev = { id: r.resultId, sid: r.senseId, src: r.srcSenseId || r.senseId, at: r.at, day, ms: capMs(r.elapsedMs), outcome: r.outcome, correct: r.outcome === 'correct', type: r.type || null,
       attemptId: r.attemptId, q: Number.isInteger(r.qIndex) ? r.qIndex : 0, pair: Number.isInteger(r.pair) ? r.pair : null, quizMode: r.quizMode || null,
       autoReason: r.autoReason || null, chosen: r.chosenSenseId || null, mode: r.mode || 'practice' };
     quiz.push(ev);
