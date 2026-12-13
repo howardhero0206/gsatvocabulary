@@ -11,6 +11,7 @@
    ========================================================================== */
 import * as store from './store.js';
 import { esc, icon, toast } from './ui.js';
+import { senseAny, entryOfSense } from './data.js';
 
 export const MSG_ON = '已加入單字本';
 export const MSG_OFF = '已取消收藏';
@@ -20,16 +21,17 @@ export const EVENT = 'gsat:sensefav'; // 收藏成功後在 document 上發出�
 const pending = new Set();
 let installed = false;
 
-/* 字庫中確實存在的字義 ID 才可收藏 */
+/* 字庫（或 v8.2.4 模擬測驗補充字彙）中確實存在的字義 ID 才可收藏 */
 export function isValidSense(data, sid) {
-  return !!(typeof sid === 'string' && sid && data && data.senseById && data.senseById.has(sid));
+  return !!(typeof sid === 'string' && sid && data && data.senseById && senseAny(data, sid));
 }
 
 /* 星星按鈕（未收藏＝空心、已收藏＝實心）；label 為字義說明（英文、詞性、中文），只在答案公布後使用 */
 export function starHTML(data, sid, label, cls = '') {
   if (!isValidSense(data, sid)) return '';
   const on = store.isSenseFav(sid);
-  const eid = (data.senseToEntry && data.senseToEntry.get(sid)) || '';
+  const e = entryOfSense(data, sid);
+  const eid = e ? e.entryId : '';
   return `<button type="button" class="fav-star${cls ? ' ' + cls : ''}" data-fav-sid="${esc(sid)}" data-fav-eid="${esc(eid)}" aria-pressed="${on}" aria-label="${esc('收藏字義：' + (label || sid))}" title="${on ? '已收藏（再點一下取消）' : '加入單字本'}">${icon('star')}</button>`;
 }
 

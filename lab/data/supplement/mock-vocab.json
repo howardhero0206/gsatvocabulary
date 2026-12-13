@@ -1,0 +1,2679 @@
+{
+ "format": "gsat-vocabulary-lab/supplement-vocabulary",
+ "formatVersion": 1,
+ "dataset": "mock-supplement",
+ "category": "mock-supplement",
+ "title": "模擬測驗補充字彙",
+ "description": "學測詞彙模擬題（另行撰寫，不是學測原題）的選項中出現、但 111～115 學測字庫沒有收錄的字詞或字義。補充字彙不是歷屆學測字彙，沒有學測出處，不列入學測字庫 868 個詞條、2,616 個字義的統計，另外計算。字義依該選項在題目中的語境（題目解析所列的中文）撰寫；例句與翻譯為 v8.2.4 新撰寫的內容，需經教師審查。",
+ "isGsatSource": false,
+ "idPolicy": "詞條 SUP0001、字義 SUP0001-1；一經發布永不變更、不重複使用。新增字詞接續最後一個編號；不可依字母重新排序編號。ID 對照另存於 data/supplement/id-registry.json，建置與稽核工具會檢查。",
+ "createdIn": "v8.2.4",
+ "updatedAt": "2026-12-13",
+ "reviewStatus": "pending-teacher-review",
+ "counts": {
+  "entries": 94,
+  "senses": 95,
+  "examples": 95,
+  "options": 96
+ },
+ "entries": [
+  {
+   "entryId": "SUP0001",
+   "headword": "absent",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0001-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 不在場的、缺席的",
+     "gloss": "不在場的、缺席的",
+     "meaning": "不在場的、缺席的",
+     "example": {
+      "en": "Three students were absent from class today because of the flu.",
+      "zh": "今天有三名學生因為流感沒來上課。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-014",
+       "option": "absent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0002",
+   "headword": "absorbent",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0002-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 吸水的、能吸收的",
+     "gloss": "吸水的、能吸收的",
+     "meaning": "吸水的、能吸收的",
+     "example": {
+      "en": "These cotton towels are very absorbent, so they dry the dishes quickly.",
+      "zh": "這些棉質毛巾非常吸水，所以能很快把碗盤擦乾。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-025",
+       "option": "absorbent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0003",
+   "headword": "assume",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0003-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 假定、以為",
+     "gloss": "假定、以為",
+     "meaning": "假定、以為",
+     "example": {
+      "en": "Many people assume that the museum is closed on Mondays, but it is actually open.",
+      "zh": "很多人以為博物館週一休館，但其實有開放。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-004",
+       "option": "assume"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0004",
+   "headword": "asymmetrical",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0004-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 不對稱的",
+     "gloss": "不對稱的",
+     "meaning": "不對稱的",
+     "example": {
+      "en": "The architect designed an asymmetrical building with one tall tower on its left side.",
+      "zh": "這位建築師設計了一棟不對稱的建築，左側有一座高塔。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-012",
+       "option": "asymmetrical"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0005",
+   "headword": "barely",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0005-1",
+     "posRaw": "adv.",
+     "pos": [
+      "adv"
+     ],
+     "text": "adv. 幾乎不、勉強",
+     "gloss": "幾乎不、勉強",
+     "meaning": "幾乎不、勉強",
+     "example": {
+      "en": "She was so tired that she could barely keep her eyes open during the lecture.",
+      "zh": "她累到上課時幾乎睜不開眼睛。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-010",
+       "option": "barely"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0006",
+   "headword": "blame",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0006-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 責怪、歸咎",
+     "gloss": "責怪、歸咎",
+     "meaning": "責怪、歸咎",
+     "example": {
+      "en": "He blamed his younger brother for breaking the vase.",
+      "zh": "他責怪弟弟打破了花瓶。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-027",
+       "option": "blamed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0007",
+   "headword": "calm",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0007-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 使平靜、平息",
+     "gloss": "使平靜、平息",
+     "meaning": "使平靜、平息",
+     "example": {
+      "en": "The teacher calmed the frightened children by telling them a funny story.",
+      "zh": "老師講了一個好笑的故事，讓受驚的孩子們平靜下來。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-038",
+       "option": "calmed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0008",
+   "headword": "central",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0008-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 中心的、位於中央的",
+     "gloss": "中心的、位於中央的",
+     "meaning": "中心的、位於中央的",
+     "example": {
+      "en": "Our hotel is in a central location, so most attractions are within walking distance.",
+      "zh": "我們的飯店位於市中心，大多數景點都能步行抵達。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-024",
+       "option": "central"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0009",
+   "headword": "classification",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0009-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 分類",
+     "gloss": "分類",
+     "meaning": "分類",
+     "example": {
+      "en": "The classification of animals into groups helps scientists study them.",
+      "zh": "把動物分門別類有助於科學家研究牠們。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-023",
+       "option": "classification"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0010",
+   "headword": "classmate",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0010-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 同班同學",
+     "gloss": "同班同學",
+     "meaning": "同班同學",
+     "example": {
+      "en": "My classmates and I prepared a surprise party for our teacher.",
+      "zh": "我和同學們為老師準備了一場驚喜派對。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-031",
+       "option": "classmates"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0011",
+   "headword": "coastline",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0011-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 海岸線",
+     "gloss": "海岸線",
+     "meaning": "海岸線",
+     "example": {
+      "en": "The island has a beautiful rocky coastline that attracts many photographers.",
+      "zh": "這座島有美麗的岩岸海岸線，吸引許多攝影師前來。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-015",
+       "option": "coastline"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0012",
+   "headword": "compact",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0012-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 小巧的、緊湊的",
+     "gloss": "小巧的、緊湊的",
+     "meaning": "小巧的、緊湊的",
+     "example": {
+      "en": "This compact camera fits easily into a pocket.",
+      "zh": "這台小巧的相機可以輕鬆放進口袋。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-003",
+       "option": "compact"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0013",
+   "headword": "compliant",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0013-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 順從的、服從的",
+     "gloss": "順從的、服從的",
+     "meaning": "順從的、服從的",
+     "example": {
+      "en": "The new employee was compliant and followed every instruction without question.",
+      "zh": "這位新員工很順從，毫無異議地遵從每一項指示。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-032",
+       "option": "compliant"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0014",
+   "headword": "complicate",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0014-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 使複雜化",
+     "gloss": "使複雜化",
+     "meaning": "使複雜化",
+     "example": {
+      "en": "Adding too many rules will only complicate the game for young players.",
+      "zh": "加入太多規則只會讓這個遊戲對年幼的玩家來說變得更複雜。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-001",
+       "option": "complicate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0015",
+   "headword": "composition",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0015-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 組成、構成",
+     "gloss": "組成、構成",
+     "meaning": "組成、構成",
+     "example": {
+      "en": "Scientists analyzed the chemical composition of the soil.",
+      "zh": "科學家分析了土壤的化學組成。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-019",
+       "option": "composition"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0016",
+   "headword": "conceal",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0016-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 隱瞞、掩飾",
+     "gloss": "隱瞞、掩飾",
+     "meaning": "隱瞞、掩飾",
+     "example": {
+      "en": "She tried to conceal her disappointment with a smile, but her friends noticed it.",
+      "zh": "她試著用微笑掩飾失望，但朋友們還是察覺了。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-004",
+       "option": "conceal"
+      },
+      {
+       "questionId": "MOCK-038",
+       "option": "concealed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0017",
+   "headword": "conversely",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0017-1",
+     "posRaw": "adv.",
+     "pos": [
+      "adv"
+     ],
+     "text": "adv. 相反地",
+     "gloss": "相反地",
+     "meaning": "相反地",
+     "example": {
+      "en": "Some students study better in the morning; conversely, others focus best at night.",
+      "zh": "有些學生早上讀書效果較好；相反地，有些人晚上最專心。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-005",
+       "option": "conversely"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0018",
+   "headword": "cousin",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0018-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 堂（表）兄弟姊妹",
+     "gloss": "堂（表）兄弟姊妹",
+     "meaning": "堂（表）兄弟姊妹",
+     "example": {
+      "en": "I often visit my cousins during the Lunar New Year holiday.",
+      "zh": "農曆新年假期時，我常去探望堂表兄弟姊妹。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-031",
+       "option": "cousins"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0019",
+   "headword": "criticize",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0019-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 批評",
+     "gloss": "批評",
+     "meaning": "批評",
+     "example": {
+      "en": "The movie was criticized for its weak ending.",
+      "zh": "這部電影因為結局薄弱而受到批評。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-027",
+       "option": "criticized"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0020",
+   "headword": "dent",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0020-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 使凹陷",
+     "gloss": "使凹陷",
+     "meaning": "使凹陷",
+     "example": {
+      "en": "A falling branch dented the roof of the car during the storm.",
+      "zh": "暴風雨時，一根掉落的樹枝把車頂砸凹了。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-037",
+       "option": "dented"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0021",
+   "headword": "deny",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0021-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 否認",
+     "gloss": "否認",
+     "meaning": "否認",
+     "example": {
+      "en": "The boy denied eating the cookies, but there were crumbs on his shirt.",
+      "zh": "男孩否認吃了餅乾，但他的上衣沾著餅乾屑。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-004",
+       "option": "deny"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0022",
+   "headword": "descend",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0022-1",
+     "posRaw": "vi.",
+     "pos": [
+      "vi"
+     ],
+     "text": "vi. 下降",
+     "gloss": "下降",
+     "meaning": "下降",
+     "example": {
+      "en": "The plane began to descend as it approached the airport.",
+      "zh": "飛機接近機場時開始下降。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-009",
+       "option": "descend"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0023",
+   "headword": "discouragement",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0023-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 氣餒、打擊",
+     "gloss": "氣餒、打擊",
+     "meaning": "氣餒、打擊",
+     "example": {
+      "en": "Despite years of discouragement, the inventor never gave up on his idea.",
+      "zh": "儘管多年來屢受打擊，這位發明家從未放棄他的構想。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-011",
+       "option": "discouragement"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0024",
+   "headword": "dismissal",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0024-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 解雇、免職",
+     "gloss": "解雇、免職",
+     "meaning": "解雇、免職",
+     "example": {
+      "en": "The worker's sudden dismissal surprised everyone in the office.",
+      "zh": "那名員工突然遭到解雇，讓辦公室裡的每個人都很驚訝。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-026",
+       "option": "dismissal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0025",
+   "headword": "dissimilar",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0025-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 不相似的、不同的",
+     "gloss": "不相似的、不同的",
+     "meaning": "不相似的、不同的",
+     "example": {
+      "en": "The two sisters have dissimilar personalities: one is shy, and the other is outgoing.",
+      "zh": "這對姊妹個性截然不同：一個害羞，另一個外向。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-012",
+       "option": "dissimilar"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0026",
+   "headword": "estranged",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0026-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 疏遠的、不再往來的",
+     "gloss": "疏遠的、不再往來的",
+     "meaning": "疏遠的、不再往來的",
+     "example": {
+      "en": "After the argument, the two brothers remained estranged for ten years.",
+      "zh": "那次爭吵之後，兩兄弟疏遠了十年。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-021",
+       "option": "estranged"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0027",
+   "headword": "exceptional",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0027-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 特殊的、例外的",
+     "gloss": "特殊的、例外的",
+     "meaning": "特殊的、例外的",
+     "example": {
+      "en": "Students may take the exam on another day only in exceptional cases, such as a serious illness.",
+      "zh": "只有在特殊情況下，例如生重病，學生才能改天考試。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-030",
+       "option": "exceptional"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0028",
+   "headword": "expand",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0028-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 擴大、擴展",
+     "gloss": "擴大、擴展",
+     "meaning": "擴大、擴展",
+     "example": {
+      "en": "The company plans to expand its business to Southeast Asia next year.",
+      "zh": "這家公司計畫明年把業務擴展到東南亞。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-007",
+       "option": "expand"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0029",
+   "headword": "flexible",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0029-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 有彈性的、可彎曲的",
+     "gloss": "有彈性的、可彎曲的",
+     "meaning": "有彈性的、可彎曲的",
+     "example": {
+      "en": "The new phone screen is made of flexible plastic that can bend without breaking.",
+      "zh": "新手機的螢幕由可彎曲的塑膠製成，彎折也不會破裂。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-006",
+       "option": "flexible"
+      }
+     ]
+    },
+    {
+     "senseId": "SUP0029-2",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 能變通的、願意改變的",
+     "gloss": "能變通的、願意改變的",
+     "meaning": "能變通的、願意改變的",
+     "example": {
+      "en": "Our coach is flexible and is always willing to change the plan when players make good suggestions.",
+      "zh": "我們的教練很能變通，球員提出好建議時，他總是願意調整計畫。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-032",
+       "option": "flexible"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0030",
+   "headword": "frustration",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0030-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 挫折、沮喪",
+     "gloss": "挫折、沮喪",
+     "meaning": "挫折、沮喪",
+     "example": {
+      "en": "He shouted in frustration when his computer crashed again.",
+      "zh": "電腦又當機時，他沮喪地大叫。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-011",
+       "option": "frustration"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0031",
+   "headword": "futile",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0031-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 徒勞的、無效的",
+     "gloss": "徒勞的、無效的",
+     "meaning": "徒勞的、無效的",
+     "example": {
+      "en": "Their efforts to save the old tree were futile, and it fell during the typhoon.",
+      "zh": "他們想救那棵老樹的努力白費了，颱風來時樹還是倒了。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-039",
+       "option": "futile"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0032",
+   "headword": "hazard",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0032-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 危險、危害",
+     "gloss": "危險、危害",
+     "meaning": "危險、危害",
+     "example": {
+      "en": "Wet floors are a serious hazard in hospitals.",
+      "zh": "濕滑的地板在醫院裡是嚴重的危險。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-040",
+       "option": "hazard"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0033",
+   "headword": "hesitate",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0033-1",
+     "posRaw": "vi.",
+     "pos": [
+      "vi"
+     ],
+     "text": "vi. 猶豫",
+     "gloss": "猶豫",
+     "meaning": "猶豫",
+     "example": {
+      "en": "She hesitated for a moment before jumping into the cold water.",
+      "zh": "她跳進冷水之前猶豫了一下。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-018",
+       "option": "hesitate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0034",
+   "headword": "hidden",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0034-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 隱藏的、隱蔽的",
+     "gloss": "隱藏的、隱蔽的",
+     "meaning": "隱藏的、隱蔽的",
+     "example": {
+      "en": "The children found a hidden door behind the bookshelf.",
+      "zh": "孩子們在書架後面發現了一扇隱藏的門。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-036",
+       "option": "hidden"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0035",
+   "headword": "hopeless",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0035-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 無望的、沒有希望的",
+     "gloss": "無望的、沒有希望的",
+     "meaning": "無望的、沒有希望的",
+     "example": {
+      "en": "The situation seemed hopeless until a rescue team arrived.",
+      "zh": "在救援隊抵達之前，情況看起來毫無希望。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-039",
+       "option": "hopeless"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0036",
+   "headword": "hypothetically",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0036-1",
+     "posRaw": "adv.",
+     "pos": [
+      "adv"
+     ],
+     "text": "adv. 假設性地",
+     "gloss": "假設性地",
+     "meaning": "假設性地",
+     "example": {
+      "en": "Hypothetically, if everyone recycled, the city would produce much less trash.",
+      "zh": "假設每個人都做資源回收，這座城市產生的垃圾會少很多。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-033",
+       "option": "hypothetically"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0037",
+   "headword": "illusory",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0037-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 不真實的、虛幻的",
+     "gloss": "不真實的、虛幻的",
+     "meaning": "不真實的、虛幻的",
+     "example": {
+      "en": "The feeling of safety in the old building was illusory, because its walls were full of cracks.",
+      "zh": "待在那棟老建築裡的安全感只是假象，因為牆壁布滿了裂縫。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-029",
+       "option": "illusory"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0038",
+   "headword": "imperceptible",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0038-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 難以察覺的、極細微的",
+     "gloss": "難以察覺的、極細微的",
+     "meaning": "難以察覺的、極細微的",
+     "example": {
+      "en": "The change in the color of the leaves was almost imperceptible at first.",
+      "zh": "葉子顏色的變化起初幾乎察覺不到。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-029",
+       "option": "imperceptible"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0039",
+   "headword": "impulsive",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0039-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 衝動的",
+     "gloss": "衝動的",
+     "meaning": "衝動的",
+     "example": {
+      "en": "He made an impulsive decision to buy the expensive shoes without checking the price.",
+      "zh": "他一時衝動，沒看價格就決定買下那雙昂貴的鞋子。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-002",
+       "option": "impulsive"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0040",
+   "headword": "inaccessible",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0040-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 無法到達的、難以接近的",
+     "gloss": "無法到達的、難以接近的",
+     "meaning": "無法到達的、難以接近的",
+     "example": {
+      "en": "After the landslide, the mountain village was inaccessible by car.",
+      "zh": "山崩之後，汽車無法抵達那個山村。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-036",
+       "option": "inaccessible"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0041",
+   "headword": "indefinitely",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0041-1",
+     "posRaw": "adv.",
+     "pos": [
+      "adv"
+     ],
+     "text": "adv. 無限期地",
+     "gloss": "無限期地",
+     "meaning": "無限期地",
+     "example": {
+      "en": "The concert was postponed indefinitely because of the typhoon.",
+      "zh": "這場演唱會因為颱風而無限期延後。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-020",
+       "option": "indefinitely"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0042",
+   "headword": "indifferent",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0042-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 漠不關心的",
+     "gloss": "漠不關心的",
+     "meaning": "漠不關心的",
+     "example": {
+      "en": "Some people are indifferent to politics and never vote.",
+      "zh": "有些人對政治漠不關心，從不投票。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-002",
+       "option": "indifferent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0043",
+   "headword": "interrupt",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0043-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 中斷、打斷",
+     "gloss": "中斷、打斷",
+     "meaning": "中斷、打斷",
+     "example": {
+      "en": "A loud phone call interrupted the meeting for several minutes.",
+      "zh": "一通很吵的電話讓會議中斷了好幾分鐘。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-001",
+       "option": "interrupt"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0044",
+   "headword": "irregular",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0044-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 不定期的、不規則的",
+     "gloss": "不定期的、不規則的",
+     "meaning": "不定期的、不規則的",
+     "example": {
+      "en": "The bus runs at irregular times on weekends, so it is hard to plan a trip.",
+      "zh": "公車週末的班次不固定，很難規劃行程。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-030",
+       "option": "irregular"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0045",
+   "headword": "lack",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0045-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 缺乏",
+     "gloss": "缺乏",
+     "meaning": "缺乏",
+     "example": {
+      "en": "The young team lacked experience, but they played with great energy.",
+      "zh": "這支年輕的隊伍缺乏經驗，但他們打得非常有活力。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-028",
+       "option": "lack"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0046",
+   "headword": "manipulation",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0046-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 操控、操縱",
+     "gloss": "操控、操縱",
+     "meaning": "操控、操縱",
+     "example": {
+      "en": "The scientist warned that the manipulation of data can lead to false conclusions.",
+      "zh": "這位科學家警告，操弄數據可能導致錯誤的結論。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-023",
+       "option": "manipulation"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0047",
+   "headword": "march",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0047-1",
+     "posRaw": "vi.",
+     "pos": [
+      "vi"
+     ],
+     "text": "vi. 行進、齊步走",
+     "gloss": "行進、齊步走",
+     "meaning": "行進、齊步走",
+     "example": {
+      "en": "The band marched through the main street during the parade.",
+      "zh": "遊行時，樂隊沿著大街行進。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-035",
+       "option": "march"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0048",
+   "headword": "migrant",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0048-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 移居者、移民",
+     "gloss": "移居者、移民",
+     "meaning": "移居者、移民",
+     "example": {
+      "en": "Many migrants move to big cities to look for better jobs.",
+      "zh": "許多移居者搬到大城市尋找更好的工作。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-016",
+       "option": "migrant"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0049",
+   "headword": "misinterpret",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0049-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 誤解、曲解",
+     "gloss": "誤解、曲解",
+     "meaning": "誤解、曲解",
+     "example": {
+      "en": "He misinterpreted her silence as anger, but she was just tired.",
+      "zh": "他把她的沉默誤解為生氣，但她其實只是累了。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-013",
+       "option": "misinterpret"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0050",
+   "headword": "modest",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0050-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. （規模）不大的、普通的",
+     "gloss": "（規模）不大的、普通的",
+     "meaning": "（規模）不大的、普通的",
+     "example": {
+      "en": "They live in a modest apartment near the train station.",
+      "zh": "他們住在火車站附近一間不大的公寓。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-003",
+       "option": "modest"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0051",
+   "headword": "nearby",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0051-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 附近的",
+     "gloss": "附近的",
+     "meaning": "附近的",
+     "example": {
+      "en": "We had lunch at a nearby restaurant after the movie.",
+      "zh": "看完電影後，我們在附近的餐廳吃午餐。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-024",
+       "option": "nearby"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0052",
+   "headword": "negligent",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0052-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 疏忽的、粗心大意的",
+     "gloss": "疏忽的、粗心大意的",
+     "meaning": "疏忽的、粗心大意的",
+     "example": {
+      "en": "The driver was found negligent for not checking his brakes before the trip.",
+      "zh": "司機出發前沒有檢查煞車，被認定有疏失。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-002",
+       "option": "negligent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0053",
+   "headword": "negligible",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0053-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 微不足道的、可忽略的",
+     "gloss": "微不足道的、可忽略的",
+     "meaning": "微不足道的、可忽略的",
+     "example": {
+      "en": "The difference in price between the two phones is negligible, so most buyers simply choose the one they like.",
+      "zh": "這兩支手機的價差微不足道，所以多數買家直接挑自己喜歡的。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-029",
+       "option": "negligible"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0054",
+   "headword": "nevertheless",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0054-1",
+     "posRaw": "adv.",
+     "pos": [
+      "adv"
+     ],
+     "text": "adv. 然而、儘管如此",
+     "gloss": "然而、儘管如此",
+     "meaning": "然而、儘管如此",
+     "example": {
+      "en": "The weather was terrible; nevertheless, the race went on as planned.",
+      "zh": "天氣非常惡劣；儘管如此，比賽仍照原定計畫進行。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-005",
+       "option": "nevertheless"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0055",
+   "headword": "obscure",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0055-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 遮蔽、使看不清楚",
+     "gloss": "遮蔽、使看不清楚",
+     "meaning": "遮蔽、使看不清楚",
+     "example": {
+      "en": "Thick clouds obscured the moon, so we could not see the eclipse.",
+      "zh": "厚厚的雲層遮住了月亮，所以我們看不到月食。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-036",
+       "option": "obscured"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0056",
+   "headword": "obstacle",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0056-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 障礙",
+     "gloss": "障礙",
+     "meaning": "障礙",
+     "example": {
+      "en": "Lack of money was the biggest obstacle to his dream of studying abroad.",
+      "zh": "缺錢是他出國留學夢想最大的障礙。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-040",
+       "option": "obstacle"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0057",
+   "headword": "occasional",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0057-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 偶爾的",
+     "gloss": "偶爾的",
+     "meaning": "偶爾的",
+     "example": {
+      "en": "Apart from occasional showers, the weather will be sunny this week.",
+      "zh": "除了偶爾的陣雨，這週天氣晴朗。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-008",
+       "option": "occasional"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0058",
+   "headword": "oral",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0058-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 口頭的、口說的",
+     "gloss": "口頭的、口說的",
+     "meaning": "口頭的、口說的",
+     "example": {
+      "en": "The English test includes an oral part in which students talk with a teacher.",
+      "zh": "這次英文考試包含口說部分，學生要和老師對話。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-022",
+       "option": "oral"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0059",
+   "headword": "origin",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0059-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 起源、來源",
+     "gloss": "起源、來源",
+     "meaning": "起源、來源",
+     "example": {
+      "en": "The origin of the festival can be traced back hundreds of years.",
+      "zh": "這個節慶的起源可以追溯到數百年前。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-019",
+       "option": "origin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0060",
+   "headword": "penalize",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0060-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 處罰、懲罰",
+     "gloss": "處罰、懲罰",
+     "meaning": "處罰、懲罰",
+     "example": {
+      "en": "Players will be penalized if they arrive late for the match.",
+      "zh": "球員如果比賽遲到會受到處罰。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-027",
+       "option": "penalized"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0061",
+   "headword": "porous",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0061-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 多孔的、能滲透的",
+     "gloss": "多孔的、能滲透的",
+     "meaning": "多孔的、能滲透的",
+     "example": {
+      "en": "Water passes easily through the porous rock.",
+      "zh": "水很容易滲過這種多孔的岩石。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-025",
+       "option": "porous"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0062",
+   "headword": "portable",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0062-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 可攜帶的、手提式的",
+     "gloss": "可攜帶的、手提式的",
+     "meaning": "可攜帶的、手提式的",
+     "example": {
+      "en": "She bought a portable speaker to take to the beach.",
+      "zh": "她買了一台可攜式喇叭帶去海邊。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-003",
+       "option": "portable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0063",
+   "headword": "prevent",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0063-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 防止、阻止",
+     "gloss": "防止、阻止",
+     "meaning": "防止、阻止",
+     "example": {
+      "en": "Washing hands often can prevent the spread of germs.",
+      "zh": "經常洗手可以防止病菌傳播。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-038",
+       "option": "prevented"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0064",
+   "headword": "previously",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0064-1",
+     "posRaw": "adv.",
+     "pos": [
+      "adv"
+     ],
+     "text": "adv. 先前、以前",
+     "gloss": "先前、以前",
+     "meaning": "先前、以前",
+     "example": {
+      "en": "The building, which previously served as a school, is now a museum.",
+      "zh": "這棟建築以前是學校，現在是博物館。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-005",
+       "option": "previously"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0065",
+   "headword": "prolong",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0065-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 延長",
+     "gloss": "延長",
+     "meaning": "延長",
+     "example": {
+      "en": "Regular exercise may help prolong a person's life.",
+      "zh": "規律運動可能有助於延長壽命。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-001",
+       "option": "prolong"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0066",
+   "headword": "promotion",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0066-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 升遷、晉升",
+     "gloss": "升遷、晉升",
+     "meaning": "升遷、晉升",
+     "example": {
+      "en": "After five years of hard work, she finally got a promotion to manager.",
+      "zh": "努力工作五年後，她終於升任經理。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-026",
+       "option": "promotion"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0067",
+   "headword": "provisionally",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0067-1",
+     "posRaw": "adv.",
+     "pos": [
+      "adv"
+     ],
+     "text": "adv. 暫時地、臨時地",
+     "gloss": "暫時地、臨時地",
+     "meaning": "暫時地、臨時地",
+     "example": {
+      "en": "The meeting has been provisionally scheduled for Friday, but the date may change.",
+      "zh": "會議暫定在星期五，但日期可能會更動。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-033",
+       "option": "provisionally"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0068",
+   "headword": "receptive",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0068-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 願意接受的、樂於接納的",
+     "gloss": "願意接受的、樂於接納的",
+     "meaning": "願意接受的、樂於接納的",
+     "example": {
+      "en": "The principal was receptive to the students' ideas for improving the cafeteria.",
+      "zh": "校長樂於接納學生改善餐廳的想法。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-032",
+       "option": "receptive"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0069",
+   "headword": "recommend",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0069-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 推薦、建議",
+     "gloss": "推薦、建議",
+     "meaning": "推薦、建議",
+     "example": {
+      "en": "The doctor recommended that he get more sleep.",
+      "zh": "醫生建議他多睡一點。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-017",
+       "option": "recommended"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0070",
+   "headword": "relocate",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0070-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 遷移、搬遷",
+     "gloss": "遷移、搬遷",
+     "meaning": "遷移、搬遷",
+     "example": {
+      "en": "The company relocated its headquarters to Taichung last year.",
+      "zh": "這家公司去年把總部遷到臺中。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-007",
+       "option": "relocate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0071",
+   "headword": "resident",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0071-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 居民",
+     "gloss": "居民",
+     "meaning": "居民",
+     "example": {
+      "en": "Local residents complained about the noise from the construction site.",
+      "zh": "當地居民抱怨工地的噪音。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-016",
+       "option": "resident"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0072",
+   "headword": "resume",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0072-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 恢復、重新開始",
+     "gloss": "恢復、重新開始",
+     "meaning": "恢復、重新開始",
+     "example": {
+      "en": "After lunch, the teacher resumed the lesson.",
+      "zh": "午餐過後，老師繼續上課。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-007",
+       "option": "resume"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0073",
+   "headword": "rough",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0073-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 粗糙的",
+     "gloss": "粗糙的",
+     "meaning": "粗糙的",
+     "example": {
+      "en": "The bark of this tree feels rough to the touch.",
+      "zh": "這棵樹的樹皮摸起來很粗糙。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-025",
+       "option": "rough"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0074",
+   "headword": "scratch",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0074-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 刮傷、刮花",
+     "gloss": "刮傷、刮花",
+     "meaning": "刮傷、刮花",
+     "example": {
+      "en": "The cat scratched the new sofa with its claws.",
+      "zh": "貓用爪子抓花了新沙發。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-037",
+       "option": "scratched"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0075",
+   "headword": "shatterproof",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0075-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 防碎的",
+     "gloss": "防碎的",
+     "meaning": "防碎的",
+     "example": {
+      "en": "The lab uses shatterproof glass to protect workers from accidents.",
+      "zh": "實驗室使用防碎玻璃，保護工作人員免於意外。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-006",
+       "option": "shatterproof"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0076",
+   "headword": "shortage",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0076-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 短缺、不足",
+     "gloss": "短缺、不足",
+     "meaning": "短缺、不足",
+     "example": {
+      "en": "The hot summer caused a water shortage in the south.",
+      "zh": "炎熱的夏天造成南部缺水。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-034",
+       "option": "shortage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0077",
+   "headword": "simulation",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0077-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 模擬",
+     "gloss": "模擬",
+     "meaning": "模擬",
+     "example": {
+      "en": "Pilots practice landing in a flight simulation before flying a real plane.",
+      "zh": "飛行員在駕駛真正的飛機前，先在飛行模擬中練習降落。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-023",
+       "option": "simulation"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0078",
+   "headword": "spouse",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0078-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 配偶",
+     "gloss": "配偶",
+     "meaning": "配偶",
+     "example": {
+      "en": "Employees may bring their spouses to the company dinner.",
+      "zh": "員工可以攜伴（配偶）參加公司聚餐。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-031",
+       "option": "spouses"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0079",
+   "headword": "superficially",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0079-1",
+     "posRaw": "adv.",
+     "pos": [
+      "adv"
+     ],
+     "text": "adv. 表面上、膚淺地",
+     "gloss": "表面上、膚淺地",
+     "meaning": "表面上、膚淺地",
+     "example": {
+      "en": "The two plans look similar superficially, but their goals are very different.",
+      "zh": "這兩個計畫表面上看起來相似，但目標非常不同。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-010",
+       "option": "superficially"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0080",
+   "headword": "surplus",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0080-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 過剩、剩餘",
+     "gloss": "過剩、剩餘",
+     "meaning": "過剩、剩餘",
+     "example": {
+      "en": "The farm had a surplus of apples this year, so it gave some to local schools.",
+      "zh": "農場今年蘋果過剩，所以送了一些給當地學校。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-034",
+       "option": "surplus"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0081",
+   "headword": "surrender",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0081-1",
+     "posRaw": "vi.",
+     "pos": [
+      "vi"
+     ],
+     "text": "vi. 投降、屈服",
+     "gloss": "投降、屈服",
+     "meaning": "投降、屈服",
+     "example": {
+      "en": "The soldiers surrendered after they ran out of food.",
+      "zh": "士兵們在糧食耗盡後投降了。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-018",
+       "option": "surrender"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0082",
+   "headword": "tentatively",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0082-1",
+     "posRaw": "adv.",
+     "pos": [
+      "adv"
+     ],
+     "text": "adv. 暫定地、試探性地",
+     "gloss": "暫定地、試探性地",
+     "meaning": "暫定地、試探性地",
+     "example": {
+      "en": "They tentatively agreed to meet next week, but nothing is final yet.",
+      "zh": "他們暫定下週見面，但還沒有最後確定。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-033",
+       "option": "tentatively"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0083",
+   "headword": "territory",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0083-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 領土、領域",
+     "gloss": "領土、領域",
+     "meaning": "領土、領域",
+     "example": {
+      "en": "The island is part of the country's territory.",
+      "zh": "這座島是該國領土的一部分。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-015",
+       "option": "territory"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0084",
+   "headword": "tourist",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0084-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 觀光客",
+     "gloss": "觀光客",
+     "meaning": "觀光客",
+     "example": {
+      "en": "The night market is always crowded with tourists on weekends.",
+      "zh": "週末的夜市總是擠滿觀光客。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-016",
+       "option": "tourist"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0085",
+   "headword": "transfer",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0085-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 調職、調任",
+     "gloss": "調職、調任",
+     "meaning": "調職、調任",
+     "example": {
+      "en": "She asked for a transfer to the company's Taipei office so that she could live near her family.",
+      "zh": "她申請調到公司的臺北辦公室，好住得離家人近一點。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-026",
+       "option": "transfer"
+      }
+     ]
+    }
+   ],
+   "lexiconEntryId": "E00805",
+   "note": "111～115 學測字庫已收錄 transfer（E00805），但沒有本題所用的字義；這裡只補充題目語境所需的字義，不重複收錄字庫已有的字義。"
+  },
+  {
+   "entryId": "SUP0086",
+   "headword": "underestimate",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0086-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 低估",
+     "gloss": "低估",
+     "meaning": "低估",
+     "example": {
+      "en": "We underestimated how long the hike would take and returned after dark.",
+      "zh": "我們低估了健行所需的時間，天黑後才回來。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-028",
+       "option": "underestimate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0087",
+   "headword": "uniformity",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0087-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 一致性、千篇一律",
+     "gloss": "一致性、千篇一律",
+     "meaning": "一致性、千篇一律",
+     "example": {
+      "en": "The uniformity of the gray buildings made the neighborhood look dull.",
+      "zh": "千篇一律的灰色建築讓這一帶看起來很單調。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-034",
+       "option": "uniformity"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0088",
+   "headword": "unrelated",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0088-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 無關的、沒有親屬關係的",
+     "gloss": "無關的、沒有親屬關係的",
+     "meaning": "無關的、沒有親屬關係的",
+     "example": {
+      "en": "Although they share the same family name, the two players are unrelated.",
+      "zh": "雖然兩位選手同姓，但他們沒有親戚關係。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-012",
+       "option": "unrelated"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0089",
+   "headword": "urban",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0089-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 都市的、城市的",
+     "gloss": "都市的、城市的",
+     "meaning": "都市的、城市的",
+     "example": {
+      "en": "More and more people are moving from rural areas to urban areas.",
+      "zh": "越來越多人從鄉村搬到都市地區。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-024",
+       "option": "urban"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0090",
+   "headword": "urgent",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0090-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 緊急的、急迫的",
+     "gloss": "緊急的、急迫的",
+     "meaning": "緊急的、急迫的",
+     "example": {
+      "en": "The doctor received an urgent call and left the meeting.",
+      "zh": "醫生接到一通緊急電話，離開了會議。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-030",
+       "option": "urgent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0091",
+   "headword": "vanish",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0091-1",
+     "posRaw": "vi.",
+     "pos": [
+      "vi"
+     ],
+     "text": "vi. 消失",
+     "gloss": "消失",
+     "meaning": "消失",
+     "example": {
+      "en": "The sun vanished behind the dark clouds.",
+      "zh": "太陽消失在烏雲後面。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-009",
+       "option": "vanish"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0092",
+   "headword": "voluntary",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0092-1",
+     "posRaw": "adj.",
+     "pos": [
+      "adj"
+     ],
+     "text": "adj. 自願的、志願的",
+     "gloss": "自願的、志願的",
+     "meaning": "自願的、志願的",
+     "example": {
+      "en": "The beach clean-up is voluntary, but many students join it every year.",
+      "zh": "淨灘活動採自願參加，但每年都有很多學生加入。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-017",
+       "option": "voluntary"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0093",
+   "headword": "waste",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0093-1",
+     "posRaw": "n.",
+     "pos": [
+      "n"
+     ],
+     "text": "n. 廢棄物、廢料",
+     "gloss": "廢棄物、廢料",
+     "meaning": "廢棄物、廢料",
+     "example": {
+      "en": "The factory was fined for dumping waste into the river.",
+      "zh": "這家工廠因為把廢棄物倒進河裡而被罰款。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-040",
+       "option": "waste"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "entryId": "SUP0094",
+   "headword": "welcome",
+   "type": "word",
+   "category": "mock-supplement",
+   "senses": [
+    {
+     "senseId": "SUP0094-1",
+     "posRaw": "vt.",
+     "pos": [
+      "vt"
+     ],
+     "text": "vt. 欣然接受、歡迎",
+     "gloss": "欣然接受、歡迎",
+     "meaning": "欣然接受、歡迎",
+     "example": {
+      "en": "The students welcomed the news that the exam had been postponed.",
+      "zh": "學生們欣然接受考試延期的消息。"
+     },
+     "usedIn": [
+      {
+       "questionId": "MOCK-013",
+       "option": "welcome"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -5,6 +5,7 @@
    ========================================================================== */
 import { TYPE_BY_KEY, CHOICE_TYPES, TYPED_TYPES } from './types.js';
 import { normEn, sameFamily, zhOverlap, unionSig, sigOverlap, glossSig, singlePosGroup } from './lang.js';
+import { optionProblems } from './optsense.js';
 
 export const BANK_FORMAT = 'gsat-vocabulary-lab/question-bank';
 export const BANK_FORMAT_VERSION = 1;
@@ -117,6 +118,14 @@ export function validateQuestion(q, ctx = {}) {
         });
       }
     }
+  }
+  /*
+    v8.2.4 選項字義：ctx.optionSenses＝'error'（網站公開題庫、建置工具）或 'warn'（教師在本機匯入的題目）時，
+    每個字彙選項都必須記錄有效的字義 ID（學測字庫或模擬測驗補充字彙），且與選項文字一致（見 optsense.js）。
+    ctx.fixes：已發布的題庫品質修正（glossFixes／targetFixes），讓檢查與題庫實際顯示的文字一致。
+  */
+  if (ctx.optionSenses && data && type) {
+    optionProblems(q, data, ctx.fixes || null).forEach(m => (ctx.optionSenses === 'error' ? err(m) : warn(m)));
   }
   if (ctx.seenContent && type && typeof q.questionText === 'string') {
     const key = `${q.questionType}|${normEn(q.questionText)}|${normEn(q.correctAnswer)}`;

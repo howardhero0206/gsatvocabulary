@@ -6,7 +6,8 @@
      node lab/tools/build_offline.mjs --check  只檢查 sw.js 是否與目前檔案一致（不一致時結束代碼 1）
    規則：
    - 只列出網站執行需要的檔案（index.html、manifest、css、js、vendor、字庫、題庫、圖示）。
-   - 不列入 tests/、tools/、docs/、*.md、原始資料（data/years、data/index.json、id-registry.json）與 sw.js 本身。
+   - 不列入 tests/、tools/、docs/、*.md、原始資料（data/years、data/index.json、id-registry.json、data/supplement/id-registry.json）與 sw.js 本身。
+   - v8.2.4：模擬測驗補充字彙 data/supplement/mock-vocab.json 列入核心檔案（測驗選項字義、收藏與單字本離線可用）。
    - data/quiz/auto/*.json（約 12 MB）為選用題庫：第一次使用該題型時自動快取，或在「離線與 App」一次下載。
    - 版本號只來自 js/site.js 的 SITE.version，且必須與 data/changelog.json 的最新版本一致。
    ========================================================================== */
@@ -30,7 +31,7 @@ const rel = p => relative(LAB, p).split('\\').join('/');
 const INCLUDE = [
   /^index\.html$/, /^manifest\.webmanifest$/,
   /^css\/[\w.-]+\.css$/, /^js\/.+\.js$/, /^vendor\/[\w.-]+\/[\w.-]+\.(m?js)$/,
-  /^data\/lexicon\.json$/, /^data\/manifest\.json$/, /^data\/changelog\.json$/,
+  /^data\/lexicon\.json$/, /^data\/manifest\.json$/, /^data\/changelog\.json$/, /^data\/supplement\/mock-vocab\.json$/,
   /^data\/quiz\/(index|manifest|mock-gsat|review-overrides)\.json$/, /^data\/quiz\/templates\/[\w.-]+\.(json|csv)$/,
   /^assets\/.+\.(svg|png)$/,
 ];

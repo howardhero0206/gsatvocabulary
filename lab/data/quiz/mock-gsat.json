@@ -3,8 +3,8 @@
  "formatVersion": 1,
  "bankId": "mock-gsat",
  "title": "學測詞彙模擬題（另行撰寫）",
- "description": "另行撰寫的學測詞彙模擬題，不是學測原題。reviewStatus 為 pending 的題目不會出現在學生測驗中；教師在「教師題庫工具」審查通過後，匯出 JSON 並以 GitHub PR 更新本檔。 Phase 8.2.1：40 題依審查建議修訂（題幹 CEFR B2 為主、20～25 字、四個選項同詞性同字形、答案唯一），其中 13 題依 Howard Chang 最終審查再修訂；審查決定見 review-overrides.json。",
- "updatedAt": "2026-12-12",
+ "description": "另行撰寫的學測詞彙模擬題，不是學測原題。reviewStatus 為 pending 的題目不會出現在學生測驗中；教師在「教師題庫工具」審查通過後，匯出 JSON 並以 GitHub PR 更新本檔。 Phase 8.2.1：40 題依審查建議修訂（題幹 CEFR B2 為主、20～25 字、四個選項同詞性同字形、答案唯一），其中 13 題依 Howard Chang 最終審查再修訂；審查決定見 review-overrides.json。 v8.2.4：每個選項都記錄字義 ID（options[].senseId）——正確答案為題目字義；誘答若 111～115 學測字庫已收錄該字義，對應字庫字義（依解析中的中文人工選定，不依拼字推測）；字庫沒有的字詞或字義，對應「模擬測驗補充字彙」（data/supplement/mock-vocab.json，ID SUP0001-1 格式，不是學測字彙）。題幹、選項、答案與解析均未改變。",
+ "updatedAt": "2026-12-13",
  "count": 40,
  "questions": [
   {
@@ -15,16 +15,20 @@
    "questionText": "To ___ the injured athlete's recovery and shorten her time away from sports, the medical team designed a gradual strength training program.",
    "options": [
     {
-     "text": "interrupt"
+     "text": "interrupt",
+     "senseId": "SUP0043-1"
     },
     {
-     "text": "prolong"
+     "text": "prolong",
+     "senseId": "SUP0065-1"
     },
     {
-     "text": "complicate"
+     "text": "complicate",
+     "senseId": "SUP0014-1"
     },
     {
-     "text": "accelerate"
+     "text": "accelerate",
+     "senseId": "R112-0030-O"
     }
    ],
    "correctAnswer": "accelerate",
@@ -51,16 +55,20 @@
    "questionText": "Mary is such a ___ student that she reviews her notes every evening and never leaves her assignments until the last minute.",
    "options": [
     {
-     "text": "diligent"
+     "text": "diligent",
+     "senseId": "R115-0003-O"
     },
     {
-     "text": "negligent"
+     "text": "negligent",
+     "senseId": "SUP0052-1"
     },
     {
-     "text": "impulsive"
+     "text": "impulsive",
+     "senseId": "SUP0039-1"
     },
     {
-     "text": "indifferent"
+     "text": "indifferent",
+     "senseId": "SUP0042-1"
     }
    ],
    "correctAnswer": "diligent",
@@ -87,16 +95,20 @@
    "questionText": "The new stadium is so ___ that it can hold more than eighty thousand fans, and it is the largest sports venue in the country.",
    "options": [
     {
-     "text": "enormous"
+     "text": "enormous",
+     "senseId": "R111-0021-O"
     },
     {
-     "text": "compact"
+     "text": "compact",
+     "senseId": "SUP0012-1"
     },
     {
-     "text": "portable"
+     "text": "portable",
+     "senseId": "SUP0062-1"
     },
     {
-     "text": "modest"
+     "text": "modest",
+     "senseId": "SUP0050-1"
     }
    ],
    "correctAnswer": "enormous",
@@ -123,16 +135,20 @@
    "questionText": "Before you book the room, please call the front desk to ___ that it has two beds and a view of the ocean.",
    "options": [
     {
-     "text": "deny"
+     "text": "deny",
+     "senseId": "SUP0021-1"
     },
     {
-     "text": "conceal"
+     "text": "conceal",
+     "senseId": "SUP0016-1"
     },
     {
-     "text": "assume"
+     "text": "assume",
+     "senseId": "SUP0003-1"
     },
     {
-     "text": "confirm"
+     "text": "confirm",
+     "senseId": "R113-0032-O"
     }
    ],
    "correctAnswer": "confirm",
@@ -159,16 +175,20 @@
    "questionText": "Heavy rain fell throughout the night and flooded several roads near the river; ___, many students arrived late for their morning exams.",
    "options": [
     {
-     "text": "conversely"
+     "text": "conversely",
+     "senseId": "SUP0017-1"
     },
     {
-     "text": "consequently"
+     "text": "consequently",
+     "senseId": "R113-0040-O"
     },
     {
-     "text": "nevertheless"
+     "text": "nevertheless",
+     "senseId": "SUP0054-1"
     },
     {
-     "text": "previously"
+     "text": "previously",
+     "senseId": "SUP0064-1"
     }
    ],
    "correctAnswer": "consequently",
@@ -195,16 +215,20 @@
    "questionText": "Please handle the box carefully because it contains ___ glass vases that could easily break if they strike each other during transport.",
    "options": [
     {
-     "text": "durable"
+     "text": "durable",
+     "senseId": "R113-0143-O"
     },
     {
-     "text": "flexible"
+     "text": "flexible",
+     "senseId": "SUP0029-1"
     },
     {
-     "text": "shatterproof"
+     "text": "shatterproof",
+     "senseId": "SUP0075-1"
     },
     {
-     "text": "fragile"
+     "text": "fragile",
+     "senseId": "R114-0022-O"
     }
    ],
    "correctAnswer": "fragile",
@@ -231,16 +255,20 @@
    "questionText": "The factory had to ___ production for two weeks after inspectors found safety violations, so no items could be manufactured during that period.",
    "options": [
     {
-     "text": "halt"
+     "text": "halt",
+     "senseId": "R114-0029-O"
     },
     {
-     "text": "resume"
+     "text": "resume",
+     "senseId": "SUP0072-1"
     },
     {
-     "text": "expand"
+     "text": "expand",
+     "senseId": "SUP0028-1"
     },
     {
-     "text": "relocate"
+     "text": "relocate",
+     "senseId": "SUP0070-1"
     }
    ],
    "correctAnswer": "halt",
@@ -267,16 +295,20 @@
    "questionText": "Doctors warn that ___ smartphone use, such as scrolling for several hours every night, can seriously disrupt teenagers' sleep and concentration.",
    "options": [
     {
-     "text": "moderate"
+     "text": "moderate",
+     "senseId": "R111-0029-O"
     },
     {
-     "text": "minimal"
+     "text": "minimal",
+     "senseId": "R115-0088-O"
     },
     {
-     "text": "excessive"
+     "text": "excessive",
+     "senseId": "R114-0013-O"
     },
     {
-     "text": "occasional"
+     "text": "occasional",
+     "senseId": "SUP0057-1"
     }
    ],
    "correctAnswer": "excessive",
@@ -303,16 +335,20 @@
    "questionText": "After weeks of heavy snow, the first green shoots began to ___ from the ground, and everyone knew that spring had finally arrived.",
    "options": [
     {
-     "text": "vanish"
+     "text": "vanish",
+     "senseId": "SUP0091-1"
     },
     {
-     "text": "emerge"
+     "text": "emerge",
+     "senseId": "R113-0005-O"
     },
     {
-     "text": "retreat"
+     "text": "retreat",
+     "senseId": "R115-0185-O"
     },
     {
-     "text": "descend"
+     "text": "descend",
+     "senseId": "SUP0022-1"
     }
    ],
    "correctAnswer": "emerge",
@@ -339,16 +375,20 @@
    "questionText": "The volunteer was ___ interested in the children's stories; she listened with sincere curiosity even after her assigned hours had ended.",
    "options": [
     {
-     "text": "barely"
+     "text": "barely",
+     "senseId": "SUP0005-1"
     },
     {
-     "text": "superficially"
+     "text": "superficially",
+     "senseId": "SUP0079-1"
     },
     {
-     "text": "reluctantly"
+     "text": "reluctantly",
+     "senseId": "R113-0106-O"
     },
     {
-     "text": "genuinely"
+     "text": "genuinely",
+     "senseId": "R115-0014-O"
     }
    ],
    "correctAnswer": "genuinely",
@@ -375,16 +415,20 @@
    "questionText": "Many young artists see the famous painter as a source of ___ because her colorful works encourage them to create their own style.",
    "options": [
     {
-     "text": "frustration"
+     "text": "frustration",
+     "senseId": "SUP0030-1"
     },
     {
-     "text": "distraction"
+     "text": "distraction",
+     "senseId": "R115-0141-O"
     },
     {
-     "text": "inspiration"
+     "text": "inspiration",
+     "senseId": "R115-0012-O"
     },
     {
-     "text": "discouragement"
+     "text": "discouragement",
+     "senseId": "SUP0023-1"
     }
    ],
    "correctAnswer": "inspiration",
@@ -411,16 +455,20 @@
    "questionText": "The twins look almost ___, so even their teachers sometimes need to check their name tags before calling on them in class.",
    "options": [
     {
-     "text": "identical"
+     "text": "identical",
+     "senseId": "R111-0025-O"
     },
     {
-     "text": "dissimilar"
+     "text": "dissimilar",
+     "senseId": "SUP0025-1"
     },
     {
-     "text": "asymmetrical"
+     "text": "asymmetrical",
+     "senseId": "SUP0004-1"
     },
     {
-     "text": "unrelated"
+     "text": "unrelated",
+     "senseId": "SUP0088-1"
     }
    ],
    "correctAnswer": "identical",
@@ -447,16 +495,20 @@
    "questionText": "Many students ___ the thought of speaking in front of the entire school; some even feel sick when they imagine the experience.",
    "options": [
     {
-     "text": "welcome"
+     "text": "welcome",
+     "senseId": "SUP0094-1"
     },
     {
-     "text": "dread"
+     "text": "dread",
+     "senseId": "R115-0021-O"
     },
     {
-     "text": "dismiss"
+     "text": "dismiss",
+     "senseId": "R113-0074-X1"
     },
     {
-     "text": "misinterpret"
+     "text": "misinterpret",
+     "senseId": "SUP0049-1"
     }
    ],
    "correctAnswer": "dread",
@@ -483,16 +535,20 @@
    "questionText": "The manager's schedule is full this afternoon, but she will be ___ for a phone call once her final meeting ends.",
    "options": [
     {
-     "text": "available"
+     "text": "available",
+     "senseId": "R111-0027-O"
     },
     {
-     "text": "reluctant"
+     "text": "reluctant",
+     "senseId": "R113-0106-X1"
     },
     {
-     "text": "occupied"
+     "text": "occupied",
+     "senseId": "R114-0166-X1"
     },
     {
-     "text": "absent"
+     "text": "absent",
+     "senseId": "SUP0001-1"
     }
    ],
    "correctAnswer": "available",
@@ -519,16 +575,20 @@
    "questionText": "Travelers must show their passports when they cross the ___ that marks the official division between the two countries at this checkpoint.",
    "options": [
     {
-     "text": "coastline"
+     "text": "coastline",
+     "senseId": "SUP0011-1"
     },
     {
-     "text": "district"
+     "text": "district",
+     "senseId": "R114-0123-X2"
     },
     {
-     "text": "border"
+     "text": "border",
+     "senseId": "R114-0001-O"
     },
     {
-     "text": "territory"
+     "text": "territory",
+     "senseId": "SUP0083-1"
     }
    ],
    "correctAnswer": "border",
@@ -555,16 +615,20 @@
    "questionText": "Since he lives in the suburbs and travels downtown to work every weekday, he describes himself as a daily rail ___.",
    "options": [
     {
-     "text": "tourist"
+     "text": "tourist",
+     "senseId": "SUP0084-1"
     },
     {
-     "text": "commuter"
+     "text": "commuter",
+     "senseId": "R112-0010-O"
     },
     {
-     "text": "migrant"
+     "text": "migrant",
+     "senseId": "SUP0048-1"
     },
     {
-     "text": "resident"
+     "text": "resident",
+     "senseId": "SUP0071-1"
     }
    ],
    "correctAnswer": "commuter",
@@ -591,16 +655,20 @@
    "questionText": "Under the new law, education is ___ for all children under sixteen, and parents who ignore this requirement may face penalties.",
    "options": [
     {
-     "text": "compulsory"
+     "text": "compulsory",
+     "senseId": "R113-0023-O"
     },
     {
-     "text": "optional"
+     "text": "optional",
+     "senseId": "R111-0016-X1"
     },
     {
-     "text": "voluntary"
+     "text": "voluntary",
+     "senseId": "SUP0092-1"
     },
     {
-     "text": "recommended"
+     "text": "recommended",
+     "senseId": "SUP0069-1"
     }
    ],
    "correctAnswer": "compulsory",
@@ -627,16 +695,20 @@
    "questionText": "When the zookeeper discovered the empty cage, she realized that two monkeys had managed to ___ and were now roaming freely outside.",
    "options": [
     {
-     "text": "remain"
+     "text": "remain",
+     "senseId": "R113-0073-O"
     },
     {
-     "text": "escape"
+     "text": "escape",
+     "senseId": "R115-0024-O"
     },
     {
-     "text": "hesitate"
+     "text": "hesitate",
+     "senseId": "SUP0033-1"
     },
     {
-     "text": "surrender"
+     "text": "surrender",
+     "senseId": "SUP0081-1"
     }
    ],
    "correctAnswer": "escape",
@@ -663,16 +735,20 @@
    "questionText": "Scientists are studying the long-term ___ of plastic pollution on sea turtles, which often mistake plastic bags for jellyfish and eat them.",
    "options": [
     {
-     "text": "impact"
+     "text": "impact",
+     "senseId": "R115-0026-O"
     },
     {
-     "text": "origin"
+     "text": "origin",
+     "senseId": "SUP0059-1"
     },
     {
-     "text": "distribution"
+     "text": "distribution",
+     "senseId": "R113-0057-O"
     },
     {
-     "text": "composition"
+     "text": "composition",
+     "senseId": "SUP0015-1"
     }
    ],
    "correctAnswer": "impact",
@@ -699,16 +775,20 @@
    "questionText": "The original schedule shows that the project was ___ expected to last three months, but later estimates extended it to a year.",
    "options": [
     {
-     "text": "initially"
+     "text": "initially",
+     "senseId": "R115-0013-O"
     },
     {
-     "text": "subsequently"
+     "text": "subsequently",
+     "senseId": "R114-0102-X1"
     },
     {
-     "text": "eventually"
+     "text": "eventually",
+     "senseId": "R111-0032-X1"
     },
     {
-     "text": "indefinitely"
+     "text": "indefinitely",
+     "senseId": "SUP0041-1"
     }
    ],
    "correctAnswer": "initially",
@@ -735,16 +815,20 @@
    "questionText": "Only a few ___ friends who had remained close to the couple for years and earned their deepest trust received wedding invitations.",
    "options": [
     {
-     "text": "distant"
+     "text": "distant",
+     "senseId": "R113-0070-X1"
     },
     {
-     "text": "intimate"
+     "text": "intimate",
+     "senseId": "R111-0022-O"
     },
     {
-     "text": "casual"
+     "text": "casual",
+     "senseId": "R114-0021-O"
     },
     {
-     "text": "estranged"
+     "text": "estranged",
+     "senseId": "SUP0026-1"
     }
    ],
    "correctAnswer": "intimate",
@@ -771,16 +855,20 @@
    "questionText": "The test contains ___ sections, including listening, reading, and writing, and every student must complete all of them in one morning.",
    "options": [
     {
-     "text": "multiple"
+     "text": "multiple",
+     "senseId": "R114-0027-O"
     },
     {
-     "text": "oral"
+     "text": "oral",
+     "senseId": "SUP0058-1"
     },
     {
-     "text": "identical"
+     "text": "identical",
+     "senseId": "R111-0025-O"
     },
     {
-     "text": "optional"
+     "text": "optional",
+     "senseId": "R112-0085-X1"
     }
    ],
    "correctAnswer": "multiple",
@@ -807,16 +895,20 @@
    "questionText": "Through careful ___ of the birds without any interference, researchers learned how the parents shared the work of feeding their young over time.",
    "options": [
     {
-     "text": "manipulation"
+     "text": "manipulation",
+     "senseId": "SUP0046-1"
     },
     {
-     "text": "classification"
+     "text": "classification",
+     "senseId": "SUP0009-1"
     },
     {
-     "text": "observation"
+     "text": "observation",
+     "senseId": "R113-0036-O"
     },
     {
-     "text": "simulation"
+     "text": "simulation",
+     "senseId": "SUP0077-1"
     }
    ],
    "correctAnswer": "observation",
@@ -843,16 +935,20 @@
    "questionText": "The doctor traveled for two days to reach a ___ village in the mountains, where there was no hospital and only one small road.",
    "options": [
     {
-     "text": "remote"
+     "text": "remote",
+     "senseId": "R114-0023-O"
     },
     {
-     "text": "urban"
+     "text": "urban",
+     "senseId": "SUP0089-1"
     },
     {
-     "text": "central"
+     "text": "central",
+     "senseId": "SUP0008-1"
     },
     {
-     "text": "nearby"
+     "text": "nearby",
+     "senseId": "SUP0051-1"
     }
    ],
    "correctAnswer": "remote",
@@ -879,16 +975,20 @@
    "questionText": "The wet bathroom tiles are extremely ___ after a shower, and several people have lost their footing despite walking slowly across them.",
    "options": [
     {
-     "text": "rough"
+     "text": "rough",
+     "senseId": "SUP0073-1"
     },
     {
-     "text": "porous"
+     "text": "porous",
+     "senseId": "SUP0061-1"
     },
     {
-     "text": "slippery"
+     "text": "slippery",
+     "senseId": "R113-0004-O"
     },
     {
-     "text": "absorbent"
+     "text": "absorbent",
+     "senseId": "SUP0002-1"
     }
    ],
    "correctAnswer": "slippery",
@@ -915,16 +1015,20 @@
    "questionText": "After the manager retired, the company advertised a ___ in its management team and invited qualified candidates to apply for the position.",
    "options": [
     {
-     "text": "promotion"
+     "text": "promotion",
+     "senseId": "SUP0066-1"
     },
     {
-     "text": "vacancy"
+     "text": "vacancy",
+     "senseId": "R115-0010-O"
     },
     {
-     "text": "transfer"
+     "text": "transfer",
+     "senseId": "SUP0085-1"
     },
     {
-     "text": "dismissal"
+     "text": "dismissal",
+     "senseId": "SUP0024-1"
     }
    ],
    "correctAnswer": "vacancy",
@@ -951,16 +1055,20 @@
    "questionText": "The coach ___ the players for their excellent teamwork after they won the championship, and she thanked their parents for their support.",
    "options": [
     {
-     "text": "praised"
+     "text": "praised",
+     "senseId": "R114-0033-O"
     },
     {
-     "text": "criticized"
+     "text": "criticized",
+     "senseId": "SUP0019-1"
     },
     {
-     "text": "blamed"
+     "text": "blamed",
+     "senseId": "SUP0006-1"
     },
     {
-     "text": "penalized"
+     "text": "penalized",
+     "senseId": "SUP0060-1"
     }
    ],
    "correctAnswer": "praised",
@@ -987,16 +1095,20 @@
    "questionText": "Good leaders ___ the ability to listen to others, make fair decisions, and stay calm when their teams face serious problems.",
    "options": [
     {
-     "text": "lack"
+     "text": "lack",
+     "senseId": "SUP0045-1"
     },
     {
-     "text": "underestimate"
+     "text": "underestimate",
+     "senseId": "SUP0086-1"
     },
     {
-     "text": "suppress"
+     "text": "suppress",
+     "senseId": "R111-0158-O"
     },
     {
-     "text": "possess"
+     "text": "possess",
+     "senseId": "R114-0031-O"
     }
    ],
    "correctAnswer": "possess",
@@ -1023,16 +1135,20 @@
    "questionText": "The young pianist made ___ progress this year: she advanced from simple exercises to full concert pieces and won a national competition.",
    "options": [
     {
-     "text": "remarkable"
+     "text": "remarkable",
+     "senseId": "R111-0028-O"
     },
     {
-     "text": "negligible"
+     "text": "negligible",
+     "senseId": "SUP0053-1"
     },
     {
-     "text": "illusory"
+     "text": "illusory",
+     "senseId": "SUP0037-1"
     },
     {
-     "text": "imperceptible"
+     "text": "imperceptible",
+     "senseId": "SUP0038-1"
     }
    ],
    "correctAnswer": "remarkable",
@@ -1059,16 +1175,20 @@
    "questionText": "The nurse explained that the blood test was a ___ check that every patient received annually, regardless of their current health condition.",
    "options": [
     {
-     "text": "irregular"
+     "text": "irregular",
+     "senseId": "SUP0044-1"
     },
     {
-     "text": "exceptional"
+     "text": "exceptional",
+     "senseId": "SUP0027-1"
     },
     {
-     "text": "urgent"
+     "text": "urgent",
+     "senseId": "SUP0090-1"
     },
     {
-     "text": "routine"
+     "text": "routine",
+     "senseId": "R115-0004-O"
     }
    ],
    "correctAnswer": "routine",
@@ -1095,16 +1215,20 @@
    "questionText": "Tom has two ___, an older sister and a younger brother, and the three of them often help each other with schoolwork.",
    "options": [
     {
-     "text": "siblings"
+     "text": "siblings",
+     "senseId": "R112-0009-O"
     },
     {
-     "text": "cousins"
+     "text": "cousins",
+     "senseId": "SUP0018-1"
     },
     {
-     "text": "spouses"
+     "text": "spouses",
+     "senseId": "SUP0078-1"
     },
     {
-     "text": "classmates"
+     "text": "classmates",
+     "senseId": "SUP0010-1"
     }
    ],
    "correctAnswer": "siblings",
@@ -1131,16 +1255,20 @@
    "questionText": "My grandfather is so ___ that he refuses to see a doctor, even though everyone in the family keeps telling him that he should.",
    "options": [
     {
-     "text": "flexible"
+     "text": "flexible",
+     "senseId": "SUP0029-2"
     },
     {
-     "text": "receptive"
+     "text": "receptive",
+     "senseId": "SUP0068-1"
     },
     {
-     "text": "compliant"
+     "text": "compliant",
+     "senseId": "SUP0013-1"
     },
     {
-     "text": "stubborn"
+     "text": "stubborn",
+     "senseId": "R114-0016-O"
     }
    ],
    "correctAnswer": "stubborn",
@@ -1167,16 +1295,20 @@
    "questionText": "The judges confirmed their final decision after checking all the scores twice: she is ___ the best candidate for the position.",
    "options": [
     {
-     "text": "undoubtedly"
+     "text": "undoubtedly",
+     "senseId": "R112-0037-O"
     },
     {
-     "text": "tentatively"
+     "text": "tentatively",
+     "senseId": "SUP0082-1"
     },
     {
-     "text": "provisionally"
+     "text": "provisionally",
+     "senseId": "SUP0067-1"
     },
     {
-     "text": "hypothetically"
+     "text": "hypothetically",
+     "senseId": "SUP0036-1"
     }
    ],
    "correctAnswer": "undoubtedly",
@@ -1203,16 +1335,20 @@
    "questionText": "The night market offers a wide ___ of snacks and drinks, from stinky tofu to bubble tea, so visitors can always find something they like.",
    "options": [
     {
-     "text": "shortage"
+     "text": "shortage",
+     "senseId": "SUP0076-1"
     },
     {
-     "text": "surplus"
+     "text": "surplus",
+     "senseId": "SUP0080-1"
     },
     {
-     "text": "variety"
+     "text": "variety",
+     "senseId": "R111-0012-O"
     },
     {
-     "text": "uniformity"
+     "text": "uniformity",
+     "senseId": "SUP0087-1"
     }
    ],
    "correctAnswer": "variety",
@@ -1239,16 +1375,20 @@
    "questionText": "On Sunday afternoons, we like to ___ around the old streets of the town without any plan and stop at small shops and cafés.",
    "options": [
     {
-     "text": "commute"
+     "text": "commute",
+     "senseId": "R113-0171-O"
     },
     {
-     "text": "march"
+     "text": "march",
+     "senseId": "SUP0047-1"
     },
     {
-     "text": "rush"
+     "text": "rush",
+     "senseId": "R113-0007-O"
     },
     {
-     "text": "wander"
+     "text": "wander",
+     "senseId": "R115-0023-O"
     }
    ],
    "correctAnswer": "wander",
@@ -1275,16 +1415,20 @@
    "questionText": "On a clear day, the mountain is ___ from the top floor of the library, and many students stop to take photos of it.",
    "options": [
     {
-     "text": "obscured"
+     "text": "obscured",
+     "senseId": "SUP0055-1"
     },
     {
-     "text": "hidden"
+     "text": "hidden",
+     "senseId": "SUP0034-1"
     },
     {
-     "text": "inaccessible"
+     "text": "inaccessible",
+     "senseId": "SUP0040-1"
     },
     {
-     "text": "visible"
+     "text": "visible",
+     "senseId": "R111-0026-O"
     }
    ],
    "correctAnswer": "visible",
@@ -1311,16 +1455,20 @@
    "questionText": "The baseball flew over the fence and ___ the kitchen window, so the owners had to remove hundreds of tiny pieces of glass.",
    "options": [
     {
-     "text": "scratched"
+     "text": "scratched",
+     "senseId": "SUP0074-1"
     },
     {
-     "text": "dented"
+     "text": "dented",
+     "senseId": "SUP0020-1"
     },
     {
-     "text": "shattered"
+     "text": "shattered",
+     "senseId": "R115-0029-O"
     },
     {
-     "text": "stained"
+     "text": "stained",
+     "senseId": "R114-0117-X1"
     }
    ],
    "correctAnswer": "shattered",
@@ -1347,16 +1495,20 @@
    "questionText": "The politician's rude comments about the poor ___ anger among many citizens, and thousands of people joined a protest the next day.",
    "options": [
     {
-     "text": "calmed"
+     "text": "calmed",
+     "senseId": "SUP0007-1"
     },
     {
-     "text": "provoked"
+     "text": "provoked",
+     "senseId": "R112-0025-O"
     },
     {
-     "text": "concealed"
+     "text": "concealed",
+     "senseId": "SUP0016-1"
     },
     {
-     "text": "prevented"
+     "text": "prevented",
+     "senseId": "SUP0063-1"
     }
    ],
    "correctAnswer": "provoked",
@@ -1383,16 +1535,20 @@
    "questionText": "The young scientist's research on cheap solar panels looks ___ because early tests have succeeded, and investors expect further improvements soon.",
    "options": [
     {
-     "text": "promising"
+     "text": "promising",
+     "senseId": "R111-0031-O"
     },
     {
-     "text": "futile"
+     "text": "futile",
+     "senseId": "SUP0031-1"
     },
     {
-     "text": "unproductive"
+     "text": "unproductive",
+     "senseId": "R115-0085-O"
     },
     {
-     "text": "hopeless"
+     "text": "hopeless",
+     "senseId": "SUP0035-1"
     }
    ],
    "correctAnswer": "promising",
@@ -1419,16 +1575,20 @@
    "questionText": "Water is a precious natural ___, so the city encourages residents to take shorter showers and fix leaking pipes as soon as possible.",
    "options": [
     {
-     "text": "resource"
+     "text": "resource",
+     "senseId": "R115-0025-O"
     },
     {
-     "text": "hazard"
+     "text": "hazard",
+     "senseId": "SUP0032-1"
     },
     {
-     "text": "obstacle"
+     "text": "obstacle",
+     "senseId": "SUP0056-1"
     },
     {
-     "text": "waste"
+     "text": "waste",
+     "senseId": "SUP0093-1"
     }
    ],
    "correctAnswer": "resource",

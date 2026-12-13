@@ -40,6 +40,7 @@ export const TAB_ID = (() => {
 })();
 const LS_MAX_ATTEMPTS = 40, LS_MAX_RESULTS = 6000;
 const SENSE_RE = /^R\d{3}-\d{4}-(O|X\d+)$/;
+const CHOSEN_RE = /^(R\d{3}-\d{4}-(O|X\d+)|SUP\d{4}-\d{1,2})$/; // v8.2.4：學測模擬題選了補充字彙的誘答（只是參考資訊，受測字義仍只能是學測字庫字義）
 const ID_RE = /^[A-Za-z0-9._:-]{3,100}$/;
 const CHANNEL = 'gsat-vocabulary-lab-quiz';
 
@@ -79,7 +80,7 @@ export function cleanResult(r) {
     questionId: str(r.questionId, 120), type: str(r.type, 30),
     senseId: r.senseId, entryId: typeof r.entryId === 'string' && /^E\d{5}$/.test(r.entryId) ? r.entryId : null,
     correct: outcome === 'correct', outcome,
-    answer: str(r.answer, 200), correctAnswer: str(r.correctAnswer, 200), chosenSenseId: typeof r.chosenSenseId === 'string' && SENSE_RE.test(r.chosenSenseId) ? r.chosenSenseId : null,
+    answer: str(r.answer, 200), correctAnswer: str(r.correctAnswer, 200), chosenSenseId: typeof r.chosenSenseId === 'string' && CHOSEN_RE.test(r.chosenSenseId) ? r.chosenSenseId : null,
     verdict: str(r.verdict, 20), autoReason: str(r.autoReason, 20),
     mode: r.mode === 'exam' ? 'exam' : 'practice', quizMode: str(r.quizMode, 20),
     elapsedMs: num(r.elapsedMs) != null ? Math.max(0, Math.min(3600000, Math.round(num(r.elapsedMs)))) : null,

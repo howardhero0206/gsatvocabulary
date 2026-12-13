@@ -18,6 +18,7 @@ import { grade, isAnswered, scoreAttempt, resultsOf } from './scoring.js';
 import { stemHTML, optionsHTML, explainHTML } from './render.js';
 import { LETTERS, fmtClock, sourceBadge } from './qview.js';
 import { lexiconLookups } from './validate.js';
+import * as bank from './bank.js';
 import * as favstar from '../favstar.js';
 
 export const QUIZ_SHORTCUTS = [
@@ -46,7 +47,7 @@ export function createRunner(root, draft, hooks) {
   let focus = !!(draft.focus ?? qz.focusDefault);
   if (!LOOKUPS) LOOKUPS = lexiconLookups(data);
   // favStars：答案公布後在選項與同詞條字義旁顯示個別字義星星（v8.2.3；作答中不顯示，見 render.js）
-  const ctxBase = () => ({ data, lookups: LOOKUPS, speechOK, playLimit: qz.playLimit, matchSel, favStars: true });
+  const ctxBase = () => ({ data, lookups: LOOKUPS, speechOK, playLimit: qz.playLimit, matchSel, favStars: true, optionSense: bank.optionSenseOf });
   const Q = () => draft.questions[draft.cur];
   const A = (i = draft.cur) => draft.answers[i];
   const exam = draft.style === 'exam';
