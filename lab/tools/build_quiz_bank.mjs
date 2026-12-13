@@ -20,13 +20,18 @@ const G = await mod('js/quiz/generate.js');
 const V = await mod('js/quiz/validate.js');
 const T = await mod('js/quiz/types.js');
 const L = await mod('js/quiz/lang.js');
+const OS = await mod('js/quiz/optsense.js');
 
 const CHECK = process.argv.includes('--check');
 const lexPath = resolve(lab, 'data/lexicon.json');
 const lexRaw = readFileSync(lexPath);
 const lexSha = createHash('sha256').update(lexRaw).digest('hex');
 const lex = JSON.parse(lexRaw.toString('utf8'));
-const data = buildData(lex, null);
+// v8.2.4：模擬測驗補充字彙（data.sup）只用來檢查選項字義；自動題庫仍只由 868 個詞條、2,616 個字義產生
+const supPath = resolve(lab, 'data/supplement/mock-vocab.json');
+const supRaw = existsSync(supPath) ? readFileSync(supPath, 'utf8') : null;
+const supJson = supRaw ? JSON.parse(supRaw) : null;
+const data = buildData(lex, null, supJson);
 const ix = G.buildIndex(data);
 const outDir = resolve(lab, 'data/quiz/auto');
 const sha = s => createHash('sha256').update(s).digest('hex');
@@ -274,6 +279,50 @@ if (existsSync(mockPath)) {
   manifest.mock = { file: 'data/quiz/mock-gsat.json', total: mockInfo.total, approved: mockInfo.approved, pending: mockInfo.pending, rejected: mockInfo.rejected, failed: mockInfo.failed, usable: mockInfo.usable };
 }
 
+/* v8.2.4 選項字義關卡：每一題的每一個字彙選項都必須有有效的字義 ID（學測字庫或模擬測驗補充字彙），且字義與選項文字相符。
+   非字彙選項（詞性名稱、介系詞誘答、多義字／熟字僻義教師自寫的中文誘答）依設計不需要字義，另外統計。任何一題不符就停止建置。 */
+const OPT_FIXES = { glossFixes: fixes.glossFixes || {}, targetFixes: fixes.targetFixes || {} };
+const optStat = { questions: 0, options: 0, lexical: 0, mapped: 0, supplement: 0, nonLexical: {}, problems: [] };
+function gateOptions(q) {
+  optStat.questions++;
+  const rows = OS.checkOptions(q, data, OPT_FIXES);
+  rows.forEach(r => {
+    optStat.options++;
+    if (r.status === 'na') { optStat.nonLexical[r.kind] = (optStat.nonLexical[r.kind] || 0) + 1; return; }
+    optStat.lexical++;
+    if (r.status === 'ok') { optStat.mapped++; if (r.sense && r.sense.supplement) optStat.supplement++; }
+  });
+  OS.optionProblems(q, data, OPT_FIXES).forEach(m => optStat.problems.push(`${q.questionId}：${m}`));
+}
+report.forEach(({ questions }) => questions.forEach(gateOptions));
+if (mockInfo) mockInfo.res.forEach(x => gateOptions(x.q));
+if (optStat.problems.length) {
+  console.error(`選項字義檢查未通過：${optStat.problems.length} 個問題（所有字彙選項都必須有有效的 senseId；詳見 node lab/tools/audit_option_senses.mjs）`);
+  optStat.problems.slice(0, 40).forEach(m => console.error('  ' + m));
+  process.exit(1);
+}
+let supCheck = null;
+if (supJson) {
+  const regPath = resolve(lab, 'data/supplement/id-registry.json');
+  const registry = existsSync(regPath) ? JSON.parse(readFileSync(regPath, 'utf8')) : null;
+  supCheck = OS.validateSupplement(supJson, data, { registry, questions: mockInfo ? mockInfo.res.map(x => x.q) : [], zhOverlap: L.zhOverlap });
+  if (supCheck.errors.length) {
+    console.error(`data/supplement/mock-vocab.json 檢查未通過（${supCheck.errors.length} 個錯誤）：`);
+    supCheck.errors.slice(0, 40).forEach(m => console.error('  ' + m));
+    process.exit(1);
+  }
+  if (data.sup.invalid) { console.error(`data/supplement/mock-vocab.json 有 ${data.sup.invalid} 個詞條無法載入`); process.exit(1); }
+  manifest.supplement = {
+    file: 'data/supplement/mock-vocab.json', title: supJson.title, isGsatSource: false, sha256: sha(supRaw),
+    entries: data.sup.counts.entries, senses: data.sup.counts.senses, examples: data.sup.counts.examples, reviewStatus: supJson.reviewStatus || null,
+  };
+}
+manifest.optionSenses = {
+  rule: '所有字彙選項都必須有有效的 senseId（學測字庫或模擬測驗補充字彙）', questions: optStat.questions, options: optStat.options,
+  lexical: optStat.lexical, mapped: optStat.mapped, supplement: optStat.supplement, coverage: optStat.lexical ? +(optStat.mapped / optStat.lexical * 100).toFixed(2) : 100,
+  nonLexical: Object.fromEntries(Object.entries(optStat.nonLexical).sort()),
+};
+
 manifest.index = { file: 'data/quiz/index.json' };
 manifest.reviewOverrides = { file: 'data/quiz/review-overrides.json', decisions: Object.keys(overrides).length };
 // 每一筆修正都必須套用到題目上；找不到（題目已不存在或拼錯 ID）就停止，避免修正悄悄失效
@@ -340,6 +389,12 @@ if (manifest.qualityFixes) {
 if (manifest.curated) {
   const cu = manifest.curated;
   lines.push('', `教師審查用修訂題（\`data/quiz/curated/rare-sense-revised.json\`，Phase 8.2.1）：原熟字僻義 ${cu.total} 題改用修訂稿，分類為熟字僻義 ${cu.categories['rare-sense']}、一般多義字辨識 ${cu.categories.polysemy}、資料關聯待確認 ${cu.categories.hold}；教師已核准、改用修訂稿的多義字辨識題 ${cu.polysemyApplied} 題。`);
+}
+{
+  const os = manifest.optionSenses;
+  const nl = Object.entries(os.nonLexical).map(([k, n]) => `${k} ${n}`).join('、');
+  lines.push('', `選項字義檢查（v8.2.4）：${os.questions} 題、${os.options} 個選項；字彙選項 ${os.lexical} 個，已對應字義 ${os.mapped} 個（${os.coverage}%，其中模擬測驗補充字彙 ${os.supplement} 個）；非字彙選項依設計不需字義：${nl || '無'}。`);
+  if (manifest.supplement) lines.push('', `模擬測驗補充字彙（\`${manifest.supplement.file}\`）：${manifest.supplement.entries} 個詞條、${manifest.supplement.senses} 個字義，不是歷屆學測字彙，不列入上方 ${data.counts.entries} 詞條、${data.counts.senses} 字義的統計。`);
 }
 lines.push('', '學生可用＝自動檢查未失敗，且為自動練習題（reviewStatus＝auto）或已通過人工審查（approved）。熟字僻義與學測模擬題需教師審查通過後才會出現在學生測驗中。', '');
 lines.push('## 略過原因（每個字義、每種題型各計一次）', '');

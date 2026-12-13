@@ -3,7 +3,7 @@
    字庫文字一律原樣顯示（只做 HTML 跳脫）；「中翻英」正面會把答案字詞以底線遮住，不改寫其他內容。
    ========================================================================== */
 import { esc, icon } from '../ui.js';
-import { splitPos, KIND_LABELS } from '../data.js';
+import { splitPos, KIND_LABELS, senseAny, entryAny } from '../data.js';
 import { LEVELS } from '../levels.js';
 import { verbForms, nounForms, adjForms } from './cloze.js';
 import { targetOf } from './deck.js';
@@ -22,15 +22,16 @@ export const SENSE_RATINGS = [
 
 /* ------------------------------ 卡片資料 ------------------------------ */
 export function cardModel(card, data) {
-  const e = data.byId.get(card.e);
+  // v8.2.4：單字本中的「模擬測驗補充字彙」也能用單字卡複習（entryAny／senseAny 先查學測字庫，再查補充字彙）
+  const e = entryAny(data, card.e);
   if (!e) return null;
-  const senses = card.s.map(id => data.senseById.get(id)).filter(Boolean);
+  const senses = card.s.map(id => senseAny(data, id)).filter(Boolean);
   if (!senses.length) return null;
   const single = card.u === 's';
   return {
     e, senses, single,
     target: single ? targetOf(e, senses[0]) : e.headword,
-    clozeSense: card.x ? data.senseById.get(card.x) || null : null,
+    clozeSense: card.x ? senseAny(data, card.x) : null,
   };
 }
 
@@ -50,6 +51,7 @@ export function visibleSenses(card, model, fc, extOpen) {
 }
 
 export function srcText(s) {
+  if (s && s._ && s._.supplement) return '模擬測驗補充字彙・非歷屆學測字彙';
   const src = s && s._ && s._.source;
   if (!src) return '';
   return `${src.year} 學測・${src.part ? src.part.label : ''}・${src.src}${src.origin === 'passage' ? '（題幹／文章）' : ''}`;

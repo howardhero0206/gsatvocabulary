@@ -52,7 +52,7 @@ export const TYPE_FILTERS = [
   { key: 'idiom', label: '慣用語', test: e => e.type === 'phrase' && e.subtype === 'idiom' },
   { key: 'pattern', label: '句型／文法結構', test: e => e.type === 'phrase' && e.subtype === 'pattern' },
 ];
-export const KIND_LABELS = { original: '原題字義', extended: '延伸字義' };
+export const KIND_LABELS = { original: '原題字義', extended: '延伸字義', supplement: '模擬測驗補充字彙' };
 
 const CJK_RE = /[　-〿㐀-鿿豈-﫿＀-￯]/g;
 const LATIN_RE = /[A-Za-z]+/g;
@@ -267,6 +267,7 @@ export function buildSupplement(raw, lexById = new Map(), lexSenseById = new Map
     out.byId.set(e.entryId, e);
   });
   out.entries.sort((a, b) => a._.alpha.localeCompare(b._.alpha, 'en', { sensitivity: 'base' }));
+  out.entries.forEach((e, i) => { e._.alphaRank = i; });
   out.counts.entries = out.entries.length;
   out.posNames = posNames;
   return out;
@@ -282,6 +283,10 @@ export function entryOfSense(data, sid) {
   if (data.senseToEntry.has(sid)) return data.byId.get(data.senseToEntry.get(sid)) || null;
   const eid = data.sup ? data.sup.senseToEntry.get(sid) : null;
   return eid ? data.sup.byId.get(eid) || null : null;
+}
+export function entryAny(data, eid) {
+  if (!data || typeof eid !== 'string') return null;
+  return data.byId.get(eid) || (data.sup ? data.sup.byId.get(eid) || null : null);
 }
 export function isSupplementSense(data, sid) { return !!(data && data.sup && data.sup.senseById.has(sid)); }
 

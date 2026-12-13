@@ -30,6 +30,8 @@ export const LS_LASTVIEW = LS_PREFIX + 'lastView.v1';
 export const EXPORT_FORMAT = 'gsat-vocabulary-lab/progress';
 export const EXPORT_FORMAT_VERSION = 6; // Phase 8：新增 mine（自訂單字本、筆記、標籤）、prefs（語音偏好）、integrity（SHA-256 檢查碼）；Phase 4：新增 srs（智慧複習排程）欄位；Phase 5：新增 quiz（自我測驗、錯題本）欄位；Phase 6：新增 planner（學習計畫）欄位；Phase 7：新增 analytics（每日熟悉度紀錄）欄位；可匯入 1～6 版
 const SENSE_ID_RE = /^R\d{3}-\d{4}-(O|X\d+)$/; // Phase 1 字義 ID，例：R111-0001-O、R111-0001-X2
+// v8.2.4：「模擬測驗補充字彙」字義 ID（SUP0001-1）也可收藏、標記熟悉度並隨備份匯出匯入（備份格式 v6 不變）
+const SUP_SENSE_ID_RE = /^SUP\d{4}-\d{1,2}$/;
 const SNAPSHOT_VERSION = 2;
 const CHANNEL = 'gsat-vocabulary-lab';
 
@@ -469,7 +471,7 @@ export function parseImport(obj) {
     es.push(cleanEntry(r));
   });
   obj.senses.forEach(r => {
-    if (!r || typeof r.id !== 'string' || !SENSE_ID_RE.test(r.id) || (r.level !== undefined && !isValidLevel(r.level))) { invalid++; return; }
+    if (!r || typeof r.id !== 'string' || !(SENSE_ID_RE.test(r.id) || SUP_SENSE_ID_RE.test(r.id)) || (r.level !== undefined && !isValidLevel(r.level))) { invalid++; return; }
     ss.push(cleanSense(r));
   });
   return {

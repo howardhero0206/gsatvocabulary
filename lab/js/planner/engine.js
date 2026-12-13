@@ -16,6 +16,9 @@ import { buildActivity } from './activity.js';
 import { computeStatus, estimateTimes, dayDone, scheduledLoad, finalCandidates } from './calc.js';
 import { planSpan, dayType, idxToKey, keyToIdx, FOCUS_KEYS, MULTI_SENSE_MIN } from './model.js';
 import { weakLists } from './insights.js';
+import { LEX_SENSE_RE } from '../data.js';
+/* v8.2.4：只統計歷屆學測字庫的字義（測驗中收藏、用單字卡複習的「模擬測驗補充字彙」不列入學習分析與學習計畫的 2,616 個字義口徑） */
+const lexSenseRecs = () => store.allSenseRecs().filter(r => r && LEX_SENSE_RE.test(r.id));
 
 let data = null;
 let ready = false;
@@ -37,7 +40,7 @@ export function getData() { return data; }
 function bump() { version++; statusCache.clear(); }
 export function activity() {
   if (act && actVersion === version) return act;
-  act = buildActivity({ logs: srs.getLogs(), results: qstore.allResults(), senseRecs: store.allSenseRecs() });
+  act = buildActivity({ logs: srs.getLogs(), results: qstore.allResults(), senseRecs: lexSenseRecs() });
   actVersion = version;
   return act;
 }

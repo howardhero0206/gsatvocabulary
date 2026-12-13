@@ -279,6 +279,30 @@
     "failed": 0,
     "usable": 40
   },
+  "supplement": {
+    "file": "data/supplement/mock-vocab.json",
+    "title": "模擬測驗補充字彙",
+    "isGsatSource": false,
+    "sha256": "eae3d8ea695e2e3bbf648ebc8645e73d4ab11478eccc4faf2b0eec7daa73b2c0",
+    "entries": 94,
+    "senses": 95,
+    "examples": 95,
+    "reviewStatus": "pending-teacher-review"
+  },
+  "optionSenses": {
+    "rule": "所有字彙選項都必須有有效的 senseId（學測字庫或模擬測驗補充字彙）",
+    "questions": 16063,
+    "options": 39741,
+    "lexical": 30639,
+    "mapped": 30639,
+    "supplement": 96,
+    "coverage": 100,
+    "nonLexical": {
+      "context-gloss": 609,
+      "function-word": 489,
+      "pos-label": 8004
+    }
+  },
   "index": {
     "file": "data/quiz/index.json"
   },

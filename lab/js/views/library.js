@@ -20,6 +20,8 @@ import { baseFromSenseIds } from '../mine/model.js';
 import { organize, editNote, noteBlockHTML, tagChipsHTML, batchAddToList, batchTag } from '../mine/organize.js';
 import { launchList, ACTIONS as LIST_ACTIONS } from '../mine/launch.js';
 import { exportListCSV, exportListJSON } from '../tools/export.js';
+import { starHTML, EVENT as FAV_EVENT } from '../favstar.js';
+import * as H from '../planner/handoff.js';
 
 const BATCH = 30;
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -28,6 +30,8 @@ export function createLibraryView(root, { mode, listKey }) {
   const data = getData();
   const isMy = mode === 'my';
   const isList = mode === 'list';          // Phase 8：單字本（自訂、智慧、標籤）
+  // v8.2.4：在測驗中收藏的「模擬測驗補充字彙」不屬於歷屆學測字庫，另外列在「我的收藏」與智慧單字本「我的收藏」
+  const withSup = !!(data.sup && data.sup.entries.length) && (isMy || (isList && listKey === 'smart:fav'));
   let listInfo = isList ? resolveList(listKey) : null;
   let listBase = listInfo ? baseFromSenseIds(listInfo.ids, data) : null;
   function refreshListInfo() { if (!isList) return; listInfo = resolveList(listKey); listBase = listInfo ? baseFromSenseIds(listInfo.ids, data) : new Map(); }
@@ -79,6 +83,7 @@ export function createLibraryView(root, { mode, listKey }) {
     </header>
     ${isMy ? myTabsHTML('fav') : isList ? myTabsHTML('lists') : ''}
     ${isList ? '<section class="card wl-head" id="wl-head" aria-live="polite"></section>' : ''}
+    ${withSup ? `<section class="card sup-fav" id="supfav-${mode}" aria-label="收藏的模擬測驗補充字彙" hidden></section>` : ''}
     <div class="lib">
       <div class="lib-main">
         <div class="toolbar" id="toolbar-${mode}">
@@ -812,7 +817,9 @@ export function createLibraryView(root, { mode, listKey }) {
         moreEl.hidden = true;
         return;
       }
-      listEl.innerHTML = noFav
+      listEl.innerHTML = noFav && supFavIds().length
+        ? `<div class="empty-state card">${icon('star')}<h3>歷屆學測字庫中還沒有收藏的詞條或字義</h3><p>上方是妳在測驗中收藏的模擬測驗補充字彙。在字庫中點選詞條或字義旁的星號，就能加入我的單字本。</p><a class="btn primary" href="#/library">前往歷屆學測字庫</a></div>`
+        : noFav
         ? `<div class="empty-state card">${icon('star')}<h3>還沒有收藏任何詞條或字義</h3><p>在字庫中點選詞條或字義旁的星號，就能加入我的單字本。</p><a class="btn primary" href="#/library">前往歷屆學測字庫</a></div>`
         : `<div class="empty-state card">${icon('search')}<h3>沒有符合條件的詞條</h3><p>試著換個關鍵字，或放寬篩選條件。</p><button type="button" class="btn" data-act="reset-all">清除搜尋與篩選</button></div>`;
       moreEl.hidden = true;
@@ -1061,6 +1068,60 @@ export function createLibraryView(root, { mode, listKey }) {
   if (isList) {
     /* 智慧單字本依學習紀錄變化；標記熟悉度後提示可更新結果（不立即移除，避免列表跳動） */
     cleanups.push(store.subscribe(evt => { if (evt.type === 'saved' || evt.type === 'error') return; if (listInfo && listInfo.kind === 'smart') { refreshListInfo(); stale = true; renderCount(); renderListHead(); } }));
+  }
+
+  /* ------------------------------ 模擬測驗補充字彙（v8.2.4） ------------------------------ */
+  function supFavIds() {
+    if (!withSup) return [];
+    const out = [];
+    data.sup.entries.forEach(e => e.senses.forEach(s => { if (store.isSenseFav(s.senseId)) out.push(s.senseId); }));
+    return out;
+  }
+  let supOpen = null;               // 使用者展開／收合後記住（重新繪製不會跳回預設）
+  const supSeen = new Set();        // 本頁已列出的字義：取消收藏後仍留在畫面上（星號變空心），離開頁面後才移除，方便再按一次恢復
+  function renderSup() {
+    const el = root.querySelector(`#supfav-${mode}`);
+    if (!el) return;
+    const favIds = supFavIds();
+    favIds.forEach(sid => supSeen.add(sid));
+    const ids = [];
+    data.sup.entries.forEach(e => e.senses.forEach(s => { if (supSeen.has(s.senseId)) ids.push(s.senseId); }));
+    el.hidden = !ids.length;
+    if (!ids.length) { el.innerHTML = ''; return; }
+    const open = supOpen == null ? ids.length <= 6 : supOpen;
+    const rows = ids.map(sid => {
+      const s = data.sup.senseById.get(sid);
+      const e = data.sup.byId.get(data.sup.senseToEntry.get(sid));
+      const ex = s.example || {};
+      return `<li class="sup-fav-item" data-sup-sid="${esc(sid)}">
+          <div class="sup-fav-top"><b class="sup-fav-word" lang="en">${esc(e.headword)}</b>${s.posRaw ? `<span class="sup-fav-pos" lang="en">${esc(s.posRaw)}</span>` : ''}<span class="sup-fav-gloss">${esc(s.gloss)}</span>${starHTML(data, sid, `${e.headword} ${s.gloss}`, 'sup-fav-star')}</div>
+          ${ex.en ? `<p class="sup-fav-ex" lang="en">${esc(ex.en)}</p>` : ''}${ex.zh ? `<p class="sup-fav-exzh">${esc(ex.zh)}</p>` : ''}
+        </li>`;
+    }).join('');
+    el.innerHTML = `<details class="sup-fav-details"${open ? ' open' : ''}>
+        <summary><span class="sup-fav-title">${icon('star')}模擬測驗補充字彙</span><span class="badge outline" data-sup-count>${fmtNum(favIds.length)} 個字義</span><span class="sup-fav-hint">在學測模擬測驗中收藏・非歷屆學測字彙</span></summary>
+        <p class="sup-fav-desc">這些字彙出現在學測模擬試題的選項中，不是 111～115 學測字彙，不列入歷屆學測 ${fmtNum(data.counts.entries)} 個詞條、${fmtNum(data.counts.senses)} 個字義的統計，也不會排入智慧複習與學習計畫。可以用單字卡複習；再按一次星號即可取消收藏。</p>
+        <div class="sup-fav-actions"><button type="button" class="btn sm primary" data-sup-act="flashcards">${icon('cards')}<span>用單字卡練習補充字彙</span></button></div>
+        <ul class="sup-fav-list">${rows}</ul>
+      </details>`;
+    el.querySelector('details').addEventListener('toggle', ev => { supOpen = ev.target.open; });
+  }
+  if (withSup) {
+    root.querySelector(`#supfav-${mode}`).addEventListener('click', ev => {
+      const b = ev.target.closest('[data-sup-act="flashcards"]');
+      if (!b) return;
+      const ids = supFavIds();
+      if (!ids.length) { toast('目前沒有收藏的補充字彙'); return; }
+      H.put('flashcards', { ids, label: '我的收藏・模擬測驗補充字彙', mode: 'en-zh', unit: 'sense' });
+      location.hash = '#/flashcards?from=plan';
+    });
+    renderSup();
+    let supTimer = null;
+    const queueSup = () => { clearTimeout(supTimer); supTimer = setTimeout(() => { if (!destroyed) renderSup(); }, 80); };
+    cleanups.push(store.subscribe(evt => { if (evt.type === 'saved' || evt.type === 'error') return; queueSup(); }));
+    const onFav = () => queueSup();
+    document.addEventListener(FAV_EVENT, onFav);
+    cleanups.push(() => { document.removeEventListener(FAV_EVENT, onFav); clearTimeout(supTimer); });
   }
 
   /* ------------------------------ 單字本標頭（Phase 8） ------------------------------ */
