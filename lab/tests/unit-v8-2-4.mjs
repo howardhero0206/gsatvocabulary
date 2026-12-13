@@ -344,7 +344,7 @@ await check('S15', '學習分析與學習計畫只統計學測字庫字義；單
   return { ok, detail: `分析／計畫只用學測字義 ${lexOnly}；交接 ${got && got.ids.join('、')}；智慧複習略過補充字彙 ${reviewSkips}；單字卡 ${model && model.e.headword}（${model && FR.srcText(model.senses[0])}）` };
 });
 
-await check('S16', '版本與離線清單：site.js 8.2.4、changelog 一致、sw.js 含補充字彙檔、build_offline --check 與介面用字檢查通過', async () => {
+await check('S16', '版本與離線清單：site.js 8.2.4 以上、changelog 一致、sw.js 含補充字彙檔、build_offline --check 與介面用字檢查通過', async () => {
   const site = readFileSync(resolve(lab, 'js/site.js'), 'utf8');
   const ver = (site.match(/version:\s*'([^']+)'/) || [])[1];
   const phase = (site.match(/phase:\s*'([^']+)'/) || [])[1];
@@ -353,7 +353,9 @@ await check('S16', '版本與離線清單：site.js 8.2.4、changelog 一致、s
   const chk = spawnSync(process.execPath, [resolve(lab, 'tools/build_offline.mjs'), '--check'], { cwd: repo, encoding: 'utf8' });
   const ui = spawnSync(process.execPath, [resolve(lab, 'tests/check-ui-text.mjs')], { cwd: repo, encoding: 'utf8' });
   const noName = !/Howard|張/.test(JSON.stringify(cl));
-  const ok = ver === '8.2.4' && phase === 'Phase 8.2.4' && cl.version === ver && /"data\/supplement\/mock-vocab\.json"/.test(sw) && !/id-registry/.test(sw) && chk.status === 0 && ui.status === 0 && noName;
+  /* v8.3.0：之後的版本只要求版本號 ≥ 8.2.4 且 SITE.phase 為「Phase <版本>」短格式 */
+  const geq = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return true; };
+  const ok = geq(ver, '8.2.4') && phase === `Phase ${ver}` && cl.version === ver && /"data\/supplement\/mock-vocab\.json"/.test(sw) && !/id-registry/.test(sw) && chk.status === 0 && ui.status === 0 && noName;
   return { ok, detail: `site ${ver}（${phase}）、changelog ${cl.version}（不含開發者姓名 ${noName}）；sw 含補充字彙 ${/mock-vocab/.test(sw)}、不含 registry ${!/id-registry/.test(sw)}；build_offline --check ${chk.status === 0 ? '通過' : '失敗'}；介面用字 ${ui.status === 0 ? '通過' : '失敗：' + ui.stdout.slice(-200)}` };
 });
 

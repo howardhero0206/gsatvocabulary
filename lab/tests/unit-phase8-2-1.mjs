@@ -290,7 +290,7 @@ await check('L12', '暫緩與停用題隔離（正式核准後）：spring up 2 
 await check('L13', '舊版相容：main（v8.2.0）的 validate.isUsable 讀到新題庫時，待審的審查修訂題仍不可用；新判定（homophone）、新來源（curated）與舊版作答紀錄都能保存', async () => {
   const tmp = mkdtempSync(join(tmpdir(), 'p821-old-'));
   const files = ['js/quiz/validate.js', 'js/quiz/types.js', 'js/quiz/lang.js'];
-  files.forEach(f => { const out = join(tmp, f); execFileSync('mkdir', ['-p', dirname(out)]); writeFileSync(out, git('show', `origin/main:lab/${f}`)); });
+  files.forEach(f => { const out = join(tmp, f); execFileSync('mkdir', ['-p', dirname(out)]); writeFileSync(out, git('show', `${process.env.L13_REF || 'a53aefc'}:lab/${f}`)); }); // v8.3.0：固定用 v8.2.0（a53aefc）；origin/main 會隨每次合併改變
   const OV = await modAt(tmp, 'js/quiz/validate.js');
   const rare = autoBank('rare-sense');
   const oldUsablePending = rare.filter(q => OV.isUsable(q)).length;

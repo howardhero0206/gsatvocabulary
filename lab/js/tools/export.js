@@ -16,6 +16,14 @@ import { toCSV, downloadText, stampName, safeFileName } from './csv.js';
 
 const KIND = { original: '原題字義', extended: '延伸字義' };
 export function srcOf(s) {
+  /* v8.3.0：跨年度合併的義項列出每個出處（年度、大題、題號依序以「；」分隔） */
+  const occ = s._ && s._.occ;
+  if (occ && occ.length > 1) {
+    const one = o => (o.source ? { year: o.source.year, part: o.source.part ? o.source.part.label : '', q: o.source.src || '', section: o.source.section ? o.source.section.label : '' } : { year: o.year, part: '', q: '', section: '' });
+    const xs = occ.map(one);
+    const uniq = arr => [...new Set(arr.map(String))];
+    return { year: uniq(xs.map(x => x.year)).join('、'), part: xs.map(x => x.part).join('；'), q: xs.map(x => x.q).join('；'), section: uniq(xs.map(x => x.section)).join('；') };
+  }
   const src = s._ && s._.source;
   if (!src) return { year: s._ ? s._.year : '', part: '', q: '', section: '' };
   return { year: src.year, part: src.part ? src.part.label : '', q: src.src || '', section: src.section ? src.section.label : '' };
@@ -72,6 +80,7 @@ export function exportListJSON(info) {
       entryId: e.entryId, senseId: sid, headword: e.headword, kind: s.kind, text: s.text,
       example: s.example ? { en: s.example.en || '', zh: s.example.zh || '' } : null,
       source: { year: src.year, part: src.part, question: src.q },
+      ...(s._ && s._.merged ? { canonical: { members: s._.members.slice(), occurrences: s._.occ.map(o => ({ senseId: o.senseId, year: o.year, kind: o.kind, slotLabel: o.slotLabel, text: o.text })) } } : {}),
       personal: { level: store.getSenseLevel(sid), fav: store.isSenseFav(sid) || store.isEntryFav(e.entryId), tags: tagNames(sid) ? tagNames(sid).split('、') : [], note: mine.isReady() ? (mine.getNote('s:' + sid) || null) : null },
     };
   }).filter(Boolean);

@@ -7,6 +7,7 @@
    ========================================================================== */
 import { normalizeForMatch } from './ui.js';
 import { cmpAlpha, getData, TYPE_FILTERS, POS_NAMES } from './data.js';
+import { occMatch } from './canon.js';
 import * as store from './store.js';
 import { entryLevel, meanLevel, isLearned, isFavAny } from './progress.js';
 import * as mine from './mine/mstore.js';
@@ -137,6 +138,7 @@ export function filterAndSort(data, state, opts = {}) {
   const TG = tagIds ? new Set(mine.senseIdsForTags(tagIds, state.tagMode)) : null;
   const B = opts.base || null;
   const senseFilter = !!(Y || P || O || K || G || L || TG || B);
+  const OCC = !!(Y || P || O || K);
   const fav = opts.forceFav ? 'fav' : state.fav;
 
   const items = [];
@@ -162,10 +164,8 @@ export function filterAndSort(data, state, opts = {}) {
         const x = s._;
         if (bset && !bset.has(s.senseId)) continue;
         if (TG && !TG.has(s.senseId)) continue;
-        if (Y && !Y.has(x.year)) continue;
-        if (P && !P.has(x.part)) continue;
-        if (O && !O.has(x.origin)) continue;
-        if (K && !K.has(s.kind)) continue;
+        /* v8.3.0：跨年度合併的義項有多個出處；任一出處同時符合年度／大題／來源／類別即可 */
+        if (OCC && !occMatch(s, Y, P, K, O)) continue;
         if (G && !G.some(g => x.posGroups.has(g))) continue;
         if (L && !L.has(store.getSenseLevel(s.senseId))) continue;
         if (nq && !wordHit && !senseMatchesQuery(s, nq, sc, pq)) continue;

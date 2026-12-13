@@ -5,6 +5,7 @@
    - 啟動時兩邊以 updatedAt 較新者為準；任一邊遺失都能還原。
    ========================================================================== */
 import { getDB, lsGet, LS_PREFIX } from '../store.js';
+import { canonId, canonList } from '../canon.js';
 
 export const LS_SESSION = LS_PREFIX + 'flashcards.session.v1';
 export const META_KEY = 'flashcardSession';
@@ -30,8 +31,16 @@ export function sanitizeSession(s) {
     const r = results[i];
     if (r && (typeof r !== 'object' || !RESULT_KEYS.includes(r.r))) results[i] = null;
   }
+  /* v8.3.0：卡片中的舊字義 ID 換成 canonical ID（同一張卡片內去除重複）；卡片數量與順序不變，作答紀錄不受影響 */
+  const cards = s.cards.map(c => {
+    const ids = canonList(c.s);
+    const k = c.u === 's' ? canonId(c.k) : c.k;
+    const x = typeof c.x === 'string' ? canonId(c.x) : c.x;
+    return ids.length === c.s.length && ids.every((v, i) => v === c.s[i]) && k === c.k && x === c.x ? c : { ...c, k, s: ids, ...(c.x !== undefined ? { x } : {}) };
+  });
   return {
     ...s,
+    cards,
     status: ['active', 'finished'].includes(s.status) ? s.status : 'active',
     pos: Number.isInteger(s.pos) ? Math.max(0, Math.min(s.pos, n)) : 0,
     results,

@@ -508,7 +508,16 @@ export function parseSrs(obj) {
   if (typeof obj !== 'object' || Array.isArray(obj)) return { present: true, states: [], invalid: 1, settings: null, session: null, sprint: null };
   let invalid = 0;
   const list = [];
-  (Array.isArray(obj.states) ? obj.states : []).forEach(r => { const s = sanitizeState(r); if (s) list.push(s); else invalid++; });
+  /* v8.3.0：舊字義 ID 的排程換成 canonical ID；同一義項有兩筆時保留資料較完整的一筆（有作答紀錄的義項匯入時一律由紀錄重建） */
+  const byId = new Map();
+  (Array.isArray(obj.states) ? obj.states : []).forEach(r => {
+    const s0 = sanitizeState(r);
+    if (!s0) { invalid++; return; }
+    const s = s0.senseId === canonId(s0.senseId) ? s0 : { ...s0, senseId: canonId(s0.senseId) };
+    const c = byId.get(s.senseId);
+    byId.set(s.senseId, !c ? s : M.richer(s, c));
+  });
+  byId.forEach(s => list.push(s));
   return {
     present: true, states: list, invalid,
     algorithm: obj.algorithm && typeof obj.algorithm === 'object' ? obj.algorithm : null,

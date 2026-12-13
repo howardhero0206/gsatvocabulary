@@ -6,6 +6,7 @@
    本頁只讀取紀錄，不改變熟悉度、FSRS 排程或測驗紀錄。
    ========================================================================== */
 import { getData, splitPos, KIND_LABELS, POS_GROUPS } from '../data.js';
+import { occMatch } from '../canon.js';
 import * as store from '../store.js';
 import { LEVELS, levelLabel } from '../levels.js';
 import { entryLevel } from '../progress.js';
@@ -112,9 +113,10 @@ export function createToolsView(root) {
     const set = new Set(src.ids);
     const groups = [];
     data.entries.forEach(e => {
+      /* v8.3.0：同一義項只印一次；年度／大題／原題或延伸條件看任一出處（同一出處同時符合） */
       const ss = (e.senses || []).filter(s => set.has(s.senseId)
-        && (!Y || Y.has(s._.year)) && (!PT || PT.has(s._.part)) && (!G || G.some(g => s._.posGroups.has(g)))
-        && (!K || K.has(s.kind)) && (!L || L.has(store.getSenseLevel(s.senseId))) && (P.show.ext || s.kind === 'original'));
+        && occMatch(s, Y, PT, K) && (!G || G.some(g => s._.posGroups.has(g)))
+        && (!L || L.has(store.getSenseLevel(s.senseId))) && (P.show.ext || s.kind === 'original'));
       if (ss.length) groups.push({ e, senses: ss });
     });
     const rnd = mulberry(P.seed || 1);
@@ -126,7 +128,11 @@ export function createToolsView(root) {
     if (by) groups.sort(by); else { groups.sort((a, b) => a.e._.alphaRank - b.e._.alphaRank); for (let i = groups.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [groups[i], groups[j]] = [groups[j], groups[i]]; } }
     return { src, groups, senseCount: groups.reduce((n, g) => n + g.senses.length, 0) };
   }
-  function srcText(s) { const x = s._.source; return x ? `${x.year} ${x.part ? x.part.label : ''} ${x.src || ''}`.trim() : (s._.year || ''); }
+  function srcText(s) {
+    const occ = s._.occ;
+    if (occ && occ.length > 1) return [...new Set(occ.map(o => { const x = o.source; return x ? `${x.year} ${x.part ? x.part.label : ''} ${x.src || ''}`.trim() : String(o.year || ''); }))].join('；');
+    const x = s._.source; return x ? `${x.year} ${x.part ? x.part.label : ''} ${x.src || ''}`.trim() : (s._.year || '');
+  }
   function noteHTML(key) {
     const n = mine.isReady() ? mine.getNote(key) : null;
     if (!n) return '';

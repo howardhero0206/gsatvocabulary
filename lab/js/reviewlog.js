@@ -163,6 +163,43 @@ export async function clearAll() {
   notify('clear');
 }
 
+/* ------------------------------ v8.3.0 canonical 義項遷移 ------------------------------ */
+/* 儲存中的原始紀錄（不經 cleanLog，保留原本的字義 ID）；遷移備份與計算「最後一次作答時間」用 */
+export async function rawAll() {
+  let out = [];
+  if (idb()) { try { out = await tx('readonly', st => st.getAll()); } catch (e) { out = []; } }
+  const seen = new Set(out.map(r => r && r.logId));
+  const arr = lsGet(LS_LOGS, []);
+  (Array.isArray(arr) ? arr : []).forEach(r => { if (r && !seen.has(r.logId)) out.push(r); });
+  return out;
+}
+/*
+  把儲存中以舊字義 ID（alias）記錄的作答紀錄改寫成 canonical ID（原本的 ID 保留在 srcSenseId）。
+  logId、時間、評價、排程欄位都不變；重複執行時沒有 alias 就不寫入（冪等）。回傳改寫筆數。
+*/
+export async function canonicalizeStored() {
+  let n = 0;
+  if (idb()) {
+    try {
+      const list = await tx('readonly', st => st.getAll());
+      const fix = (list || []).filter(r => r && typeof r.senseId === 'string' && canonId(r.senseId) !== r.senseId).map(cleanLog).filter(Boolean);
+      for (let i = 0; i < fix.length; i += 500) {
+        const part = fix.slice(i, i + 500);
+        await tx('readwrite', st => { part.forEach(r => st.put(r)); });
+      }
+      n += fix.length;
+    } catch (e) { console.error('[reviewlog] canonicalize', e); throw e; }
+  }
+  const arr = lsGet(LS_LOGS, null);
+  if (Array.isArray(arr) && arr.some(r => r && typeof r.senseId === 'string' && canonId(r.senseId) !== r.senseId)) {
+    let m = 0;
+    const out = arr.map(r => { if (r && typeof r.senseId === 'string' && canonId(r.senseId) !== r.senseId) { const c = cleanLog(r); if (c) { m++; return c; } } return r; });
+    if (lsSet(LS_LOGS, out) && !idb()) n += m;
+  }
+  if (n) notify('canonical');
+  return n;
+}
+
 /* 匯入檔中的 reviewLogs（選用欄位）；回傳 { logs, invalid } */
 export function parseLogs(arr) {
   if (arr === undefined || arr === null) return { logs: [], invalid: 0, present: false };

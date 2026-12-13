@@ -109,3 +109,19 @@ export function partsOf(s) {
   if (occ) return [...new Set(occ.map(o => o.part).filter(Boolean))];
   return s && s._ && s._.part ? [s._.part] : [];
 }
+/* 全部年度模式顯示合併義項的位置：第一個「原題義」出處，沒有就用最早的出處（回傳原始字義 ID） */
+export function homeOf(s) {
+  const occ = (s && s._ && s._.occ) || [];
+  const o = occ.find(x => x.kind === 'original') || occ[0];
+  return o ? o.senseId : (s ? s.senseId : null);
+}
+/* 出處文字：「113 第二部分 · 第 3 題」 */
+export function occSourceLabel(o) {
+  const src = o && o.source;
+  if (!src) return o && o.year ? String(o.year) : '';
+  return `${src.year} ${src.part ? src.part.label : ''} · ${src.src || ''}${src.origin === 'passage' ? ' · 題幹／文章' : ''}`.replace(/\s+/g, ' ').trim();
+}
+/* 出處的義項類別文字：原題義／延伸義 1／補充…（沿用原始資料的 slotLabel） */
+export function occKindLabel(o) {
+  return (o && o.slotLabel) || (o && o.kind === 'original' ? '原題義' : '延伸義');
+}

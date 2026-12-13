@@ -702,10 +702,11 @@ export function createFlashcardsView(root) {
     if (!model) return;
     speech.speak(model.target, voiceOpts());
   }
-  function speakExample(sid) {
+  function speakExample(sid, idx = 0) {
     if (!speechOK) { toast('此裝置不支援語音播放'); return; }
     const s = senseAny(data, sid);
-    if (s && s.example && s.example.en) speech.speak(s.example.en, { ...voiceOpts(), repeat: 1 });
+    const ex = s && s._ && Array.isArray(s._.examples) && s._.examples[idx] ? s._.examples[idx] : s && s.example;
+    if (ex && ex.en) speech.speak(ex.en, { ...voiceOpts(), repeat: 1 });
   }
 
   /* ------------------------------ 評價 ------------------------------ */
@@ -1159,7 +1160,7 @@ export function createFlashcardsView(root) {
       case 'master': rate('mastered'); break;
       case 'fav': toggleFav(); break;
       case 'speak': markInteraction(); speakTarget(false); break;
-      case 'speak-ex': markInteraction(); speakExample(a.dataset.sid); break;
+      case 'speak-ex': markInteraction(); speakExample(a.dataset.sid, Number(a.dataset.ex) || 0); break;
       case 'hint': cardState.hint = true; refreshFaces(); { const i = root.querySelector('.fc-spell-input'); if (i) i.focus(); } break;
       case 'ext': cardState.extOpen = true; refreshFaces(); break;
       case 'again-all': practiceSubset('all'); break;

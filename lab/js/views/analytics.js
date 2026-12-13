@@ -11,6 +11,8 @@ import * as srs from '../srs/engine.js';
 import * as M0 from '../srs/model.js';
 import * as qstore from '../quiz/qstore.js';
 import * as bank from '../quiz/bank.js';
+import { hasAutoUnit } from '../quiz/builder.js';
+import { canonId } from '../canon.js';
 import * as planner from '../planner/engine.js';
 import * as P from '../planner/pstore.js';
 import * as H from '../planner/handoff.js';
@@ -442,11 +444,11 @@ export function createAnalyticsView(root) {
     bank.loadBase().then(() => {
       const pend = new Set(), ap = new Set();
       bank.pendingAuto().filter(x => x.type === 'rare-sense').forEach(x => {
-        pend.add(x.senseId);
-        if (bank.reviewOf({ questionId: x.questionId, reviewStatus: 'pending' }).status === 'approved') ap.add(x.senseId);
+        pend.add(canonId(x.senseId));
+        if (bank.reviewOf({ questionId: x.questionId, reviewStatus: 'pending' }).status === 'approved') ap.add(canonId(x.senseId));
       });
       /* 已發布核准的熟字僻義題（Phase 8.2.1 起）建置時已列入可出題索引、不在待審清單，也要算進「已通過教師審查」 */
-      dims.list.forEach(d => { if (bank.hasAuto(d.sid, 'rare-sense')) ap.add(d.sid); });
+      dims.list.forEach(d => { if (hasAutoUnit(d.sid, 'rare-sense')) ap.add(d.sid); });
       rareInfo = { pending: pend, approved: ap, v: Date.now() };
       if (!destroyed && tab === 'poly') renderBody();
     }).catch(() => { rareInfo = { pending: new Set(), approved: new Set(), v: -1, failed: true }; if (!destroyed && tab === 'poly') renderBody(); });

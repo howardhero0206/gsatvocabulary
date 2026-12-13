@@ -147,21 +147,23 @@ function exampleList(raws) {
   合併的學習單位：以 canonical（最早出現）的原始字義為顯示基準，另外記錄所有出處。
   kind：任一出處是原題義即為 'original'（「原題字義」模式、統計都會納入）；各年度的角色見 _.occ。
 */
-function unitOf(base, g, rawSenseById) {
+function unitOf(canon, g, rawSenseById) {
   const raws = g.members.map(id => rawSenseById.get(id)).filter(Boolean);
   const occ = raws.map(occOf);
+  /* 顯示內容（文字、詞性、類別、出處、例句）取第一個「原題義」出處，沒有就用最早出處；ID 一律是 canonical */
+  const base = raws.find(r => r.kind === 'original') || canon;
   const years = [...new Set(occ.map(o => o.year))].sort((a, b) => a - b);
   const texts = [...new Set(raws.map(r => String(r.text || '')))];
   const hay = { en: [], zh: [], ex: [], exzh: [], src: [] };
   raws.forEach(r => { const h = r._.hay; hay.en.push(h.en); hay.zh.push(h.zh); hay.ex.push(h.ex); hay.exzh.push(h.exzh); hay.src.push(h.src); });
-  const u = { ...base, kind: raws.some(r => r.kind === 'original') ? 'original' : 'extended' };
+  const u = { ...base, senseId: canon.senseId, kind: raws.some(r => r.kind === 'original') ? 'original' : 'extended', displayFrom: base.senseId };
   u._ = {
     ...base._,
     occ,
     years,
     members: g.members.slice(),
-    canonical: base.senseId,
-    examples: exampleList(raws),
+    canonical: canon.senseId,
+    examples: exampleList([base, ...raws.filter(r => r !== base)]),
     texts,
     merged: true,
     basis: g.basis || null,

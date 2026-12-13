@@ -7,7 +7,29 @@
 import { QUIZ_TYPES, TYPE_BY_KEY, AUTO_TYPES, SIZES, PER_QUESTION_SECONDS, WHOLE_MINUTES } from './types.js';
 import { rngFor, shuffle, balancedPositions, composeMatching, buildIndex, GENERATOR_VERSION } from './generate.js';
 import * as bank from './bank.js';
-import { occMatch, canonId } from '../canon.js';
+import { occMatch, canonId, membersOf } from '../canon.js';
+
+/*
+  v8.3.0：題庫的題目仍以原始字義 ID 建立（題目內容來自該年度的字義與例句）；測驗範圍是 canonical 學習單位。
+  一個學習單位可用它任一個原始字義的題目（優先用顯示內容所在的原題義），同一次測驗同一個學習單位最多一題。
+*/
+let DATA_REF = null;
+function candidatesOf(sid) {
+  const u = DATA_REF && DATA_REF.senseById ? DATA_REF.senseById.get(sid) : null;
+  const first = u && u.displayFrom ? u.displayFrom : canonId(sid);
+  const ms = membersOf(canonId(sid));
+  return [first, ...ms.filter(m => m !== first)];
+}
+export function hasAutoUnit(sid, type) { return candidatesOf(sid).some(m => bank.hasAuto(m, type)); }
+export function autoQuestionUnit(type, sid) {
+  for (const m of candidatesOf(sid)) {
+    if (!bank.hasAuto(m, type)) continue;
+    const q = bank.autoQuestion(type, m);
+    if (q && bank.usable(q)) return q;
+  }
+  return null;
+}
+export function setBuilderData(data) { DATA_REF = data; }
 
 export const CONFIG_VERSION = 1;
 export const CUSTOM_SIZE_MAX = 200;
@@ -113,18 +135,19 @@ export function availability(scope, opts = {}) {
   const speech = opts.speech !== false;
   const diff = opts.difficulty || 'mixed';
   const ids = new Set(scope.map(x => x.s.senseId));
+  const inScope = q => ids.has(canonId(q.senseId));
   const byType = {};
   QUIZ_TYPES.forEach(t => {
     let senses = 0, questions = 0, reason = null;
     if (t.key === 'gsat-mock') {
-      const pool = bank.mockPool(diff).filter(q => ids.has(q.senseId));
-      questions = pool.length; senses = new Set(pool.map(q => q.senseId)).size;
+      const pool = bank.mockPool(diff).filter(inScope);
+      questions = pool.length; senses = new Set(pool.map(q => canonId(q.senseId))).size;
       if (!questions) reason = bank.mockAll().length && !bank.mockPool('mixed').length ? 'not-reviewed' : 'none';
     } else if (diff !== 'mixed') {
       reason = 'no-difficulty';
     } else {
-      scope.forEach(({ s }) => { if (bank.hasAuto(s.senseId, t.key)) senses++; });
-      senses += bank.teacherPool(t.key).filter(q => ids.has(q.senseId)).length;
+      scope.forEach(({ s }) => { if (hasAutoUnit(s.senseId, t.key)) senses++; });
+      senses += bank.teacherPool(t.key).filter(inScope).length;
       questions = t.key === 'matching' ? Math.floor(senses / 4) : senses;
       if (!questions) reason = bank.pendingAuto().some(x => x.type === t.key) ? 'auto-not-reviewed' : 'none';
     }
@@ -153,7 +176,7 @@ export function capacity(cfg, avail, scope) {
   if (!types.length) return 0;
   const nonMatch = types.filter(t => t !== 'matching' && t !== 'gsat-mock');
   const ids = new Set();
-  if (nonMatch.length) scope.forEach(({ s }) => { if (nonMatch.some(t => bank.hasAuto(s.senseId, t))) ids.add(s.senseId); });
+  if (nonMatch.length) scope.forEach(({ s }) => { if (nonMatch.some(t => hasAutoUnit(s.senseId, t))) ids.add(s.senseId); });
   nonMatch.forEach(t => bank.teacherPool(t).forEach(q => ids.add('T:' + q.questionId)));
   let n = ids.size;
   if (types.includes('gsat-mock')) n += avail.byType['gsat-mock'].questions;
@@ -225,7 +248,7 @@ export function stemKey(q, data) {
     return t ? 'tx:' + t : null;
   }
   if (SENTENCE_TYPES.has(type) || (q.context && q.context.sentence)) {
-    const s = data && data.senseById ? data.senseById.get(q.senseId) : null;
+    const s = data && data.rawSenseById && data.rawSenseById.get(q.senseId) || (data && data.senseById ? data.senseById.get(q.senseId) : null);
     const en = (s && s.example && s.example.en) || (q.context && q.context.sentence) || '';
     return en ? 'ex:' + normStem(en) : null;
   }
@@ -238,6 +261,8 @@ export function stemKey(q, data) {
 */
 export function buildQuiz(plan) {
   const { data, cfg, scope, avail } = plan;
+  setBuilderData(data);
+  if (plan.preferType) plan = { ...plan, preferType: new Map([...plan.preferType].map(([k, v]) => [canonId(k), v])) };
   const seed = plan.seed || String(Date.now());
   const rnd = rngFor('quiz:' + seed);
   const types = typesFor(cfg, avail);
@@ -251,7 +276,7 @@ export function buildQuiz(plan) {
   // 候選字義順序：重測／弱點測驗依優先順序，其他隨機
   let order = shuffle(scope.map(x => x.s.senseId), rnd);
   if (plan.senseOrder) {
-    const pri = plan.senseOrder.filter(sid => scopeIds.has(sid));
+    const pri = [...new Set(plan.senseOrder.map(canonId))].filter(sid => scopeIds.has(sid));
     const set = new Set(pri);
     order = pri.concat(order.filter(sid => !set.has(sid)));
     if (plan.onlyOrdered) order = pri;
@@ -266,7 +291,7 @@ export function buildQuiz(plan) {
     const snap = snapshot(q);
     snap.type = type;
     out.push(snap);
-    used.add(q.senseId); usedEntries.add(q.entryId || entryOf(q.senseId));
+    used.add(canonId(q.senseId)); usedEntries.add(q.entryId || entryOf(q.senseId));
     stemOf(type, q).forEach(k => usedStems.add(k));
   };
   // 題型配額：可用題數少的題型先分配，剩餘題數再平均分給其他題型
@@ -284,11 +309,11 @@ export function buildQuiz(plan) {
   const pickFor = (type, n) => {
     let got = 0;
     if (type === 'gsat-mock') {
-      const pool = shuffle(bank.mockPool(cfg.difficulty).filter(q => allowIds.has(q.senseId)), rnd);
-      if (plan.senseOrder) { const rank = new Map(order.map((s, i) => [s, i])); pool.sort((a, b) => (rank.get(a.senseId) ?? 1e9) - (rank.get(b.senseId) ?? 1e9)); }
+      const pool = shuffle(bank.mockPool(cfg.difficulty).filter(q => allowIds.has(canonId(q.senseId))), rnd);
+      if (plan.senseOrder) { const rank = new Map(order.map((s, i) => [s, i])); pool.sort((a, b) => (rank.get(canonId(a.senseId)) ?? 1e9) - (rank.get(canonId(b.senseId)) ?? 1e9)); }
       for (const pass of [0, 1]) for (const q of pool) {
         if (got >= n) return got;
-        if (used.has(q.senseId) || out.some(x => x.questionId === q.questionId)) continue;
+        if (used.has(canonId(q.senseId)) || out.some(x => x.questionId === q.questionId)) continue;
         if (pass === 0 && usedEntries.has(q.entryId)) continue;
         if (stemTaken(type, q)) continue;
         make(type, q); got++;
@@ -296,7 +321,9 @@ export function buildQuiz(plan) {
       return got;
     }
     if (type === 'matching') {
-      const items = order.filter(sid => !used.has(sid) && bank.hasAuto(sid, 'matching')).map(sid => bank.autoQuestion('matching', sid)).filter(q => q && bank.usable(q));
+      // 配對題的字義對照表（ix）以學習單位建立，題目換成 canonical ID 後再組合
+      const items = order.filter(sid => !used.has(sid) && hasAutoUnit(sid, 'matching')).map(sid => autoQuestionUnit('matching', sid)).filter(Boolean)
+        .map(q => ({ ...q, senseId: canonId(q.senseId) }));
       const ix = ixFor(data);
       let pool = items.filter(q => !usedEntries.has(q.entryId)).concat(items.filter(q => usedEntries.has(q.entryId)));
       while (got < n && pool.length >= 4) {
@@ -315,22 +342,22 @@ export function buildQuiz(plan) {
       }
       return got;
     }
-    const teacher = shuffle(bank.teacherPool(type).filter(q => allowIds.has(q.senseId)), rnd);
+    const teacher = shuffle(bank.teacherPool(type).filter(q => allowIds.has(canonId(q.senseId))), rnd);
     for (const pass of [0, 1]) {
       for (const sid of order) {
         if (got >= n) return got;
         if (used.has(sid)) continue;
         if (pass === 0 && usedEntries.has(entryOf(sid))) continue;
-        if (plan.preferType && plan.preferType.get(sid) && plan.preferType.get(sid) !== type && pass === 0 && types.includes(plan.preferType.get(sid)) && bank.hasAuto(sid, plan.preferType.get(sid))) continue;
-        if (!bank.hasAuto(sid, type)) continue;
-        const q = bank.autoQuestion(type, sid);
-        if (!q || !bank.usable(q)) continue;
+        if (plan.preferType && plan.preferType.get(sid) && plan.preferType.get(sid) !== type && pass === 0 && types.includes(plan.preferType.get(sid)) && hasAutoUnit(sid, plan.preferType.get(sid))) continue;
+        if (!hasAutoUnit(sid, type)) continue;
+        const q = autoQuestionUnit(type, sid);
+        if (!q) continue;
         if (stemTaken(type, q)) continue;
         make(type, q); got++;
       }
       for (const q of teacher) {
         if (got >= n) return got;
-        if (used.has(q.senseId)) continue;
+        if (used.has(canonId(q.senseId))) continue;
         if (pass === 0 && usedEntries.has(q.entryId)) continue;
         if (stemTaken(type, q)) continue;
         make(type, q); got++;
@@ -344,9 +371,9 @@ export function buildQuiz(plan) {
       if (out.length >= target) break;
       const t = plan.preferType.get(sid);
       if (!t || used.has(sid) || !types.includes(t) || t === 'matching' || t === 'gsat-mock' || quota[t] <= 0) continue;
-      if (!bank.hasAuto(sid, t)) continue;
-      const q = bank.autoQuestion(t, sid);
-      if (!q || !bank.usable(q)) continue;
+      if (!hasAutoUnit(sid, t)) continue;
+      const q = autoQuestionUnit(t, sid);
+      if (!q) continue;
       if (stemTaken(t, q)) continue;
       make(t, q); quota[t]--;
     }

@@ -12,6 +12,7 @@
 import * as store from './store.js';
 import { esc, icon, toast } from './ui.js';
 import { senseAny, entryOfSense } from './data.js';
+import { canonId } from './canon.js';
 
 export const MSG_ON = '已加入單字本';
 export const MSG_OFF = '已取消收藏';
@@ -56,8 +57,9 @@ export function sync(root = document) {
 }
 
 function setBusy(sid, busy) {
+  const c = canonId(sid);
   document.querySelectorAll('[data-fav-sid], [data-fav-main]').forEach(b => {
-    if ((b.dataset.favSid || b.dataset.favMain) !== sid) return;
+    if (canonId(b.dataset.favSid || b.dataset.favMain) !== c) return;
     if (busy) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy');
   });
 }
@@ -67,9 +69,10 @@ function setBusy(sid, busy) {
   同一個字義寫入中時忽略重複點擊（避免快速連點造成狀態錯亂；紀錄本身以 senseId 為鍵，不會重複）。
 */
 export async function toggle(sid, eid) {
-  if (!sid || pending.has(sid)) return null;
+  /* v8.3.0：跨年度相同義項共用一筆收藏；以 canonical ID 防止重複點擊 */
+  if (!sid || pending.has(canonId(sid))) return null;
   const on = !store.isSenseFav(sid);
-  pending.add(sid);
+  pending.add(canonId(sid));
   setBusy(sid, true);
   let res = null;
   try {
@@ -81,7 +84,7 @@ export async function toggle(sid, eid) {
     try { ok = await store.whenSaved(); } catch (e) { ok = false; }
     if (!ok) { try { store.restore(res.before, '收藏未儲存，已還原', 'fav-star'); } catch (e) { console.error('[favstar] restore', e); } }
   }
-  pending.delete(sid);
+  pending.delete(canonId(sid));
   setBusy(sid, false);
   sync();
   if (!ok) { toast(MSG_FAIL); return null; }

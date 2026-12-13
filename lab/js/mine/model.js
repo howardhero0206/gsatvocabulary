@@ -6,7 +6,10 @@
      刪除單字本、標籤或筆記都不會動到熟悉度、收藏、複習排程與測驗紀錄。
    - 筆記與自訂例句屬於學生個人內容，和正式字庫分開保存，絕不寫回 lexicon.json。
    - 合併規則：同一個 ID（單字本、標籤、筆記目標）以 updatedAt 較新的為準，不累加。
+   - v8.3.0：跨年度相同義項共用 canonical ID；讀取時把舊字義 ID 的項目、筆記、標籤換成 canonical ID
+     （canonKey／canonNotes／canonLinks），兩筆內容合併、不丟棄任何文字。
    ========================================================================== */
+import { canonId } from '../canon.js';
 
 export const MINE_VERSION = 1;
 export const LIST_MAX = 200;            // 單字本數量上限（含封存，不含已刪除）
@@ -98,7 +101,7 @@ export function cleanItem(it) {
   const k = it.k === 'e' ? 'e' : it.k === 's' ? 's' : null;
   if (!k) return null;
   if (k === 'e' ? !ENTRY_RE.test(String(it.id)) : !SENSE_RE.test(String(it.id))) return null;
-  return { k, id: it.id, at: num(it.at) || 0 };
+  return { k, id: k === 's' ? canonId(it.id) : it.id, at: num(it.at) || 0 };
 }
 export function cleanList(l) {
   if (!l || typeof l !== 'object' || !LIST_ID_RE.test(String(l.id || ''))) return null;
@@ -167,6 +170,7 @@ export function removeItems(list, items, data) {
   let cur = list.items.slice();
   let removed = 0;
   items.forEach(raw => {
+    if (raw.k !== 'e') raw = { ...raw, id: canonId(raw.id) };
     if (raw.k === 'e') {
       const sids = new Set(data ? (data.senseIdsByEntry.get(raw.id) || []) : []);
       const before = cur.length;
@@ -217,6 +221,61 @@ export function noteText(n) {
   return [...Object.values(n.f || {}), ...(n.ex || []).flatMap(x => [x.en, x.zh])].join(' ');
 }
 
+/* ------------------------------ v8.3.0 canonical 義項 ------------------------------ */
+/* 's:<舊字義 ID>' → 's:<canonical ID>'；詞條與其他鍵不變 */
+export function canonKey(key) {
+  const t = parseTarget(key);
+  return t && t.kind === 's' ? 's:' + canonId(t.id) : key;
+}
+const ts = n => (n ? (n.updatedAt != null ? n.updatedAt : n.u) || 0 : 0);
+/* 合併同一義項的兩筆筆記：欄位相同保留一份、不同就兩段都留；自訂例句去重，超過上限的例句改寫進「個人筆記」欄位 */
+export function mergeNotes(key, a, b) {
+  if (!a) return b; if (!b) return a;
+  if (a.deleted && b.deleted) return ts(a) >= ts(b) ? a : b;
+  if (a.deleted) return { ...b, t: key, updatedAt: Math.max(ts(a), ts(b)) };
+  if (b.deleted) return { ...a, t: key, updatedAt: Math.max(ts(a), ts(b)) };
+  const [x, y] = ts(a) >= ts(b) ? [a, b] : [b, a];          // x：較新的一筆
+  const f = { ...(x.f || {}) };
+  Object.keys(y.f || {}).forEach(k => {
+    const v = y.f[k];
+    if (!f[k]) f[k] = v;
+    else if (f[k].trim() !== v.trim() && !f[k].includes(v)) f[k] = f[k] + '\n\n' + v;
+  });
+  const seen = new Set(), ex = [], extra = [];
+  [...(x.ex || []), ...(y.ex || [])].forEach(e => {
+    const k = (e.en || '') + '\u0001' + (e.zh || '');
+    if (seen.has(k)) return; seen.add(k);
+    (ex.length < NOTE_EX_MAX ? ex : extra).push(e);
+  });
+  if (extra.length) {
+    const txt = extra.map(e => [e.en, e.zh].filter(Boolean).join(' / ')).join('\n');
+    f.note = (f.note ? f.note + '\n\n' : '') + '（合併時多出的自訂例句）\n' + txt;
+  }
+  return { t: key, f, ex, createdAt: Math.min(a.createdAt || ts(a), b.createdAt || ts(b)) || 0, updatedAt: Math.max(ts(a), ts(b)), deleted: false };
+}
+/* 筆記對照表的鍵換成 canonical；回傳 { map, merged } */
+export function canonNotes(notes) {
+  const out = {}; let merged = 0;
+  Object.keys(notes || {}).forEach(k => {
+    const c = canonKey(k);
+    const n = c === k ? notes[k] : { ...notes[k], t: c };
+    if (c !== k) merged++;
+    out[c] = out[c] ? mergeNotes(c, out[c], n) : n;
+  });
+  return { map: out, merged };
+}
+/* 標籤連結的鍵換成 canonical；同一義項的標籤取聯集、時間取較新者 */
+export function canonLinks(links) {
+  const out = {}; let merged = 0;
+  Object.keys(links || {}).forEach(k => {
+    const c = canonKey(k), v = links[k];
+    if (c !== k) merged++;
+    if (!out[c]) { out[c] = { t: [...v.t], u: v.u }; return; }
+    out[c] = { t: [...new Set([...out[c].t, ...v.t])].slice(0, TAG_MAX), u: Math.max(out[c].u || 0, v.u || 0) };
+  });
+  return { map: out, merged };
+}
+
 /* ------------------------------ 合併（備份匯入、跨分頁） ------------------------------ */
 /* 以 updatedAt 較新者為準；相同時保留目前的（不重複累加） */
 export function mergeMap(cur, incoming) {
@@ -250,6 +309,8 @@ export function parseMine(obj) {
   (Array.isArray(obj.notes) ? obj.notes : []).forEach(n => { const c = cleanNote(n && n.t, n); if (c) out.notes[c.t] = c; else out.invalid++; });
   (Array.isArray(obj.tagDefs) ? obj.tagDefs : []).forEach(t => { const c = cleanTagDef(t); if (c) out.tagDefs[c.id] = c; else out.invalid++; });
   (Array.isArray(obj.tagLinks) ? obj.tagLinks : []).forEach(x => { const c = cleanTagLink(x && x.k, x); if (c) out.tagLinks[x.k] = c; else out.invalid++; });
+  out.notes = canonNotes(out.notes).map;
+  out.tagLinks = canonLinks(out.tagLinks).map;
   return out;
 }
 export function countMine(p) {

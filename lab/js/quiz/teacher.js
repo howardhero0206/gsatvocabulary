@@ -181,7 +181,7 @@ export function createTeacherPanel(root, hooks) {
     </section>
     <div class="qz-rv-list">${items.length ? items.slice(0, 60).map(({ q, bankLabel }) => {
       const v = validateQuestion(q, { data, optionSenses: 'warn', ...lookups });
-      const si = senseInfo(data, q.senseId);
+      const si = senseInfo(data, q.senseId, { raw: true });
       const r = bank.reviewOf(q);
       const wc = q.questionType === 'gsat-mock' ? countWords(q.questionText) : null;
       return `<article class="card qz-rv-item" data-qid="${esc(q.questionId)}">
