@@ -2,6 +2,33 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
+## [v8.3.2] — 2026-12-14　手機發音修正（claude/project-thread-xqpgkx）｜網站版本 v8.3.2（Beta）
+
+學生回報手機上使用單字卡的發音功能沒有聲音。全站發音都經過 `js/flashcards/speech.js`（瀏覽器內建 Web Speech API），這次修正這個模組，單字卡、智慧複習、自我測驗、學習工具自動朗讀與語音試聽一起受益；「歷屆學測字庫」頁沒有發音功能。
+歷屆學測字庫（`lexicon.json`：868 詞條／2,616 個原始字義、2,454 個學習單位）、111～115 原始 HTML、題庫、所有 entryId／senseId、學習紀錄（IndexedDB v1、localStorage 鍵名）、備份格式（v6）都沒有改變，也沒有新增儲存鍵。
+修改說明與實機測試步驟見 `docs/v8.3.2-notes.md`，測試見 `docs/reports/v8.3.2-test-report.md`。
+
+### 修正
+- 沒有其他語音在播放時，在點擊當下同步送出朗讀（iOS Safari 只接受使用者點擊中送出的朗讀；舊版一律先停止再用 60 毫秒計時器送出）。正在播放或剛停止其他語音時，仍先停止、等 60 毫秒再送出。
+- iPhone／iPad：在有發音功能的頁面第一次點擊或按鍵時，若這次點擊本身沒有朗讀，送出一次音量 0 的空白朗讀啟用語音（每次載入一次），讓聽音辨義第一張卡、自我測驗聽力題等「開始後自動播放」也有聲音。
+- iPhone／iPad：朗讀前把網頁音訊類型設為 `playback`（`navigator.audioSession`，iOS 16.4 起），並在第一次點擊朗讀時播放一段 0.1 秒無聲音訊（程式產生的 `data:audio/wav`），讓靜音模式下也能聽到發音。
+- 語音引擎停在暫停狀態時，朗讀前先 `resume()`；保留目前朗讀的 utterance 參照，避免被回收而收不到結束事件。
+- 自動選擇語音與設定頁語音清單排除 Apple 特效／復古語音（Albert、Bad News、Bubbles、Whisper、Eddy、Grandma 等）；語言代碼統一為 `en-US`／`en-GB`／`zh-TW`（Android 可能回傳 `en_us`）。
+- 朗讀回報錯誤，或 3 秒內沒有開始也沒有結束時，改用裝置預設語音重試一次；仍失敗時顯示「沒有播放出發音」提示與「查看說明」（20 秒內只提示一次）。
+
+### 新增
+- 個人設定 →「語音」：「聽不到發音？」說明（iPhone／iPad、Android、從 LINE／Instagram／Facebook 開啟時，依目前裝置自動展開）；在 App 內建瀏覽器開啟時顯示「改用 Safari 或 Chrome 開啟」提醒。
+- 「問題回報資訊」勾選「加入瀏覽器與裝置類型」時加入「語音：」一行（英文語音數量、自動選用的語音、iPhone 啟用狀態與音訊類型、App 內建瀏覽器、最近一次朗讀結果）。
+
+### 版本與文件
+- `js/site.js` 8.3.2（Phase 8.3.2）、`data/changelog.json` 新增 8.3.2、`sw.js` 重建（只有 `js/flashcards/speech.js`、`js/app.js`、`js/views/settings.js`、`js/site.js`、`data/changelog.json` 雜湊改變）。
+- 學生使用指南與 LINE 版加入「按發音沒有聲音」；`RELEASE-CHECKLIST.md` 加入發音實機確認；`DATA-STRUCTURE.md` 註明沒有修改資料結構。
+
+### 測試
+- 新增 `tests/e2e-v8-3-2.js`（X01～X13）：以模擬的 iOS 語音規則比較修正前後（修正前 9 個發音點全部被丟棄、修正後全部送出）、靜音模式處理只在 iPhone 執行、特效語音排除、Android 語言代碼、引擎暫停、重試與提示、說明與診斷、電腦版不受影響、只操作發音不改變學習紀錄、從 v8.3.1 更新後紀錄與語音設定保留、離線、沒有錯誤與外部請求。
+- 調整 `e2e-v8-3-1.js`：W03 版本改讀 `site.js`；W04「開啟表單」按鈕換行判斷改為垂直位置相差超過 4px 才算另一行（設定頁上方變長後，圖示與文字 top 四捨五入差 1px 被誤判為兩行）。
+- 完整回歸：單元 220、端對端 17 組 378 項全部通過（見測試報告）。
+
 ## [v8.3.1] — 2026-12-14　意見回饋表單（claude/project-thread-nxnr8m）｜網站版本 v8.3.1（Beta）
 
 Howard 提供意見回饋 Google 表單網址，個人設定 →「意見回饋」開始顯示表單連結。Phase 8 已預留這個功能（`SITE.feedbackUrl` 留空時顯示「尚未開放」），這次只設定網址並調整說明文字。

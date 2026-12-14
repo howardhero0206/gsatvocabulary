@@ -282,6 +282,7 @@ async function boot() {
     if (evt.type !== 'saved') renderNav();
   });
   favstar.install(); // v8.2.3：測驗中的個別字義星星收藏（全站事件委派與狀態同步）
+  installSpeechHelp();
 
   try {
     await loadData();
@@ -322,5 +323,20 @@ async function boot() {
 }
 let navTimer = null;
 function renderNavSoon() { clearTimeout(navTimer); navTimer = setTimeout(renderNav, 400); }
+
+/* v8.3.2：手機發音
+   - iPhone／iPad：在有發音功能的頁面第一次點擊時啟用語音（之後聽力題、自動發音等非點擊時的朗讀才有聲音）。
+   - 朗讀失敗（重試後仍沒有開始）時顯示提示，可直接前往「個人設定 → 語音」的「聽不到發音？」說明。 */
+const SPEECH_ROUTES = new Set(['flashcards', 'review', 'quiz', 'tools', 'settings']);
+let speechHintAt = 0;
+function installSpeechHelp() {
+  speech.autoUnlock(() => SPEECH_ROUTES.has(currentKey));
+  speech.onFail(() => {
+    const t = Date.now();
+    if (t - speechHintAt < 20000) return; // 連續失敗（例如自動朗讀清單）只提示一次
+    speechHintAt = t;
+    toast('沒有播放出發音。請再點一次發音按鈕，並確認音量與靜音模式。', { duration: 8000, action: { label: '查看說明', run: () => { location.hash = '#/settings?section=voice'; } } });
+  });
+}
 
 boot();

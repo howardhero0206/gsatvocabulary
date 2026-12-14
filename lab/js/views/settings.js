@@ -221,7 +221,9 @@ export function createSettingsView(root) {
     const fc = getFc(), v = getVoice();
     const voices = speech.supported() ? speech.voicesFor(fc.accent) : [];
     const tg = (label, key, list, cur, attr) => `<div class="setting"><div class="setting-text"><div class="setting-title">${label}</div></div><div class="setting-actions"><div class="toggle-group sm" role="group" aria-label="${label}">${list.map(([val, l]) => `<button type="button" ${attr}="${key}" data-v="${val}" aria-pressed="${String(cur) === String(val)}">${esc(l)}</button>`).join('')}</div></div></div>`;
-    return `${speech.supported() ? '' : `<div class="notice">${icon('info')}<span>這個瀏覽器不支援語音朗讀（Web Speech API）。</span></div>`}
+    const inApp = speech.inAppBrowser();
+    return `${speech.supported() ? '' : `<div class="notice">${icon('info')}<span>這個瀏覽器不支援語音朗讀（Web Speech API）。${inApp ? '' : '可以改用 Safari 或 Chrome 開啟本站。'}</span></div>`}
+      ${inApp ? `<div class="notice warn" data-k="voice-inapp">${icon('info')}<span>妳目前是在 ${esc(inApp)} 的內建瀏覽器中開啟本站，發音可能沒有聲音。請點右上角選單（「⋯」或「⋮」），選擇以 Safari 或 Chrome 開啟。</span></div>` : ''}
       ${tg('口音', 'accent', [['us', '美式'], ['uk', '英式']], fc.accent, 'data-fcv')}
       <div class="setting"><div class="setting-text"><div class="setting-title" id="lbl-voiceuri">語音</div><div class="setting-desc">裝置上可用的${fc.accent === 'uk' ? '英式' : '美式'}英文語音 ${fmtNum(voices.length)} 種；沒有時會改用其他英文語音。</div></div>
         <div class="setting-actions"><select class="select sm" data-fcv-sel="voiceURI" aria-labelledby="lbl-voiceuri"><option value="">自動選擇</option>${voices.map(x => `<option value="${esc(x.voiceURI)}" ${fc.voiceURI === x.voiceURI ? 'selected' : ''}>${esc(x.name)}（${esc(x.lang)}）</option>`).join('')}</select></div></div>
@@ -230,7 +232,24 @@ export function createSettingsView(root) {
       ${tg('音量', 'volume', VOLUMES.map(r => [r.value, r.label]), v.volume, 'data-vv')}
       ${tg('單字重複次數', 'repeat', REPEATS.map(r => [r, `${r} 次`]), fc.repeat, 'data-fcv')}
       <div class="setting"><div class="setting-text"><div class="setting-desc">單字卡、智慧複習與自動朗讀共用這些設定（自我測驗另有自己的語音設定）。實際可用的語音、離線時能否朗讀、關閉螢幕後是否繼續播放，都由裝置與瀏覽器決定。</div></div>
-        <div class="setting-actions"><button type="button" class="btn sm" data-act="voice-test" ${speech.supported() ? '' : 'disabled'}>${icon('sound')}試聽</button></div></div>`;
+        <div class="setting-actions"><button type="button" class="btn sm" data-act="voice-test" ${speech.supported() ? '' : 'disabled'}>${icon('sound')}試聽</button></div></div>
+      ${voiceHelpHTML()}`;
+  }
+  /* v8.3.2：聽不到發音時的檢查步驟（依目前裝置展開對應的項目） */
+  function voiceHelpHTML() {
+    const pf = pwa.platform();
+    return `<div class="install-guide voice-help" data-k="voice-help"><h3 class="about-subhead">聽不到發音？</h3>
+      <details ${pf === 'ios' || pf === 'ios-other' ? 'open' : ''}><summary>iPhone／iPad</summary><ol>
+        <li>先按一次「試聽」。本站會盡量讓手機在靜音模式下也能發音；如果還是沒有聲音，請關閉機身側邊的靜音開關（或控制中心的靜音），再試一次。</li>
+        <li>播放時按機身側邊的音量鍵調大聲；連接藍牙耳機時，聲音會從耳機播出。</li>
+        <li>仍沒有聲音時，關閉本站分頁後重新開啟。</li></ol></details>
+      <details ${pf === 'android' ? 'open' : ''}><summary>Android</summary><ol>
+        <li>播放時按音量鍵，調大「媒體」音量（不是鈴聲音量）。</li>
+        <li>到手機「設定」搜尋「文字轉語音」，確認偏好的引擎是 Google 語音服務，並已下載英文語音資料。</li>
+        <li>請用 Chrome 開啟本站。</li></ol></details>
+      <details><summary>從 LINE、Instagram、Facebook 開啟時</summary><ol>
+        <li>這些 App 的內建瀏覽器常常無法發音。請點右上角選單（「⋯」或「⋮」），選擇以 Safari 或 Chrome 開啟本站。</li></ol></details>
+      <p class="section-note">還是不行時，請到「意見回饋」的「問題回報資訊」，勾選「加入瀏覽器與裝置類型」後按「產生並複製」，把內容（含語音狀態）貼到意見回饋表單。</p></div>`;
   }
 
   function render() {
@@ -517,7 +536,8 @@ export function createSettingsView(root) {
   async function diagText(opts) {
     const st = pwa.state();
     const lines = [`GSAT Vocabulary Lab 問題回報資訊`, `網站版本：v${SITE.version}（${SITE.phase}）`, `字庫資料版本：${data.dataVersion || '—'}`, `離線功能：${st.supported ? (off && off.ready ? `已完成（build ${off.build}）` : '未完成') : '不支援'}`, `從主畫面開啟：${st.standalone ? '是' : '否'}`, `目前頁面：${(location.hash || '#/').split('?')[0]}`];
-    if (opts.device) lines.push(`瀏覽器：${navigator.userAgent}`, `螢幕寬度：${window.innerWidth}px`);
+    // v8.3.2：勾選「加入瀏覽器與裝置類型」時一併加入語音狀態（語音數、自動選用的語音），協助判斷手機沒有發音的原因
+    if (opts.device) lines.push(`瀏覽器：${navigator.userAgent}`, `螢幕寬度：${window.innerWidth}px`, `語音：${speech.diagnose()}`);
     if (opts.counts && ov) lines.push(`已學習字義：${ov.senses}、作答紀錄：${ov.logs}、測驗：${ov.attempts}、單字本：${ov.lists}、筆記：${ov.notes}`);
     lines.push('（以上內容只在妳貼上時才會分享）');
     return lines.join('\n');
