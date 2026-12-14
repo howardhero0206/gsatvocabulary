@@ -2,6 +2,27 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
+## [v8.3.1] — 2026-12-14　意見回饋表單（claude/project-thread-nxnr8m）｜網站版本 v8.3.1（Beta）
+
+Howard 提供意見回饋 Google 表單網址，個人設定 →「意見回饋」開始顯示表單連結。Phase 8 已預留這個功能（`SITE.feedbackUrl` 留空時顯示「尚未開放」），這次只設定網址並調整說明文字。
+歷屆學測字庫（`lexicon.json`：868 詞條／2,616 個原始字義、2,454 個學習單位）、111～115 原始 HTML、題庫、所有 entryId／senseId、學習紀錄（IndexedDB v1、localStorage 鍵名）、備份格式（v6）都沒有改變。
+修改說明見 `docs/v8.3.1-notes.md`，測試見 `docs/reports/v8.3.1-test-report.md`。
+
+### 網站
+- `js/site.js`：`feedbackUrl` 設為 `https://forms.gle/LWhMEf1NcKW7ajgT8`（仍只接受 `docs.google.com/forms` 或 `forms.gle` 開頭）。
+- 個人設定 →「意見回饋」：顯示「填寫意見回饋」與「開啟表單」按鈕，在新分頁開啟（`target="_blank" rel="noopener noreferrer"`，表單頁拿不到原網頁），按鈕加上 `aria-label`「開啟意見回饋表單（在新分頁開啟）」；說明改為「會在新分頁開啟」，並說明網站不會自動附上任何學習紀錄。
+- 「問題回報資訊」的說明改為「方便回報問題時貼到意見回饋表單」（未設定表單時仍為「貼上」）。
+- 「關於本站」相關說明列原本就會在設定表單網址後出現「意見回饋」連結，這次一起顯示。
+- 未設定表單網址時的「意見回饋表單尚未開放」說明仍保留在程式中（改回空字串即恢復）。
+
+### 版本與文件
+- `js/site.js` 8.3.1（Phase 8.3.1）、`data/changelog.json` 新增 8.3.1、`sw.js` 重建（快取 `gsat-vocab-lab-8.3.1-<build>`；只有 `js/site.js`、`js/views/settings.js`、`data/changelog.json` 的雜湊改變，其他核心檔案沿用舊快取）。
+- 學生使用指南與 LINE 版加入「開啟表單」；`RELEASE-CHECKLIST.md` 勾選意見回饋表單；`phase8-notes.md`、`phase8.2-notes.md` 註明已設定；`v8.3.0-notes.md` 第 8 節記錄 Howard 於 2026-12-14 確認同一詞卡內 16 組相同字義維持合併。
+
+### 測試
+- 新增 `tests/e2e-v8-3-1.js`（W01～W08）：連結網址與屬性、在新分頁開啟且 `window.opener` 為 null、鍵盤操作、手機／平板／深色模式排版與對比、操作前後學習紀錄完全相同、從 v8.3.0 更新後紀錄完全相同、離線快取與離線顯示、沒有 JavaScript 錯誤與外部請求。
+- 調整 `unit-phase8.mjs` U818 與 `e2e-phase8.js` V24（原本要求「表單網址為空、不顯示連結」，改為只允許 `site.js` 設定的表單連結，且必須新分頁＋noopener；網址為空時仍要求顯示「尚未開放」）、`unit-v8-3-0.mjs` C17（版本號不低於 8.3.0）、`e2e-v8-3-0.js` H17（更新後的版本改讀 `site.js`）。
+
 ## [v8.3.0] — 2026-12-13　跨年度重複義項整合及學習紀錄同步（claude/project-thread-p64h6k）｜網站版本 v8.3.0（Beta）
 
 同一個字或片語出現在不同年度（例如 call for 在 111 與 113）時，原題義、延伸義、補充義會重複出現，而且每一份各自有熟悉度、星號、單字卡標記與複習紀錄。這次在全站建立跨年度的「學習單位」（canonical sense），相同的義項只學一次、紀錄全站同步，並把學生既有紀錄安全地合併。

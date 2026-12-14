@@ -226,9 +226,13 @@ await check('U817', '功能定義：列印 10 種版型、10 個智慧單字本�
   return { ok: nFmt === 10 && nSmart === 10 && nGuide === 11 && /HIGH_FREQ_YEARS = 2/.test(smart) && /MULTI_SENSE_MIN = 3/.test(smart), detail: `版型 ${nFmt}、智慧單字本 ${nSmart}、指南 ${nGuide}` };
 });
 /* ---------------------------------------------------------------- U818 */
-await check('U818', '意見回饋未設定時不顯示連結；只接受 Google 表單網址', () => {
+await check('U818', '意見回饋只接受 Google 表單網址；未設定時顯示「尚未開放」（v8.3.1 起已設定表單網址，以新分頁開啟）', () => {
   const site = read('js/site.js'), set = read('js/views/settings.js');
-  return { ok: /feedbackUrl: ''/.test(site) && /docs\\\.google\\\.com\\\/forms/.test(set) && /forms\\\.gle/.test(set) && /意見回饋表單尚未開放/.test(set), detail: 'SITE.feedbackUrl 為空；設定頁顯示「尚未開放」' };
+  /* v8.3.1：Howard 提供表單網址，feedbackUrl 不再是空字串；未設定時的「尚未開放」說明仍保留在程式中 */
+  const url = (/feedbackUrl: '([^']*)'/.exec(site) || [])[1];
+  const okUrl = /^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)[^\s"'<>]+$/.test(url || '');
+  const okLink = /href="\$\{esc\(fb\)\}" target="_blank" rel="noopener noreferrer"/.test(set);
+  return { ok: okUrl && okLink && /docs\\\.google\\\.com\\\/forms/.test(set) && /forms\\\.gle/.test(set) && /意見回饋表單尚未開放/.test(set), detail: `SITE.feedbackUrl ${url || '（空）'}；新分頁＋noopener ${okLink}；未設定時的說明保留` };
 });
 /* ---------------------------------------------------------------- U819 */
 await check('U819', '字庫與 111～115 原始 HTML 未修改（與 ' + BASE_REF + ' 的 SHA-256 相同；Phase 8.2 起題庫可經 PR 修正，Phase 8.2.1 起待審題可依審查修訂稿更新，ID 檢查見 unit7 U25）；868 詞條、2,616 字義', () => {

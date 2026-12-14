@@ -389,10 +389,10 @@ export function createSettingsView(root) {
       <section class="section" data-section="feedback" aria-labelledby="h-feedback">
         <div class="section-head"><h2 class="section-title" id="h-feedback" tabindex="-1">意見回饋</h2></div>
         <div class="card settings-group">
-          ${fb ? `<div class="setting"><div class="setting-text"><div class="setting-title">填寫意見回饋</div><div class="setting-desc">表單由 Google 表單提供，會在新視窗開啟。網站不會自動附上妳的任何學習紀錄。</div></div>
-            <div class="setting-actions"><a class="btn sm primary" href="${esc(fb)}" target="_blank" rel="noopener noreferrer">${icon('external')}開啟表單</a></div></div>`
+          ${fb ? `<div class="setting" data-k="feedback-form"><div class="setting-text"><div class="setting-title">填寫意見回饋</div><div class="setting-desc">使用上有任何建議，或發現錯誤、操作問題，都歡迎填寫意見回饋表單。表單由 Google 表單提供，會在新分頁開啟；網站不會自動附上妳的任何學習紀錄。</div></div>
+            <div class="setting-actions"><a class="btn sm primary" href="${esc(fb)}" target="_blank" rel="noopener noreferrer" aria-label="開啟意見回饋表單（在新分頁開啟）">${icon('external')}開啟表單</a></div></div>`
             : '<p class="section-note">意見回饋表單尚未開放。開放後會在這裡出現連結。</p>'}
-          <div class="setting"><div class="setting-text"><div class="setting-title">問題回報資訊</div><div class="setting-desc">產生一段文字，方便回報問題時貼上。預設只有網站版本與目前功能；勾選後才會加入其他資訊，內容只會複製到剪貼簿，不會自動傳送。</div>
+          <div class="setting"><div class="setting-text"><div class="setting-title">問題回報資訊</div><div class="setting-desc">產生一段文字，方便回報問題時${fb ? '貼到意見回饋表單' : '貼上'}。預設只有網站版本與目前功能；勾選後才會加入其他資訊，內容只會複製到剪貼簿，不會自動傳送。</div>
               <label class="opt"><input type="checkbox" data-diag="device">加入瀏覽器與裝置類型</label>
               <label class="opt"><input type="checkbox" data-diag="counts">加入學習紀錄的數量摘要（不含內容）</label></div>
             <div class="setting-actions"><button type="button" class="btn sm" data-act="diag">${icon('copy')}產生並複製</button></div></div>

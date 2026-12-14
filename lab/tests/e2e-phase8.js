@@ -800,14 +800,18 @@ function makeVariant(version, { breakFile = null } = {}) {
     await c.close();
     return { ok: shown && pos === '1 / 11' && last === '11 / 11' && gone && stillGone && back, detail: `顯示 ${shown}（${pos} → ${last}）；跳過後消失 ${gone}、重新整理仍不出現 ${stillGone}；設定重新開啟 ${back}` };
   });
-  await step('V24', '意見回饋', '尚未設定表單網址時不顯示假連結；診斷資訊需自行按下才產生，且不含學習內容或個人資料', async () => {
+  await step('V24', '意見回饋', '只顯示 site.js 設定的 Google 表單連結（v8.3.1 起已設定；新分頁＋noopener），沒有其他外部連結；診斷資訊需自行按下才產生，且不含學習內容或個人資料', async () => {
     await go(P, '#/settings?section=feedback', '[data-section="feedback"]');
-    const links = await P.$$eval('[data-section="feedback"] a[href^="http"]', a => a.map(x => x.href));
+    const links = await P.$$eval('[data-section="feedback"] a[href^="http"]', a => a.map(x => ({ href: x.getAttribute('href'), target: x.target, rel: x.rel })));
     const text0 = ws(await P.textContent('[data-section="feedback"]'));
     await P.click('[data-act="diag"]'); await P.waitForTimeout(400);
     const diag = await P.evaluate(() => { const t = document.querySelector('[data-section="feedback"] textarea, .diag-text'); return t ? (t.value || t.textContent) : ''; });
     const leak = [A.headword, 'V8 筆記', 'V8 測試單字本', 'HYPERLINK'].filter(w => diag.includes(w));
-    return { ok: !links.length && /尚未開放/.test(text0) && diag.length > 20 && !leak.length, detail: `外部連結 ${links.length}；診斷資訊 ${diag.length} 字，含個人內容 ${leak.length ? leak.join('、') : '無'}` };
+    /* v8.3.1：site.js 已設定表單網址 → 只允許這一個連結；未設定（空字串）時仍要求不顯示連結並顯示「尚未開放」 */
+    const fbUrl = (/feedbackUrl: '([^']*)'/.exec(fs.readFileSync(path.join(labDir, 'js/site.js'), 'utf8')) || [])[1] || '';
+    const linkOk = fbUrl ? links.length === 1 && links[0].href === fbUrl && links[0].target === '_blank' && /noopener/.test(links[0].rel) && !/尚未開放/.test(text0)
+      : !links.length && /尚未開放/.test(text0);
+    return { ok: linkOk && diag.length > 20 && !leak.length, detail: `外部連結 ${links.length}${links.length ? '（' + links.map(l => `${l.href} ${l.target} ${l.rel}`).join('；') + '）' : ''}；診斷資訊 ${diag.length} 字，含個人內容 ${leak.length ? leak.join('、') : '無'}` };
   });
   await step('V25', '關於本站', '版本單一來源：頁尾、關於本站、離線與 App、sw.js、更新紀錄皆為目前版本（site.js）；Beta 標示；署名', async () => {
     await go(P, '#/settings?section=about', '[data-k="site-version"]');
