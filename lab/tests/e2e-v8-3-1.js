@@ -189,7 +189,7 @@ function contrastOf(sel) {
       const ja = JSON.stringify(a), jb = JSON.stringify(b);
       const nSense = (a.idb.senseStates || []).length;
       const leak = sd.senses.filter(id => diag.includes(id));
-      const ok = sd.n > 0 && nSense >= 10 && ja === jb && !!aboutLink && !leak.length && /8\.3\.1/.test(diag);
+      const ok = sd.n > 0 && nSense >= 10 && ja === jb && !!aboutLink && !leak.length && diag.includes(`v${SITE_VERSION}`); // v8.3.2：版本改讀 site.js
       return { ok, detail: `寫入 ${sd.n} 筆；senseStates ${nSense} 筆；IndexedDB ${Object.keys(a.idb).length} 個 store、localStorage ${Object.keys(a.ls).length} 個鍵；前後相同 ${ja === jb}；關於本站連結 ${!!aboutLink}；問題回報資訊含字義 ID ${leak.length}` };
     });
 
@@ -203,7 +203,9 @@ function contrastOf(sel) {
         const m = await p.evaluate(sel => {
           const a = document.querySelector(sel); const r = a.getBoundingClientRect();
           const rg = document.createRange(); rg.selectNodeContents(a);
-          const lines = new Set([...rg.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top))).size;
+          /* v8.3.2：垂直位置相差超過 4px 才算另一行（按鈕位在非整數像素時，圖示與文字的 top 四捨五入可能差 1px） */
+          const tops = [...rg.getClientRects()].filter(x => x.width > 0).map(x => x.top).sort((x, y) => x - y);
+          const lines = tops.reduce((n, t, i) => n + (i && t - tops[i - 1] > 4 ? 1 : 0), tops.length ? 1 : 0);
           const ref = document.querySelector('[data-section="feedback"] [data-act="diag"]');
           return { l: r.left, r: r.right, h: Math.round(r.height), refH: ref ? Math.round(ref.getBoundingClientRect().height) : null, vw: innerWidth, docW: document.documentElement.scrollWidth, lines, theme: document.documentElement.dataset.theme || getComputedStyle(document.documentElement).colorScheme };
         }, SEL);
