@@ -22,6 +22,8 @@ const shots = path.join(out, 'shots');
 fs.mkdirSync(shots, { recursive: true });
 const labDir = path.resolve(path.dirname(path.dirname(lexPath)));
 const repo = path.dirname(labDir);
+/* v8.3.1：H17 更新後的版本改讀 site.js（v8.3.0 以後的版本也要能從 v8.2.4 更新並完成整合） */
+const SITE_VERSION = (fs.readFileSync(path.join(labDir, 'js/site.js'), 'utf8').match(/version:\s*'([^']+)'/) || [])[1];
 const origin = new URL(base).origin;
 const OLD_REF = process.env.OLD_REF || 'd48a48d';   // v8.2.4
 const OLD = `${origin}/_old830/lab/`;
@@ -506,7 +508,7 @@ const isAliasId = id => [CALL113, EDGE113, FEAT115, ARISE115].includes(id);
     await C2.close();
 
     /* ============================================================ H17：已安裝 PWA 的實際更新 */
-    await step('H17', 'PWA', '已安裝的 v8.2.4（Service Worker 控制中）→ 背景下載 v8.3.0 →「立即更新」：版本 8.3.0、離線快取含對照檔、舊 ID 紀錄完成整合', async () => {
+    await step('H17', 'PWA', '已安裝的 v8.2.4（Service Worker 控制中）→ 背景下載目前版本（v8.3.0 以上）→「立即更新」：版本為 site.js 版本、離線快取含對照檔、舊 ID 紀錄完成整合', async () => {
       const srv = await startServer(path.join(repo, '_old830', 'lab'));
       const c = await browser.newContext(DESK);
       const p = await c.newPage(); const errs = watch(p);
@@ -521,7 +523,7 @@ const isAliasId = id => [CALL113, EDGE113, FEAT115, ARISE115].includes(id);
         await p.waitForSelector('#pwa-update:not([hidden]) [data-pwa="apply"]', { timeout: 90000 });
         await shot(p, 'desktop-pwa-update-banner');
         await p.click('#pwa-update [data-pwa="apply"]');
-        await p.waitForFunction(() => (document.querySelector('.footer-ver') || {}).textContent === 'v8.3.0', null, { timeout: 60000 });
+        await p.waitForFunction(v => (document.querySelector('.footer-ver') || {}).textContent === 'v' + v, SITE_VERSION, { timeout: 60000 });
         await p.waitForFunction(() => window.__gsatBooted === true, null, { timeout: 60000 });
         await p.waitForTimeout(1200);
         const v1 = (await p.textContent('.footer-ver')).trim();
@@ -529,7 +531,7 @@ const isAliasId = id => [CALL113, EDGE113, FEAT115, ARISE115].includes(id);
         const senses = await IDB.all(p, 'senseStates');
         const m = await IDB.meta(p, 'canonicalMigration');
         const call = senses.find(x => x.id === CALL);
-        const ok = v0 === 'v8.2.4' && v1 === 'v8.3.0' && !!cached && m && m.state === 'done' && !senses.some(x => isAliasId(x.id)) && call && call.level === 2 && call.fav && !errs.length;
+        const ok = v0 === 'v8.2.4' && v1 === `v${SITE_VERSION}` && !!cached && m && m.state === 'done' && !senses.some(x => isAliasId(x.id)) && call && call.level === 2 && call.fav && !errs.length;
         return { ok, detail: `${v0} → ${v1}；離線快取 ${cached || '沒有對照檔'}；整合 ${m && m.state}；call for 熟悉度 ${call && call.level}、收藏 ${call && call.fav}；錯誤 ${errs.length}${errs.length ? '：' + errs[0] : ''}` };
       } finally { await c.close(); srv.close(); }
     });

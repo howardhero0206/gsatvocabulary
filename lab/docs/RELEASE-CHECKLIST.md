@@ -39,6 +39,6 @@
 ## D. 正式版（結束 Beta）時
 
 - [ ] `js/site.js` 的 `beta` 改為 `false`。
-- [ ] 設定意見回饋 Google 表單網址（`feedbackUrl`，只接受 `docs.google.com/forms` 或 `forms.gle`）。
+- [x] 設定意見回饋 Google 表單網址（`feedbackUrl`，只接受 `docs.google.com/forms` 或 `forms.gle`）。v8.3.1 已設定 `https://forms.gle/LWhMEf1NcKW7ajgT8`。
 - [ ] 回覆 `phase8-notes.md` 第 3 節與 Phase 4～7 的待確認事項。
 - [ ] 熟字僻義與學測模擬題完成教師審查後，經 PR 更新 `data/quiz/review-overrides.json`。

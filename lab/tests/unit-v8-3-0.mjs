@@ -350,7 +350,7 @@ await check('C16', '學習分析：v8.3.0 以前的每日熟悉度快照（原�
 });
 
 /* ================================================================ C17 */
-await check('C17', '版本與離線清單：site 8.3.0、changelog 一致、sw.js 含 canonical-senses.json、build_offline --check 與介面用字通過', () => {
+await check('C17', '版本與離線清單：site 8.3.0 以上、changelog 一致、sw.js 含 canonical-senses.json、build_offline --check 與介面用字通過', () => {
   const site = readFileSync(resolve(lab, 'js/site.js'), 'utf8');
   const ver = (site.match(/version:\s*'([^']+)'/) || [])[1];
   const phase = (site.match(/phase:\s*'([^']+)'/) || [])[1];
@@ -359,7 +359,9 @@ await check('C17', '版本與離線清單：site 8.3.0、changelog 一致、sw.j
   const chk = spawnSync(process.execPath, [resolve(lab, 'tools/build_offline.mjs'), '--check'], { cwd: repo, encoding: 'utf8' });
   const ui = spawnSync(process.execPath, [resolve(lab, 'tests/check-ui-text.mjs')], { cwd: repo, encoding: 'utf8' });
   const noName = !/Howard|張/.test(JSON.stringify(cl));
-  const ok = ver === '8.3.0' && phase === 'Phase 8.3.0' && cl.version === ver && /"data\/canonical-senses\.json"/.test(sw) && !/data\/canonical\//.test(sw) && chk.status === 0 && ui.status === 0 && noName;
+  /* v8.3.1：之後的版本只要求版本號 ≥ 8.3.0 且 SITE.phase 為「Phase <版本>」短格式 */
+  const geq = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return true; };
+  const ok = geq(ver, '8.3.0') && phase === `Phase ${ver}` && cl.version === ver && /"data\/canonical-senses\.json"/.test(sw) && !/data\/canonical\//.test(sw) && chk.status === 0 && ui.status === 0 && noName;
   return { ok, detail: `site ${ver}（${phase}）、changelog ${cl.version}（不含開發者姓名 ${noName}）；sw 含對照檔 ${/canonical-senses/.test(sw)}、不含建置檔 ${!/data\/canonical\//.test(sw)}；build_offline --check ${chk.status === 0 ? '通過' : '失敗'}；介面用字 ${ui.status === 0 ? '通過' : '失敗：' + ui.stdout.slice(-200)}` };
 });
 
