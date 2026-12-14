@@ -8,10 +8,10 @@
 export const SITE = Object.freeze({
   name: 'GSAT Vocabulary Lab',
   nameZh: '學測英文字彙學習平台',
-  /* 網站版本：主版號對應開發階段（Phase 2.1 → 2.1.x、Phase 3 → 3.0.x、Phase 4 → 4.0.x、Phase 5 → 5.0.x、Phase 6 → 6.0.x、Phase 7 → 7.0.x、Phase 8 → 8.0.x、Phase 8.1 → 8.1.x、Phase 8.2 → 8.2.0、Phase 8.2.1 → 8.2.1、v8.2.2 手機版介面微調 → 8.2.2、v8.2.3 測驗個別字義收藏 → 8.2.3、v8.2.4 選項字義 → 8.2.4、v8.3.0 跨年度相同義項整合 → 8.3.0、v8.3.1 意見回饋表單 → 8.3.1）；字庫資料版本另見 data/manifest.json。
+  /* 網站版本：主版號對應開發階段（Phase 2.1 → 2.1.x、Phase 3 → 3.0.x、Phase 4 → 4.0.x、Phase 5 → 5.0.x、Phase 6 → 6.0.x、Phase 7 → 7.0.x、Phase 8 → 8.0.x、Phase 8.1 → 8.1.x、Phase 8.2 → 8.2.0、Phase 8.2.1 → 8.2.1、v8.2.2 手機版介面微調 → 8.2.2、v8.2.3 測驗個別字義收藏 → 8.2.3、v8.2.4 選項字義 → 8.2.4、v8.3.0 跨年度相同義項整合 → 8.3.0、v8.3.1 意見回饋表單 → 8.3.1、v8.3.2 手機發音修正 → 8.3.2）；字庫資料版本另見 data/manifest.json。
      這是全站唯一的版本來源：sw.js 的快取版本由 tools/build_offline.mjs 從這裡讀取，data/changelog.json 最新版本必須相同。 */
-  version: '8.3.1',
-  phase: 'Phase 8.3.1',
+  version: '8.3.2',
+  phase: 'Phase 8.3.2',
   releasedAt: '2026-12-14',
   intro: '專為臺灣高中生準備學測英文設計的字彙學習平台。整合 111～115 學年度學測英文單字，'
     + '每個字義都附中英文例句與學測出處，並可個別標記熟悉度、收藏、以互動單字卡練習、'

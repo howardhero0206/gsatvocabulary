@@ -12,8 +12,8 @@
 
 const PREFIX = 'gsat-vocab-lab-';
 /* ---- BEGIN GENERATED（node lab/tools/build_offline.mjs；請勿手動修改） ---- */
-const VERSION = '8.3.1';
-const BUILD = 'eeb1f05d8c29';
+const VERSION = '8.3.2';
+const BUILD = '3a4b5aea78b6';
 const CORE = [
   ["assets/favicon.svg","edc7a418a0a7fa3e1cf66d60eb81fe46584b919a50596696cb5674a44ead7d5a",265],
   ["assets/icons/apple-touch-icon-180.png","461e7a08fe5ddb0410ee8fb51ae481cecf2b2f33371c1770b1f8dc36746d2670",3431],
@@ -30,7 +30,7 @@ const CORE = [
   ["css/review.css","8980b65bc9f96f9d6c3f3b03a88dbb649d5b2803059e68cb9fbc09769db0944f",22898],
   ["css/tools.css","54e176bb0bb314366f2e64926c7f3552e881ddcf744c6a1b0a851121bc3fcdc5",12132],
   ["data/canonical-senses.json","0198f77637d8a68118288ab69e2fbc37055ec115293a7b3f8ed987f3667d8c03",37874],
-  ["data/changelog.json","115a3062ae2460cab18c70133fe0b65d8803fcb75e2bd1afde67a0e5bf2caa97",10107],
+  ["data/changelog.json","5ba353e71044f5580024c39b78e91cf82e39deda6409e3b4f90d9b62e8912862",11000],
   ["data/lexicon.json","72f5b02a97fb731d4ff333981d63b4fb1c02d2f759443333c75932f78ed31396",2593167],
   ["data/manifest.json","9577df43e53d6738c69fa1d1db3360d8d3fbffe0a487a4dda02894ebb3a1230a",2973],
   ["data/quiz/index.json","9571ae35cdd3d55e6c51cbeec63989867f5d5c46b1842ed5dc789b5c8453464d",47968],
@@ -51,7 +51,7 @@ const CORE = [
   ["js/analytics/range.js","7f7f83c5a00a162229e4416e345e178d225868f6ba89bd04abae485391c44594",5175],
   ["js/analytics/report.js","5a21ba02412c19b2ae43fdde0349ea88ca63842e39095ae6ced14de7284497ef",11756],
   ["js/analytics/summary.js","79894f13ad2915849146fe5a7d245489a2081674babe1a511b9bee8b788bccdf",3387],
-  ["js/app.js","fb55e8573c140db8bb1ea0f3300f8c2dba5dbf54d5e34c130f616c64ed717705",17796],
+  ["js/app.js","437c7206c9fe6a289fa7350b2de34b2574d8f608c42c538e88c4745666069da9",18745],
   ["js/backup.js","117ab379e6d7e597169b441baff40d61cef563bc92c628cd0caa9272636c8e68",31328],
   ["js/canon.js","e2f01c163b334fc88edec09a9e692d7aa27741cd6ca1bdabe00bd0d41791791c",7289],
   ["js/canonmigrate.js","fc20ad7d1e9625d4893ee9880362811f2f8d74d1065ef83e597933416d91cf5c",16728],
@@ -63,7 +63,7 @@ const CORE = [
   ["js/flashcards/gesture.js","4e0e1610814dd44e97196cc74dc53064909c1361dd34f42858d4435b614d0e72",4573],
   ["js/flashcards/render.js","2c94b50def0038f7b9dc3dbe4ef17595989e0e85e20e31647a2ee1402f332472",15487],
   ["js/flashcards/session.js","fd90f7a8e82ccb74aa5bb018bed4588d92d5c7013903e5f6d6959b78a72ba14c",6742],
-  ["js/flashcards/speech.js","480804d4a69857598f0fe8b25d1b6d7d3c5d7084f8f6b9d1c5a6c2fe278d475a",5795],
+  ["js/flashcards/speech.js","0d860bdebad9f351f9dbba5f7ec46df6a240562146e148804fd7ab6be9ed6234",17108],
   ["js/guide.js","62f4b38aa4feac32dcccd21f34a755c1a028fcfb13110eac0bc410e290b31029",5578],
   ["js/levels.js","4d1a1e55d561ad7331b5adcaa0ab8792a0b29c9a2714d5f21e1808935247b102",766],
   ["js/mine/launch.js","6cd7809a9738c1728bab5daed0628ca91a0119b027652b70bfbfc84d8d72410d",3977],
@@ -104,7 +104,7 @@ const CORE = [
   ["js/reviewlog.js","1ea5f4dd371308c0be18b4d65ef2b161b95f97bea9ce875ed359a8c5f1e1c68e",10332],
   ["js/search.js","89c54603af30c7c377731abc063dfb6cf15dd15371ecfa9d31ae312cb07f937a",10144],
   ["js/settings.js","2dce1bacf77d89515cf5b6c3825ceb3d466d94ed4febfa4a76664e6363bb822a",6586],
-  ["js/site.js","8a7893655c7a0b895da9011a4359880272e02b7951ec0d299fc594f5a561f46d",3097],
+  ["js/site.js","30862767d4c1a485995b14940e6857d671761c196b8c89fa81830a304aacad91",3135],
   ["js/srs/engine.js","8502327173c66227b66b7a6ad2ed117497edfb3a9b86260978dc6d76215c63a6",28208],
   ["js/srs/evidence.js","e1c5f759a21760a329c89e773f5cf35c83bbda0c56b579a18025f323f934df79",3774],
   ["js/srs/fsrs.js","bf32940a8fb0ae261cbd6c1d1104d58d7f7035eb293d4d24f60bf07cf7298b42",6392],
@@ -128,7 +128,7 @@ const CORE = [
   ["js/views/planner.js","5a29a4e1f62c6a9fa1473e56bec35d69d3a9d1b0e0e98ae993bdacab2e040dab",64772],
   ["js/views/quiz.js","e7544f2540f8668ae613540c0543da62ddecfba26aac4f2b966d45f7f8e5912e",57984],
   ["js/views/review.js","f7072bf70a193d6e01841e27f5e3d59d1efabdbd9c81ba9bbcacd2c08caa3d02",108214],
-  ["js/views/settings.js","0002c77e49283cca9bf78ff91e9b4ddbed49b6f840b458d4170847e061af7acb",56663],
+  ["js/views/settings.js","0897809fa1eda793c83da058150a7ce9f8056381618a98f751a0c825930f7f29",58965],
   ["js/views/tools.js","007fa77dfec5665f60f899755df8cdc88fc94caeb4efcb345a686e9144afba39",42278],
   ["js/voice.js","c710141497c58aaa80c82bf267daf43c679d07e7a7c309a0869d7163649e6a24",2664],
   ["manifest.webmanifest","cb2bcf61165a8171550f90fe1d3e270dc5870b28cd786aa86ddaae4b1b9d6794",960],
