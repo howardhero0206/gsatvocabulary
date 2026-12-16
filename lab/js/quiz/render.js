@@ -76,8 +76,10 @@ function audioHTML(q, ans, mode, ctx) {
   const left = limit ? Math.max(0, limit - plays) : null;
   if (ctx && !ctx.speechOK) return `<p class="qz-nospeech">${icon('info', 'icon-sm')}這台裝置目前沒有可用的英文語音，無法播放這一題。妳可以先跳過，或在設定中確認語音。</p>`;
   const dis = mode === 'run' && left === 0;
+  // v8.3.4：手機／平板在作答畫面提醒靜音模式與音量（聽力題沒有聲音就無法作答）
+  const hint = mode === 'run' && ctx && ctx.speechHint ? `<p class="qz-audio-help" data-k="speech-hint">${icon('info', 'icon-sm')}<span>${esc(ctx.speechHint)}</span></p>` : '';
   return `<div class="qz-audio"><button type="button" class="btn primary qz-play" data-qz="play" ${dis ? 'disabled' : ''} aria-label="播放英文發音">${icon('sound')}${plays ? '重播' : '播放'}發音</button>
-    <span class="qz-audio-note">${limit ? (left ? `還可以播放 ${left} 次` : '已達播放次數上限') : '可重複播放'}</span></div>`;
+    <span class="qz-audio-note">${limit ? (left ? `還可以播放 ${left} 次` : '已達播放次數上限') : '可重複播放'}</span></div>${hint}`;
 }
 
 /* 選項 */

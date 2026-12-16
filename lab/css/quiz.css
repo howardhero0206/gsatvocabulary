@@ -163,6 +163,8 @@
 .qz-audio { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .qz-play { padding: 12px 20px; font-size: calc(15px * var(--fs)); }
 .qz-audio-note { font-size: calc(13px * var(--fs)); color: var(--text-3); }
+.qz-audio-help { display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 0; font-size: calc(13px * var(--fs)); line-height: 1.6; color: var(--text-2); }
+.qz-audio-help .icon { flex: none; margin-top: 3px; }
 .qz-nospeech { display: flex; gap: 6px; color: var(--qz-flag); font-size: calc(14px * var(--fs)); }
 .fs-sm { --qz-scale: .88; }
 .fs-lg { --qz-scale: 1.14; }

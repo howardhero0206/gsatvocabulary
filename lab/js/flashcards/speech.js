@@ -6,13 +6,18 @@
    v8.3.2 手機版沒有聲音的修正：
    1. 沒有其他語音在播放時，在點擊當下「同步」送出朗讀（iPhone／iPad 的 Safari 只接受使用者點擊中送出的朗讀，
       計時器延遲送出時可能被直接丟棄）；有語音正在播放時才先停止、稍候再送出（避免部分瀏覽器吞掉新的朗讀）。
-   2. iPhone／iPad：第一次在有發音功能的頁面點擊時先啟用語音（prime），之後的自動朗讀（聽力題、自動發音）才有聲音；
-      朗讀前把網頁音訊設為「播放」類型（navigator.audioSession，iOS 16.4 起）並播放一次極短的無聲音訊，
-      讓手機在靜音模式下也能聽到發音（實際效果依 iOS 版本而定）。
+   2. iPhone／iPad：第一次在有發音功能的頁面點擊時先啟用語音（prime），之後的自動朗讀（聽力題、自動發音）才有聲音。
    3. 朗讀前若語音引擎停在「暫停」狀態先恢復；保留目前朗讀的參照，避免被回收後收不到結束事件。
    4. 語音語言代碼統一為 en-US 格式（部分 Android 瀏覽器回傳 en_us）；排除 Apple 的特效／復古語音
       （Albert、Bubbles、Whisper、Eddy 等），避免自動選到怪聲或極小聲的語音。
    5. 朗讀失敗或逾時沒有開始時，改用裝置預設語音重試一次；仍失敗才通知畫面顯示「聽不到發音」說明。
+   v8.3.4 修正（iPad 自我測驗聽音辨義按「重播發音」沒有聲音）：
+   6. 移除 v8.3.2 的「網頁音訊設為播放類型（navigator.audioSession）＋播放無聲音訊」：
+      WebKit 的網頁語音使用自己的音訊工作階段，這兩項無法讓語音在靜音模式下出聲（有實機回報證實），
+      而 iOS 27.0～27.2 的網頁語音與 <audio> 會互相中斷（WebKit bug 218815），可能讓之後的朗讀都沒有聲音。
+      靜音模式下 iPhone／iPad 的網頁語音不會出聲，改以畫面提示請學生關閉靜音。
+   7. 從背景回到前景時，如果語音引擎留著不屬於本站目前朗讀的佇列（卡住），先清除，下一次按發音就能播放。
+   8. 手機／平板的聽力題提示（deviceHint）；問題回報資訊加入開啟方式（主畫面 App／瀏覽器）、引擎狀態與最近 5 次朗讀結果。
    ========================================================================== */
 
 import { getVoice as voicePrefs } from '../voice.js';
@@ -33,6 +38,7 @@ let primed = false;
 let inGesture = false;     // 目前是否在使用者點擊／按鍵事件中（autoUnlock 設定）
 let lastCancelAt = -1e9;
 let lastResult = null;     // 最近一次朗讀結果（問題回報資訊用）
+const recent = [];         // v8.3.4：最近 5 次朗讀結果（問題回報資訊用；只記成功或失敗代碼，不記朗讀內容）
 
 const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
 
@@ -42,6 +48,22 @@ export function supported() { return !!(synth && Utter); }
 export const appleTouch = /iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && !!NAV && (NAV.maxTouchPoints || 0) > 1);
 /* 需要先在點擊中啟用語音的裝置（WebKit 在 iOS／iPadOS 的限制） */
 export function needsUnlock() { return supported() && appleTouch && !primed; }
+export const android = /Android/i.test(UA);
+/* v8.3.4：聽力題下方的裝置提示（只在手機／平板顯示；電腦版回傳空字串） */
+export function deviceHint() {
+  if (!supported()) return '';
+  if (appleTouch) return '聽不到聲音？iPhone／iPad 開著靜音模式時網頁發音不會出聲，請先關閉靜音，再調高音量。';
+  if (android) return '聽不到聲音？請按音量鍵調高「媒體」音量。';
+  return '';
+}
+/* 主畫面 App（加入主畫面後開啟）或一般瀏覽器 */
+export function displayMode() {
+  try {
+    if (NAV && NAV.standalone) return '主畫面 App';
+    if (W && W.matchMedia && W.matchMedia('(display-mode: standalone)').matches) return '主畫面 App';
+  } catch (e) { /* noop */ }
+  return '瀏覽器';
+}
 /* App 內建瀏覽器：語音支援常不完整（例如部分 Android 版本完全沒有語音） */
 export function inAppBrowser() {
   if (/ Line\/\d/.test(UA)) return 'LINE';
@@ -156,34 +178,26 @@ export function stop() {
   try { synth.cancel(); } catch (e) { /* noop */ }
 }
 
-/* ---------------- iPhone／iPad：啟用語音與靜音模式 ---------------- */
-let silentEl = null;
-let silentPlayed = false;
-function silentWavURI() {
-  const n = 800; // 0.1 秒、8 kHz、8-bit 單聲道的無聲音訊
-  const b = new Uint8Array(44 + n);
-  const dv = new DataView(b.buffer);
-  const s = (o, str) => { for (let i = 0; i < str.length; i++) b[o + i] = str.charCodeAt(i); };
-  s(0, 'RIFF'); dv.setUint32(4, 36 + n, true); s(8, 'WAVE'); s(12, 'fmt ');
-  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-  dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
-  s(36, 'data'); dv.setUint32(40, n, true); b.fill(128, 44);
-  let bin = '';
-  for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
-  return 'data:audio/wav;base64,' + btoa(bin);
+/* v8.3.4：從背景回到前景時清除卡住的語音佇列（Safari 有時會留著無法播放的朗讀，之後的朗讀都排在後面） */
+let recoveryOn = false;
+export function installRecovery() {
+  if (recoveryOn || !W || !supported() || typeof document === 'undefined') return () => {};
+  recoveryOn = true;
+  const check = () => {
+    if (document.visibilityState !== 'visible' || current) return;
+    let stuck = false;
+    try { stuck = !!(synth.speaking || synth.pending); } catch (e) { stuck = false; }
+    if (!stuck) return;
+    lastCancelAt = now();
+    try { synth.cancel(); } catch (e) { /* noop */ }
+  };
+  const onShow = () => setTimeout(check, 0);
+  document.addEventListener('visibilitychange', onShow);
+  W.addEventListener('pageshow', onShow);
+  return () => { recoveryOn = false; document.removeEventListener('visibilitychange', onShow); W.removeEventListener('pageshow', onShow); };
 }
-/* 朗讀前：網頁音訊設為「播放」類型（靜音模式下仍可聽到），並播放一次無聲音訊讓設定生效（只在 iPhone／iPad） */
-function prepareAudio() {
-  if (!appleTouch) return;
-  try { if (NAV.audioSession && NAV.audioSession.type !== 'playback') NAV.audioSession.type = 'playback'; } catch (e) { /* noop */ }
-  if (silentPlayed || typeof Audio === 'undefined') return;
-  try {
-    if (!silentEl) { silentEl = new Audio(silentWavURI()); silentEl.preload = 'auto'; silentEl.setAttribute('playsinline', ''); }
-    const p = silentEl.play();
-    if (p && typeof p.then === 'function') p.then(() => { silentPlayed = true; }, () => { /* 不在點擊中時會被擋下，下次點擊再試 */ });
-    else silentPlayed = true;
-  } catch (e) { /* noop */ }
-}
+
+/* ---------------- iPhone／iPad：啟用語音 ---------------- */
 /* 在使用者點擊中呼叫：送出一段無聲的空白朗讀，解除 iOS 對「非點擊時朗讀」的限制（每次載入頁面只需一次） */
 export function prime() {
   if (!needsUnlock()) return false;
@@ -219,6 +233,8 @@ export function autoUnlock(shouldPrime) {
 
 function report(ok, code, text) {
   lastResult = { ok, code: code || '', at: Date.now() };
+  recent.push(lastResult);
+  if (recent.length > 5) recent.shift();
   if (ok) return;
   failListeners.forEach(fn => { try { fn({ code: code || 'error', text }); } catch (e) { /* noop */ } });
 }
@@ -229,9 +245,13 @@ export function diagnose() {
   const p = pickVoice('us', '');
   const parts = [`英文語音 美式 ${us.length}、英式 ${uk.length}（全部語音 ${(voiceCache.length ? voiceCache : loadVoices()).length}）`,
     `自動選用 ${p.voice ? `${p.voice.name}（${langOf(p.voice)}）` : '裝置預設'}`];
-  if (appleTouch) parts.push(`iPhone／iPad：語音${primed ? '已啟用' : '尚未啟用'}、音訊類型 ${NAV.audioSession ? NAV.audioSession.type : '不支援設定'}`);
+  if (appleTouch) parts.push(`iPhone／iPad：語音${primed ? '已啟用' : '尚未啟用'}`);
+  parts.push(`開啟方式 ${displayMode()}`);
   if (inAppBrowser()) parts.push(`${inAppBrowser()} 內建瀏覽器`);
-  if (lastResult) parts.push(`最近一次朗讀：${lastResult.ok ? '已開始播放' : `失敗（${lastResult.code}）`}`);
+  let st = '';
+  try { st = `${synth.speaking ? '播放中' : '閒置'}${synth.pending ? '、有排隊' : ''}${synth.paused ? '、暫停' : ''}`; } catch (e) { st = '無法讀取'; }
+  parts.push(`引擎狀態 ${st}`);
+  if (recent.length) parts.push(`最近 ${recent.length} 次朗讀：${recent.map(h => (h.ok ? '開始' : `失敗(${h.code})`)).join('、')}`);
   return parts.join('；');
 }
 
@@ -256,7 +276,6 @@ export function speak(text, opts = {}) {
   /* Phase 8：自動朗讀可念中文字義（opts.lang 'zh-TW'）；沒有中文語音的裝置由瀏覽器決定念法或略過 */
   const pick = zh ? pickZhVoice() : pickVoice(opts.accent || 'us', opts.voiceURI || '');
   const baseLang = zh ? 'zh-TW' : (opts.accent === 'uk' ? 'en-GB' : 'en-US');
-  prepareAudio();
   if (inGesture && appleTouch) primed = true; // 點擊中送出的朗讀本身就會啟用 iOS 語音
   let n = 0;
   let retried = false;

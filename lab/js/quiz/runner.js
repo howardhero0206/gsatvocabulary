@@ -38,6 +38,7 @@ let LOOKUPS = null;
 export function createRunner(root, draft, hooks) {
   const data = hooks.data;
   const speechOK = speech.supported();
+  const speechHint = speech.deviceHint(); // v8.3.4：聽力題下方的靜音／音量提醒（只在手機與平板）
   let qz = getQz();
   let destroyed = false, submitting = false, submitted = false, lockedByOther = false;
   let paused = !!draft.paused;
@@ -47,7 +48,7 @@ export function createRunner(root, draft, hooks) {
   let focus = !!(draft.focus ?? qz.focusDefault);
   if (!LOOKUPS) LOOKUPS = lexiconLookups(data);
   // favStars：答案公布後在選項與同詞條字義旁顯示個別字義星星（v8.2.3；作答中不顯示，見 render.js）
-  const ctxBase = () => ({ data, lookups: LOOKUPS, speechOK, playLimit: qz.playLimit, matchSel, favStars: true, optionSense: bank.optionSenseOf });
+  const ctxBase = () => ({ data, lookups: LOOKUPS, speechOK, speechHint, playLimit: qz.playLimit, matchSel, favStars: true, optionSense: bank.optionSenseOf });
   const Q = () => draft.questions[draft.cur];
   const A = (i = draft.cur) => draft.answers[i];
   const exam = draft.style === 'exam';

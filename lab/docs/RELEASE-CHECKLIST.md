@@ -21,7 +21,7 @@
 - [ ] 已開啟舊版的分頁：30 分鐘內（或按「檢查更新」）出現更新提示；「立即更新」後版本正確、紀錄保留。
 - [ ] `111gsat.html`～`115gsat.html` 仍可正常開啟（不受 Service Worker 影響）。
 - [ ] 手機實機（iPhone Safari、Android Chrome）與學校電腦：依 `reports/phase8.1-device-verification.md` 的 A～D 項確認。
-- [ ] 發音（v8.3.2 起）：iPhone 靜音開關開／關各按一次單字卡喇叭、聽音辨義第一張自動播放、自我測驗聽力題自動播放；Android Chrome 同上；從 LINE 開啟時語音設定頁出現改用瀏覽器提醒（步驟見 `docs/v8.3.2-notes.md` 第 6 節）。
+- [ ] 發音（v8.3.2 起；v8.3.4 起靜音模式下不出聲屬正常）：iPhone／iPad 關閉靜音後按一次單字卡喇叭、聽音辨義第一張自動播放、自我測驗聽力題自動播放與「重播發音」（含從主畫面圖示開啟）；Android Chrome 同上；從 LINE 開啟時語音設定頁出現改用瀏覽器提醒（步驟見 `docs/v8.3.2-notes.md` 第 6 節）。
 
 ## B2. 全高三開放前（v8.1.0 起）
 

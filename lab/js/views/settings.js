@@ -291,14 +291,15 @@ export function createSettingsView(root) {
         <div class="setting-actions"><button type="button" class="btn sm" data-act="voice-test" ${speech.supported() ? '' : 'disabled'}>${icon('sound')}試聽</button></div></div>
       ${voiceHelpHTML()}`;
   }
-  /* v8.3.2：聽不到發音時的檢查步驟（依目前裝置展開對應的項目） */
+  /* v8.3.2：聽不到發音時的檢查步驟（依目前裝置展開對應的項目）；v8.3.4 改寫 iPhone／iPad：靜音模式下網頁發音不會出聲 */
   function voiceHelpHTML() {
     const pf = pwa.platform();
     return `<div class="install-guide voice-help" data-k="voice-help"><h3 class="about-subhead">聽不到發音？</h3>
       <details ${pf === 'ios' || pf === 'ios-other' ? 'open' : ''}><summary>iPhone／iPad</summary><ol>
-        <li>先按一次「試聽」。本站會盡量讓手機在靜音模式下也能發音；如果還是沒有聲音，請關閉機身側邊的靜音開關（或控制中心的靜音），再試一次。</li>
-        <li>播放時按機身側邊的音量鍵調大聲；連接藍牙耳機時，聲音會從耳機播出。</li>
-        <li>仍沒有聲音時，關閉本站分頁後重新開啟。</li></ol></details>
+        <li>iPhone／iPad 開著靜音模式時，網頁發音不會出聲（網站無法改變這個設定）。請先關閉靜音：iPhone 用機身側邊的靜音開關或動作按鈕；iPad 打開控制中心，按一下鈴鐺圖示。</li>
+        <li>按「試聽」，播放時按機身側邊的音量鍵調大聲；連接藍牙耳機時，聲音會從耳機播出。</li>
+        <li>從主畫面的圖示開啟時如果還是沒有聲音，請改用 Safari 開啟本站試試。</li>
+        <li>仍沒有聲音時，把本站完全關閉（從多工畫面往上滑掉）後重新開啟。</li></ol></details>
       <details ${pf === 'android' ? 'open' : ''}><summary>Android</summary><ol>
         <li>播放時按音量鍵，調大「媒體」音量（不是鈴聲音量）。</li>
         <li>到手機「設定」搜尋「文字轉語音」，確認偏好的引擎是 Google 語音服務，並已下載英文語音資料。</li>
