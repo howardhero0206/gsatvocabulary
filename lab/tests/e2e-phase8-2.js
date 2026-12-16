@@ -244,7 +244,7 @@ function noSpeechInit() { try { Object.defineProperty(window, 'speechSynthesis',
   /* ============================== X06：共用電腦提醒 ============================== */
   await step('X06', '使用說明', '「個人設定 → 資料與隱私」顯示 Howard 指定的共用電腦提醒，且不再建議清除共用電腦上的紀錄；7 天備份與不同步說明仍在', async () => {
     const { c, p } = await fresh(PHONE, 'phone');
-    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="import"]');
+    await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="import"]');
     const body = await p.evaluate(() => document.querySelector('.main').innerText);
     const has = body.includes(HOWARD);
     const clear = /共用電腦[^\n]{0,40}清除/.test(body);

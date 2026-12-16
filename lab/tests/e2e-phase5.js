@@ -123,7 +123,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
   const draftOf = p => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), LS_DRAFT);
   async function importBackup(p, obj, mode = 'merge', site = base) {
     await p.goto(site + '#/'); await p.waitForSelector('.stats');
-    await p.goto(site + '#/settings'); await p.waitForSelector('[data-act="import"]');
+    await p.goto(site + '#/settings?section=privacy'); await p.waitForSelector('[data-act="import"]');
     await p.setInputFiles('#import-file', { name: 'fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)) });
     await p.waitForSelector('.modal input[name="imode"]');
     if (mode === 'replace') await p.check('.modal input[value="replace"]');
@@ -554,7 +554,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await setup(p, { size: 5 });
     await start(p);
     await finishPractice(p, [true, false, true, false, true]);
-    await p.goto(base + '#/'); await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="export"]');
+    await p.goto(base + '#/'); await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="export"]');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="export"]')]);
     const file = path.join(out, 'export-phase5.json'); await dl.saveAs(file);
     const obj = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -563,7 +563,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     const n1 = (await idbAll(p, 'quizResults')).length;
     await importBackup(p, backup({ senses: [senseRec(MC[0], 2, Date.now())] }));
     const n2 = (await idbAll(p, 'quizResults')).length;
-    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="clear"]');
+    await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="clear"]');
     await p.click('[data-act="clear"]'); await p.click('.modal-actions .btn.danger-solid');
     await p.fill('#confirm-clear', '清除'); await p.click('.modal-actions .btn.danger-solid'); await p.waitForTimeout(800);
     const n3 = (await idbAll(p, 'quizResults')).length;
@@ -863,7 +863,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await finishPractice(p, [true, false, true, false, true]);
     const afterQuiz = await snap();
     const theme = await p.evaluate(() => document.documentElement.getAttribute('data-theme'));
-    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="export"]');
+    await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="export"]');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="export"]')]);
     const file = path.join(out, 'upgrade-export.json'); await dl.saveAs(file);
     const ex = JSON.parse(fs.readFileSync(file, 'utf8'));

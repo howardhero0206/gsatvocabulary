@@ -175,7 +175,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
   const metaKeys = async p => (await idbAll(p, 'meta')).map(m => m.key);
   async function importBackup(p, obj, mode = 'merge', site = base) {
     await p.goto(site + '#/'); await p.waitForSelector('.stats');
-    await p.goto(site + '#/settings'); await p.waitForSelector('[data-act="import"]');
+    await p.goto(site + '#/settings?section=privacy'); await p.waitForSelector('[data-act="import"]');
     await p.setInputFiles('#import-file', { name: 'fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)) });
     await p.waitForSelector('.modal input[name="imode"]');
     const text = ws(await p.textContent('.modal'));
@@ -188,14 +188,14 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
   }
   async function exportBackup(p, name) {
     await p.goto(base + '#/'); await p.waitForSelector('.stats');
-    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="export"]');
+    await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="export"]');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="export"]')]);
     const file = path.join(out, name); await dl.saveAs(file);
     return JSON.parse(fs.readFileSync(file, 'utf8'));
   }
   async function clearAll(p) {
     await p.goto(base + '#/'); await p.waitForSelector('.stats');
-    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="clear"]');
+    await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="clear"]');
     await p.click('[data-act="clear"]'); await p.click('.modal-actions .btn.danger-solid');
     await p.fill('#confirm-clear', '清除'); await p.click('.modal-actions .btn.danger-solid'); await p.waitForTimeout(900);
   }
@@ -720,7 +720,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
   await step('A23', '回歸', 'Phase 1～6 及 2.1 主要頁面仍可開啟；版本 v7.0.0 以上（Phase 8 起 v8.x）；導覽全部啟用（Phase 8 起 11 項）', async () => {
     const { c, p } = await withFixture();
     const seen = [];
-    for (const [h, sel] of [['#/library', '#count-library'], ['#/flashcards', '[data-fc="start"]'], ['#/review', '.rv-view'], ['#/quiz', '.qz-setup'], ['#/planner', '.pl-view'], ['#/my', '#count-my'], ['#/my?tab=errors', '.eb-view'], ['#/settings', '[data-act="export"]'], ['#/analytics', '.an-view']]) {
+    for (const [h, sel] of [['#/library', '#count-library'], ['#/flashcards', '[data-fc="start"]'], ['#/review', '.rv-view'], ['#/quiz', '.qz-setup'], ['#/planner', '.pl-view'], ['#/my', '#count-my'], ['#/my?tab=errors', '.eb-view'], ['#/settings?section=privacy', '[data-act="export"]'], ['#/analytics', '.an-view']]) {
       await p.goto(base + '#/'); await p.waitForSelector('.stats');
       await p.goto(base + h); await p.waitForSelector(sel, { timeout: 15000 }); seen.push(h);
     }

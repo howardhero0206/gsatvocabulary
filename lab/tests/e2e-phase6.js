@@ -160,7 +160,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
   }
   async function importBackup(p, obj, mode = 'merge', site = base) {
     await p.goto(site + '#/'); await p.waitForSelector('.stats');
-    await p.goto(site + '#/settings'); await p.waitForSelector('[data-act="import"]');
+    await p.goto(site + '#/settings?section=privacy'); await p.waitForSelector('[data-act="import"]');
     await p.setInputFiles('#import-file', { name: 'fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)) });
     await p.waitForSelector('.modal input[name="imode"]');
     const text = ws(await p.textContent('.modal'));
@@ -173,14 +173,14 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
   }
   async function exportBackup(p, name) {
     await p.goto(base + '#/'); await p.waitForSelector('.stats');
-    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="export"]');
+    await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="export"]');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="export"]')]);
     const file = path.join(out, name); await dl.saveAs(file);
     return JSON.parse(fs.readFileSync(file, 'utf8'));
   }
   async function clearAll(p) {
     await p.goto(base + '#/'); await p.waitForSelector('.stats');
-    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="clear"]');
+    await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="clear"]');
     await p.click('[data-act="clear"]'); await p.click('.modal-actions .btn.danger-solid');
     await p.fill('#confirm-clear', '清除'); await p.click('.modal-actions .btn.danger-solid'); await p.waitForTimeout(900);
   }
@@ -808,7 +808,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const txt1 = await importBackup(p, backup({ formatVersion: 1, senses: [senseRec(MC[12], 1, t)] }), 'replace');
     const plans = await allPlans(p);
     const ss = await idbAll(p, 'senseStates');
-    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="import"]');
+    await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="import"]');
     await p.setInputFiles('#import-file', { name: 'future.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup({ formatVersion: 99 }))) }); // Phase 7 起 v5 為正式格式，改用更新的未知版本
     await p.waitForTimeout(600);
     const rejected = !(await p.$('.modal input[name="imode"]'));
@@ -913,7 +913,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
   await step('S24', 'Phase 1～5 回歸', '既有功能仍正常：字庫、單字卡、智慧複習、自我測驗、錯題本、我的單字本、設定都能開啟；版本 v6.0.0 以上；學習分析可開啟（Phase 7 起已完成）', async () => {
     const { c, p } = await fresh();
     const seen = [];
-    for (const [h, sel] of [['#/library', '.lib-results, .library, .entry-list, .results'], ['#/flashcards', '[data-fc="start"]'], ['#/review', '.rv-view'], ['#/quiz', '.qz-setup'], ['#/my', '.view'], ['#/my?tab=errors', '.eb-view'], ['#/settings', '[data-act="export"]'], ['#/analytics', '.an-view']]) {
+    for (const [h, sel] of [['#/library', '.lib-results, .library, .entry-list, .results'], ['#/flashcards', '[data-fc="start"]'], ['#/review', '.rv-view'], ['#/quiz', '.qz-setup'], ['#/my', '.view'], ['#/my?tab=errors', '.eb-view'], ['#/settings?section=privacy', '[data-act="export"]'], ['#/analytics', '.an-view']]) {
       await p.goto(base + '#/'); await p.waitForSelector('.stats');
       await p.goto(base + h); await p.waitForSelector(sel, { timeout: 15000 }); seen.push(h);
     }

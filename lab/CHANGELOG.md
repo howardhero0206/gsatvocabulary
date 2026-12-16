@@ -2,6 +2,28 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
+## [v8.3.3] — 2026-12-16　個人設定可收合區塊（claude/project-thread-0ai662）｜網站版本 v8.3.3（Beta）
+
+Howard 提供參考截圖，要求把個人設定的各項目改成可以收合（手機上原本要一直往下捲）。只修改設定頁的版面與互動。
+歷屆學測字庫（`lexicon.json`：868 詞條／2,616 個原始字義、2,454 個學習單位）、111～115 原始 HTML、題庫、所有 entryId／senseId、學習紀錄（IndexedDB v1、localStorage 鍵名）、備份格式（v6）都沒有改變，也沒有新增儲存鍵。
+修改說明見 `docs/v8.3.3-notes.md`，測試見 `docs/reports/v8.3.3-test-report.md`。
+
+### 變更
+- 個人設定 11 個區塊（外觀、字庫顯示、語音、資料與隱私、離線與 App、使用指南、意見回饋、鍵盤操作、熟悉度計算規則、關於本站、版本更新紀錄）都可以收合：收合時標題列是一張卡片（標題、原本的說明文字、向下箭頭），整列可點；展開時標題回到一般區塊標題、箭頭朝上，內容在下方。各區塊內容與按鈕完全沒有改變。
+- 頁面上方的膠囊目錄（`nav.set-toc`）改為「全部展開／全部收合」按鈕。
+- 第一次開啟只展開「外觀」；按展開／收合時，把展開中的區塊記在原有的介面狀態 `gsatVocabLab.ui.v1` 的 `settings.open`（不新增儲存鍵、不列入備份）。只開啟網頁不寫入任何資料。
+- 網址指定的區塊（`#/settings?section=…`：側邊署名、頁尾「關於本站」、備份提醒、發音失敗「查看說明」、更新提示、使用指南步驟、「關於本站」相關說明）一定展開，和以前一樣捲到該區塊並把焦點放在標題；同一個網址再點一次也會重新展開。
+- 頁尾署名：「關於本站」展開時和以前一樣不重複；收合時由頁尾顯示開發者與學校（手機、平板；電腦版一直由側邊欄顯示）。`app.css` 的規則改為 `.app[data-route="settings"]:has(.set-sec.about.is-open) .footer-credit`。
+- 無障礙與動態：標題為 `<h2>` 內的 `<button aria-expanded aria-controls>`，Tab／Enter／空白鍵可操作，收合內容以 `hidden` 隱藏；展開動畫 0.15 秒，動態效果「減少」或裝置減少動態效果時不播放。
+
+### 版本與文件
+- `js/site.js` 8.3.3（Phase 8.3.3）、`data/changelog.json` 新增 8.3.3、`sw.js` 重建（`js/views/settings.js`、`css/mine.css`、`css/app.css`、`js/site.js`、`data/changelog.json` 雜湊改變）。
+- `README.md`、`docs/STORAGE.md`（`ui.v1` 的 `settings` 欄位）、`docs/DATA-STRUCTURE.md`（註明沒有修改資料結構）。
+
+### 測試
+- 新增 `tests/e2e-v8-3-3.js`（Y01～Y14）。
+- 舊測試直接開啟 `#/settings` 再操作「資料與隱私」或「關於本站」的項目，改為開啟 `#/settings?section=privacy`／`?section=about`（和網站上的實際連結相同）：`e2e-phase2.js`、`e2e-phase2-1.js`、`e2e-phase3.js`、`e2e-phase4.js`、`e2e-phase5.js`、`e2e-phase6.js`、`e2e-phase7.js`、`e2e-phase8-2.js`，共 26 行，判斷條件沒有修改。
+
 ## [v8.3.2] — 2026-12-14　手機發音修正（claude/project-thread-xqpgkx）｜網站版本 v8.3.2（Beta）
 
 學生回報手機上使用單字卡的發音功能沒有聲音。全站發音都經過 `js/flashcards/speech.js`（瀏覽器內建 Web Speech API），這次修正這個模組，單字卡、智慧複習、自我測驗、學習工具自動朗讀與語音試聽一起受益；「歷屆學測字庫」頁沒有發音功能。

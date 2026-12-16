@@ -138,7 +138,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
   }
   async function importBackup(p, obj, mode = 'merge') {
     await p.goto(base + '#/'); await p.waitForSelector('.stats');
-    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="import"]');
+    await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="import"]');
     await p.setInputFiles('#import-file', { name: 'fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)) });
     await p.waitForSelector('.modal input[name="imode"]');
     if (mode === 'replace') await p.check('.modal input[value="replace"]');
@@ -560,7 +560,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     await p.click('[data-rv="pause"]'); await p.waitForSelector('.rv-view');
     const before = (await allStates(p)).map(strip).sort((a, b) => a.senseId < b.senseId ? -1 : 1);
     const lv0 = await levels(p);
-    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="export"]');
+    await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="export"]');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="export"]')]);
     const file = path.join(out, 'export-phase4.json'); await dl.saveAs(file);
     const obj = JSON.parse(fs.readFileSync(file, 'utf8'));
