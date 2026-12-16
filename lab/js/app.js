@@ -331,6 +331,7 @@ const SPEECH_ROUTES = new Set(['flashcards', 'review', 'quiz', 'tools', 'setting
 let speechHintAt = 0;
 function installSpeechHelp() {
   speech.autoUnlock(() => SPEECH_ROUTES.has(currentKey));
+  speech.installRecovery();
   speech.onFail(() => {
     const t = Date.now();
     if (t - speechHintAt < 20000) return; // 連續失敗（例如自動朗讀清單）只提示一次

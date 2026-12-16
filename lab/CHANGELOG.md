@@ -2,6 +2,28 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
+## [v8.3.4] — 2026-12-16　iPhone／iPad 聽力題發音修正（claude/project-thread-xqpgkx）｜網站版本 v8.3.4（Beta）
+
+Howard 轉述學生回報：iPad 上自我測驗「聽音辨義」按「重播發音」沒有聲音（截圖為從主畫面圖示開啟的 v8.3.3）。全站發音都經過 `js/flashcards/speech.js`，這次修改這個模組、聽力題的提示與設定頁說明。
+歷屆學測字庫（`lexicon.json`：868 詞條／2,616 個原始字義、2,454 個學習單位）、111～115 原始 HTML、題庫、計分、所有 entryId／senseId、學習紀錄（IndexedDB v1、localStorage 鍵名）、備份格式（v6）都沒有改變，也沒有新增儲存鍵。
+修改說明見 `docs/v8.3.4-notes.md`，測試見 `docs/reports/v8.3.4-test-report.md`。
+
+### 變更
+- 移除 v8.3.2 的 `prepareAudio()`（朗讀前設定 `navigator.audioSession.type = 'playback'`、第一次點擊時播放 0.1 秒無聲音訊）。WebKit 的網頁語音使用自己的音訊工作階段（`AVSpeechSynthesizer` 的 `usesApplicationAudioSession = NO`），這兩項無法讓語音在靜音模式出聲，已有實機回報證實；iOS 27.0～27.2 的網頁語音又與 `<audio>`、音訊工作階段互相中斷（WebKit bug 218815 重新開啟，修正尚未出現在 iOS 27.3 beta），可能讓之後的朗讀都沒有聲音。
+- 新增 `speech.installRecovery()`（`app.js` 開機時安裝）：從背景回到前景（`visibilitychange`、`pageshow`）時，若引擎留著不屬於本站目前朗讀的播放或排隊，先 `cancel()` 清除。
+- 自我測驗聽音辨義、聽音拼字：手機與平板在「播放發音」下方顯示提示（`[data-k="speech-hint"]`；iPhone／iPad 提醒關閉靜音模式並調高音量，Android 提醒調高媒體音量）；電腦版、結果頁與試卷不顯示。iPad 以電腦版網站模式開啟（UA 為 Macintosh）也能辨識。
+- 個人設定 →「語音」→「聽不到發音？」的 iPhone／iPad 步驟改寫：靜音模式下網頁發音不會出聲、iPhone 用靜音開關或動作按鈕、iPad 從控制中心按鈴鐺、主畫面 App 沒有聲音時改用 Safari、完全關閉後重新開啟。
+- 問題回報資訊（勾選「加入瀏覽器與裝置類型」時）的「語音：」行：移除「音訊類型」，加入開啟方式（主畫面 App／瀏覽器）、引擎狀態（播放中／閒置、排隊、暫停）與最近 5 次朗讀結果（開始／失敗代碼，不含朗讀內容）。
+
+### 版本與文件
+- `js/site.js` 8.3.4（Phase 8.3.4）、`data/changelog.json` 新增 8.3.4、`sw.js` 重建（`js/flashcards/speech.js`、`js/app.js`、`js/quiz/render.js`、`js/quiz/runner.js`、`css/quiz.css`、`js/views/settings.js`、`js/site.js`、`data/changelog.json` 雜湊改變）。
+- `README.md`、`docs/DATA-STRUCTURE.md`（註明沒有修改資料結構）、`docs/STUDENT-GUIDE.md`、`docs/STUDENT-GUIDE-LINE.md`、`docs/RELEASE-CHECKLIST.md`、`docs/v8.3.2-notes.md`（加註 v8.3.4 更正）。
+
+### 測試
+- 新增 `tests/e2e-v8-3-4.js`（Z01～Z09）。
+- `tests/e2e-v8-3-2.js` X03：原本檢查「按發音時 audioSession 設為 playback、播放無聲音訊」，改為檢查 v8.3.4 的行為（不改 audioSession、不播放音訊）；第一次點擊啟用語音的檢查不變。
+- `tests/e2e-v8-3-3.js` Y11：逐區塊比對 v8.3.2 的設定頁內容時，略過 v8.3.4 刻意改寫的「聽不到發音？」iPhone／iPad 段落，其他判斷不變；Y13：最新更新紀錄改為檢查目前版本，另外確認 8.3.3「可收合」紀錄仍在。
+
 ## [v8.3.3] — 2026-12-16　個人設定可收合區塊（claude/project-thread-0ai662）｜網站版本 v8.3.3（Beta）
 
 Howard 提供參考截圖，要求把個人設定的各項目改成可以收合（手機上原本要一直往下捲）。只修改設定頁的版面與互動。

@@ -271,7 +271,9 @@ async function seed(p) {
     });
 
     /* ============================================================ X03 */
-    await step('X03', 'iPhone', 'iPhone 靜音模式準備：按發音時 navigator.audioSession 設為 playback、在點擊中播放一次無聲音訊（data:audio/wav）；第一次在發音頁面點擊（非發音按鈕）時送出一次空白朗讀啟用語音，且只有一次', async () => {
+    /* v8.3.4 起移除「audioSession 設為 playback＋無聲音訊」（無法讓網頁語音在靜音模式出聲，見 docs/v8.3.4-notes.md）：
+       本項改為檢查 v8.3.4 的行為——按發音時不改 audioSession、不播放任何音訊；第一次點擊啟用語音的部分不變 */
+    await step('X03', 'iPhone', 'iPhone 啟用語音：第一次在發音頁面點擊（非發音按鈕）時送出一次空白朗讀啟用語音，且只有一次；按發音時不改 navigator.audioSession、不播放無聲音訊（v8.3.4 起）', async () => {
       const { c, p } = await newCtx(IPHONE, 'X03', { strict: true, audioSession: true });
       await boot(p);
       const t0 = await p.evaluate(() => navigator.audioSession.type);
@@ -292,8 +294,8 @@ async function seed(p) {
       await c.close();
       const blanks = primeRec.filter(x => x.text === '');
       const ok = t0 === 'auto' && home.n === 0 && !home.unlocked && blanks.length === 1 && blanks[0].volume === 0 && afterPrime.unlocked && afterPrime.type === 'auto' && afterPrime.plays === 0
-        && s.type === 'playback' && s.plays.length === 1 && /^data:audio\/wav/.test(s.plays[0].src) && s.plays[0].inG && s.spoken.length === 1 && plays2 === 1;
-      return { ok, detail: `初始 ${t0}；總覽點擊後啟用 ${home.unlocked}；單字卡頁兩次點擊 → 空白朗讀 ${blanks.length} 次（音量 ${blanks[0] && blanks[0].volume}）、音訊類型 ${afterPrime.type}；按發音後 ${s.type}、無聲音訊 ${s.plays.length} 次（${s.plays[0] && s.plays[0].src}…，在點擊中 ${s.plays[0] && s.plays[0].inG}）；第二次按發音不再播放無聲音訊（共 ${plays2}）` };
+        && s.type === 'auto' && s.plays.length === 0 && s.spoken.length === 1 && s.spoken[0].inG && plays2 === 0;
+      return { ok, detail: `初始 ${t0}；總覽點擊後啟用 ${home.unlocked}；單字卡頁兩次點擊 → 空白朗讀 ${blanks.length} 次（音量 ${blanks[0] && blanks[0].volume}）、音訊類型 ${afterPrime.type}；按發音後音訊類型 ${s.type}、無聲音訊 ${s.plays.length} 次、在點擊中送出 ${s.spoken.length}；再按一次後無聲音訊共 ${plays2} 次` };
     });
 
     /* ============================================================ X04 */

@@ -450,7 +450,7 @@ const consistent = st => st.every(x => (x.exp === 'true') === x.shown && x.shown
     });
 
     /* ============================================================ Y11 */
-    await step('Y11', '內容不變', `每個區塊展開後的文字、按鈕與輸入元件和 v8.3.2（${OLD_REF}）完全相同（只差版本號與新增的 8.3.3 更新紀錄）`, async () => {
+    await step('Y11', '內容不變', `每個區塊展開後的文字、按鈕與輸入元件和 v8.3.2（${OLD_REF}）完全相同（只差版本號、新增的更新紀錄與 v8.3.4 改寫的 iPhone／iPad 發音說明）`, async () => {
       const snap = async (site, tag) => {
         const { c, p } = await newCtx(DESK, tag);
         await goSettings(p, '#/settings', site);
@@ -480,6 +480,8 @@ const consistent = st => st.every(x => (x.exp === 'true') === x.shown && x.shown
         let a = oldS[k].text, b = newS[k].text;
         if (k === 'about') { a = a.replace(/v8\.3\.2（Phase 8\.3\.2）/, 'VER').replace(/2026-12-14/, 'DATE'); b = b.replace(new RegExp(`v${SITE_VERSION.replace(/\./g, '\\.')}（Phase ${SITE_VERSION.replace(/\./g, '\\.')}）`), 'VER').replace(/2026-12-16/, 'DATE'); }
         if (k === 'changelog') { const i = b.indexOf('v8.3.2・'); b = i >= 0 ? b.slice(i) : b; a = a.slice(a.indexOf('v8.3.2・')); }
+        /* v8.3.4 改寫了「聽不到發音？」的 iPhone／iPad 步驟（刻意的內容修改），比對時略過這一段 */
+        if (k === 'voice') { const cut = t => t.replace(/(聽不到發音？)\s*iPhone／iPad[\s\S]*?(Android)/, '$1 IOS-HELP $2'); a = cut(a); b = cut(b); }
         if (k === 'offline') { a = a.replace(/v8\.3\.2（build [0-9a-f]+）|v8\.3\.2/g, 'VER').replace(/已完成：VER，核心檔案[^需]*/, ''); b = b.replace(new RegExp(`v${SITE_VERSION.replace(/\./g, '\\.')}（build [0-9a-f]+）|v${SITE_VERSION.replace(/\./g, '\\.')}`, 'g'), 'VER').replace(/已完成：VER，核心檔案[^需]*/, ''); }
         if (a !== b) diffs.push(`${k} 文字`);
         if (JSON.stringify(oldS[k].ctrls) !== JSON.stringify(newS[k].ctrls)) diffs.push(`${k} 按鈕（舊 ${oldS[k].ctrls.length}／新 ${newS[k].ctrls.length}）`);
@@ -526,6 +528,8 @@ const consistent = st => st.every(x => (x.exp === 'true') === x.shown && x.shown
       const foot = ws(await p.textContent('.footer-ver'));
       await p.goto(base + '#/settings?section=changelog'); await p.waitForSelector('[data-section="changelog"] .changelog', { timeout: 15000 });
       const first = ws(await p.textContent('[data-section="changelog"] .changelog > li:first-child h3'));
+      // v8.3.4 起最新一筆不再是 8.3.3：另外確認 8.3.3 的「可收合」紀錄仍在
+      const h833 = ws((await p.$$eval('[data-section="changelog"] .changelog > li h3', hs => hs.map(h => h.textContent))).find(t => /v8\.3\.3・/.test(t)) || '');
       await p.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 60000 }).catch(() => {});
       const want = `gsat-vocab-lab-${SITE_VERSION}-${BUILD}`;
       let keys = [];
@@ -538,8 +542,8 @@ const consistent = st => st.every(x => (x.exp === 'true') === x.shown && x.shown
       const offOpen = openKeys(await p.evaluate(secState));
       await c.setOffline(false);
       await c.close();
-      const ok = foot === `v${SITE_VERSION}` && first.startsWith(`v${SITE_VERSION}・`) && /可收合/.test(first) && keys.includes(want) && hasCore && offOpen.includes('keys');
-      return { ok, detail: `頁尾 ${foot}；最新更新紀錄「${first}」；快取 ${keys.join(',')}（含新版檔案 ${hasCore}）；離線展開 ${offOpen.join(',')}` };
+      const ok = foot === `v${SITE_VERSION}` && first.startsWith(`v${SITE_VERSION}・`) && /可收合/.test(h833) && keys.includes(want) && hasCore && offOpen.includes('keys');
+      return { ok, detail: `頁尾 ${foot}；最新更新紀錄「${first}」；8.3.3 紀錄「${h833}」；快取 ${keys.join(',')}（含新版檔案 ${hasCore}）；離線展開 ${offOpen.join(',')}` };
     });
 
     /* ============================================================ Y14 */
