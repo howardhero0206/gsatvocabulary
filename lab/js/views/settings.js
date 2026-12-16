@@ -3,10 +3,13 @@
    資料與隱私（Phase 8：本機資料概況、最近備份、完整備份與還原、匯入前安全備份、持久儲存、清除紀錄、恢復顯示設定）、
    離線與 App（Phase 8：離線準備狀態、題庫下載、檢查與套用更新、安裝方式、修復離線檔案）、
    使用指南、意見回饋、熟悉度計算規則、關於本站與版本更新紀錄
+   v8.3.3：每個區塊都可以收合（標題列整列可點）；上方「全部展開／全部收合」；
+   展開狀態在妳按下展開／收合時記在本站介面狀態 gsatVocabLab.ui.v1 的 settings.open（第一次只展開「外觀」）；
+   網址指定的區塊（#/settings?section=about 等）一定會展開，但只開啟網頁不會寫入任何儲存資料
    ========================================================================== */
 import * as store from '../store.js';
 import { getData } from '../data.js';
-import { getSettings, setSetting, onSettings, resetDisplaySettings, FONT_SCALES, VIEW_MODES, DISPLAY_OPTIONS } from '../settings.js';
+import { getSettings, setSetting, onSettings, resetDisplaySettings, reducedMotion, getViewState, saveViewState, FONT_SCALES, VIEW_MODES, DISPLAY_OPTIONS } from '../settings.js';
 import { computeStats, RULES } from '../progress.js';
 import { esc, icon, fmtNum, fmtTime, toast, modal } from '../ui.js';
 import { ORIGINAL_SITES } from '../nav.js';
@@ -51,8 +54,24 @@ const SHORTCUTS = [
 
 const SECTIONS = [
   ['appearance', '外觀'], ['display', '字庫顯示'], ['voice', '語音'], ['privacy', '資料與隱私'], ['offline', '離線與 App'],
-  ['guide', '使用指南'], ['feedback', '意見回饋'], ['keys', '鍵盤操作'], ['rules', '熟悉度規則'], ['about', '關於本站'], ['changelog', '版本更新紀錄'],
+  ['guide', '使用指南'], ['feedback', '意見回饋'], ['keys', '鍵盤操作'], ['rules', '熟悉度計算規則'], ['about', '關於本站'], ['changelog', '版本更新紀錄'],
 ];
+/* v8.3.3：可收合區塊的展開狀態（只是畫面狀態，不是學習紀錄；不列入備份） */
+const SECTION_KEYS = SECTIONS.map(([k]) => k);
+const DEFAULT_OPEN = ['appearance'];
+function loadOpen() {
+  const vs = getViewState('settings');
+  return new Set(vs && Array.isArray(vs.open) ? vs.open.filter(k => SECTION_KEYS.includes(k)) : DEFAULT_OPEN);
+}
+function saveOpen(set) {
+  const vs = getViewState('settings') || {};
+  saveViewState('settings', { ...vs, open: SECTION_KEYS.filter(k => set.has(k)) });
+}
+function linkedSection() {
+  const q = (location.hash || '').split('?')[1] || '';
+  const m = /(?:^|&)section=([\w-]+)/.exec(q);
+  return m && SECTION_KEYS.includes(m[1]) ? m[1] : null;
+}
 const PRIVACY_POINTS = [
   '本站不需要登入，也不會要求妳提供姓名、班級、Email 或任何個人資料。',
   '學習紀錄儲存在妳目前使用的瀏覽器（IndexedDB 與 localStorage），不會上傳到任何伺服器。',
@@ -81,6 +100,43 @@ export function createSettingsView(root) {
   let busyOffline = '';
   let canonB = null;
   let destroyed = false;
+  /* v8.3.3：展開中的區塊；由網址開啟的區塊一定展開（妳之後按展開／收合時才會連同目前畫面一起記住） */
+  const open = loadOpen();
+  const linked = linkedSection();
+  if (linked) open.add(linked);
+  function secOpen(key, hid, title, note, cls = '') {
+    const on = open.has(key);
+    return `<section class="section set-sec${cls ? ` ${cls}` : ''}${on ? ' is-open' : ''}" data-section="${key}" aria-labelledby="${hid}">
+        <div class="set-sec-head">
+          <h2 class="section-title" id="${hid}" tabindex="-1"><button type="button" class="set-fold" data-fold="${key}" aria-expanded="${on}" aria-controls="sec-${key}"><span class="set-fold-title">${esc(title)}</span>${icon('chevron', 'set-fold-icon')}</button></h2>
+          ${note ? `<p class="section-note set-sec-note">${esc(note)}</p>` : ''}
+        </div>
+        <div class="set-sec-body" id="sec-${key}"${on ? '' : ' hidden'}>`;
+  }
+  const secClose = '</div></section>';
+  function foldAllHTML() {
+    const all = SECTION_KEYS.every(k => open.has(k));
+    return `<button type="button" class="set-foldall" data-fold-all="${all ? 'close' : 'open'}" aria-expanded="${all}" aria-controls="${SECTION_KEYS.map(k => `sec-${k}`).join(' ')}">${icon('chevron', 'set-foldall-icon')}<span class="set-foldall-text">${all ? '全部收合' : '全部展開'}</span></button>`;
+  }
+  function setOpen(key, on, animate) {
+    if (on) open.add(key); else open.delete(key);
+    const el = root.querySelector(`.set-sec[data-section="${key}"]`);
+    if (!el) return;
+    const body = el.querySelector('.set-sec-body');
+    el.classList.toggle('is-open', on);
+    el.querySelector('[data-fold]').setAttribute('aria-expanded', String(on));
+    body.hidden = !on;
+    body.classList.remove('is-opening');
+    if (on && animate && !reducedMotion()) { void body.offsetWidth; body.classList.add('is-opening'); }
+  }
+  function syncFoldAll() {
+    const b = root.querySelector('[data-fold-all]');
+    if (!b) return;
+    const all = SECTION_KEYS.every(k => open.has(k));
+    b.dataset.foldAll = all ? 'close' : 'open';
+    b.setAttribute('aria-expanded', String(all));
+    b.querySelector('.set-foldall-text').textContent = all ? '全部收合' : '全部展開';
+  }
   function srsText() {
     const ps = srsSession.peek();
     if (!ps) return '目前沒有進行中的複習';
@@ -275,10 +331,9 @@ export function createSettingsView(root) {
         <h1 class="page-title">個人設定</h1>
         <p class="page-desc">調整外觀、顯示與語音，管理儲存在這個瀏覽器中的學習紀錄與離線功能。</p>
       </header>
-      <nav class="set-toc" aria-label="設定項目"><ul>${SECTIONS.map(([k, l]) => `<li><a href="#/settings?section=${k}">${esc(l)}</a></li>`).join('')}</ul></nav>
+      <div class="set-tools">${foldAllHTML()}</div>
 
-      <section class="section" data-section="appearance" aria-labelledby="h-appearance">
-        <div class="section-head"><h2 class="section-title" id="h-appearance" tabindex="-1">外觀</h2></div>
+      ${secOpen('appearance', 'h-appearance', '外觀', '')}
         <div class="card settings-group">
           <div class="setting">
             <div class="setting-text"><div class="setting-title">主題</div><div class="setting-desc">「跟隨系統」會依裝置的淺色／深色設定自動切換。</div></div>
@@ -307,10 +362,9 @@ export function createSettingsView(root) {
             </div></div>
           </div>
         </div>
-      </section>
+      ${secClose}
 
-      <section class="section" data-section="display" aria-labelledby="h-display">
-        <div class="section-head"><h2 class="section-title" id="h-display" tabindex="-1">字庫顯示</h2><span class="section-note">也可在字庫頁工具列的「顯示」快速切換</span></div>
+      ${secOpen('display', 'h-display', '字庫顯示', '也可在字庫頁工具列的「顯示」快速切換')}
         <div class="card settings-group">
           <div class="setting">
             <div class="setting-text"><div class="setting-title">檢視模式</div><div class="setting-desc">卡片：完整內容；清單：一行一詞、點擊展開；精簡：方格瀏覽、點擊開啟詳細內容。</div></div>
@@ -320,15 +374,13 @@ export function createSettingsView(root) {
           </div>
           ${DISPLAY_OPTIONS.map(o => sw(o.key, o.key === 'expandAll' ? '展開全部（關閉＝收合全部）' : '顯示' + o.label, o.desc)).join('')}
         </div>
-      </section>
+      ${secClose}
 
-      <section class="section" data-section="voice" aria-labelledby="h-voice">
-        <div class="section-head"><h2 class="section-title" id="h-voice" tabindex="-1">語音</h2><span class="section-note">使用瀏覽器內建語音，不需要網路服務</span></div>
+      ${secOpen('voice', 'h-voice', '語音', '使用瀏覽器內建語音，不需要網路服務')}
         <div class="card settings-group" data-voice>${voiceHTML()}</div>
-      </section>
+      ${secClose}
 
-      <section class="section" data-section="privacy" aria-labelledby="h-privacy">
-        <div class="section-head"><h2 class="section-title" id="h-privacy" tabindex="-1">資料與隱私</h2><span class="section-note">每次標記都會自動儲存在這個瀏覽器</span></div>
+      ${secOpen('privacy', 'h-privacy', '資料與隱私', '每次標記都會自動儲存在這個瀏覽器')}
         <div class="card settings-group">
           <ul class="privacy-list">${PRIVACY_POINTS.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         </div>
@@ -389,24 +441,21 @@ export function createSettingsView(root) {
             <div class="setting-actions"><button type="button" class="btn danger" data-act="clear">${icon('trash')}清除紀錄</button></div>
           </div>
         </div>
-      </section>
+      ${secClose}
 
-      <section class="section" data-section="offline" aria-labelledby="h-offline">
-        <div class="section-head"><h2 class="section-title" id="h-offline" tabindex="-1">離線與 App</h2><span class="section-note">第一次完整載入後，大部分功能不需要網路</span></div>
+      ${secOpen('offline', 'h-offline', '離線與 App', '第一次完整載入後，大部分功能不需要網路')}
         <div class="card settings-group" data-async="offline">${offlineHTML()}</div>
-      </section>
+      ${secClose}
 
-      <section class="section" data-section="guide" aria-labelledby="h-guide-set">
-        <div class="section-head"><h2 class="section-title" id="h-guide-set" tabindex="-1">使用指南</h2></div>
+      ${secOpen('guide', 'h-guide-set', '使用指南', '')}
         <div class="card settings-group">
           <ol class="guide-list">${GUIDE_STEPS.map(s => `<li><a href="${esc(s.href)}"><strong>${esc(s.title)}</strong></a><br><span class="section-note">${esc(s.text)}</span></li>`).join('')}</ol>
           <div class="setting"><div class="setting-text"><div class="setting-desc">${g.done ? '新手指南已關閉。' : `新手指南顯示在學習總覽（目前第 ${g.step + 1} 步）。`}</div></div>
             <div class="setting-actions"><button type="button" class="btn sm" data-act="guide-reset">${icon('refresh')}在首頁重新顯示新手指南</button></div></div>
         </div>
-      </section>
+      ${secClose}
 
-      <section class="section" data-section="feedback" aria-labelledby="h-feedback">
-        <div class="section-head"><h2 class="section-title" id="h-feedback" tabindex="-1">意見回饋</h2></div>
+      ${secOpen('feedback', 'h-feedback', '意見回饋', '')}
         <div class="card settings-group">
           ${fb ? `<div class="setting" data-k="feedback-form"><div class="setting-text"><div class="setting-title">填寫意見回饋</div><div class="setting-desc">使用上有任何建議，或發現錯誤、操作問題，都歡迎填寫意見回饋表單。表單由 Google 表單提供，會在新分頁開啟；網站不會自動附上妳的任何學習紀錄。</div></div>
             <div class="setting-actions"><a class="btn sm primary" href="${esc(fb)}" target="_blank" rel="noopener noreferrer" aria-label="開啟意見回饋表單（在新分頁開啟）">${icon('external')}開啟表單</a></div></div>`
@@ -416,10 +465,9 @@ export function createSettingsView(root) {
               <label class="opt"><input type="checkbox" data-diag="counts">加入學習紀錄的數量摘要（不含內容）</label></div>
             <div class="setting-actions"><button type="button" class="btn sm" data-act="diag">${icon('copy')}產生並複製</button></div></div>
         </div>
-      </section>
+      ${secClose}
 
-      <section class="section" data-section="keys" aria-labelledby="h-keys">
-        <div class="section-head"><h2 class="section-title" id="h-keys" tabindex="-1">鍵盤操作</h2><span class="section-note">字庫頁：以 Tab 移到詞條或字義後使用</span></div>
+      ${secOpen('keys', 'h-keys', '鍵盤操作', '字庫頁：以 Tab 移到詞條或字義後使用')}
         <div class="card settings-group">
           <dl class="kv keys">${SHORTCUTS.map(([k, d]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>
           <h3 class="about-subhead" id="h-fc-keys">單字卡</h3>
@@ -429,15 +477,13 @@ export function createSettingsView(root) {
           <h3 class="about-subhead" id="h-qz-keys">自我測驗</h3>
           <dl class="kv keys" aria-labelledby="h-qz-keys" data-k="qz-keys">${QUIZ_SHORTCUTS.map(([k, d]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>
         </div>
-      </section>
+      ${secClose}
 
-      <section class="section" data-section="rules" aria-labelledby="h-rules">
-        <div class="section-head"><h2 class="section-title" id="h-rules" tabindex="-1">熟悉度計算規則</h2></div>
+      ${secOpen('rules', 'h-rules', '熟悉度計算規則', '')}
         <div class="card rules"><ol>${RULES.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>
-      </section>
+      ${secClose}
 
-      <section class="section about" data-section="about" aria-labelledby="h-about">
-        <div class="section-head"><h2 class="section-title" id="h-about" tabindex="-1">關於本站</h2></div>
+      ${secOpen('about', 'h-about', '關於本站', '', 'about')}
         <div class="card settings-group about-card">
           <div class="about-head">
             <span class="brand-mark" aria-hidden="true">G</span>
@@ -474,12 +520,11 @@ export function createSettingsView(root) {
             <div class="setting-actions">${ORIGINAL_SITES.map(o => `<a class="btn sm" href="${esc(o.href)}" target="_blank" rel="noopener">${o.year}${icon('external', 'icon-sm')}</a>`).join('')}</div>
           </div>
         </div>
-      </section>
+      ${secClose}
 
-      <section class="section" data-section="changelog" aria-labelledby="h-changelog">
-        <div class="section-head"><h2 class="section-title" id="h-changelog" tabindex="-1">版本更新紀錄</h2></div>
+      ${secOpen('changelog', 'h-changelog', '版本更新紀錄', '')}
         <div class="card settings-group" data-async="changelog">${changelogHTML()}</div>
-      </section>
+      ${secClose}
     </div>`;
   }
 
@@ -550,6 +595,10 @@ export function createSettingsView(root) {
   }
 
   async function onClick(e) {
+    const fd = e.target.closest('button[data-fold]');
+    if (fd) { const k = fd.dataset.fold; setOpen(k, !open.has(k), true); saveOpen(open); syncFoldAll(); return; }
+    const fa = e.target.closest('button[data-fold-all]');
+    if (fa) { const on = fa.dataset.foldAll === 'open'; SECTION_KEYS.forEach(k => setOpen(k, on, false)); saveOpen(open); syncFoldAll(); return; }
     const t = e.target.closest('[data-theme-set]');
     if (t) return; // 由全站監聽處理
     const f = e.target.closest('button[data-font]');
@@ -653,7 +702,7 @@ export function createSettingsView(root) {
   root.addEventListener('change', onChange);
   const keepFocus = fn => {
     const a = document.activeElement;
-    const attrs = ['data-font', 'data-view', 'data-theme-set', 'data-disp', 'data-motion-set', 'data-home-tools', 'data-fcv', 'data-vv', 'data-fcv-sel'];
+    const attrs = ['data-fold', 'data-fold-all', 'data-font', 'data-view', 'data-theme-set', 'data-disp', 'data-motion-set', 'data-home-tools', 'data-fcv', 'data-vv', 'data-fcv-sel'];
     const at = a && attrs.find(x => a.hasAttribute && a.hasAttribute(x));
     const sel = at ? `[${at}="${CSS.escape(a.getAttribute(at))}"]${a.dataset.v != null ? `[data-v="${CSS.escape(a.dataset.v)}"]` : ''}` : null;
     const y = window.scrollY;

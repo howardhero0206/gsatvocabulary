@@ -470,7 +470,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
   /* ============================ 8. 備份與還原 ============================ */
   let exported = null;
   await step('T24', '備份', '匯出 JSON：含格式版本、字庫版本與穩定 ID', async () => {
-    await P.goto(base + '#/settings'); await P.waitForSelector('[data-act="export"]');
+    await P.goto(base + '#/settings?section=privacy'); await P.waitForSelector('[data-act="export"]');
     const [dl] = await Promise.all([P.waitForEvent('download'), P.click('[data-act="export"]')]);
     const file = path.join(out, 'export.json');
     await dl.saveAs(file);
@@ -495,7 +495,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     return { ok: errShown && n === 0 && learned === '0' && fav === '0', detail: `輸入錯誤時擋下；清除後紀錄 ${n} 筆、總覽已學習 ${learned}、收藏 ${fav}` };
   });
   async function importFile(file, mode, opts = {}) {
-    await P.goto(base + '#/settings'); await P.waitForSelector('#import-file', { state: 'attached' });
+    await P.goto(base + '#/settings?section=privacy'); await P.waitForSelector('#import-file', { state: 'attached' });
     await P.setInputFiles('#import-file', file);
     await P.waitForSelector('.modal');
     const title = await P.textContent('.modal h2');

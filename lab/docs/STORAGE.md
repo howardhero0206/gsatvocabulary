@@ -116,7 +116,7 @@ GSAT Vocabulary Lab 免登入，學習紀錄只儲存在使用者自己的瀏覽
 |---|---|
 | `gsatVocabLab.progressBackup.v1` | 學習紀錄精簡快照（每次變更後約 0.25 秒寫入；切換分頁或關閉時立即寫入） |
 | `gsatVocabLab.settings.v1` | 個人顯示設定：`theme`（system／light／dark）、`fontScale`（sm／md／lg／xl）、`viewMode`（card／list／compact）、`showWord`、`showMeaning`、`showPos`、`showExEn`、`showExZh`、`showExtended`、`showSource`、`expandAll` |
-| `gsatVocabLab.ui.v1` | 上次使用的搜尋、篩選與排序條件（字庫頁 `library`、我的單字本 `my` 各自保存） |
+| `gsatVocabLab.ui.v1` | 上次使用的搜尋、篩選與排序條件（字庫頁 `library`、我的單字本 `my` 各自保存）；v8.3.3 起另有個人設定頁展開中的區塊 `settings: { open: ['appearance', …] }`（按展開／收合時才寫入；沒有這個欄位時只展開「外觀」；不列入備份） |
 | `gsatVocabLab.lastView.v1` | 最近瀏覽位置：`{ view, entryId, headword, at }`（只記錄位置，不影響熟悉度） |
 | `gsatVocabLab.flashcards.v1` | **Phase 3**：單字卡顯示與發音設定、上次使用的學習範圍（第 5.3 節） |
 | `gsatVocabLab.flashcards.session.v1` | **Phase 3**：目前（或最近完成）的單字卡練習進度（第 5.2 節） |

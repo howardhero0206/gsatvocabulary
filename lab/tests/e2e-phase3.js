@@ -731,7 +731,7 @@ function speechInit(on) {
     const reviewStates = (await idbAll(p, 'reviewStates')).length;
     // Phase 4 起：看過答案的「會／不會」依轉換規則建立智慧複習起始排程；「不確定」不轉換
     const expectRS = new Set(logs.filter(l => l.flipped && (l.rating === 'good' || l.rating === 'again')).map(l => l.senseId)).size;
-    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="export"]');
+    await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="export"]');
     await p.waitForTimeout(300);
     const cnt = ws(await p.textContent('[data-k="logs"]'));
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="export"]')]);
@@ -949,7 +949,7 @@ function speechInit(on) {
       senses: e.senses.slice(0, 2).map((s, i) => ({ id: s.senseId, entryId: e.entryId, level: i ? 2 : 4, fav: false, favAt: null, firstStudiedAt: now, lastStudiedAt: now, updatedAt: now })),
     };
     const file = path.join(out, 'phase2-format.json'); fs.writeFileSync(file, JSON.stringify(phase2));
-    await p.goto(base + '#/settings'); await p.waitForSelector('#import-file', { state: 'attached' });
+    await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('#import-file', { state: 'attached' });
     await p.setInputFiles('#import-file', file); await p.waitForSelector('.modal');
     const title = await p.textContent('.modal h2');
     await p.check('input[name="imode"][value="merge"]'); await p.click('.modal-actions .btn.primary'); await p.waitForTimeout(600);

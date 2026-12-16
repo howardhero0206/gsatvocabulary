@@ -184,9 +184,31 @@ a.wl-card:hover { text-decoration: none; border-color: var(--border-strong); }
 .boot-rescue p { margin: 0 0 10px; }
 
 /* ------------------------------ 設定頁新增區塊 ------------------------------ */
-.set-toc ul { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.set-toc a { display: inline-block; padding: 5px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: calc(12.5px * var(--fs)); }
-.set-toc a:hover { text-decoration: none; color: var(--text); background: var(--surface-3); }
+/* v8.3.3：可收合區塊（取代原本的設定項目膠囊目錄）。收合時標題列是一張卡片，整列可點；展開時標題回到一般區塊標題，內容在下方 */
+.set-tools { display: flex; align-items: center; margin: 2px 0 2px -6px; }
+.set-foldall { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: calc(13.5px * var(--fs)); font-weight: 600; padding: 8px 8px; min-height: 40px; border-radius: 8px; cursor: pointer; }
+.set-foldall:hover { color: var(--text); background: var(--surface-2); }
+.set-foldall:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.set-foldall-icon { width: 16px; height: 16px; transition: transform .15s ease; }
+.set-foldall[aria-expanded="true"] .set-foldall-icon { transform: rotate(180deg); }
+.settings-view .set-sec { margin-top: 10px; }
+.settings-view .set-sec.is-open { margin-top: 26px; margin-bottom: 20px; }
+.settings-view .set-tools + .set-sec.is-open { margin-top: 12px; }
+.set-sec-head { position: relative; border-radius: var(--radius); }
+.set-sec:not(.is-open) > .set-sec-head { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); padding: 13px 16px 13px 18px; transition: border-color .15s ease; }
+@media (hover: hover) { .set-sec:not(.is-open) > .set-sec-head:hover { border-color: var(--border-strong); } }
+.set-sec.is-open > .set-sec-head { padding: 0 0 0 2px; margin-bottom: 12px; }
+.set-sec-head .section-title { margin: 0; }
+.set-fold { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 28px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.set-fold::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.set-fold:focus-visible { outline: none; }
+.set-fold:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
+.set-fold-title { min-width: 0; }
+.set-fold-icon { width: 18px; height: 18px; flex: none; color: var(--text-3); transition: transform .15s ease; }
+.set-fold[aria-expanded="true"] .set-fold-icon { transform: rotate(180deg); }
+.set-sec-note { margin: 3px 0 0; padding-right: 30px; line-height: 1.55; }
+.set-sec-body[hidden] { display: none !important; }
+.set-sec-body.is-opening { animation: homeToolsIn .15s ease-out; }
 .privacy-list { margin: 0; padding: 14px 20px 14px 38px; display: grid; gap: 6px; font-size: calc(14px * var(--fs)); line-height: 1.6; }
 .offline-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; padding: 4px 20px 8px; }
 @media (max-width: 640px) { .offline-cols { grid-template-columns: 1fr; } }

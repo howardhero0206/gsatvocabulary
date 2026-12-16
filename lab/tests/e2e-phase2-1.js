@@ -112,12 +112,12 @@ async function uiText(page) {
     const seen = {}; const bad = [];
     const check = async label => { const t = await uiText(p); seen[label] = (t.match(/妳/g) || []).length; if (/[你您]/.test(t)) bad.push(label); };
     await check('學習總覽');
-    for (const [h, l, sel] of [['#/library', '歷屆學測字庫', '#count-library'], ['#/my', '我的單字本', '#count-my'], ['#/settings', '個人設定', '.about-card'],
+    for (const [h, l, sel] of [['#/library', '歷屆學測字庫', '#count-library'], ['#/my', '我的單字本', '#count-my'], ['#/settings?section=about', '個人設定', '.about-card'],
       ['#/flashcards', '單字卡', '.fc-setup'], ['#/review', '智慧複習', '.rv-view'], ['#/quiz', '自我測驗', '.qz-setup'], ['#/planner', '學習計畫', '.pl-view'], ['#/analytics', '學習分析', '.an-view']]) {
       await p.goto(base + h); await p.waitForSelector(sel); await p.waitForTimeout(150); await check(l);
     }
     // 對話框：清除紀錄（兩段）、匯入錯誤
-    await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="clear"]');
+    await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="clear"]');
     await p.click('[data-act="clear"]'); await p.waitForSelector('.modal'); await check('清除確認');
     await p.click('.modal-actions .btn.danger-solid'); await p.waitForSelector('#confirm-clear'); await check('再次確認');
     await p.click('.modal-actions .btn.ghost'); await p.waitForTimeout(200);
@@ -178,7 +178,7 @@ async function uiText(page) {
     return { ok: ok && side === `${CREDIT.lead} ${CREDIT.author} ${CREDIT.school}`, detail: `側邊導覽列：「${side}」；標語：「${field('motto')}」` };
   });
 
-  const pages = [['#/', 'home', '.stats'], ['#/library', 'library', '#count-library'], ['#/my', 'my', '#count-my'], ['#/analytics', 'analytics', '.an-view'], ['#/settings', 'settings', '.about-card']];
+  const pages = [['#/', 'home', '.stats'], ['#/library', 'library', '#count-library'], ['#/my', 'my', '#count-my'], ['#/analytics', 'analytics', '.an-view'], ['#/settings?section=about', 'settings', '.about-card']];
   async function placementCheck(opts, label, narrow) {
     const det = []; let ok = true;
     for (const [h, key, sel] of pages) {
@@ -253,7 +253,7 @@ async function uiText(page) {
 
   /* ============================ 4. 關於本站 ============================ */
   await step('P12', '關於本站', '顯示開發者、學校、網站簡介、目前版本與字庫資訊（數字與 lexicon.json 一致）', async () => {
-    const { c, p } = await open(DESK, '#/settings', '.about-card');
+    const { c, p } = await open(DESK, '#/settings?section=about', '.about-card');
     const t = await p.evaluate(() => {
       const card = document.querySelector('[data-section="about"]');
       const kv = {};
@@ -301,7 +301,7 @@ async function uiText(page) {
   await step('P14', '外觀', '淺色與深色模式：署名、頁尾、關於本站文字對比皆達 WCAG AA（4.5:1）', async () => {
     const det = []; let ok = true;
     for (const theme of ['light', 'dark']) {
-      const { c, p } = await open(DESK, '#/settings', '.about-card', theme);
+      const { c, p } = await open(DESK, '#/settings?section=about', '.about-card', theme);
       await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(150);
       const info = await p.evaluate(() => {
         const rgb = s => { const n = s.match(/[\d.]+/g).slice(0, 3).map(Number); return /^color\(srgb/.test(s) ? n.map(v => v * 255) : n; };
@@ -395,7 +395,7 @@ async function uiText(page) {
       const after = await snap();
       const resume = await p.textContent('.resume-word').catch(() => '');
       // 3) 新版匯出與舊版格式相同
-      await p.goto(base + '#/settings'); await p.waitForSelector('[data-act="export"]');
+      await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="export"]');
       const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="export"]')]);
       const file = path.join(out, 'upgrade-export.json'); await dl.saveAs(file);
       const ex = JSON.parse(fs.readFileSync(file, 'utf8'));

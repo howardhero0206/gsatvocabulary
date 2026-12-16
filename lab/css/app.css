@@ -854,7 +854,8 @@ kbd { font-family: var(--font-mono); font-size: calc(12px * var(--fs)); backgrou
 
 @media (min-width: 1100px) { .footer-credit { display: none; } }
 .app[data-route="home"] .footer-motto { display: none; }
-.app[data-route="settings"] .footer-credit { display: none; }
+/* 個人設定：「關於本站」展開時已顯示開發者與學校，頁尾不再重複；收合時（v8.3.3）仍由頁尾顯示 */
+.app[data-route="settings"]:has(.set-sec.about.is-open) .footer-credit { display: none; }
 
 @media (max-width: 1099px) and (min-width: 768px) {
   .sidebar .side-credit { display: none; }
