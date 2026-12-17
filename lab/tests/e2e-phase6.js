@@ -115,7 +115,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     if (theme === 'dark') await c.addInitScript(() => { if (!localStorage.getItem('gsatVocabLab.settings.v1')) localStorage.setItem('gsatVocabLab.settings.v1', JSON.stringify({ theme: 'dark' })); });
     if (clock) await c.clock.install({ time: new Date(clock) });
     const p = await c.newPage(); watch(p, tag);
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     if (site === base) await plReady(p);
     return { c, p };
   }
@@ -159,7 +159,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     };
   }
   async function importBackup(p, obj, mode = 'merge', site = base) {
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(site + '#/settings?section=privacy'); await p.waitForSelector('[data-act="import"]');
     await p.setInputFiles('#import-file', { name: 'fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)) });
     await p.waitForSelector('.modal input[name="imode"]');
@@ -172,20 +172,28 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     return text;
   }
   async function exportBackup(p, name) {
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="export"]');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="export"]')]);
     const file = path.join(out, name); await dl.saveAs(file);
     return JSON.parse(fs.readFileSync(file, 'utf8'));
   }
   async function clearAll(p) {
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="clear"]');
     await p.click('[data-act="clear"]'); await p.click('.modal-actions .btn.danger-solid');
     await p.fill('#confirm-clear', '清除'); await p.click('.modal-actions .btn.danger-solid'); await p.waitForTimeout(900);
   }
+  /* v8.4.0：學習總覽不再顯示「妳的學習計畫」摘要卡片，改由「學習計畫」捷徑進入計畫頁；
+     學測倒數、今日完成與「繼續今日學習」都在計畫頁上方的計畫卡片（data-pl-hero） */
+  async function homePlan(p, id) {
+    await p.goto(base + '#/'); await p.waitForSelector('[data-home-sc="planner"]');
+    await p.click('[data-home-sc="planner"]');
+    await p.waitForSelector(`[data-pl-hero="${id}"]`);
+    return ws(await p.textContent(`[data-pl-hero="${id}"]`));
+  }
   async function goPlanner(p, q = '') {
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(base + '#/planner' + q);
     await p.waitForSelector('.pl-view', { timeout: 15000 });
     await p.waitForTimeout(200);
@@ -427,8 +435,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const cont = await p.getAttribute('[data-pl-continue]', 'data-pl-task');
     const states = await idbAll(p, 'reviewStates');
     const dueNow = states.filter(s => s.due <= T0 + 10 * MIN).length;
-    await p.goto(base + '#/'); await p.waitForSelector(`[data-pl-home="${id}"]`);
-    const home = ws(await p.textContent('[data-pl-home]'));
+    const home = await homePlan(p, id);
     await c.close();
     const learnDays = idxOfKey('2027-01-14') - idxOfKey('2026-12-14') + 1;
     const expNew = Math.min(20, Math.ceil((ORIG_U.length - due.length) / learnDays));
@@ -455,8 +462,8 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const b = await taskCount(p, 'new');
     const plan = await getPlan(p, id);
     const logs = (await idbAll(p, 'reviewLogs')).filter(l => l.source === 'flashcards');
-    await p.goto(base + '#/'); await p.waitForSelector(`[data-pl-home="${id}"]`);
-    const home = ws(await p.textContent('[data-pl-home]'));
+    await homePlan(p, id);
+    const home = `新字義 ${(await taskCount(p, 'new')).text}`;
     await c.close();
     const inScope = logs.every(l => plan.senseIds.includes(l.senseId));
     const ok = /準備學測・新字義/.test(label) && a.done === 0 && b.done === 3 && logs.length === 3 && new Set(logs.map(l => l.senseId)).size === 3 && inScope && /新字義\s*3\s*\/\s*20/.test(home);
@@ -533,7 +540,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const d1b = await taskCount(p, 'new');
     const before = await records(p);
     await c.clock.setSystemTime(new Date(T0 + 2 * DAY));
-    await p.reload(); await p.waitForSelector('.stats, .pl-view'); await plReady(p);
+    await p.reload(); await p.waitForSelector('.home-stats, .stats, .pl-view'); await plReady(p);
     await goPlanner(p);
     const d3 = await taskCount(p, 'new');
     const snap1 = await getDay(p, id, '2026-12-14'), snap2 = await getDay(p, id, '2026-12-15');
@@ -626,7 +633,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const sel = await p.$$eval('[data-pl-sel]', els => els.length);
     await goPlanner(p, '?tab=plans');
     await p.click(`[data-plan-card="${b}"] [data-pl-act="primary"]`); await p.waitForTimeout(300);
-    await p.goto(base + '#/'); await p.waitForSelector(`[data-pl-home="${b}"]`);
+    await homePlan(p, b);
     await goPlanner(p, '?tab=plans');
     await p.click(`[data-plan-card="${a}"] [data-pl-act="duplicate"]`);
     await p.waitForSelector('[data-pl-detail]'); const copy = await p.getAttribute('[data-pl-detail]', 'data-pl-detail');
@@ -837,7 +844,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
   /* ============================================================ S21 */
   await step('S21', '新使用者', '新使用者從零開始：首頁只有建立入口（沒有假數據）、計畫頁空白狀態、弱點頁說明紀錄不足、不會自動建立計畫或寫入紀錄', async () => {
     const { c, p } = await fresh();
-    const home = ws(await p.textContent('[data-pl-home="none"]'));
+    const home = ws(await p.textContent('[data-home-sc="planner"]'));
     await goPlanner(p);
     const empty = !!(await p.$('[data-pl-empty]'));
     await goPlanner(p, '?tab=weak');
@@ -851,7 +858,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const mig = mk.includes('plannerMigration');
     const ss = await idbAll(p, 'senseStates');
     await c.close();
-    const ok = /建立學習計畫/.test(home) && !/\d+\s*%|\d+\s*天/.test(home) && empty && weakEmpty && weakPersonal.every(k => k === 'highfreq') && calEmpty && plans.length === 0 && keys.length === 0 && ss.length === 0;
+    const ok = /^學習計畫$/.test(home) && !/\d+\s*%|\d+\s*天/.test(home) && empty && weakEmpty && weakPersonal.every(k => k === 'highfreq') && calEmpty && plans.length === 0 && keys.length === 0 && ss.length === 0;
     return { ok, detail: `首頁「${home.slice(0, 50)}…」；計畫頁空白 ${empty}、日曆空白 ${calEmpty}、弱點頁說明紀錄不足 ${weakEmpty}（只顯示依字庫判斷的高頻清單）；資料庫計畫 ${plans.length}、每日紀錄與計畫設定 ${keys.length}、熟悉度 ${ss.length}（只寫入版本標記 plannerMigration：${mig}）` };
   });
 
@@ -874,10 +881,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
       }
       if (!(await noHScroll(p))) bad.push('detail');
       for (const tb of ['today', 'plans', 'calendar', 'weak']) { await goPlanner(p, tb === 'today' ? '' : '?tab=' + tb); if (!(await noHScroll(p))) bad.push(tb); }
-      await p.goto(base + '#/'); await p.waitForSelector('[data-act="home-fold"]');
-      // Phase 8：手機首頁的學習功能卡片預設收合，先展開再檢查計畫卡片
-      if (await p.getAttribute('[data-act="home-fold"]', 'aria-expanded') === 'false') await p.click('[data-act="home-fold"]');
-      await p.waitForSelector('[data-pl-home]');
+      await p.goto(base + '#/'); await p.waitForSelector('[data-home-sc="planner"]');
       if (!(await noHScroll(p))) bad.push('home');
       const navOk = await p.evaluate(() => [...document.querySelectorAll('a[href="#/planner"]')].some(a => /學習計畫/.test(a.textContent) && !/開發中/.test(a.textContent)));
       out1.push({ tag, bad, navOk });
@@ -902,8 +906,8 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     await quickPlan(D.p, 'gsat'); await goPlanner(D.p);
     const dark = await probe(D.p);
     await goPlanner(D.p, '?tab=calendar'); const calBg = await D.p.evaluate(() => getComputedStyle(document.querySelector('.pl-cal-day.today')).backgroundColor);
-    await D.p.goto(base + '#/'); await D.p.waitForSelector('[data-pl-home]');
-    const homeBg = await D.p.evaluate(() => getComputedStyle(document.querySelector('[data-pl-home]')).backgroundColor);
+    await D.p.goto(base + '#/'); await D.p.waitForSelector('[data-home-sc="planner"]');
+    const homeBg = await D.p.evaluate(() => getComputedStyle(document.querySelector('[data-home-sc="planner"]')).backgroundColor);
     await D.c.close();
     const ok = dark.theme === 'dark' && lum(dark.heroBg) < 0.1 && cr(dark.heroFg, dark.heroBg) >= 7 && cr(dark.taskFg, dark.heroBg) >= 4.5 && lum(homeBg) < 0.1 && lum(calBg) < 0.2 && dark.seg && light.seg && dark.seg !== light.seg;
     return { ok, detail: `深色：卡片背景 ${dark.heroBg}、標題對比 ${cr(dark.heroFg, dark.heroBg).toFixed(1)}:1、任務文字對比 ${cr(dark.taskFg, dark.heroBg).toFixed(1)}:1；圖表複習色 淺色 ${light.seg} → 深色 ${dark.seg}；首頁區塊 ${homeBg}` };
@@ -914,7 +918,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     const { c, p } = await fresh();
     const seen = [];
     for (const [h, sel] of [['#/library', '.lib-results, .library, .entry-list, .results'], ['#/flashcards', '[data-fc="start"]'], ['#/review', '.rv-view'], ['#/quiz', '.qz-setup'], ['#/my', '.view'], ['#/my?tab=errors', '.eb-view'], ['#/settings?section=privacy', '[data-act="export"]'], ['#/analytics', '.an-view']]) {
-      await p.goto(base + '#/'); await p.waitForSelector('.stats');
+      await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
       await p.goto(base + h); await p.waitForSelector(sel, { timeout: 15000 }); seen.push(h);
     }
     await p.goto(base + '#/settings?section=about'); await p.waitForSelector('.about-card');
@@ -959,7 +963,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     await p.click('.pl-detail-acts [data-pl-act="complete"]'); await p.waitForSelector('.modal'); texts.push(await p.textContent('.modal')); await p.click('.modal-actions .btn.ghost');
     await p.click('.pl-detail-acts [data-pl-act="delete"]'); await p.waitForSelector('.modal'); texts.push(await p.textContent('.modal')); await p.click('.modal-actions .btn.ghost');
     for (const tb of ['', '?tab=plans', '?tab=calendar&day=2026-12-20', '?tab=weak']) { await goPlanner(p, tb); texts.push(await mainText(p)); }
-    await p.goto(base + '#/'); await p.waitForSelector(`[data-pl-home="${id}"]`); texts.push(await p.textContent('[data-pl-home]'));
+    await p.goto(base + '#/'); await p.waitForSelector('[data-home-sc="planner"]'); texts.push(await mainText(p));
     const footer = await p.textContent('#site-footer');
     await c.close();
     const bad = texts.map((t, i) => (/[你您]/.test(t.replace(/[^一-鿿]/g, '')) ? i : -1)).filter(i => i >= 0);
@@ -983,7 +987,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     // 熟字僻義與學測模擬題：只能出已核准的題目；任何題型都不能出已發布為不通過的題目
     const notApproved = d.questions.filter(q => (q.type === 'rare-sense' || q.type === 'gsat-mock') && !approvedIds.has(q.questionId)).length;
     const rejected = d.questions.filter(q => PUBD[q.questionId] && PUBD[q.questionId].reviewStatus === 'rejected').length;
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.evaluate(async () => { const m = await import(new URL('js/quiz/qstore.js', location.href).href); await m.clearDraft(); });
     await p.goto(base + '#/quiz'); await p.waitForSelector('.qz-setup');
     await p.click('[data-qa="reset"]').catch(() => {});
@@ -1014,7 +1018,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
     await p.evaluate(() => { const k = 'gsatVocabLab.settings.v1'; const s = JSON.parse(localStorage.getItem(k) || '{}'); s.theme = 'dark'; localStorage.setItem(k, JSON.stringify(s)); });
     const before = await records(p);
     const lsBefore = await p.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith('gsatVocabLab.') && !/quiz\.draft|srs\.session|planner/.test(k)).sort()));
-    await p.goto(base + '#/'); await p.waitForSelector('.stats'); await plReady(p);
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await plReady(p);
     const afterOpen = await records(p);
     const id = await quickPlan(p, 'gsat');
     await goPlanner(p);
@@ -1048,7 +1052,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
       if (theme === 'dark') await c.addInitScript(() => { if (!localStorage.getItem('gsatVocabLab.settings.v1')) localStorage.setItem('gsatVocabLab.settings.v1', JSON.stringify({ theme: 'dark' })); });
       await c.clock.install({ time: new Date(T0) });
       const p = await c.newPage(); watch(p, 'shots-' + tag);
-      await p.goto(base + '#/'); await p.waitForSelector('.stats'); await plReady(p);
+      await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await plReady(p);
       // 示範用的測試紀錄（只在測試的瀏覽器設定檔中）：過去幾天的學習與測驗
       const sids = MC.slice(0, 60);
       const logs = sids.map((sid, i) => fcLog(`SH-${i}`, sid, i % 5 ? 'good' : 'again', T0 - (5 - (i % 5)) * DAY + i * 20000, { elapsedMs: 6000 + (i % 7) * 900 }))
@@ -1078,7 +1082,7 @@ const stableLogs = (sids, at) => sids.flatMap((sid, i) => [srsLog(`FXS-${i}-1`, 
       await goPlanner(p, `?plan=${id}`); await p.click('[data-pl-act="show-report"]'); await p.waitForSelector('[data-pl-report]');
       await p.evaluate(() => window.scrollTo(0, 0)); await shot(p, `${tag}-11-detail`);
       await p.evaluate(() => document.querySelector('[data-pl-report]').scrollIntoView()); await shot(p, `${tag}-12-report`);
-      await p.goto(base + '#/'); await p.waitForSelector('[data-pl-home]');
+      await p.goto(base + '#/'); await p.waitForSelector('[data-home-sc="planner"]');
       await shot(p, `${tag}-13-home`);
       await c.close();
     }

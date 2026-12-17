@@ -132,7 +132,7 @@ function makeVariant(version, { breakFile = null } = {}) {
   }
   const DESK = { viewport: { width: 1440, height: 900 } };
   const PHONE = { ...devices['iPhone 13'] };
-  async function fresh(opts = DESK, { tag = 'desk', site = base, wait = '.stats', extraOrigins = [] } = {}) {
+  async function fresh(opts = DESK, { tag = 'desk', site = base, wait = '.home-stats, .stats', extraOrigins = [] } = {}) {
     const c = await browser.newContext({ ...opts, acceptDownloads: true });
     await c.addInitScript(speechInit);
     const p = await c.newPage(); watch(p, tag, extraOrigins);
@@ -215,7 +215,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     await p.waitForSelector('#fc-card', { timeout: 15000 });
   }
   async function closeModals(p) { for (let i = 0; i < 3 && await p.$('.modal-wrap'); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(150); } }
-  async function go(p, hash, sel) { await closeModals(p); await p.goto(base + '#/'); await p.waitForSelector('.stats'); await p.goto(base + hash); if (sel) await p.waitForSelector(sel, { state: 'attached' }); await p.waitForTimeout(150); }
+  async function go(p, hash, sel) { await closeModals(p); await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await p.goto(base + hash); if (sel) await p.waitForSelector(sel, { state: 'attached' }); await p.waitForTimeout(150); }
   async function download(p, click) {
     const [dl] = await Promise.all([p.waitForEvent('download'), typeof click === 'string' ? p.click(click) : click()]);
     const file = path.join(out, 'dl-' + Date.now() + '-' + dl.suggestedFilename());
@@ -233,7 +233,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     return JSON.parse(d.text);
   }
   async function importBackup(p, obj, mode = 'merge', { raw = null, site = base } = {}) {
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(site + '#/settings?section=privacy'); await p.waitForSelector('#import-file', { state: 'attached' });
     await p.setInputFiles('#import-file', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(raw != null ? raw : JSON.stringify(obj)) });
     await p.waitForSelector('.modal');
@@ -254,65 +254,66 @@ function makeVariant(version, { breakFile = null } = {}) {
   const A = multi[2], B = multi[5], C = E.filter(e => e.senses.length === 2)[10], D = E.filter(e => e.senses.length === 3)[20];
   const hi = E.filter(e => yearsOf(e).length >= 2);
 
-  /* ============================================================ V01～V02 首頁收合 */
-  await step('V01', '首頁收合', '手機新使用者：學習功能卡片預設收合（整組隱藏、統計上移），展開／收合文字、aria-expanded、鍵盤操作與記憶狀態', async () => {
+  /* ============================================================ V01～V02 首頁收合
+     v8.4.0：學習總覽改版，Phase 8 的「展開／收合學習功能」卡片群組改為「展開詳細學習統計」（與 Vocabulary 6000 Lab 相同）。
+     判斷改為新的收合區塊：預設收合、文字與 aria、鍵盤操作、記憶狀態（settings.v1 homeDetails）、恢復預設。 */
+  await step('V01', '首頁收合', '手機新使用者：詳細學習統計預設收合（四格進度、主按鈕、捷徑一直顯示），展開／收合文字、aria-expanded、鍵盤操作與記憶狀態', async () => {
     const { c, p } = await fresh(PHONE, { tag: 'phone' });
     const st = async () => p.evaluate(() => {
-      const b = document.querySelector('[data-act="home-fold"]'), box = document.getElementById('home-tools');
-      const stats = document.querySelector('.stats').getBoundingClientRect();
+      const b = document.querySelector('[data-act="home-details"]'), box = document.getElementById('home-details');
       const vis = sel => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
       return { exp: b.getAttribute('aria-expanded'), ctl: b.getAttribute('aria-controls'), text: b.textContent.trim(), hidden: box.hidden, h: box.getBoundingClientRect().height,
-        statsTop: Math.round(stats.top + scrollY), inside: ['.resume', '.fc-home', '.rv-home'].filter(s => box.querySelector(s)).length,
-        order: [...box.children].map(x => x.className.split(' ')[0] + (x.querySelector('h2,h3') ? ':' + x.querySelector('h2,h3').textContent.trim().slice(0, 8) : '')).join('|'),
-        always: { motto: vis('.hero-motto'), stats: vis('.stats'), years: vis('.year-table'), an: vis('[data-an-home]'), dist: vis('.progress-card') } };
+        inside: ['.year-table', '.progress-card', '[data-stat="masteredSenses"]', '.home-lastview', '.home-rules', '.origin-grid'].filter(s => box.querySelector(s)).length,
+        order: [...box.children].map(x => (x.querySelector('h2,h3') ? x.querySelector('h2,h3').textContent.trim().slice(0, 8) : x.className.split(' ')[0])).join('|'),
+        always: { motto: vis('.hero-motto'), stats: vis('.home-stats, .stats'), next: vis('.home-next'), scs: vis('.home-scs') } };
     });
     const s0 = await st();
     await p.evaluate(() => scrollTo(0, 0)); await shot(p, 'mobile-home-1-collapsed');
-    await p.click('[data-act="home-fold"]'); await p.waitForTimeout(400);
+    await p.click('[data-act="home-details"]'); await p.waitForTimeout(300);
     const s1 = await st();
-    await p.evaluate(() => scrollTo(0, 0)); await shot(p, 'mobile-home-2-expanded');
-    await p.reload(); await p.waitForSelector('.stats');
+    await p.evaluate(() => document.querySelector('[data-act="home-details"]').scrollIntoView()); await shot(p, 'mobile-home-2-expanded');
+    await p.reload(); await p.waitForSelector('.home-stats, .stats');
     const s2 = await st();
-    await p.focus('[data-act="home-fold"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(350);
+    await p.focus('[data-act="home-details"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
     const s3 = await st();
     const focused = await p.evaluate(() => document.activeElement && document.activeElement.dataset.act);
-    await p.keyboard.press('Space'); await p.waitForTimeout(400);
+    await p.keyboard.press('Space'); await p.waitForTimeout(300);
     const s4 = await st();
     await p.evaluate(() => scrollTo(0, 0)); await shot(p, 'mobile-home-3-reexpanded');
-    const setting = await p.evaluate(() => JSON.parse(localStorage.getItem('gsatVocabLab.settings.v1') || '{}').homeTools);
-    // 切換頁面再回首頁、關閉分頁後重新開啟網站：狀態與卡片順序不變
-    await p.goto(base + '#/library'); await p.waitForSelector('#count-library'); await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    const setting = await p.evaluate(() => JSON.parse(localStorage.getItem('gsatVocabLab.settings.v1') || '{}').homeDetails);
+    // 切換頁面再回首頁、關閉分頁後重新開啟網站：狀態與區塊順序不變
+    await p.goto(base + '#/library'); await p.waitForSelector('#count-library'); await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     const s5 = await st();
-    await p.close(); const p2 = await c.newPage(); watch(p2, 'phone'); await p2.goto(base + '#/'); await p2.waitForSelector('.stats');
-    const s6 = await p2.evaluate(() => document.querySelector('[data-act="home-fold"]').getAttribute('aria-expanded'));
+    await p.close(); const p2 = await c.newPage(); watch(p2, 'phone'); await p2.goto(base + '#/'); await p2.waitForSelector('.home-stats, .stats');
+    const s6 = await p2.evaluate(() => document.querySelector('[data-act="home-details"]').getAttribute('aria-expanded'));
     await c.close();
     const allAlways = o => Object.values(o).every(Boolean);
-    const ok = s0.exp === 'false' && s0.hidden && s0.h === 0 && /展開學習功能/.test(s0.text) && s0.ctl === 'home-tools' && allAlways(s0.always)
-      && s1.exp === 'true' && !s1.hidden && s1.h > 200 && /收合學習功能/.test(s1.text) && s1.statsTop > s0.statsTop + 200 && s1.inside >= 2
-      && s2.exp === 'true' && s3.exp === 'false' && s3.hidden && focused === 'home-fold' && s4.exp === 'true' && setting === 'open'
+    const ok = s0.exp === 'false' && s0.hidden && s0.h === 0 && /展開詳細學習統計/.test(s0.text) && s0.ctl === 'home-details' && allAlways(s0.always) && s0.inside === 6
+      && s1.exp === 'true' && !s1.hidden && s1.h > 600 && /收合詳細學習統計/.test(s1.text) && allAlways(s1.always)
+      && s2.exp === 'true' && s3.exp === 'false' && s3.hidden && focused === 'home-details' && s4.exp === 'true' && setting === 'open'
       && s5.exp === 'true' && s5.order === s1.order && s6 === 'true';
-    return { ok, detail: `預設 ${s0.exp}／隱藏 ${s0.hidden}（統計位置 ${s0.statsTop}px）→ 點擊展開 ${s1.exp}（統計下移到 ${s1.statsTop}px，群組高 ${Math.round(s1.h)}px）→ 重新整理仍展開 ${s2.exp} → Enter 收合 ${s3.exp} → Space 展開 ${s4.exp} → 切換頁面回來 ${s5.exp}（卡片順序不變 ${s5.order === s1.order}）→ 重新開啟網站 ${s6}；一直顯示的區塊 ${Object.entries(s0.always).map(([k, v]) => k + (v ? '✓' : '✗')).join(' ')}` };
+    return { ok, detail: `預設 ${s0.exp}／隱藏 ${s0.hidden}（區塊內 ${s0.inside} 類內容）→ 點擊展開 ${s1.exp}（高 ${Math.round(s1.h)}px）→ 重新整理仍展開 ${s2.exp} → Enter 收合 ${s3.exp}（焦點 ${focused}）→ Space 展開 ${s4.exp} → 切換頁面回來 ${s5.exp}（順序 ${s5.order === s1.order ? '不變' : '改變'}）→ 新分頁 ${s6}；設定 homeDetails=${setting}` };
   });
-  await step('V02', '首頁收合', '電腦新使用者預設展開；設定「收合」立即生效；減少動態效果時不播放動畫', async () => {
+  await step('V02', '首頁收合', '電腦新使用者也預設收合；舊版的 homeTools 設定保留但不影響新版首頁；「恢復預設顯示設定」恢復收合；設定頁不再有「首頁學習功能卡片」', async () => {
     const { c, p } = await fresh(DESK);
-    const d0 = await p.getAttribute('[data-act="home-fold"]', 'aria-expanded');
-    await go(p, '#/settings?section=appearance', '[data-home-tools="closed"]');
-    await p.click('[data-home-tools="closed"]'); await p.waitForTimeout(150);
-    await go(p, '#/', '[data-act="home-fold"]');
-    const d1 = await p.getAttribute('[data-act="home-fold"]', 'aria-expanded');
-    // 一般動態：展開時有動畫 class
-    await go(p, '#/settings?section=appearance', '[data-motion-set="full"]'); await p.click('[data-motion-set="full"]');
-    await go(p, '#/', '[data-act="home-fold"]');
-    await p.click('[data-act="home-fold"]');
-    const animFull = await p.evaluate(() => document.getElementById('home-tools').classList.contains('is-opening'));
-    await p.click('[data-act="home-fold"]'); await p.waitForTimeout(300);
-    await go(p, '#/settings?section=appearance', '[data-motion-set="reduce"]'); await p.click('[data-motion-set="reduce"]');
-    const attr = await p.evaluate(() => document.documentElement.dataset.motion);
-    await go(p, '#/', '[data-act="home-fold"]');
-    await p.click('[data-act="home-fold"]');
-    const animReduce = await p.evaluate(() => document.getElementById('home-tools').classList.contains('is-opening'));
+    const d0 = await p.getAttribute('[data-act="home-details"]', 'aria-expanded');
+    // 舊版使用者：settings.v1 有 homeTools（Phase 8～v8.3.4 的欄位）
+    await p.evaluate(() => { const k = 'gsatVocabLab.settings.v1'; const o = JSON.parse(localStorage.getItem(k) || '{}'); o.homeTools = 'open'; localStorage.setItem(k, JSON.stringify(o)); });
+    await p.reload(); await p.waitForSelector('.home-stats, .stats');
+    const d1 = await p.getAttribute('[data-act="home-details"]', 'aria-expanded');
+    await p.click('[data-act="home-details"]'); await p.waitForTimeout(200);
+    const d2 = await p.getAttribute('[data-act="home-details"]', 'aria-expanded');
+    const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('gsatVocabLab.settings.v1') || '{}'));
+    await go(p, '#/settings?section=appearance', '[data-motion-set="full"]');
+    const oldCtl = await p.locator('[data-home-tools]').count();
+    const apText = await p.textContent('#sec-appearance').catch(() => '');
+    await go(p, '#/settings?section=privacy', '[data-act="reset-display"]');
+    await p.click('[data-act="reset-display"]'); await p.waitForSelector('.modal'); await p.click('.modal-actions .btn.primary'); await p.waitForTimeout(200);
+    await go(p, '#/', '[data-act="home-details"]');
+    const d3 = await p.getAttribute('[data-act="home-details"]', 'aria-expanded');
     await c.close();
-    return { ok: d0 === 'true' && d1 === 'false' && animFull && !animReduce && attr === 'reduce', detail: `電腦預設 ${d0}；設定收合後 ${d1}；一般動態有動畫 ${animFull}；減少動態（html[data-motion=${attr}]）無動畫 ${!animReduce}` };
+    return { ok: d0 === 'false' && d1 === 'false' && d2 === 'true' && kept.homeTools === 'open' && kept.homeDetails === 'open' && oldCtl === 0 && !/首頁學習功能卡片/.test(apText) && d3 === 'false',
+      detail: `電腦預設 ${d0}；舊設定 homeTools=open 時仍 ${d1}；展開後 ${d2}（homeTools ${kept.homeTools}、homeDetails ${kept.homeDetails}）；設定頁舊控制項 ${oldCtl}；恢復預設後 ${d3}` };
   });
 
   /* ============================================================ V03～V08 我的單字本 */
@@ -645,7 +646,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     await P.click('[data-ls="stop"]'); await P.waitForTimeout(200);
     await P.click('.ls-play'); await P.waitForTimeout(600);
     const c0 = await P.evaluate(() => window.__cancels);
-    await P.evaluate(() => { location.hash = '#/'; }); await P.waitForSelector('.stats'); await P.waitForTimeout(300);
+    await P.evaluate(() => { location.hash = '#/'; }); await P.waitForSelector('.home-stats, .stats'); await P.waitForTimeout(300);
     const n1 = await P.evaluate(() => window.__spoken.length);
     await P.waitForTimeout(3000);
     const n2 = await P.evaluate(() => window.__spoken.length);
@@ -685,7 +686,9 @@ function makeVariant(version, { breakFile = null } = {}) {
   });
   let backupA = null;
   await step('V18', '備份', '完整備份 v6：含單字本、筆記、標籤、未完成的單字卡、語音與顯示偏好、首頁收合狀態，並有 SHA-256 檢查碼', async () => {
-    await go(P, '#/settings?section=appearance', '[data-home-tools="closed"]'); await P.click('[data-home-tools="closed"]');
+    /* v8.4.0：首頁收合狀態改為「詳細學習統計」（settings.v1 homeDetails），在首頁展開 */
+    await go(P, '#/', '[data-act="home-details"]');
+    if (await P.getAttribute('[data-act="home-details"]', 'aria-expanded') !== 'true') await P.click('[data-act="home-details"]');
     await go(P, `#/my?tab=list&id=${listId}`, '[data-wl="flashcards"]');
     await startFc(P);
     await P.focus('#fc-card'); await P.keyboard.press('Space'); await P.waitForTimeout(300);
@@ -696,9 +699,9 @@ function makeVariant(version, { breakFile = null } = {}) {
     const h = sha(Buffer.from(JSON.stringify(copy)));
     const m = backupA.mine || {};
     const ok = backupA.formatVersion === 6 && backupA.app && backupA.app.version === VERSION && (m.lists || []).filter(l => !l.deleted).length >= 2 && (m.notes || []).length >= 1 && (m.tagDefs || []).length >= 1
-      && backupA.flashcardSession && backupA.flashcardSession.status === 'active' && backupA.prefs && backupA.prefs.voice && backupA.settings && backupA.settings.homeTools === 'closed'
+      && backupA.flashcardSession && backupA.flashcardSession.status === 'active' && backupA.prefs && backupA.prefs.voice && backupA.settings && backupA.settings.homeDetails === 'open'
       && backupA.integrity && backupA.integrity.sha256 === h;
-    return { ok, detail: `formatVersion ${backupA.formatVersion}、網站 v${backupA.app && backupA.app.version}；單字本 ${(m.lists || []).length}、筆記 ${(m.notes || []).length}、自訂標籤 ${(m.tagDefs || []).length}；未完成單字卡 ${!!backupA.flashcardSession}；首頁收合 ${backupA.settings && backupA.settings.homeTools}；檢查碼 ${backupA.integrity && backupA.integrity.sha256 === h ? '相符' : '不符'}` };
+    return { ok, detail: `formatVersion ${backupA.formatVersion}、網站 v${backupA.app && backupA.app.version}；單字本 ${(m.lists || []).length}、筆記 ${(m.notes || []).length}、自訂標籤 ${(m.tagDefs || []).length}；未完成單字卡 ${!!backupA.flashcardSession}；首頁詳細學習統計 ${backupA.settings && backupA.settings.homeDetails}；檢查碼 ${backupA.integrity && backupA.integrity.sha256 === h ? '相符' : '不符'}` };
   });
   await step('V19', '備份', '在另一個獨立的瀏覽器設定檔匯入（合併）：全部還原；再匯入一次不重複累加', async () => {
     const { c, p } = await fresh(DESK, { tag: 'B' });
@@ -792,10 +795,10 @@ function makeVariant(version, { breakFile = null } = {}) {
     const last = ws(await p.textContent('.guide-pos'));
     await p.click('[data-guide="skip"]'); await p.waitForTimeout(200);
     const gone = !(await p.$('.guide-card'));
-    await p.reload(); await p.waitForSelector('.stats');
+    await p.reload(); await p.waitForSelector('.home-stats, .stats');
     const stillGone = !(await p.$('.guide-card'));
     await go(p, '#/settings?section=guide', '[data-act="guide-reset"]'); await p.click('[data-act="guide-reset"]'); await p.waitForTimeout(200);
-    await go(p, '#/', '.stats');
+    await go(p, '#/', '.home-stats, .stats');
     const back = !!(await p.$('.guide-card'));
     await c.close();
     return { ok: shown && pos === '1 / 11' && last === '11 / 11' && gone && stillGone && back, detail: `顯示 ${shown}（${pos} → ${last}）；跳過後消失 ${gone}、重新整理仍不出現 ${stillGone}；設定重新開啟 ${back}` };
@@ -859,7 +862,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
     await setRecs(p, [{ kind: 'sense', id: A.senses[0].senseId, entryId: A.entryId, level: 3 }]); await p.waitForTimeout(300);
     await c.setOffline(true);
-    await p.reload(); await p.waitForSelector('.stats', { timeout: 20000 });
+    await p.reload(); await p.waitForSelector('.home-stats, .stats', { timeout: 20000 });
     const pill = await p.evaluate(() => { const x = document.querySelector('.net-pill'); return x && !x.hidden ? ws(x.textContent) : ''; function ws(s) { return s.replace(/\s+/g, ' ').trim(); } });
     await shot(p, 'desktop-offline-home');
     await p.goto(base + '#/library'); await p.waitForSelector('#count-library [data-count="entries"]');
@@ -888,8 +891,8 @@ function makeVariant(version, { breakFile = null } = {}) {
     await p.click('[data-act="dl-extra"]');
     await p.waitForFunction(() => /已下載 12 \/ 12/.test((document.querySelector('[data-k="offline-extra"]') || {}).textContent || ''), null, { timeout: 60000 });
     await c.setOffline(true);
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
-    await p.reload(); await p.waitForSelector('.stats', { timeout: 20000 });
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
+    await p.reload(); await p.waitForSelector('.home-stats, .stats', { timeout: 20000 });
     const det = [];
     // 搜尋＋篩選
     await go(p, '#/library', '#count-library [data-count="entries"]');
@@ -934,7 +937,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     const offStates = await idbAll(p, 'senseStates');
     // 恢復連線並重新整理
     await c.setOffline(false); await p.waitForTimeout(300);
-    await p.goto(base + '#/'); await p.reload(); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.reload(); await p.waitForSelector('.home-stats, .stats');
     const onRes = (await idbAll(p, 'quizResults')).length;
     const onLogs = await idbAll(p, 'reviewLogs');
     const onStates = await idbAll(p, 'senseStates');
@@ -965,23 +968,23 @@ function makeVariant(version, { breakFile = null } = {}) {
     let oldVer = null, dumpBefore = null;
     if (oldDir) {
       srv.root = path.resolve(oldDir);
-      await p.goto(srv.base + '#/'); await p.waitForSelector('.stats');
+      await p.goto(srv.base + '#/'); await p.waitForSelector('.home-stats, .stats');
       oldVer = ws(await p.textContent('.footer-ver'));
       const fx = makeFixture(lex, { T0: Date.now() - 86400000, skip: ALIAS });
       fx.backup.entries = [{ id: B.entryId, fav: true, favAt: Date.now() - 86400000, updatedAt: Date.now() - 86400000 }];
       await importBackup(p, fx.backup, 'merge', { site: srv.base });
       // 舊版：建立學習計畫（快速建立）
-      await p.goto(srv.base + '#/'); await p.waitForSelector('.stats');
+      await p.goto(srv.base + '#/'); await p.waitForSelector('.home-stats, .stats');
       await p.goto(srv.base + '#/planner?new=1&goal=gsat'); await p.waitForSelector('[data-wz-act="quick"]', { timeout: 15000 });
       await p.click('[data-wz-act="quick"]'); await p.waitForSelector('[data-preview]');
       await p.click('[data-wz-act="save"]'); await p.waitForSelector('[data-pl-detail]', { timeout: 15000 });
       // 舊版：開始單字卡練習並評價一張（留下未完成的練習）
-      await p.goto(srv.base + '#/'); await p.waitForSelector('.stats');
+      await p.goto(srv.base + '#/'); await p.waitForSelector('.home-stats, .stats');
       await p.goto(srv.base + '#/flashcards'); await p.waitForSelector('[data-fc="start"]');
       await p.click('[data-fc="start"]'); await p.waitForSelector('#fc-card', { timeout: 15000 });
       await p.click('#fc-card .fc-front .fc-face-body'); await p.waitForTimeout(300);
       await p.click('.fc-rate-btn[data-rate="good"]'); await p.waitForTimeout(600);
-      await p.goto(srv.base + '#/'); await p.waitForSelector('.stats'); await p.waitForTimeout(800);
+      await p.goto(srv.base + '#/'); await p.waitForSelector('.home-stats, .stats'); await p.waitForTimeout(800);
       dumpBefore = await dumpAll(p);
       const regs = await p.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length);
       if (regs) throw new Error('v7 should have no service worker');
@@ -989,7 +992,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     srv.root = labDir;
     let navs = 0; p.on('load', () => { navs++; });
     // 同一個網址只改 # 不會重新載入頁面，所以先回首頁再重新整理（等於學生下一次開啟網站）
-    await p.goto(srv.base + '#/'); await p.reload(); await p.waitForSelector('.stats');
+    await p.goto(srv.base + '#/'); await p.reload(); await p.waitForSelector('.home-stats, .stats');
     navs = 0;
     await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
     await p.waitForTimeout(1500);
@@ -1018,7 +1021,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     await p.waitForTimeout(1500);
     const mark = await p.evaluate(() => window.__mark);
     await shot(p, 'desktop-update-mini');
-    await p.goto(srv.base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(srv.base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.waitForSelector('#pwa-update:not([hidden]) .pwa-update-text');
     const text = ws(await p.textContent('#pwa-update .pwa-update-text'));
     const verLine = ws(await p.textContent('#pwa-update .pwa-update-ver'));
@@ -1035,7 +1038,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     await p.waitForSelector('.modal h2:text("現在更新嗎？")');
     await p.click('.modal-actions .btn.primary');
     await p.waitForFunction(v => (document.querySelector('.footer-ver') || {}).textContent === v, `v${NEXT1}`, { timeout: 30000 });
-    await p.waitForSelector('.stats, .settings-group', { timeout: 15000 });
+    await p.waitForSelector('.home-stats, .stats, .settings-group', { timeout: 15000 });
     await p.waitForTimeout(3000);
     const sess1 = await p.evaluate(() => JSON.parse(localStorage.getItem('gsatVocabLab.flashcards.session.v1')));
     const cachesNow = await p.evaluate(async () => caches.keys());
@@ -1050,9 +1053,9 @@ function makeVariant(version, { breakFile = null } = {}) {
     const r = await p.evaluate(async () => (await import(new URL('js/pwa.js', location.href).href)).checkUpdate());
     await p.waitForTimeout(6000);
     const st = await p.evaluate(async () => { const reg = await navigator.serviceWorker.getRegistration(); return { waiting: !!(reg && reg.waiting), installing: !!(reg && reg.installing), caches: await caches.keys(), bar: !!document.querySelector('#pwa-update:not([hidden]) .pwa-update-text'), meta: JSON.parse(localStorage.getItem('gsatVocabLab.pwa.v1') || '{}') }; });
-    await p.goto(srv.base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(srv.base + '#/'); await p.waitForSelector('.home-stats, .stats');
     let navs = 0; p.on('load', () => { navs++; });
-    await p.reload(); await p.waitForSelector('.stats', { timeout: 20000 });
+    await p.reload(); await p.waitForSelector('.home-stats, .stats', { timeout: 20000 });
     await p.waitForTimeout(2500);
     const ver = ws(await p.textContent('.footer-ver'));
     const boot = await p.evaluate(() => window.__gsatBooted === true && !document.getElementById('boot-rescue'));
@@ -1062,13 +1065,13 @@ function makeVariant(version, { breakFile = null } = {}) {
   if (runUpd) await step('V32', '修復', '「修復離線檔案」只刪除本專案的快取與 Service Worker：同網域其他網站的快取、localStorage 與學習紀錄都保留；修復後重新安裝並接管', async () => {
     const { c, p } = U;
     srv.root = labDir;
-    await p.goto(srv.base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(srv.base + '#/'); await p.waitForSelector('.home-stats, .stats');
     const recs0 = await snapRecords(p);
     await p.evaluate(async () => { const cc = await caches.open('other-site-cache-v1'); await cc.put('/other-site/x.txt', new Response('x')); localStorage.setItem('otherSite.key', '1'); });
     const before = await p.evaluate(async () => caches.keys());
     let loads = 0; p.on('load', () => { loads++; });
     await p.evaluate(() => window.__gsatRepair());
-    await p.waitForSelector('.stats', { timeout: 30000 });
+    await p.waitForSelector('.home-stats, .stats', { timeout: 30000 });
     await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
     await p.waitForTimeout(2000);
     const st = await p.evaluate(async () => ({ caches: await caches.keys(), other: localStorage.getItem('otherSite.key'), ver: document.querySelector('.footer-ver').textContent }));
@@ -1092,7 +1095,7 @@ function makeVariant(version, { breakFile = null } = {}) {
     const l1 = loads;
     await p.unroute('**/js/app.js');
     await p.click('#boot-rescue button[data-r="repair"]');
-    await p.waitForSelector('.stats', { timeout: 30000 });
+    await p.waitForSelector('.home-stats, .stats', { timeout: 30000 });
     await c.close();
     return { ok: /比平常久/.test(txt) && /學習紀錄/.test(txt) && btns.length >= 2 && l1 === 1, detail: `「${txt.slice(0, 50)}…」按鈕 ${btns.join('／')}；等待期間載入 ${l1} 次；修復後正常啟動` };
   });
@@ -1188,7 +1191,7 @@ function makeVariant(version, { breakFile = null } = {}) {
       await c.addInitScript(speechInit);
       if (theme === 'dark') await c.addInitScript(() => { if (!localStorage.getItem('gsatVocabLab.settings.v1')) localStorage.setItem('gsatVocabLab.settings.v1', JSON.stringify({ theme: 'dark' })); });
       const p = await c.newPage(); watch(p, 'shots');
-      await p.goto(base + '#/'); await p.waitForSelector('.stats'); await mineReady(p);
+      await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await mineReady(p);
       if (backupA) await importBackup(p, backupA, 'merge');
       const pages = [['home', '#/'], ['my-lists', '#/my?tab=lists'], ['my-list', `#/my?tab=list&id=${listId}`], ['my-notes', '#/my?tab=notes'], ['my-tags', '#/my?tab=tags'],
         ['gsat-freq', '#/gsat?tab=freq'], ['gsat-poly', '#/gsat?tab=poly'], ['gsat-rare', '#/gsat?tab=rare'], ['gsat-relations', '#/gsat?tab=relations'], ['gsat-levels', '#/gsat?tab=levels'],
@@ -1196,7 +1199,7 @@ function makeVariant(version, { breakFile = null } = {}) {
         ['settings-privacy', '#/settings?section=privacy'], ['settings-offline', '#/settings?section=offline'], ['settings-guide', '#/settings?section=guide'], ['settings-about', '#/settings?section=about'], ['settings-changelog', '#/settings?section=changelog']];
       let i = 1;
       for (const [n, h] of pages) {
-        await p.goto(base + '#/'); await p.waitForSelector('.stats');
+        await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
         await p.goto(base + h); await p.waitForTimeout(900);
         await shot(p, `${tag}-${String(i++).padStart(2, '0')}-${n}`);
       }

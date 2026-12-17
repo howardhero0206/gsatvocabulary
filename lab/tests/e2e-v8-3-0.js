@@ -317,8 +317,8 @@ const isAliasId = id => [CALL113, EDGE113, FEAT115, ARISE115].includes(id);
     });
 
     await step('H13', '統計', '學習統計：學習總覽、字庫、學習分析的字義總數都是 2,454；各年度字義數＝不重複學習單位數', async () => {
-      await P1.goto(base + '#/'); await P1.waitForSelector('.stats');
-      const home = (await P1.textContent('[data-stat="mastery"]')).replace(/\s+/g, ' ');
+      await P1.goto(base + '#/'); await P1.waitForSelector('.home-stats, .stats');
+      const home = (await P1.textContent('[data-hstat="senses"]')).replace(/\s+/g, ' ');   // v8.4.0：可學字義在首頁四格
       const st = await P1.evaluate(async () => {
         const D = await import(new URL('js/data.js', location.href).href);
         const PR = await import(new URL('js/progress.js', location.href).href);

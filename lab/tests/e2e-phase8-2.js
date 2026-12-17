@@ -53,7 +53,7 @@ function noSpeechInit() { try { Object.defineProperty(window, 'speechSynthesis',
     const c = await browser.newContext({ ...opts });
     await c.addInitScript(noSpeechInit);
     const p = await c.newPage(); watch(p, tag);
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await quizReady(p);
     return { c, p };
   }
@@ -65,7 +65,7 @@ function noSpeechInit() { try { Object.defineProperty(window, 'speechSynthesis',
   }), store);
   const cfgBtn = (g, v) => `.qz-setup [data-cfg="${g}"][data-v="${v}"]`;
   async function goQuiz(p) {
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(base + '#/quiz'); await p.waitForSelector('.qz-setup', { timeout: 15000 });
   }
   /* 自訂題型：預設已選「英翻中」，先加選其他題型，不要英翻中時最後再取消 */
@@ -191,7 +191,7 @@ function noSpeechInit() { try { Object.defineProperty(window, 'speechSynthesis',
     const r1 = await draftOf(p);
     const keep = r1.questions.filter((q, i) => JSON.stringify(q.options) === JSON.stringify(attempt.questions[i].options) && q.correctIndex === attempt.questions[i].correctIndex).length;
     // 放棄重做，回到成績頁做錯題重測
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.evaluate(async u => (await import(new URL(u, location.href).href)).clearDraft(), QS);
     await p.goto(base + `#/quiz?result=${encodeURIComponent(S.attemptId)}`); await p.waitForSelector('.qz-score', { timeout: 15000 });
     await p.click('[data-res="retest-wrong"]'); await p.waitForSelector('.qz-card', { timeout: 15000 });

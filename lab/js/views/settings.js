@@ -356,12 +356,6 @@ export function createSettingsView(root) {
               ${[['system', '跟隨系統'], ['reduce', '減少'], ['full', '一般']].map(([v, l]) => `<button type="button" data-motion-set="${v}" aria-pressed="${st.motion === v}">${l}</button>`).join('')}
             </div></div>
           </div>
-          <div class="setting">
-            <div class="setting-text"><div class="setting-title">首頁學習功能卡片</div><div class="setting-desc">學習總覽上「接續上次瀏覽、學習計畫、智慧複習、測驗、單字卡」等卡片要展開或收合（也可以在首頁直接切換）。</div></div>
-            <div class="setting-actions"><div class="toggle-group" role="group" aria-label="首頁學習功能卡片">
-              ${[[null, '依裝置'], ['open', '展開'], ['closed', '收合']].map(([v, l]) => `<button type="button" data-home-tools="${v || ''}" aria-pressed="${st.homeTools === v}">${l}</button>`).join('')}
-            </div></div>
-          </div>
         </div>
       ${secClose}
 
@@ -430,7 +424,7 @@ export function createSettingsView(root) {
         <h3 class="my-sub">重設</h3>
         <div class="card settings-group">
           <div class="setting">
-            <div class="setting-text"><div class="setting-title">恢復預設顯示設定</div><div class="setting-desc">主題、字體、字庫顯示選項、動態效果與首頁卡片收合恢復預設；<strong>不會</strong>影響任何學習紀錄。</div></div>
+            <div class="setting-text"><div class="setting-title">恢復預設顯示設定</div><div class="setting-desc">主題、字體、字庫顯示選項、動態效果與首頁「詳細學習統計」收合恢復預設；<strong>不會</strong>影響任何學習紀錄。</div></div>
             <div class="setting-actions"><button type="button" class="btn sm" data-act="reset-display">${icon('refresh')}恢復預設</button></div>
           </div>
           <div class="setting">
@@ -608,8 +602,6 @@ export function createSettingsView(root) {
     if (v) { setSetting('viewMode', v.dataset.view); return; }
     const mo = e.target.closest('button[data-motion-set]');
     if (mo) { setSetting('motion', mo.dataset.motionSet); return; }
-    const ht = e.target.closest('button[data-home-tools]');
-    if (ht) { setSetting('homeTools', ht.dataset.homeTools || null); return; }
     const fv = e.target.closest('button[data-fcv]');
     if (fv) { const k = fv.dataset.fcv; const val = k === 'accent' ? fv.dataset.v : Number(fv.dataset.v); setFc(k, val); if (k === 'accent') setFc('voiceURI', ''); return; }
     const vv = e.target.closest('button[data-vv]');
@@ -658,7 +650,7 @@ export function createSettingsView(root) {
       refreshAsync();
     }
     if (act === 'reset-display') {
-      const ok = await modal({ title: '恢復預設顯示設定？', html: '<p>主題、字體、字庫顯示選項、動態效果與首頁卡片收合會恢復預設。學習紀錄、單字本、筆記與標籤都不受影響。</p>', actions: [{ label: '取消', kind: 'ghost', value: null }, { label: '恢復預設', kind: 'primary', value: true }] });
+      const ok = await modal({ title: '恢復預設顯示設定？', html: '<p>主題、字體、字庫顯示選項、動態效果與首頁「詳細學習統計」收合會恢復預設。學習紀錄、單字本、筆記與標籤都不受影響。</p>', actions: [{ label: '取消', kind: 'ghost', value: null }, { label: '恢復預設', kind: 'primary', value: true }] });
       if (ok) { resetDisplaySettings(); toast('已恢復預設顯示設定'); }
     }
     if (act === 'guide-reset') { resetGuide(); toast('新手指南已重新顯示在學習總覽'); render(); }
@@ -703,7 +695,7 @@ export function createSettingsView(root) {
   root.addEventListener('change', onChange);
   const keepFocus = fn => {
     const a = document.activeElement;
-    const attrs = ['data-fold', 'data-fold-all', 'data-font', 'data-view', 'data-theme-set', 'data-disp', 'data-motion-set', 'data-home-tools', 'data-fcv', 'data-vv', 'data-fcv-sel'];
+    const attrs = ['data-fold', 'data-fold-all', 'data-font', 'data-view', 'data-theme-set', 'data-disp', 'data-motion-set', 'data-fcv', 'data-vv', 'data-fcv-sel'];
     const at = a && attrs.find(x => a.hasAttribute && a.hasAttribute(x));
     const sel = at ? `[${at}="${CSS.escape(a.getAttribute(at))}"]${a.dataset.v != null ? `[data-v="${CSS.escape(a.dataset.v)}"]` : ''}` : null;
     const y = window.scrollY;

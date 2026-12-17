@@ -155,7 +155,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     if (theme === 'dark') await c.addInitScript(() => { if (!localStorage.getItem('gsatVocabLab.settings.v1')) localStorage.setItem('gsatVocabLab.settings.v1', JSON.stringify({ theme: 'dark' })); });
     if (clock) await c.clock.install({ time: new Date(clock) });
     const p = await c.newPage(); watch(p, tag);
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     if (site === base) await anReady(p);
     return { c, p };
   }
@@ -174,7 +174,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
   }), store);
   const metaKeys = async p => (await idbAll(p, 'meta')).map(m => m.key);
   async function importBackup(p, obj, mode = 'merge', site = base) {
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(site + '#/settings?section=privacy'); await p.waitForSelector('[data-act="import"]');
     await p.setInputFiles('#import-file', { name: 'fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)) });
     await p.waitForSelector('.modal input[name="imode"]');
@@ -187,20 +187,20 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     return text;
   }
   async function exportBackup(p, name) {
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="export"]');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="export"]')]);
     const file = path.join(out, name); await dl.saveAs(file);
     return JSON.parse(fs.readFileSync(file, 'utf8'));
   }
   async function clearAll(p) {
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="clear"]');
     await p.click('[data-act="clear"]'); await p.click('.modal-actions .btn.danger-solid');
     await p.fill('#confirm-clear', '清除'); await p.click('.modal-actions .btn.danger-solid'); await p.waitForTimeout(900);
   }
   async function goAn(p, tab = 'overview', q = '') {
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(base + `#/analytics?tab=${tab}${q}`);
     await p.waitForSelector('.an-view .an-body');
     await p.waitForFunction(() => { const b = document.querySelector('.an-body'); return b && b.children.length > 0; });
@@ -500,8 +500,9 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     await clearAll(p);
     await goAn(p, 'overview');
     const start = !!(await p.$('.an-start'));
-    await p.goto(base + '#/'); await p.waitForSelector('[data-an-home]');
-    const home = ws(await p.textContent('[data-an-home]'));
+    /* v8.4.0：學習總覽沒有「學習分析」摘要卡片（改為捷徑），字義掌握率在「詳細學習統計 › 個人學習紀錄」的已熟練字義 */
+    await p.goto(base + '#/'); await p.waitForSelector('[data-home-sc="analytics"]');
+    const home = ws(await p.textContent('[data-stat="masteredSenses"]'));
     await c.close();
     const ok = s0 === 0 && s1 === 1 && f2 === 1 && num(l2.split('/')[0]) === num(l0.split('/')[0]) + 1 && start && /0%|0\.0%/.test(home);
     return { ok, detail: `今天智慧複習 ${s0} → 評價兩次再復原一次 → ${s1}；匯入一筆今天的紀錄後單字卡 ${f2}、已學習字義 ${l0} → ${l2}；清除後分析頁回到起始狀態 ${start}、首頁「${home.slice(0, 40)}…」` };
@@ -589,7 +590,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     const tImport = Date.now() - t0;
     const times = {};
     let s = Date.now();
-    await p.goto(base + '#/'); await p.waitForSelector('.stats'); times.home = Date.now() - s;
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); times.home = Date.now() - s;
     s = Date.now(); await p.goto(base + '#/analytics?tab=overview'); await p.waitForSelector('[data-an-kpi="time"]', { timeout: 30000 }); times.overview = Date.now() - s;
     for (const t of TABS.slice(1)) { s = Date.now(); await p.click(`[data-an-tab="${t}"]`); await p.waitForFunction(k => document.querySelector(`[data-an-tab="${k}"]`).getAttribute('aria-selected') === 'true' && document.querySelector('.an-body').children.length > 0, t, { timeout: 30000 }); times[t] = Date.now() - s; }
     s = Date.now(); await p.click('[data-an-tab="overview"]'); await p.waitForSelector('[data-an-kpi="time"]'); times.back = Date.now() - s;
@@ -659,7 +660,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
   /* ============================================================ A21 */
   await step('A21', '新使用者', '新使用者：從零開始，不建立空白快照；首頁分析卡片顯示 0；第一次評價後才記錄當天熟悉度；匯出含 analytics 區塊', async () => {
     const { c, p } = await fresh();
-    const home = ws(await p.textContent('[data-an-home]'));
+    const home = ws(await p.textContent('[data-stat="masteredSenses"]'));   // v8.4.0：首頁分析卡片改為捷徑，字義掌握率在詳細學習統計
     await p.waitForTimeout(3200);
     const k0 = (await metaKeys(p)).filter(k => /^analytics(Day|Order):/.test(k));
     const ex0 = await exportBackup(p, 'a21-empty.json');
@@ -667,8 +668,8 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     await p.focus('#fc-card').catch(() => {}); await p.keyboard.press('Space'); await p.waitForTimeout(250); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(3500);
     const k1 = (await metaKeys(p)).filter(k => /^analytics(Day|Order):/.test(k));
     const ex1 = await exportBackup(p, 'a21-one.json');
-    await p.goto(base + '#/'); await p.waitForSelector('[data-an-home]'); await p.waitForTimeout(600);
-    const home1 = ws(await p.textContent('[data-an-home]'));
+    await p.goto(base + '#/'); await p.waitForSelector('[data-home-sc="analytics"]'); await p.waitForTimeout(600);
+    const home1 = ws(await p.textContent('[data-stat="masteredSenses"]'));
     await c.close();
     const d = ex1.analytics && ex1.analytics.days[0];
     const ok = /0%/.test(home) && k0.length === 0 && ex0.formatVersion >= 6 && ex0.analytics && ex0.analytics.days.length === 0
@@ -705,7 +706,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     const snap = async () => JSON.stringify({ ss: (await idbAll(p, 'senseStates')).map(r => [r.id, r.level, r.fav, r.firstStudiedAt]).sort(), logs: (await idbAll(p, 'reviewLogs')).map(l => l.logId).sort(), rs: (await idbAll(p, 'reviewStates')).map(r => [r.senseId, r.due]).sort(), qr: (await idbAll(p, 'quizResults')).map(r => r.resultId).sort(), pl: (await idbAll(p, 'studyPlans')).map(x => [x.id, x.rev]) });
     const before = await snap();
     const lsBefore = await p.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith('gsatVocabLab.')).sort()));
-    await p.goto(base + '#/'); await p.waitForSelector('.stats'); await anReady(p); await p.waitForTimeout(3200);
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await anReady(p); await p.waitForTimeout(3200);
     await goAn(p, 'overview');
     const sen = await kpiVal(p, 'senses');
     const after = await snap();
@@ -721,7 +722,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     const { c, p } = await withFixture();
     const seen = [];
     for (const [h, sel] of [['#/library', '#count-library'], ['#/flashcards', '[data-fc="start"]'], ['#/review', '.rv-view'], ['#/quiz', '.qz-setup'], ['#/planner', '.pl-view'], ['#/my', '#count-my'], ['#/my?tab=errors', '.eb-view'], ['#/settings?section=privacy', '[data-act="export"]'], ['#/analytics', '.an-view']]) {
-      await p.goto(base + '#/'); await p.waitForSelector('.stats');
+      await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
       await p.goto(base + h); await p.waitForSelector(sel, { timeout: 15000 }); seen.push(h);
     }
     await p.goto(base + '#/settings?section=about'); await p.waitForSelector('.about-card');
@@ -755,7 +756,7 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
     for (const t of TABS) { await goAn(p, t); const txt = await uiText(p); she[t] = (txt.match(/妳/g) || []).length; if (/[你您]/.test(txt)) bad.push(t); }
     await goAn(p, 'levels'); await p.click('.an-donut-wrap .an-legend-btn'); await p.waitForSelector('.modal'); if (/[你您]/.test(await uiText(p))) bad.push('分類對話框'); await p.click('.modal-actions .btn.ghost');
     await goAn(p, 'diag'); await p.click('[data-diag="recentWrong"] [data-an-go="plan"]'); await p.waitForSelector('.modal'); if (/[你您]/.test(await uiText(p))) bad.push('計畫對話框'); await p.click('.modal-actions .btn.ghost');
-    await p.goto(base + '#/'); await p.waitForSelector('[data-an-home]'); if (/[你您]/.test(await uiText(p))) bad.push('首頁');
+    await p.goto(base + '#/'); await p.waitForSelector('[data-home-sc="analytics"]'); if (/[你您]/.test(await uiText(p))) bad.push('首頁');
     await goAn(p, 'overview');
     const credit = await p.evaluate(() => { const t = document.body.innerText; return [(t.match(/Designed & Developed by/g) || []).length, (t.match(/Howard Chang/g) || []).length, (document.querySelector('.an-view').innerText.match(/Howard Chang/g) || []).length]; });
     await c.close();
@@ -816,8 +817,8 @@ const senseRec = (sid, level, t) => ({ id: sid, entryId: entryOf(sid), level, fa
       const { c, p } = await withFixture({ ...opts, deviceScaleFactor: 2 }, { theme: theme === 'dark' ? 'dark' : null, tag: 'shots' });
       await p.goto(base + '#/planner?new=1&goal=gsat'); await p.waitForSelector('[data-wz-act="quick"]', { timeout: 15000 });
       await p.click('[data-wz-act="quick"]'); await p.waitForSelector('[data-preview]'); await p.click('[data-wz-act="save"]'); await p.waitForSelector('[data-pl-detail]', { timeout: 15000 });
-      await p.goto(base + '#/'); await p.waitForSelector('[data-an-home]'); await p.waitForTimeout(500);
-      await p.evaluate(() => document.querySelector('[data-an-home]').scrollIntoView({ block: 'center' })); await shot(p, `${tag}-00-home-card`);
+      await p.goto(base + '#/'); await p.waitForSelector('[data-home-sc="analytics"]'); await p.waitForTimeout(500);
+      await p.evaluate(() => document.querySelector('[data-home-sc="analytics"]').scrollIntoView({ block: 'center' })); await shot(p, `${tag}-00-home-card`);
       let i = 1;
       for (const t of TABS) {
         await goAn(p, t); if (t === 'poly') { await p.waitForTimeout(1200); }

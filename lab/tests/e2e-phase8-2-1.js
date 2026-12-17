@@ -74,7 +74,7 @@ function prepareSites() {
     const c = ctx || await browser.newContext({ ...DESK });   // 不用 serviceWorkers:'block'：該模式的 register() 會回傳 undefined，與真實瀏覽器不同
     if (!ctx) await c.addInitScript(noSpeechInit);
     const p = await c.newPage(); watch(p, tag);
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     await quizReady(p, site);
     return { c, p };
   }
@@ -86,7 +86,7 @@ function prepareSites() {
   }), store);
   const cfgBtn = (g, v) => `.qz-setup [data-cfg="${g}"][data-v="${v}"]`;
   async function goQuiz(p, site) {
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(site + '#/quiz'); await p.waitForSelector('.qz-setup', { timeout: 15000 });
   }
   async function setTypes(p, types) {
@@ -202,7 +202,7 @@ function prepareSites() {
   await step('Y04', '正式核准', '錯題本、錯題重測、弱點加強、測驗歷史與學習分析：答錯的熟字僻義字義進入錯題本並可重測；歷史保留當時選項；分析頁沒有錯誤', async () => {
     if (!RARE) return { ok: false, detail: '需要 Y03' };
     const { c, p, wrong, attemptId } = RARE;
-    await p.goto(SIM + '#/'); await p.waitForSelector('.stats');
+    await p.goto(SIM + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(SIM + '#/my?tab=errors'); await p.waitForSelector('.eb-item', { timeout: 15000 }); await p.waitForTimeout(300);
     const ebText = (await p.$$eval('.eb-item .eb-word', els => els.map(e => e.textContent))).join('|');
     const words = wrong.map(sid => CAT.get(sid).word);
@@ -219,17 +219,17 @@ function prepareSites() {
     const retestOk = retest && retest.questions.length > 0 && retest.questions.every(q => !HOLD.has(q.questionId));
     /* 題目快照保留出題的原始字義 ID；同一學習單位可能改出另一年度的題目，比較時用 canonical ID */
     const hasWrong = retest ? wrong.every(sid => retest.questions.some(q => UM.cid(q.senseId) === UM.cid(sid))) : false;
-    await p.goto(SIM + '#/'); await p.waitForSelector('.stats');
+    await p.goto(SIM + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.evaluate(async u => (await import(u)).clearDraft(), new URL('js/quiz/qstore.js', SIM).href);
     await p.goto(SIM + '#/quiz?tab=history'); await p.waitForSelector('.view h1'); await p.waitForTimeout(400);
     const hist = (await p.textContent('.main')).includes('熟字僻義');
     // 弱點加強：可以開始，出題不含待審或改列的題目（未作答的 50 題也算待加強，答錯的 3 個字義不一定被抽到）
-    await p.goto(SIM + '#/'); await p.waitForSelector('.stats');
+    await p.goto(SIM + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(SIM + '#/quiz?tab=weak'); await p.waitForSelector('[data-qa="weak-start"]');
     await p.click('[data-qa="weak-start"]'); await p.waitForSelector('.qz-card', { timeout: 20000 });
     const weak = await draftOf(p);
     const weakOk = weak.questions.length > 0 && weak.config.mode === 'weakness' && weak.questions.every(q => !HOLD.has(q.questionId) && (q.type !== 'rare-sense' || (CAT.get(q.senseId) || {}).category === 'rare-sense'));
-    await p.goto(SIM + '#/'); await p.waitForSelector('.stats');
+    await p.goto(SIM + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.evaluate(async u => (await import(u)).clearDraft(), new URL('js/quiz/qstore.js', SIM).href);
     const before = errors.length;
     await p.goto(SIM + '#/analytics'); await p.waitForSelector('.view h1', { timeout: 15000 }); await p.waitForTimeout(1200);
@@ -326,7 +326,7 @@ function prepareSites() {
     await p.click('[data-act="dl-extra"]');
     await p.waitForFunction(() => /已下載 12 \/ 12/.test((document.querySelector('[data-k="offline-extra"]') || {}).textContent || ''), null, { timeout: 90000 });
     await c.setOffline(true);
-    await p.goto(SIM + '#/'); await p.reload(); await p.waitForSelector('.stats', { timeout: 20000 });
+    await p.goto(SIM + '#/'); await p.reload(); await p.waitForSelector('.home-stats, .stats', { timeout: 20000 });
     await quizReady(p, SIM);
     await goQuiz(p, SIM);
     await setTypes(p, ['rare-sense', 'gsat-mock']);
@@ -337,7 +337,7 @@ function prepareSites() {
     const offRes = (await idbAll(p, 'quizResults')).filter(r => r.attemptId === d.attemptId).length;
     const cacheNames = await p.evaluate(async () => (await caches.keys()).filter(k => k.startsWith('gsat-vocab-lab-')));
     await c.setOffline(false); await p.waitForTimeout(300);
-    await p.goto(SIM + '#/'); await p.reload(); await p.waitForSelector('.stats');
+    await p.goto(SIM + '#/'); await p.reload(); await p.waitForSelector('.home-stats, .stats');
     const onRes = (await idbAll(p, 'quizResults')).filter(r => r.attemptId === d.attemptId).length;
     await c.close();
     const types = new Set(d.questions.map(q => q.type));
@@ -360,11 +360,11 @@ function prepareSites() {
     const snap = async () => ({ res: (await idbAll(p, 'quizResults')).length, meta: (await idbAll(p, 'meta')).map(m => m.key).filter(k => !CANON_META(k)).sort().join(','), ss: (await idbAll(p, 'senseStates')).length,
       ls: await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('gsatVocabLab')).sort().join(',')) });
     const before = await snap();
-    await p.goto(SIM + '#/'); await p.waitForSelector('.stats'); await quizReady(p, SIM);
+    await p.goto(SIM + '#/'); await p.waitForSelector('.home-stats, .stats'); await quizReady(p, SIM);
     const after = await snap();
     await p.goto(SIM + '#/quiz?result=' + encodeURIComponent(d.attemptId)); await p.waitForSelector('.qz-score', { timeout: 15000 });
     const resultOk = (await p.textContent('.main')).length > 100;
-    await p.goto(SIM + '#/'); await p.waitForSelector('.stats');
+    await p.goto(SIM + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(SIM + '#/my?tab=errors'); await p.waitForSelector('.eb-item', { timeout: 15000 });
     const ebOld = await p.locator('.eb-item').count();
     await c.close();

@@ -5,7 +5,7 @@
 - [ ] 版本號：`lab/js/site.js` 的 `SITE.version` 已更新；`lab/data/changelog.json` 最上方有同版本紀錄與更新內容。
 - [ ] `node lab/tools/build_offline.mjs` 已執行，`node lab/tools/build_offline.mjs --check` 通過，`lab/sw.js` 已一起提交。
 - [ ] 單元測試全部通過：`node lab/tests/unit-phase3.mjs` ～ `unit-phase8.mjs`、`node lab/tests/check-ui-text.mjs`。
-- [ ] 端對端測試全部通過：`e2e-phase2.js`、`e2e-phase2-1.js`、`e2e-phase3.js` ～ `e2e-phase8.js`（Phase 8 建議附舊版資料夾，跑實際升級）、`e2e-phase8-1.js`（W01～W18：匯入失敗保護、空白覆蓋、XSS、CSV、待審題、首次匯入入口、備份提醒、兩個獨立環境、離線下載量、斷網更新、長時間使用）。
+- [ ] 端對端測試全部通過：`e2e-phase2.js`、`e2e-phase2-1.js`、`e2e-phase3.js` ～ `e2e-phase8.js`（Phase 8 建議附舊版資料夾，跑實際升級）、`e2e-phase8-1.js`（W01～W18：匯入失敗保護、空白覆蓋、XSS、CSV、待審題、首次匯入入口、備份提醒、兩個獨立環境、離線下載量、斷網更新、長時間使用）。之後各版本的 `e2e-phase8-2.js`、`e2e-phase8-2-1.js`、`e2e-v8-2-2.js` ～ `e2e-v8-4-0.js` 也要一起跑（各自會從 git 取出舊版做升級比對）。
 - [ ] 傳輸量沒有意外增加：`node lab/tests/measure-phase8-1.js lab <輸出資料夾> <標籤>`，第一次開啟約 1.3 MB（gzip）、重複下載 0。
 - [ ] 資料保護：`lexicon.json`、`data/quiz/*`、`111gsat.html`～`115gsat.html` 與 main 相同（U819）；待審題庫仍為待審（U816）。
 - [ ] 沒有開發者紀錄被打包：網站檔案中沒有備份檔、測試紀錄（U815）；新使用者從空白開始（V33）。
@@ -21,6 +21,7 @@
 - [ ] 已開啟舊版的分頁：30 分鐘內（或按「檢查更新」）出現更新提示；「立即更新」後版本正確、紀錄保留。
 - [ ] `111gsat.html`～`115gsat.html` 仍可正常開啟（不受 Service Worker 影響）。
 - [ ] 手機實機（iPhone Safari、Android Chrome）與學校電腦：依 `reports/phase8.1-device-verification.md` 的 A～D 項確認。
+- [ ] 學習總覽（v8.4.0 起）：手機首頁依序為學習時間、四格、接續學習、四個捷徑、「展開詳細學習統計」；底部導覽為總覽／字庫／單字卡／複習／測驗／更多；未交卷的測驗會出現「繼續作答」。
 - [ ] 發音（v8.3.2 起；v8.3.4 起靜音模式下不出聲屬正常）：iPhone／iPad 關閉靜音後按一次單字卡喇叭、聽音辨義第一張自動播放、自我測驗聽力題自動播放與「重播發音」（含從主畫面圖示開啟）；Android Chrome 同上；從 LINE 開啟時語音設定頁出現改用瀏覽器提醒（步驟見 `docs/v8.3.2-notes.md` 第 6 節）。
 
 ## B2. 全高三開放前（v8.1.0 起）

@@ -101,7 +101,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     if (init) await c.addInitScript(init);
     if (clock) await c.clock.install({ time: new Date(clock) });
     const p = await c.newPage(); watch(p, tag);
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await quizReady(p);
     return { c, p };
   }
@@ -122,7 +122,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
   const metaKeys = async p => (await idbAll(p, 'meta')).map(m => m.key);
   const draftOf = p => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), LS_DRAFT);
   async function importBackup(p, obj, mode = 'merge', site = base) {
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(site + '#/settings?section=privacy'); await p.waitForSelector('[data-act="import"]');
     await p.setInputFiles('#import-file', { name: 'fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)) });
     await p.waitForSelector('.modal input[name="imode"]');
@@ -133,13 +133,13 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await p.waitForTimeout(700);
   }
   async function goQuiz(p, q = '') {
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(base + '#/quiz' + q);
     await p.waitForSelector(q.includes('tab=') ? '#qz-panel' : '.qz-setup', { timeout: 15000 });
   }
   /* 放棄未完成的測驗（先離開作答畫面，避免作答畫面關閉時再存一次） */
   async function abandon(p) {
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await qsEval(p, async m => m.clearDraft());
   }
   const cfgBtn = (g, v) => `.qz-setup [data-cfg="${g}"][data-v="${v}"]`;
@@ -200,7 +200,10 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
   /* ============================================================ Z01 */
   await step('Z01', '導覽', '自我測驗頁開放：側邊欄「自我測驗」可進入、16 種模式與題型卡、首頁測驗卡、我的單字本有「錯題本」分頁', async () => {
     const { c, p } = await fresh();
-    const home = await p.getAttribute('.qz-home', 'data-qz-home');
+    /* v8.4.0：學習總覽沒有測驗卡片；新使用者的主按鈕是「開始學習新字義」，測驗從側邊欄／手機底部「測驗」進入，錯題本有首頁捷徑 */
+    const home = await p.getAttribute('[data-home-today]', 'data-home-today');
+    const ebSc = await p.getAttribute('[data-home-sc="errors"]', 'href');
+    const qzNav = await p.locator('#side-nav a[href="#/quiz"]').count();
     await goQuiz(p);
     const modes = await p.locator('.qz-modes [data-cfg="mode"]').count();
     const types = await p.locator('.qz-types [data-cfg="types"]').count();
@@ -211,7 +214,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await p.click('a[href="#/my?tab=errors"]'); await p.waitForSelector('.eb-view');
     const empty = await p.locator('.eb-items .empty-state').count();
     await c.close();
-    return { ok: home === 'new' && modes === 4 && types === 13 && !dev && tabs >= 1 && empty === 1,
+    return { ok: home === 'first-study' && ebSc === '#/my?tab=errors' && qzNav === 1 && modes === 4 && types === 13 && !dev && tabs >= 1 && empty === 1,
       detail: `首頁卡片 ${home}；模式 ${modes}（自選＋14～16）；題型 ${types}：${labels.slice(0, 3).join('、')}…；錯題本分頁 ${tabs}` };
   });
 
@@ -420,16 +423,16 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     // 關閉分頁後重開（同一個瀏覽器設定檔）
     await p.close({ runBeforeUnload: true });
     const p2 = await c.newPage(); watch(p2, 'reopen');
-    await p2.goto(base + '#/'); await p2.waitForSelector('.stats');
-    const home = await p2.getAttribute('.qz-home', 'data-qz-home');
-    await p2.click('.qz-home a.btn.primary');
+    await p2.goto(base + '#/'); await p2.waitForSelector('.home-stats, .stats');
+    const home = await p2.getAttribute('[data-home-today]', 'data-home-today');
+    await p2.click('[data-home-primary]');
     await p2.waitForSelector('.qz-card, [data-qa="resume"]', { timeout: 15000 });
     const viaCard = await p2.locator('[data-qa="resume"]').count();
     if (viaCard) { await p2.click('[data-qa="resume"]'); await p2.waitForSelector('.qz-card'); }
     const reopened = await draftOf(p2);
     await c.close();
     const same = (a, b) => a.attemptId === b.attemptId && a.cur === b.cur && JSON.stringify(a.answers.map(x => [x.value, !!x.flagged])) === JSON.stringify(b.answers.map(x => [x.value, !!x.flagged]));
-    return { ok: same(before, afterReload) && same(before, reopened) && /第 4 \/ 10 題/.test(count) && home === 'draft',
+    return { ok: same(before, afterReload) && same(before, reopened) && /第 4 \/ 10 題/.test(count) && home === 'quiz-draft',
       detail: `重新整理：${count.replace(/\s+/g, '')}、答案與標記一致 ${same(before, afterReload)}；重開分頁：首頁卡片 ${home}、${viaCard ? '經「繼續作答」卡片' : '直接接續'}、一致 ${same(before, reopened)}` };
   });
 
@@ -466,7 +469,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await answer(p, true);
     await p.click('[data-qz="next"]');
     const p2 = await c.newPage(); watch(p2, 'tab2');
-    await p2.goto(base + '#/'); await p2.waitForSelector('.stats');
+    await p2.goto(base + '#/'); await p2.waitForSelector('.home-stats, .stats');
     await p2.goto(base + '#/quiz'); await p2.waitForSelector('[data-qa="resume"]');
     const label = await p2.textContent('[data-qa="resume"]');
     await p2.click('[data-qa="resume"]');
@@ -855,7 +858,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     const before = await snap();
     const nLogs = JSON.parse(before.logs).length, nRs = JSON.parse(before.rs).length;
     // 新版（Phase 5）網站
-    await p.goto(base + '#/'); await p.waitForSelector('.stats'); await quizReady(p);
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await quizReady(p);
     const afterOpen = await snap();
     await goQuiz(p);
     await setup(p, { mode: 'mixed', size: 5 });
@@ -894,7 +897,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
       await c.addInitScript(speechInit);
       if (theme === 'dark') await c.addInitScript(() => localStorage.setItem('gsatVocabLab.settings.v1', JSON.stringify({ theme: 'dark' })));
       const p = await c.newPage(); watch(p, 'shots-' + tag);
-      await p.goto(base + '#/'); await p.waitForSelector('.stats'); await quizReady(p);
+      await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await quizReady(p);
       await goQuiz(p);
       await shot(p, `${tag}-01-setup`);
       await setup(p, { size: 5 }); await start(p);
@@ -929,7 +932,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
       await p.click('.eb-item [data-eb="toggle"] >> nth=0');
       await shot(p, `${tag}-08-errorbook`);
       for (const [tb, n] of [['weak', '09-weak'], ['history', '10-history'], ['bank', '11-bank']]) { await goQuiz(p, '?tab=' + tb); await p.waitForTimeout(300); await shot(p, `${tag}-${n}`); }
-      await p.goto(base + '#/'); await p.waitForSelector('.stats');
+      await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
       await shot(p, `${tag}-12-home`);
       await c.close();
     }
