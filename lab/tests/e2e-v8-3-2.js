@@ -174,7 +174,7 @@ async function seed(p) {
   const act = async (p, sel, mobile) => { if (mobile) await p.tap(sel); else await p.click(sel); };
   /* 單字卡：開始一輪（mode 例：'listen-meaning'） */
   async function fcStart(p, site, mobile, mode) {
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(site + '#/flashcards'); await p.waitForSelector('.fc-setup');
     if (mode) await act(p, `.fc-setup [data-cfg="mode"][data-v="${mode}"]`, mobile);
     await act(p, '[data-fc="start"]', mobile); await p.waitForTimeout(200);
@@ -199,7 +199,7 @@ async function seed(p) {
     await fcStart(p, site, mobile, 'listen-meaning');
     r['fc-listen-auto'] = { spoken: await spokenTexts(p), dropped: await p.evaluate(() => window.__dropped.filter(Boolean)) };
     // 智慧複習
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(site + '#/review'); await p.waitForSelector('[data-rv="start-today"]');
     await act(p, '[data-rv="start-today"]', mobile);
     const m = await p.waitForSelector('#fc-card, .modal', { timeout: 8000 });
@@ -207,7 +207,7 @@ async function seed(p) {
     await p.waitForTimeout(300);
     await run('rv-speak', () => act(p, '[data-rv="speak"]', mobile));
     // 自我測驗：聽力題（開始後自動播放一次）＋按「發音」
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(site + '#/quiz'); await p.waitForSelector('.qz-setup');
     await act(p, '.qz-setup [data-cfg="types"][data-v="listening"]', mobile);
     await act(p, '.qz-setup [data-cfg="types"][data-v="meaning-choice"]', mobile);
@@ -223,12 +223,12 @@ async function seed(p) {
       await act(p, '.qz-feedback [data-qz="play-ex"]', mobile);
     });
     // 學習工具：自動朗讀（第一句由點擊送出，之後的句子由計時器送出）
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(site + '#/tools?tab=listen&list=highfreq'); await p.waitForSelector('.ls-play');
     await run('tools-autoread', () => act(p, '.ls-play', mobile), 7000);
     if (await p.$('[data-ls="stop"]')) await act(p, '[data-ls="stop"]', mobile);
     // 個人設定：試聽
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(site + '#/settings?section=voice'); await p.waitForSelector('[data-act="voice-test"]');
     await run('settings-test', () => act(p, '[data-act="voice-test"]', mobile));
     return r;

@@ -77,7 +77,7 @@ function prepareOld() {
     const c = await browser.newContext({ ...ctxOpts, colorScheme: dark ? 'dark' : 'light' });
     await c.addInitScript(speechSpy);
     const p = await c.newPage(); watch(p, opts.tag || 'p');
-    await p.goto(site + '#/'); await p.waitForSelector('.stats', { timeout: 30000 });
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats', { timeout: 30000 });
     await ready(p, site);
     if (dark) await setTheme(p, 'dark', site);
     return { c, p };
@@ -330,7 +330,7 @@ function prepareOld() {
     const oldRes = JSON.stringify((await idbAll(p, 'quizResults')).map(r => [r.resultId, r.senseId, r.outcome, r.chosenSenseId]).sort());
     await p.close();
     const p2 = await c.newPage(); watch(p2, 'f09');
-    await p2.goto(base + '#/'); await p2.waitForSelector('.stats'); await ready(p2);
+    await p2.goto(base + '#/'); await p2.waitForSelector('.home-stats, .stats'); await ready(p2);
     const newRecs = await senseRecs(p2);
     const newIdb = JSON.stringify((await idbAll(p2, 'senseStates')).map(r => [r.id, r.fav, r.level, r.favAt, r.updatedAt]).sort());
     const newRes = JSON.stringify((await idbAll(p2, 'quizResults')).map(r => [r.resultId, r.senseId, r.outcome, r.chosenSenseId]).sort());
@@ -376,7 +376,7 @@ function prepareOld() {
     await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 60000 });
     const cached = await p.evaluate(async () => { for (const k of await caches.keys()) { const cc = await caches.open(k); if (await cc.match(new URL('data/supplement/mock-vocab.json', location.href).href, { ignoreSearch: true })) return k; } return null; });
     await c.setOffline(true);
-    await p.reload(); await p.waitForSelector('.stats', { timeout: 20000 }); await ready(p);
+    await p.reload(); await p.waitForSelector('.home-stats, .stats', { timeout: 20000 }); await ready(p);
     await inject(p, [['gsat-mock', Q29, 3]]);
     await answer(p, 0);
     const rows = await optRows(p);

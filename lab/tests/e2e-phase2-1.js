@@ -127,16 +127,16 @@ async function uiText(page) {
     const need = ['學習總覽', '我的單字本', '單字卡', '個人設定'].filter(k => !seen[k]);
     return { ok: !bad.length && !need.length, detail: `檢查 ${Object.keys(seen).length} 個畫面；出現「你／您」：${bad.length ? bad.join('、') : '無'}；「妳」出現次數 ${Object.entries(seen).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join('、')}` };
   });
-  await step('P03', '用字', '四處動態訊息改為「妳」：總覽歡迎、接續上次瀏覽、我的單字本說明、學習分析起始說明', async () => {
+  await step('P03', '用字', '四處動態訊息改為「妳」：總覽主按鈕說明（v8.4.0 取代總覽歡迎）、接續上次瀏覽、我的單字本說明、學習分析起始說明', async () => {
     const { c, p } = await open(DESK, '#/');
-    const a = await p.textContent('.home-head .page-desc');
+    const a = await p.textContent('.home-next-text');   // v8.4.0：新使用者的主按鈕說明「…依妳記得的程度自動安排複習時間」
     const b = await p.textContent('.resume-desc');
     await p.goto(base + '#/my'); await p.waitForSelector('.lib-desc');
     const d = await p.textContent('.lib-desc');
     await p.goto(base + '#/analytics'); await p.waitForSelector('.an-start'); // Phase 7 起已無開發中頁面，改用學習分析的「還沒有學習紀錄」說明
     const e = await p.textContent('.an-start p');
     await c.close();
-    const ok = a.includes('統計妳的學習進度') && b.includes('記住妳看到的位置') && d.includes('妳收藏的詞條') && e.includes('妳的學習分析');
+    const ok = a.includes('依妳記得的程度') && b.includes('記住妳看到的位置') && d.includes('妳收藏的詞條') && e.includes('妳的學習分析');
     return { ok, detail: [a, b, d, e].map(x => '「' + x.trim().slice(0, 30) + '…」').join(' ') };
   });
   await step('P04', '用字', '字庫、例句、翻譯完全未修改（字庫檔雜湊與 manifest 相符，畫面例句中的「你」原樣顯示）', async () => {
@@ -178,7 +178,7 @@ async function uiText(page) {
     return { ok: ok && side === `${CREDIT.lead} ${CREDIT.author} ${CREDIT.school}`, detail: `側邊導覽列：「${side}」；標語：「${field('motto')}」` };
   });
 
-  const pages = [['#/', 'home', '.stats'], ['#/library', 'library', '#count-library'], ['#/my', 'my', '#count-my'], ['#/analytics', 'analytics', '.an-view'], ['#/settings?section=about', 'settings', '.about-card']];
+  const pages = [['#/', 'home', '.home-stats, .stats'], ['#/library', 'library', '#count-library'], ['#/my', 'my', '#count-my'], ['#/analytics', 'analytics', '.an-view'], ['#/settings?section=about', 'settings', '.about-card']];
   async function placementCheck(opts, label, narrow) {
     const det = []; let ok = true;
     for (const [h, key, sel] of pages) {
@@ -222,7 +222,7 @@ async function uiText(page) {
       await c.close();
     }
     { // 電腦長頁面（學習總覽）
-      const { c, p } = await open(DESK, '#/', '.stats');
+      const { c, p } = await open(DESK, '#/', '.home-stats, .stats');
       await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(150);
       const r = await p.evaluate(() => { const f = document.getElementById('site-footer').getBoundingClientRect(); const last = document.querySelector('.origin-grid').getBoundingClientRect(); return { gap: Math.round(f.top - last.bottom), bottom: Math.round(f.bottom), vh: innerHeight }; });
       if (!(r.gap >= 0 && Math.abs(r.bottom - r.vh) <= 1)) ok = false;
@@ -230,7 +230,7 @@ async function uiText(page) {
       await c.close();
     }
     { // 手機：捲到底時頁尾最後一行在底部導覽列上方
-      const { c, p } = await open(PHONE, '#/', '.stats');
+      const { c, p } = await open(PHONE, '#/', '.home-stats, .stats');
       await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(200);
       const r = await p.evaluate(() => { const m = document.querySelector('.footer-meta').getBoundingClientRect(); const t = document.querySelector('.tabbar').getBoundingClientRect(); return { meta: Math.round(m.bottom), tab: Math.round(t.top) }; });
       if (!(r.meta <= r.tab - 8)) ok = false;
@@ -288,7 +288,7 @@ async function uiText(page) {
     await p.click('.site-footer a[href="#/settings?section=about"]'); await p.waitForTimeout(300);
     const b = await pos();
     const remounted = await p.evaluate(() => !document.querySelector('.view').dataset.marker);
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
     await p.click('.site-footer a[href="#/settings?section=about"]'); await p.waitForSelector('.about-card'); await p.waitForTimeout(300);
     const d = await pos();
@@ -346,7 +346,7 @@ async function uiText(page) {
   // Phase 4 起：智慧複習在啟動時會寫入遷移紀錄與排程備援（gsatVocabLab.srs.*，見 docs/STORAGE.md 第 6 節），
   // 因此本項改為檢查「只使用文件列出的本專案專屬名稱」，Phase 2 原有的名稱仍不變。
   await step('P16', '相容', '只使用本專案專屬的儲存空間名稱（文件列出的 gsatVocabLab.* 鍵）；Phase 2 的 IndexedDB 與 localStorage 名稱不變', async () => {
-    const { c, p } = await open(DESK, '#/', '.stats');
+    const { c, p } = await open(DESK, '#/', '.home-stats, .stats');
     await p.goto(base + '#/settings?section=about'); await p.waitForSelector('.about-card');
     await p.goto(base + '#/library'); await p.waitForSelector('#count-library');
     const info = await p.evaluate(async () => {
@@ -388,10 +388,20 @@ async function uiText(page) {
         return { s: st.allSenseRecs().map(strip).sort(), e: st.allEntryRecs().map(strip).sort(), settings: set.getSettings(), last: set.getLastView() };
       });
       const before = await snap();
-      const oldStats = await (async () => { await p.goto(oldBase + '#/'); await p.waitForSelector('.stats'); return p.$$eval('.stat .stat-value', a => a.map(x => x.textContent.trim())); })();
+      /* 總覽數字依項目比對（v8.4.0 學習總覽改版：全部詞條／字義移到「字庫與學習進度」四格，字義掌握率在「已熟練字義」說明行；舊版沒有 data-hstat 時讀舊位置） */
+      const homeStats = () => p.evaluate(() => {
+        const t = sel => { const el = document.querySelector(sel); return el ? el.textContent.trim() : null; };
+        const o = {};
+        ['learnedEntries', 'masteredEntries', 'masteredSenses', 'unlearned', 'fav'].forEach(k => { o[k] = t(`[data-stat="${k}"] .stat-value`); });
+        o.entries = t('[data-hstat="entries"] .home-stat-value b') || t('[data-stat="entries"] .stat-value');
+        o.senses = t('[data-hstat="senses"] .home-stat-value b') || t('[data-stat="senses"] .stat-value');
+        o.mastery = document.querySelector('[data-hstat]') ? (t('[data-stat="masteredSenses"] .stat-foot') || '').replace(/^字義掌握率\s*/, '') : t('[data-stat="mastery"] .stat-value');
+        return ['entries', 'senses', 'learnedEntries', 'masteredEntries', 'masteredSenses', 'unlearned', 'fav', 'mastery'].map(k => (o[k] || '').replace(/\s+/g, ''));
+      });
+      const oldStats = await (async () => { await p.goto(oldBase + '#/'); await p.waitForSelector('.home-stats, .stats'); return homeStats(); })();
       // 2) 開啟 Phase 2.1 新版（同一個網域）
-      await p.goto(base + '#/'); await p.waitForSelector('.stats'); await p.waitForTimeout(500);
-      const newStats = await p.$$eval('.stat .stat-value', a => a.map(x => x.textContent.trim()));
+      await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await p.waitForTimeout(500);
+      const newStats = await homeStats();
       const after = await snap();
       const resume = await p.textContent('.resume-word').catch(() => '');
       // 3) 新版匯出與舊版格式相同
@@ -400,8 +410,10 @@ async function uiText(page) {
       const file = path.join(out, 'upgrade-export.json'); await dl.saveAs(file);
       const ex = JSON.parse(fs.readFileSync(file, 'utf8'));
       await c.close();
+      /* 顯示設定：舊版有的欄位必須完全相同；新版才有的選填欄位（例如 v8.4.0 的 homeDetails）只能是預設值 null */
+      const sameSettings = (a, b) => Object.keys(a).every(k => JSON.stringify(a[k]) === JSON.stringify(b[k])) && Object.keys(b).filter(k => !(k in a)).every(k => b[k] === null);
       const same = JSON.stringify(before.s) === JSON.stringify(after.s) && JSON.stringify(before.e) === JSON.stringify(after.e)
-        && JSON.stringify(before.settings) === JSON.stringify(after.settings) && before.last && after.last && before.last.entryId === after.last.entryId;
+        && sameSettings(before.settings, after.settings) && before.last && after.last && before.last.entryId === after.last.entryId;
       const expectS = picks[0].senses.length + 2;
       /* v8.3.0：舊版（v8.3.0 以前）的「全部字義」是原始字義數 2,616，新版是學習單位數 2,454；其他數字必須相同 */
       const fN = n => n.toLocaleString('zh-TW');
@@ -426,18 +438,18 @@ async function uiText(page) {
     await c.close();
   }
   const bottom = p => p.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  await shot(DESK, '#/', '.stats', '01-desktop-home');
-  await shot(DESK, '#/', '.stats', '02-desktop-home-footer', bottom);
+  await shot(DESK, '#/', '.home-stats, .stats', '01-desktop-home');
+  await shot(DESK, '#/', '.home-stats, .stats', '02-desktop-home-footer', bottom);
   await shot(DESK, '#/library', '#list-library .entry', '03-desktop-library');
   await shot(DESK, '#/settings?section=about', '.about-card', '04-desktop-settings-about');
-  await shot(DESK, '#/', '.stats', '05-desktop-home-dark', null, 'dark');
+  await shot(DESK, '#/', '.home-stats, .stats', '05-desktop-home-dark', null, 'dark');
   await shot(DESK, '#/settings?section=about', '.about-card', '06-desktop-settings-about-dark', null, 'dark');
   await shot(TAB, '#/analytics', '.an-start', '07-tablet-footer');
-  await shot(PHONE, '#/', '.stats', '08-mobile-home');
-  await shot(PHONE, '#/', '.stats', '09-mobile-home-footer', bottom);
+  await shot(PHONE, '#/', '.home-stats, .stats', '08-mobile-home');
+  await shot(PHONE, '#/', '.home-stats, .stats', '09-mobile-home-footer', bottom);
   await shot(PHONE, '#/library', '#list-library .entry', '10-mobile-more-menu', async p => { await p.click('.tabbar [data-act="more"]'); await p.waitForSelector('#more-sheet.open'); await p.waitForTimeout(350); await p.evaluate(() => { document.querySelector('#more-sheet .drawer-body').scrollTop = 1e6; }); });
   await shot(PHONE, '#/settings?section=about', '.about-card', '11-mobile-settings-about');
-  await shot(PHONE, '#/', '.stats', '12-mobile-home-dark', null, 'dark');
+  await shot(PHONE, '#/', '.home-stats, .stats', '12-mobile-home-dark', null, 'dark');
   await shot(PHONE, '#/library', '#list-library .entry', '13-mobile-library-footer-dark', async p => { for (let i = 0; i < 80; i++) { const done = await p.evaluate(() => document.getElementById('more-library').hidden); if (done) break; await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(40); } await bottom(p); }, 'dark');
   await shot(PHONE, '#/settings?section=about', '.about-card', '14-mobile-settings-about-dark', null, 'dark');
 

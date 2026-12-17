@@ -19,7 +19,7 @@ export const GUIDE_STEPS = Object.freeze([
   { title: '查看學習分析', href: '#/analytics', text: '掌握率、學習趨勢、測驗表現與弱點診斷都在「學習分析」，並可以直接針對弱點練習。' },
   { title: '加入手機主畫面', href: '#/settings?section=offline', text: '把網站加入主畫面後可以像 App 一樣開啟；第一次完整載入後，大部分學習功能在沒有網路時也能使用。' },
   { title: '備份及還原學習紀錄', href: '#/settings?section=privacy', text: '學習紀錄只存在妳目前的瀏覽器。換手機或換瀏覽器前，請先到「資料與隱私」匯出備份檔，再到新裝置匯入。' },
-  { title: '收合首頁功能卡片', href: '#/', text: '學習總覽右上方的「收合學習功能」可以把接續上次瀏覽、學習計畫、智慧複習等卡片一次收起來，讓學習統計往上移；網站會記住妳的選擇。' },
+  { title: '查看詳細學習統計', href: '#/', text: '學習總覽下方的「展開詳細學習統計」可以查看各年度學習進度、字義熟悉度分布、個人學習紀錄及原始年度網站；網站會記住妳展開或收合的選擇。' },
 ]);
 
 export function guideState() {

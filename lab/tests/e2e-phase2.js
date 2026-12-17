@@ -30,6 +30,11 @@ function rec(id, area, name, ok, detail) {
   results.push({ id, area, name, ok: !!ok, detail: detail || '' });
   console.log((ok ? 'PASS' : 'FAIL'), id, name, detail ? '— ' + detail : '');
 }
+/* v8.4.0：學習總覽的詳細統計（各年度、熟悉度分布、個人學習紀錄、接續上次瀏覽）預設收合，需要時先展開（網站會記住展開狀態） */
+async function openDetails(pg) {
+  await pg.waitForSelector('[data-act="home-details"]');
+  if (await pg.getAttribute('[data-act="home-details"]', 'aria-expanded') !== 'true') { await pg.click('[data-act="home-details"]'); await pg.waitForSelector('#home-details:not([hidden])'); }
+}
 async function step(id, area, name, fn) {
   try { const r = await fn(); rec(id, area, name, r === undefined ? true : r.ok, r && r.detail); }
   catch (e) { rec(id, area, name, false, 'exception: ' + (e && e.message ? e.message.split('\n')[0] : e)); }
@@ -97,7 +102,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
 
   /* ============================ 1. 載入 868 詞條、2,616 字義 ============================ */
   let t0 = Date.now();
-  await go('#/', '.stats');
+  await go('#/', '.home-stats, .stats');
   const bootMs = Date.now() - t0;
   await step('T01', '資料載入', '學習總覽載入並顯示網站名稱、副標題', async () => {
     const brand = await page.textContent('.brand-en'), sub = await page.textContent('.brand-zh');   // Phase 8.2.1：中文在上（.brand-zh）、英文在下（.brand-en）
@@ -388,7 +393,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     await goLib('my');
     const c = await counts('my');
     const ids = await page.$$eval('#list-my [data-eid]', a => a.map(x => x.dataset.eid));
-    await go('#/', '.stats');
+    await go('#/', '.home-stats, .stats');
     const favTile = (await page.textContent('[data-stat="fav"] .stat-value')).replace(/\D/g, '');
     return { ok: navCount === '2' && c.entries === 2 && ids.includes(favE.entryId) && ids.includes(favSenseE.entryId) && favTile === '2' && lvl === 0,
       detail: `導覽計數 ${navCount}；我的單字本 ${c.entries} 個詞條（${ids.join('、')}）；總覽收藏 ${favTile}；收藏不改變熟悉度（${lvl}）` };
@@ -430,7 +435,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     const after = await snapshot();
     const p3 = await ctx.newPage(); watch(p3, 'reopen');
     await page.close();
-    await p3.goto(base + '#/'); await p3.waitForSelector('.stats');
+    await p3.goto(base + '#/'); await p3.waitForSelector('.home-stats, .stats');
     const reopened = await p3.evaluate(async () => { const st = await import(new URL('js/store.js', location.href).href); return JSON.stringify({ e: st.allEntryRecs().filter(r => r.fav).map(r => r.id).sort(), s: st.allSenseRecs().filter(r => r.level || r.fav).map(r => [r.id, r.level, r.fav, !!r.firstStudiedAt, !!r.lastStudiedAt]).sort() }); });
     global.page2 = p3;
     return { ok: before === after && before === reopened && before.length > 20, detail: `紀錄 ${JSON.parse(before).s.length} 筆字義、${JSON.parse(before).e.length} 筆詞條收藏` };
@@ -440,10 +445,10 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
   await step('T22', '保存', 'IndexedDB 被清除時由 localStorage 備份還原；反之亦然', async () => {
     const before = await snap2();
     await P.evaluate(() => new Promise(r => { const req = indexedDB.deleteDatabase('gsat-vocabulary-lab'); req.onsuccess = req.onerror = req.onblocked = () => r(); }));
-    await P.reload(); await P.waitForSelector('.stats'); await P.waitForTimeout(500);
+    await P.reload(); await P.waitForSelector('.home-stats, .stats'); await P.waitForTimeout(500);
     const a = await snap2();
     await P.evaluate(() => localStorage.removeItem('gsatVocabLab.progressBackup.v1'));
-    await P.reload(); await P.waitForSelector('.stats'); await P.waitForTimeout(500);
+    await P.reload(); await P.waitForSelector('.home-stats, .stats'); await P.waitForTimeout(500);
     const b = await snap2();
     const lsBack = await P.evaluate(() => !!localStorage.getItem('gsatVocabLab.progressBackup.v1'));
     return { ok: a === before && b === before && lsBack, detail: '刪除 IndexedDB → 由備份還原；刪除 localStorage 備份 → 由 IndexedDB 還原並重建備份' };
@@ -489,7 +494,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     await P.fill('#confirm-clear', '清除');
     await P.click('.modal-actions .btn.danger-solid'); await P.waitForTimeout(400);
     const n = await P.evaluate(async () => { const st = await import(new URL('js/store.js', location.href).href); return st.allEntryRecs().length + st.allSenseRecs().length; });
-    await P.goto(base + '#/'); await P.waitForSelector('.stats');
+    await P.goto(base + '#/'); await P.waitForSelector('.home-stats, .stats');
     const learned = (await P.textContent('[data-stat="learnedEntries"] .stat-value')).trim();
     const fav = (await P.textContent('[data-stat="fav"] .stat-value')).replace(/\D/g, '');
     return { ok: errShown && n === 0 && learned === '0' && fav === '0', detail: `輸入錯誤時擋下；清除後紀錄 ${n} 筆、總覽已學習 ${learned}、收藏 ${fav}` };
@@ -542,7 +547,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     const mastered = E.find(e => e.senses.length === 2 && ![favE.entryId, favSenseE.entryId, multi.entryId].includes(e.entryId));
     await P.evaluate(async e => { const st = await import(new URL('js/store.js', location.href).href); st.change(e.senses.map(s => ({ kind: 'sense', id: s.senseId, entryId: e.entryId, level: 4 })), 't'); }, { entryId: mastered.entryId, senses: mastered.senses.map(s => ({ senseId: s.senseId })) });
     await P.waitForTimeout(300);
-    await P.goto(base + '#/'); await P.waitForSelector('.stats');
+    await P.goto(base + '#/'); await P.waitForSelector('.home-stats, .stats'); await openDetails(P);
     const recs = await P.evaluate(async () => { const st = await import(new URL('js/store.js', location.href).href); return { s: st.allSenseRecs(), e: st.allEntryRecs() }; });
     const L = new Map(recs.s.map(r => [r.id, r.level])); const SF = new Set(recs.s.filter(r => r.fav).map(r => r.id)); const EF = new Set(recs.e.filter(r => r.fav).map(r => r.id));
     const lv = s => L.get(s.senseId) || 0;
@@ -556,8 +561,10 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     };
     exp.mastery = (() => { const n = exp.masteredSenses, d = totalSenses; if (!n) return '0%'; const v = n / d * 100; return v < 1 ? '<1%' : Math.floor(v) + '%'; })();
     const got = {};
-    for (const k of ['entries', 'senses', 'learnedEntries', 'masteredEntries', 'masteredSenses', 'unlearned', 'fav']) got[k] = Number((await P.textContent(`[data-stat="${k}"] .stat-value`)).replace(/[^\d]/g, ''));
-    got.mastery = (await P.textContent('[data-stat="mastery"] .stat-value')).trim();
+    /* v8.4.0：全部詞條／字義在「字庫與學習進度」四格（data-hstat），字義掌握率在「已熟練字義」的說明行 */
+    for (const k of ['entries', 'senses']) got[k] = Number((await P.textContent(`[data-hstat="${k}"] .home-stat-value b`)).replace(/[^\d]/g, ''));
+    for (const k of ['learnedEntries', 'masteredEntries', 'masteredSenses', 'unlearned', 'fav']) got[k] = Number((await P.textContent(`[data-stat="${k}"] .stat-value`)).replace(/[^\d]/g, ''));
+    got.mastery = (await P.textContent('[data-stat="masteredSenses"] .stat-foot')).replace(/^\s*字義掌握率\s*/, '').trim();
     const ok = Object.keys(exp).every(k => String(exp[k]) === String(got[k]));
     // 各年度
     const yrows = await P.$$eval('.year-table tbody tr', rows => rows.map(r => [...r.querySelectorAll('td')].slice(0, 4).map(td => td.textContent.replace(/[^\d%<]/g, ''))));
@@ -579,7 +586,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     const scrollInfo = await P.evaluate(() => { window.scrollTo(0, 5200); return { y: scrollY, h: document.body.scrollHeight, n: document.querySelectorAll('#list-library [data-eid]').length }; });
     await P.waitForTimeout(1200);
     const lv = await P.evaluate(() => JSON.parse(localStorage.getItem('gsatVocabLab.lastView.v1') || 'null'));
-    await P.goto(base + '#/'); await P.waitForSelector('.resume');
+    await P.goto(base + '#/'); await openDetails(P); await P.waitForSelector('.resume');
     if (!(await P.$('.resume-word'))) return { ok: false, detail: `沒有上次瀏覽：${JSON.stringify(scrollInfo)} lv=${JSON.stringify(lv)} ${await P.textContent('.resume')}` };
     const shown = await P.textContent('.resume-word');
     await P.click('[data-act="resume"]'); await P.waitForTimeout(800);
@@ -587,11 +594,11 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     const inView = await P.evaluate(id => { const el = document.querySelector(`#list-library [data-eid="${id}"]`); if (!el) return false; const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }, lv && lv.entryId);
     return { ok: !!lv && shown === lv.headword && focused === lv.entryId && inView, detail: `上次瀏覽 ${lv && lv.headword}（${lv && lv.entryId}）→ 點「繼續」後定位並聚焦` };
   });
-  await step('T31', '總覽', '快速進入不熟悉單字清單', async () => {
+  await step('T31', '總覽', '快速進入不熟悉單字清單（v8.4.0：詳細學習統計 › 字義熟悉度分布「不熟悉」）', async () => {
     const weakE = E.filter(e => e.senses.length >= 3)[5];
     await P.evaluate(async e => { const st = await import(new URL('js/store.js', location.href).href); st.change([{ kind: 'sense', id: e.senses[1].senseId, entryId: e.entryId, level: 1 }], 't'); }, { entryId: weakE.entryId, senses: weakE.senses.map(s => ({ senseId: s.senseId })) });
-    await P.goto(base + '#/'); await P.waitForSelector('[data-quick="weak"]');
-    await P.click('[data-quick="weak"]'); await P.waitForSelector('#count-library [data-count="entries"]'); await P.waitForTimeout(200);
+    await P.goto(base + '#/'); await openDetails(P); await P.waitForSelector('.dist-item[data-level="1"]');
+    await P.click('.dist-item[data-level="1"]'); await P.waitForSelector('#count-library [data-count="entries"]'); await P.waitForTimeout(200);
     const c = { entries: Number((await P.textContent('#count-library [data-count="entries"]')).replace(/\D/g, '')), senses: Number((await P.textContent('#count-library [data-count="senses"]')).replace(/\D/g, '')) };
     const recs = await P.evaluate(async () => { const st = await import(new URL('js/store.js', location.href).href); return st.allSenseRecs().filter(r => r.level === 1).map(r => r.id); });
     const set = new Set(recs);
@@ -728,7 +735,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     const moved = await P.evaluate(id => document.activeElement.dataset.eid && document.activeElement.dataset.eid !== id, first);
     await P.keyboard.press('Control+z'); await P.keyboard.press('Control+z'); await P.waitForTimeout(150);
     const undone = await P.evaluate(async id => { const st = await import(new URL('js/store.js', location.href).href); const d = (await import(new URL('js/data.js', location.href).href)).getData(); return [st.isEntryFav(id), ...d.byId.get(id).senses.map(s => st.getSenseLevel(s.senseId))]; }, first);
-    await P.goto(base + '#/'); await P.reload(); await P.waitForSelector('.stats');
+    await P.goto(base + '#/'); await P.reload(); await P.waitForSelector('.home-stats, .stats');
     await P.keyboard.press('Tab');
     const skip = await P.evaluate(() => document.activeElement.className);
     const aria = await P.$$eval('.lvseg[role="group"]', a => a.every(g => g.getAttribute('aria-label')));
@@ -785,7 +792,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
   const shotsDesk = async () => {
     const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
     const p = await c.newPage(); watch(p, 'shots');
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.screenshot({ path: path.join(shots, 'desktop-dashboard.png') });
     await p.goto(base + '#/library'); await p.waitForSelector('#list-library .entry');
     await p.screenshot({ path: path.join(shots, 'desktop-library-card.png') });
@@ -804,7 +811,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
       const o = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (o > 0) over.push(`${h}:${o}`);
     }
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.screenshot({ path: path.join(shots, 'mobile-dashboard.png') });
     const tabs = await p.$$eval('#tab-nav .tab', a => a.map(x => x.textContent.trim()));
     const sidebarHidden = await p.isHidden('.sidebar');
@@ -834,7 +841,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     await p.screenshot({ path: path.join(shots, 'mobile-compact-detail-dark.png') });
     const exp111 = E.filter(e => e.senses.some(s => s.year === 111)).length;
     await c.close();
-    return { ok: !over.length && tabs.join() === '總覽,字庫,單字卡,複習,單字本,更多' && sidebarHidden && c111 === exp111 && btn.includes(String(exp111)) && barVisible && barBox.bottom <= 844 && more === 11,
+    return { ok: !over.length && tabs.join() === '總覽,字庫,單字卡,複習,測驗,更多' && sidebarHidden && c111 === exp111 && btn.includes(String(exp111)) && barVisible && barBox.bottom <= 844 && more === 11,
       detail: `水平溢出 ${over.length ? over.join(' ') : '無'}；底部導覽 ${tabs.join('／')}；篩選抽屜套用 111 → ${c111}；批次列可見；更多選單 ${more} 項` };
   });
   await step('T41', '平板', 'iPad（820×1180）：側邊圖示列、篩選抽屜、無水平捲動', async () => {

@@ -631,7 +631,7 @@ mark, .hl { background: var(--mark); color: inherit; border-radius: 3px; padding
 .placeholder-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
 
 /* 學習總覽 */
-.home-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.home-head { display: flex; flex-direction: column; align-items: flex-start; }
 .home-head .hero-actions { margin-top: 0; }
 .home-head .hero-eyebrow { margin-bottom: 4px; }
 .resume { display: flex; align-items: center; gap: 16px; padding: 16px 18px; }
@@ -641,6 +641,65 @@ mark, .hl { background: var(--mark); color: inherit; border-radius: 3px; padding
 .resume-desc { margin: 2px 0 0; font-size: calc(13.5px * var(--fs)); color: var(--text-2); }
 .resume-word { font-family: var(--font-serif); font-size: calc(16px * var(--fs)); color: var(--text); }
 @media (max-width: 560px) { .resume { flex-wrap: wrap; } .resume .btn { width: 100%; } }
+
+/* v8.4.0 學習總覽（與 Vocabulary 6000 Lab 相同版面）：標語與學習時間 → 瀏覽歷屆學測字庫 → 四格進度 → 接續學習 → 捷徑 → 詳細學習統計 */
+/* 首次／最近學習時間：換行時每一行開頭的分隔線被裁掉，只在同一行兩段之間顯示 */
+.home-times { overflow: hidden; margin-top: 8px; max-width: 100%; }
+.home-times-row { display: flex; flex-wrap: wrap; row-gap: 2px; margin: 0 0 0 -9px; color: var(--text-2); font-size: calc(13px * var(--fs)); line-height: 1.5; }
+.home-times-row.home-times-empty { display: block; margin-left: 0; }
+.home-time { padding: 0 8px; border-left: 1px solid var(--border-strong); }
+.home-time time { white-space: nowrap; font-weight: 600; color: var(--accent-ink); }
+.btn.home-lib { margin-top: 14px; min-height: 44px; background: transparent; border-color: var(--border); color: var(--accent-ink); font-weight: 600; }
+.btn.home-lib:hover { background: var(--surface-2); border-color: var(--border-strong); }
+.btn.home-lib .icon { color: var(--accent); }
+.home-progress { margin-top: 24px; }
+.home-progress > .section-title { margin: 0 0 12px; }
+.home-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 900px) { .home-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.home-stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 16px; container-type: inline-size; }
+.home-stat-label { font-size: calc(14px * var(--fs)); font-weight: 550; color: var(--text-2); }
+.home-stat-value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; min-width: 0; }
+/* 數字依卡片寬度縮放（窄螢幕＋特大字時不超出卡片） */
+.home-stat-value b { font-size: calc(28px * var(--fs)); font-size: clamp(calc(20px * var(--fs)), 18cqi, calc(28px * var(--fs))); font-weight: 750; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--text); }
+.home-stat-value .unit { font-size: calc(13.5px * var(--fs)); font-weight: 500; color: var(--text-2); }
+.home-stat-foot { font-size: calc(13px * var(--fs)); color: var(--text-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.home-stat-foot .frac { white-space: nowrap; }
+.home-next { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; padding: 16px; }
+.home-next-text { margin: 0; font-size: calc(16px * var(--fs)); font-weight: 600; line-height: 1.45; color: var(--text); }
+.home-today-go { width: 100%; justify-content: center; min-height: 48px; padding: 10px 18px; font-size: calc(16px * var(--fs)); font-weight: 700; }
+@media (min-width: 768px) {
+  .home-next { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 18px 22px; }
+  .home-today-go { width: auto; min-width: 240px; flex: none; }
+}
+.home-scs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.home-sc { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: calc(15px * var(--fs)); font-weight: 600; text-decoration: none; min-width: 0; container-type: inline-size; }
+.home-sc:hover { border-color: var(--border-strong); text-decoration: none; }
+.home-sc .icon { color: var(--accent); flex: none; }
+/* 捷徑名稱（最長 5 字「我的單字本」）依卡片寬度縮放，320px＋特大字級也完整顯示；待加強說明在剩餘空間省略 */
+.home-sc-label { flex: none; white-space: nowrap; font-size: min(1em, calc((100cqi - 30px) / 5)); }
+.home-sc-note { margin-left: auto; font-size: calc(12px * var(--fs)); font-weight: 500; color: var(--text-2); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.home-folds { margin: 14px 0 10px; }
+.home-fold.home-details-fold { display: flex; width: 100%; justify-content: space-between; min-height: 48px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font-size: calc(15px * var(--fs)); font-weight: 600; }
+.home-fold.home-details-fold:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.home-fold.home-details-fold .home-fold-icon { width: 20px; height: 20px; color: var(--text-2); }
+.home-details[hidden] { display: none !important; }
+.home-details > .section:first-child { margin-top: 8px; }
+.home-dist-more { margin-top: 12px; }
+.home-lastview { margin-top: 12px; }
+@media (max-width: 767px) {
+  .home-scs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-sc { padding: 10px 12px; gap: 8px; }
+  .home-sc-note { font-size: calc(11.5px * var(--fs)); }
+  /* 手機首屏：讓新使用者的主要行動也落在底部導覽上方（間距略收） */
+  .btn.home-lib { margin-top: 12px; }
+  .home-progress { margin-top: 18px; }
+  .home-progress .section-title { margin-bottom: 10px; }
+  .home-stats { gap: 10px; }
+  .home-stat { gap: 2px; padding: 12px 14px; }
+  .home-next { gap: 10px; margin-top: 12px; padding: 14px; }
+  .home-details .section-head { flex-wrap: wrap; row-gap: 2px; }
+  .home-details .section-head .section-title { flex-shrink: 0; }
+}
 .stat-value .unit { font-size: calc(13px * var(--fs)); font-weight: 500; color: var(--text-3); margin-left: 4px; letter-spacing: 0; }
 .quick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1099px) { .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

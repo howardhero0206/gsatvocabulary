@@ -105,15 +105,15 @@ function measurePanel() {
     await c.addInitScript(noSpeechInit);
     const p = await c.newPage(); watch(p, tag);
     if (safeBottom) { const s = await c.newCDPSession(p); await s.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: safeBottom, left: 0, right: 0 } }); }
-    await p.goto(site + '#/'); await p.waitForSelector('.stats', { timeout: 20000 });
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats', { timeout: 20000 });
     if (fontScale) {
       await p.evaluate(k => { const key = 'gsatVocabLab.settings.v1'; const s = JSON.parse(localStorage.getItem(key) || '{}'); s.fontScale = k; localStorage.setItem(key, JSON.stringify(s)); }, fontScale);
-      await p.reload(); await p.waitForSelector('.stats');
+      await p.reload(); await p.waitForSelector('.home-stats, .stats');
     }
     return { c, p };
   }
   async function goQuiz(p, site = base) {
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(site + '#/quiz'); await p.waitForSelector('.qz-summary [data-qa="start"]', { timeout: 20000 });
     await p.waitForTimeout(400);
   }
@@ -281,7 +281,7 @@ function measurePanel() {
   });
 
   /* ============================================================ N07 */
-  await step('N07', '不受影響', '電腦版自我測驗（960／1100／1280px，淺色／深色）與單字卡設定頁（手機／電腦）和 origin/main 逐像素相同（頁尾版本號除外；v8.3.0 起數字一律換成 0 後比較）', async () => {
+  await step('N07', '不受影響', '電腦版自我測驗（960／1100／1280px，淺色／深色）與單字卡設定頁（手機／電腦）和 origin/main 逐像素相同（頁尾版本號除外；v8.3.0 起數字一律換成 0 後比較；v8.4.0 起不比較手機底部導覽的圖示與文字）', async () => {
     const cases = [
       ['quiz-1280', '#/quiz', '.qz-summary [data-qa="start"]', { width: 1280, height: 900 }, 'light'],
       ['quiz-1280-dark', '#/quiz', '.qz-summary [data-qa="start"]', { width: 1280, height: 900 }, 'dark'],
@@ -299,6 +299,8 @@ function measurePanel() {
         const { c, p } = await open(site, { viewport: vp, isMobile: mob, hasTouch: mob, colorScheme: scheme }, { tag: 'N07' });
         await p.goto(site + hash); await p.waitForSelector(sel, { timeout: 20000 }); await p.waitForTimeout(800);
         await p.evaluate(() => document.querySelectorAll('#site-footer, .net-pill, .pwa-update, .toast-stack').forEach(e => e.remove()));
+        /* v8.4.0：手機底部導覽第 5 格由「單字本」改為「測驗」（刻意的修改，由 e2e-v8-4-0.js D07 檢查）；比較時隱藏底部導覽的圖示與文字，位置與高度照常比較 */
+        await p.evaluate(() => { const t = document.getElementById('tab-nav'); if (t) t.style.visibility = 'hidden'; });
         /* v8.3.0：跨年度相同義項合併後字義數、可用題數等數字會改變；比較版面時兩個版本的數字都換成 0（只比較排版，數字另有測試） */
         await p.evaluate(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/\d/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/\d[\d,]*/g, '0'); });
         bufs.push(await p.screenshot({ fullPage: true }));
@@ -315,7 +317,7 @@ function measurePanel() {
     await c.addInitScript(noSpeechInit);
     const p = await c.newPage(); watch(p, 'N08');
     // 同一個 context 先在舊版寫入，再開新版（不同 context 不共用儲存）
-    await p.goto(OLD + '#/'); await p.waitForSelector('.stats');
+    await p.goto(OLD + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(OLD + '#/quiz'); await p.waitForSelector('.qz-summary [data-qa="start"]');
     await p.click('.qz-summary [data-qa="start"]'); await p.waitForSelector('.qz-card', { timeout: 30000 });
     for (let i = 0; i < 10; i++) {
@@ -376,7 +378,7 @@ function measurePanel() {
   await step('N10', 'Service Worker', `Service Worker 快取名稱含 ${SITE_VERSION}、離線清單通過驗證，安裝後可離線重新開啟自我測驗頁`, async () => {
     const c = await browser.newContext(phone(390, 844));
     const p = await c.newPage(); watch(p, 'N10');
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.evaluate(() => navigator.serviceWorker.ready);
     let keys = [];
     for (let i = 0; i < 120; i++) {

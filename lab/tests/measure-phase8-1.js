@@ -155,7 +155,7 @@ function makeVariant(version, touch = []) {
   let ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   let page = await ctx.newPage();
   let m0 = srv.log.length; let t0 = Date.now();
-  await page.goto(srv.base + '#/'); await page.waitForSelector('.stats');
+  await page.goto(srv.base + '#/'); await page.waitForSelector('.home-stats, .stats');
   const tHome = Date.now() - t0;
   await swReady(page);
   await idle(srv, 1500);
@@ -166,7 +166,7 @@ function makeVariant(version, touch = []) {
   /* 2. 再次開啟（同一裝置，已有離線快取）：關閉分頁後重新開啟 */
   await page.close();
   m0 = srv.log.length; page = await ctx.newPage(); t0 = Date.now();
-  await page.goto(srv.base + '#/'); await page.waitForSelector('.stats');
+  await page.goto(srv.base + '#/'); await page.waitForSelector('.home-stats, .stats');
   const tHome2 = Date.now() - t0;
   await idle(srv, 1500);
   S('repeat-visit', { bytes: sum(srv.log, m0), requests: reqs(srv.log, m0), msHome: tHome2, list: srv.log.slice(m0).map(e => ({ p: e.path.replace('/lab/', ''), s: e.status, b: e.bytes })) });
@@ -189,7 +189,7 @@ function makeVariant(version, touch = []) {
 
   /* 3b. 同一天再次開啟測驗（題型已快取） */
   m0 = srv.log.length;
-  await page.reload(); await page.waitForSelector('.stats');
+  await page.reload(); await page.waitForSelector('.home-stats, .stats');
   await page.evaluate(async () => { const bank = await import(new URL('js/quiz/bank.js', location.href).href); await bank.loadTypes(['meaning-choice']); });
   await idle(srv, 1200);
   S('quiz-again', { bytes: sum(srv.log, m0), requests: reqs(srv.log, m0) });
@@ -215,7 +215,7 @@ function makeVariant(version, touch = []) {
     // 套用更新
     await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration('./'); if (r.waiting) r.waiting.postMessage({ type: 'SKIP_WAITING' }); });
     await page.waitForTimeout(1500);
-    await page.goto(srv.base + '#/'); await page.reload(); await page.waitForSelector('.stats');
+    await page.goto(srv.base + '#/'); await page.reload(); await page.waitForSelector('.home-stats, .stats');
     const ver = await page.evaluate(async () => (await import(new URL('js/site.js', location.href).href)).SITE.version);
     return { bytes, requests: n, ms, after: ver, list: srv.log.slice(mm).map(e => ({ p: e.path.replace('/lab/', ''), s: e.status, b: e.bytes })) };
   };
@@ -232,10 +232,10 @@ function makeVariant(version, touch = []) {
     ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     page = await ctx.newPage();
     m0 = srv.log.length; t0 = Date.now();
-    await page.goto(srv.base + '#/'); await page.waitForSelector('.stats'); await idle(srv, 1200);
+    await page.goto(srv.base + '#/'); await page.waitForSelector('.home-stats, .stats'); await idle(srv, 1200);
     const a = { bytes: sum(srv.log, m0), requests: reqs(srv.log, m0), msHome: Date.now() - t0 };
     m0 = srv.log.length;
-    await page.reload(); await page.waitForSelector('.stats'); await idle(srv, 1200);
+    await page.reload(); await page.waitForSelector('.home-stats, .stats'); await idle(srv, 1200);
     const b = { bytes: sum(srv.log, m0), requests: reqs(srv.log, m0) };
     S('no-sw', { first: a, reload: b, note: 'reload 時 lexicon.json 以 no-cache 重新驗證（304），其他檔案在 10 分鐘內直接使用瀏覽器快取' });
     await ctx.close();
@@ -256,7 +256,7 @@ function makeVariant(version, touch = []) {
       if (pr.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: pr.cpu });
       if (pr.net) { await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, ...pr.net }); }
       let t = Date.now();
-      await pg.goto(srv.base + '#/'); await pg.waitForSelector('.stats', { timeout: 180000 });
+      await pg.goto(srv.base + '#/'); await pg.waitForSelector('.home-stats, .stats', { timeout: 180000 });
       const first = Date.now() - t;
       let ready = null; try { ready = await swReady(pg, 240000) + first; } catch (e) { ready = null; }
       await pg.close();
@@ -265,7 +265,7 @@ function makeVariant(version, touch = []) {
       if (pr.cpu > 1) await cdp2.send('Emulation.setCPUThrottlingRate', { rate: pr.cpu });
       if (pr.net) { await cdp2.send('Network.enable'); await cdp2.send('Network.emulateNetworkConditions', { offline: false, ...pr.net }); }
       t = Date.now();
-      await pg2.goto(srv.base + '#/'); await pg2.waitForSelector('.stats', { timeout: 180000 });
+      await pg2.goto(srv.base + '#/'); await pg2.waitForSelector('.home-stats, .stats', { timeout: 180000 });
       const second = Date.now() - t;
       // 字庫搜尋與篩選回應時間
       t = Date.now();

@@ -91,7 +91,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     await c.addInitScript(speechInit);
     if (clock) await c.clock.install({ time: new Date(clock) });
     const p = await c.newPage(); watch(p, tag);
-    await p.goto(url + '#/'); await p.waitForSelector('.stats');
+    await p.goto(url + '#/'); await p.waitForSelector('.home-stats, .stats');
     await srsReady(p);
     return { c, p };
   }
@@ -117,7 +117,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
   /* 排程的核心內容（不同來源建立的紀錄比較用）：下次複習、次數、狀態與 FSRS 記憶狀態 */
   const core = s => s && JSON.stringify(['due', 'status', 'reviews', 'successes', 'failures', 'lapses', 'streak', 'lastRating', 'firstReviewAt', 'lastReviewAt', 'seeded', 'relapsed'].map(k => s[k]).concat([s.mem]));
   async function goReview(p, q = '') {
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(base + '#/review' + q); await p.waitForSelector('.rv-view, .fc-study');
   }
   async function startToday(p) {
@@ -137,7 +137,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     return sid;
   }
   async function importBackup(p, obj, mode = 'merge') {
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="import"]');
     await p.setInputFiles('#import-file', { name: 'fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)) });
     await p.waitForSelector('.modal input[name="imode"]');
@@ -155,7 +155,10 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     const { c, p } = await fresh();
     const nav = await p.$$eval('#side-nav .nav-item', a => a.map(x => ({ t: x.querySelector('.nav-label').textContent, soon: !!x.querySelector('.soon') })));
     const rv = nav.find(x => x.t === '智慧複習');
-    const homeCard = ws(await p.textContent('[data-rv-home]'));
+    /* v8.4.0：學習總覽的「接續學習」主按鈕；新使用者是「開始學習新字義」（智慧複習會先介紹幾個新字義），連到 #/review?start=1 */
+    const homeKey = await p.getAttribute('[data-home-today]', 'data-home-today');
+    const homeHref = await p.getAttribute('[data-home-primary]', 'href');
+    const homeCard = ws(await p.textContent('[data-home-today]'));
     await goReview(p);
     const empty = ws(await p.textContent('.rv-empty'));
     const startN = await p.$eval('[data-rv="start-today"]', b => !b.disabled);
@@ -163,12 +166,12 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     const counts = Object.fromEntries(await p.$$eval('[data-list-card]', a => a.filter(x => x.querySelector('[data-k="senses"]')).map(x => [x.dataset.listCard, Number(x.querySelector('[data-k="senses"]').textContent.replace(/[^\d]/g, ''))])));
     const zeroLists = ['due-today', 'overdue', 'learning', 'weak', 'vague', 'leech', 'stale', 'relapsed', 'fav'].every(k => counts[k] === 0);
     const pc = await browser.newContext(PHONE); const pp = await pc.newPage(); watch(pp, 'phone');
-    await pp.goto(base + '#/'); await pp.waitForSelector('.stats');
+    await pp.goto(base + '#/'); await pp.waitForSelector('.home-stats, .stats');
     const tabs = await pp.$$eval('#tab-nav .tab', a => a.map(x => x.textContent.trim()));
     await pc.close(); await c.close();
-    const ok = rv && !rv.soon && /今日智慧複習/.test(homeCard) && /開始妳的第一次智慧複習/.test(empty) && /15/.test(empty) && startN
+    const ok = rv && !rv.soon && homeKey === 'first-study' && homeHref === '#/review?start=1' && /智慧複習/.test(homeCard) && /開始學習新字義/.test(homeCard) && /開始妳的第一次智慧複習/.test(empty) && /15/.test(empty) && startN
       && counts.new === U.total && counts.original === [...U.unitById.values()].filter(u => u.kind === 'original').length
-      && counts.highfreq === E.filter(e => new Set(e.sources.map(x => x.year)).size >= 2).reduce((n, e) => n + U.unitsOf(e).length, 0) && zeroLists && tabs.join() === '總覽,字庫,單字卡,複習,單字本,更多';
+      && counts.highfreq === E.filter(e => new Set(e.sources.map(x => x.year)).size >= 2).reduce((n, e) => n + U.unitsOf(e).length, 0) && zeroLists && tabs.join() === '總覽,字庫,單字卡,複習,測驗,更多';
     return { ok, detail: `側邊欄「智慧複習」開發中=${rv && rv.soon}；首頁「${homeCard.slice(0, 40)}…」；空狀態提示每日 15 個新字義；清單：尚未學習 ${counts.new}、原題 ${counts.original}、高頻 ${counts.highfreq}、其他個人清單皆 0；手機底部：${tabs.join('、')}` };
   });
 
@@ -232,7 +235,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     for (const k of ['hard', 'again', 'easy']) r[k] = await rateCard(p, k);
     const lv = await levels(p);
     await p.click('[data-rv="pause"]'); await p.waitForSelector('.rv-view');
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     const learnedTile = ws(await p.textContent('[data-stat="learnedEntries"] .stat-value'));
     await p.goto(base + '#/library'); await p.waitForSelector('#q-library');
     await p.fill('#q-library', wordOf(r.easy)); await p.waitForTimeout(600);
@@ -312,7 +315,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
   await step('R08', '多分頁', '兩個分頁同時評價同一字義只會記錄一次並自動同步；另一分頁接手本輪時原分頁停止操作', async () => {
     const { c, p } = await fresh();
     const q = await c.newPage(); watch(q, 'tab2');
-    await q.goto(base + '#/'); await q.waitForSelector('.stats'); await srsReady(q);
+    await q.goto(base + '#/'); await q.waitForSelector('.home-stats, .stats'); await srsReady(q);
     const X = ORIG[500];
     const rate = (pg, id) => pg.evaluate(async ([u, sid, eid, id]) => {
       const s = await import(new URL(u, location.href).href);
@@ -345,9 +348,9 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     const order = (await rvSession(p)).cards.map(x => x.sid);
     const rated = [await rateCard(p, 'good'), await rateCard(p, 'hard'), await rateCard(p, 'again')];
     const s0 = await rvSession(p);
-    await p.reload(); await p.waitForSelector('.stats, .rv-view'); await srsReady(p);
-    await p.goto(base + '#/'); await p.waitForSelector('[data-rv-home="active"]');
-    const homeTxt = ws(await p.textContent('[data-rv-home]'));
+    await p.reload(); await p.waitForSelector('.home-stats, .stats, .rv-view'); await srsReady(p);
+    await p.goto(base + '#/'); await p.waitForSelector('[data-home-today="review-resume"]');
+    const homeTxt = ws(await p.textContent('[data-home-today]')) + ' ' + await p.getAttribute('[data-home-today]', 'aria-label');
     await goReview(p);
     const resumeTxt = ws(await p.textContent('[data-rv-resume]'));
     await p.click('[data-rv-resume] [data-rv="resume"]'); await p.waitForSelector('#fc-card');
@@ -523,7 +526,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     if (oldBase) {
       mode = '舊版網站（Phase 3）實際寫入 → 新版開啟';
       c = await browser.newContext(DESK); p = await c.newPage(); watch(p, 'old');
-      await p.goto(oldBase + '#/'); await p.waitForSelector('.stats');
+      await p.goto(oldBase + '#/'); await p.waitForSelector('.home-stats, .stats');
       await p.evaluate(async ([logs, senses]) => {
         const rl = await import(new URL('js/reviewlog.js', location.href).href);
         const st = await import(new URL('js/store.js', location.href).href);
@@ -533,7 +536,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
       }, [p3logs, p3senses]);
       before = { lv: await levels(p), logs: (await idbAll(p, 'reviewLogs')).length, senses: (await idbAll(p, 'senseStates')).length, rs: (await idbAll(p, 'reviewStates')).length };
       const newBase = oldBase.replace('/old/lab/', '/new/lab/');
-      await p.goto(newBase + '#/'); await p.waitForSelector('.stats'); await srsReady(p);
+      await p.goto(newBase + '#/'); await p.waitForSelector('.home-stats, .stats'); await srsReady(p);
     } else {
       mode = '匯入 Phase 3 格式備份（formatVersion 1）';
       ({ c, p } = await fresh());
@@ -670,7 +673,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
   await step('R21', '深色模式', '深色模式：圖表使用深色專用配色、評價按鈕與文字可讀', async () => {
     const c = await browser.newContext(DESK); await c.addInitScript(() => localStorage.setItem('gsatVocabLab.settings.v1', JSON.stringify({ theme: 'dark' })));
     const p = await c.newPage(); watch(p, 'dark');
-    await p.goto(base + '#/'); await p.waitForSelector('.stats'); await srsReady(p);
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await srsReady(p);
     await goReview(p, '?tab=forecast');
     const sw = await p.$$eval('.rv-legend .sw', a => a.slice(0, 4).map(x => getComputedStyle(x).backgroundColor));
     await p.click('[data-tab="today"]'); await startToday(p); await flip(p);
@@ -687,7 +690,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
   await step('R22', '報告', '完成報告：字義數、詞條數、新字義、各評價次數、跳過、有效時間、熟悉度變化、自評回想率（與測驗正確率分開）、下一次複習；重新練習忘記的字義', async () => {
     const { c, p } = await fresh();
     await p.evaluate(() => localStorage.setItem('gsatVocabLab.srs.settings.v1', JSON.stringify({ preset: 'light', newPerDay: 5, reviewsPerDay: 30, roundSize: 10, dailyMinutes: 10 })));
-    await p.reload(); await p.waitForSelector('.stats'); await srsReady(p);
+    await p.reload(); await p.waitForSelector('.home-stats, .stats'); await srsReady(p);
     await goReview(p); await startToday(p);
     const plan = ['again', 'good', 'hard', 'easy'];
     let i = 0;
@@ -746,7 +749,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
     await c.addInitScript(speechInit);
     if (theme) await c.addInitScript(t => { const s = JSON.parse(localStorage.getItem('gsatVocabLab.settings.v1') || '{}'); s.theme = t; localStorage.setItem('gsatVocabLab.settings.v1', JSON.stringify(s)); }, theme);
     const p = await c.newPage(); watch(p, 'shot-' + prefix);
-    await p.goto(base + '#/'); await p.waitForSelector('.stats'); await srsReady(p);
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await srsReady(p);
     await fn(p, async (name, full) => { await p.waitForTimeout(400); await p.screenshot({ path: path.join(shots, `${prefix}-${name}.png`), fullPage: !!full }); });
     await c.close();
   }
@@ -767,7 +770,7 @@ const learned = (sid, t, tag) => [srsLog(`${tag}-${sid}-1`, sid, 'good', t, { qu
       await p.click('[data-rv="finish"]'); await p.click('.modal-actions .btn.primary'); await p.waitForSelector('.rv-report'); await snap('06-report', true);
       for (const [t, n] of [['lists', '07-lists'], ['forecast', '08-forecast'], ['sprint', '09-sprint'], ['settings', '10-settings'], ['history', '11-history']]) { await goReview(p, '?tab=' + t); await snap(n, true); }
       await p.click('[data-rv="toggle-table"]').catch(() => {}); await goReview(p, '?tab=forecast'); await p.click('[data-fdays="days"][data-v="30"]'); await snap('12-forecast-30', true);
-      await p.goto(base + '#/'); await p.waitForSelector('[data-rv-home]'); await snap('13-home');
+      await p.goto(base + '#/'); await p.waitForSelector('[data-home-today]'); await snap('13-home');
     });
     // 手機：整頁截圖（fullPage）之後 Chromium 會失去觸控裝置的 (hover: none) 模擬，所以整頁截圖放在最後
     await shotsFlow(PHONE, 'mobile', async (p, snap) => {

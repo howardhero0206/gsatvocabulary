@@ -74,7 +74,7 @@ function faultInit() {
     const c = await browser.newContext({ ...opts, acceptDownloads: true });
     if (init) await c.addInitScript(init);
     const p = await c.newPage(); watch(p, tag);
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     await ready(p);
     return { c, p };
   }
@@ -139,7 +139,7 @@ function faultInit() {
     await p.evaluate(() => { window.__fail = null; });
     const after = await snapshot(p);
     const info = await mod(p, 'js/backup.js', 'async m => (await m.safetyInfo())');
-    await p.goto(base + '#/'); await p.reload(); await p.waitForSelector('.stats'); await ready(p);
+    await p.goto(base + '#/'); await p.reload(); await p.waitForSelector('.home-stats, .stats'); await ready(p);
     const reloaded = await snapshot(p);
     await c.close();
     const ok = titles.some(t => /已取消匯入/.test(t)) && before === after && before === reloaded && info && info.at === old;
@@ -158,7 +158,7 @@ function faultInit() {
     await p.evaluate(() => { window.__fail = null; });
     await p.waitForTimeout(800);
     const mem = await snapshot(p), db = await idbSenses(p);
-    await p.goto(base + '#/'); await p.reload(); await p.waitForSelector('.stats'); await ready(p);
+    await p.goto(base + '#/'); await p.reload(); await p.waitForSelector('.home-stats, .stats'); await ready(p);
     const reloaded = await snapshot(p);
     await c.close();
     const ok = titles.some(t => /部分資料沒有成功匯入/.test(t)) && mem === before && db === dbBefore && reloaded === before;
@@ -203,7 +203,7 @@ function faultInit() {
         { id: 'R999-9999-O', entryId: 'E99999', level: 4, updatedAt: 1765300000000 }, { id: 'bad id', level: 2 }, { id: SENSES[201].s.senseId, level: 'x' }, null] };
     const t1 = await importViaUI(p, v1, 'merge');
     const s1 = await snapshot(p);
-    const home1 = await (async () => { await p.goto(base + '#/'); await p.waitForSelector('.stats'); return p.textContent('[data-stat="masteredSenses"] .stat-value'); })();
+    const home1 = await (async () => { await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); return p.textContent('[data-stat="masteredSenses"] .stat-value'); })();
     const t2 = await importViaUI(p, v1, 'merge');
     const s2 = await snapshot(p);
     const n = JSON.parse(s1).length, ids = JSON.parse(s1).map(x => x[0]);
@@ -224,7 +224,7 @@ function faultInit() {
     const toasts2 = await p.evaluate(() => [...document.querySelectorAll('.toast')].filter(t => /儲存空間不足/.test(t.textContent)).length);
     const mem = await snapshot(p);
     await p.evaluate(() => { window.__fail = null; });
-    await p.reload(); await p.waitForSelector('.stats'); await ready(p);
+    await p.reload(); await p.waitForSelector('.home-stats, .stats'); await ready(p);
     const after = await snapshot(p);
     const db = await idbSenses(p);
     await c.close();
@@ -236,7 +236,7 @@ function faultInit() {
     const c = await browser.newContext(DESK);
     await c.addInitScript(faultInit);
     const a = await c.newPage(), b = await c.newPage(); watch(a, 'tabA'); watch(b, 'tabB');
-    await a.goto(base + '#/'); await a.waitForSelector('.stats'); await ready(a);
+    await a.goto(base + '#/'); await a.waitForSelector('.home-stats, .stats'); await ready(a);
     await b.goto(base + '#/library'); await b.waitForSelector('.entry-word'); await ready(b);
     await mark(a, 5, 3, 0); await mark(b, 5, 2, 10); await mark(a, 5, 1, 20); await mark(b, 5, 4, 30);
     await a.waitForTimeout(800);
@@ -247,7 +247,7 @@ function faultInit() {
     ]);
     await a.waitForTimeout(1200);
     const sa = JSON.parse(await snapshot(a)), sb = JSON.parse(await snapshot(b));
-    await a.reload(); await a.waitForSelector('.stats'); await ready(a);
+    await a.reload(); await a.waitForSelector('.home-stats, .stats'); await ready(a);
     const sr = JSON.parse(await snapshot(a));
     await c.close();
     const has = (s, i, lv) => s.some(x => x[0] === SENSES[i].s.senseId && x[1] === lv);
@@ -395,7 +395,7 @@ function faultInit() {
     await c.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }); });
     await c.addInitScript(faultInit);
     const p = await c.newPage(); watch(p, 'app');
-    await p.goto(base + '#/'); await p.waitForSelector('.stats'); await ready(p);
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await ready(p);
     const card = await p.textContent('[data-welcome-import]').catch(() => '');
     const f = path.join(out, 'welcome-import.json'); fs.writeFileSync(f, JSON.stringify(bak));
     const [chooser] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-welcome="import"]')]);
@@ -403,13 +403,13 @@ function faultInit() {
     for (let i = 0; i < 20; i++) { await p.waitForTimeout(200); if (await p.$('.modal')) break; }
     await p.click('.modal button:text-is("匯入")');
     await p.waitForTimeout(2000);
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     const after = !!(await p.$('[data-welcome-import]'));
-    const learned = (await p.textContent('[data-stat="masteredSenses"] .stat-foot')).trim();
+    const learned = (await p.textContent('[data-hstat="learned"] .home-stat-value')).replace(/\s+/g, ' ').trim();   // v8.4.0：已學字義在首頁四格
     await p.screenshot({ path: path.join(out, 'w10-app-after-import.png') });
     await c.close();
     const { c: c3, p: p3 } = await fresh(DESK, 'dismiss');
-    await p3.click('[data-welcome="dismiss"]'); await p3.reload(); await p3.waitForSelector('.stats');
+    await p3.click('[data-welcome="dismiss"]'); await p3.reload(); await p3.waitForSelector('.home-stats, .stats');
     const after3 = !!(await p3.$('[data-welcome-import]'));
     await c3.close();
     const ok = !showOnUsed && /如果妳之前已經使用過 GSAT Vocabulary Lab，可以匯入原本的學習紀錄，繼續先前的學習進度。/.test(card) && /主畫面 App 通常和 Safari 網頁版使用不同的儲存空間/.test(card) && /沒有自動跨裝置同步/.test(card) && !after && /25/.test(learned) && !after3;
@@ -457,20 +457,21 @@ function faultInit() {
     const A = await chromium.launchPersistentContext(dA, DESK); const B = await chromium.launchPersistentContext(dB, devices['iPhone 13']);
     const pa = A.pages()[0] || await A.newPage(); const pb = B.pages()[0] || await B.newPage();
     watch(pa, 'profileA'); watch(pb, 'profileB');
-    await pa.goto(base + '#/'); await pa.waitForSelector('.stats'); await ready(pa);
+    await pa.goto(base + '#/'); await pa.waitForSelector('.home-stats, .stats'); await ready(pa);
     await mark(pa, 40, 3);
     await mod(pa, 'js/mine/mstore.js', 'm => { m.createList({ name: "A 的單字本" }); return m.flush(); }');
     await pa.waitForTimeout(500);
     const shareUrl = base + '#/library?q=take';
-    const aLearned = (await (async () => { await pa.goto(base + '#/'); await pa.waitForSelector('.stats'); return pa.textContent('[data-stat="masteredSenses"] .stat-foot'); })()).trim();
+    /* v8.4.0：已學字義在「字庫與學習進度」四格（data-hstat="learned"）；新使用者在學習時間的位置顯示「開始學習後…」 */
+    const aLearned = (await (async () => { await pa.goto(base + '#/'); await pa.waitForSelector('.home-stats, .stats'); return pa.textContent('[data-hstat="learned"]'); })()).replace(/\s+/g, ' ').trim();
     await pb.goto(shareUrl); await pb.waitForTimeout(1500); await ready(pb);
-    await pb.goto(base + '#/'); await pb.waitForSelector('.stats');
-    const bLearned = (await pb.textContent('[data-stat="masteredSenses"] .stat-foot')).trim();
-    const bDesc = (await pb.textContent('.page-desc')).trim();
+    await pb.goto(base + '#/'); await pb.waitForSelector('.home-stats, .stats');
+    const bLearned = (await pb.textContent('[data-hstat="learned"]')).replace(/\s+/g, ' ').trim();
+    const bDesc = (await pb.textContent('.home-times')).trim();
     const bLists = await mod(pb, 'js/mine/mstore.js', 'm => m.allLists().length');
     const bHas = await pb.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('gsatVocabLab.')).join(','));
     await A.close(); await B.close();
-    const ok = /40/.test(aLearned) && /已學習字義 0/.test(bLearned) && /歡迎使用/.test(bDesc) && !/首次學習/.test(bDesc) && bLists === 0 && !/#.*(senses|level|E\d{5})/.test(shareUrl);
+    const ok = /已學字義\s*40\s*個字義/.test(aLearned) && /已學字義\s*0\s*個字義/.test(bLearned) && /開始學習後/.test(bDesc) && !/首次學習/.test(bDesc) && bLists === 0 && !/#.*(senses|level|E\d{5})/.test(shareUrl);
     return { ok, detail: `A：${aLearned}；B：${bLearned}、「${bDesc.slice(0, 24)}…」、單字本 ${bLists}；B 的本機鍵 ${bHas || '（無）'}` };
   });
 
@@ -510,7 +511,7 @@ function faultInit() {
   await step('W14', 'PWA', '第一次開啟時離線檔案不重複下載（Service Worker 先用 ETag 確認，沒變更的檔案回 304）；更新時只下載有變更的檔案；學習紀錄不受影響', async () => {
     const srv = await pagesServer(labDir);
     const c = await browser.newContext({ viewport: { width: 390, height: 844 } }); const p = await c.newPage(); watch(p, 'pages');
-    await p.goto(srv.base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(srv.base + '#/'); await p.waitForSelector('.home-stats, .stats');
     const ok1 = await swReady(p);
     await p.waitForTimeout(800);
     const cnt = new Map(); srv.log.filter(e => e.s === 200).forEach(e => cnt.set(e.p, (cnt.get(e.p) || 0) + 1));
@@ -538,7 +539,7 @@ function faultInit() {
     const srv = await pagesServer(labDir);
     const c = await browser.newContext({ viewport: { width: 390, height: 844 } }); const p = await c.newPage(); watch(p, 'cut');
     allowed.push(/net::ERR/, /install-failed/, /Failed to fetch/, /ServiceWorker/);
-    await p.goto(srv.base + '#/'); await p.waitForSelector('.stats'); await swReady(p);
+    await p.goto(srv.base + '#/'); await p.waitForSelector('.home-stats, .stats'); await swReady(p);
     const cachesBefore = await p.evaluate(() => caches.keys());
     srv.root = variant('9.8.2', ['js/views/home.js', 'js/ui.js', 'js/app.js', 'css/app.css', 'js/quiz/builder.js']);
     srv.dropAfter = srv.log.length + 3;   // 下載 sw.js 後再下載 2 個檔案就斷線
@@ -546,7 +547,7 @@ function faultInit() {
     await p.waitForTimeout(4000);
     const st1 = await p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration('./'); return { waiting: !!r.waiting, installing: !!r.installing, caches: await caches.keys() }; });
     let navs = 0; p.on('framenavigated', f => { if (f === p.mainFrame()) navs++; });
-    await p.reload(); await p.waitForSelector('.stats');
+    await p.reload(); await p.waitForSelector('.home-stats, .stats');
     await p.waitForTimeout(2500);
     const ver1 = await p.evaluate(async () => (await import(new URL('js/site.js', location.href).href)).SITE.version);
     srv.dropAfter = null;
@@ -570,7 +571,7 @@ function faultInit() {
       const g = k => (m.metrics.find(x => x.name === k) || {}).value;
       return { l: JSON.parse(result.value), heap: g('JSHeapUsedSize'), nodes: g('Nodes') };
     };
-    const go = async () => { for (const h of routes) { await p.goto(base + h); await p.waitForTimeout(250); } await p.goto(base + '#/'); await p.waitForFunction(() => !!document.querySelector('.stats')); await p.waitForTimeout(600); };
+    const go = async () => { for (const h of routes) { await p.goto(base + h); await p.waitForTimeout(250); } await p.goto(base + '#/'); await p.waitForFunction(() => !!document.querySelector('.home-stats, .stats')); await p.waitForTimeout(600); };
     /* 不用 waitForSelector：它回傳的元素控制代碼會讓舊畫面的 DOM 一直留在記憶體，造成假的節點成長 */
     await go();
     const m1 = await measure();

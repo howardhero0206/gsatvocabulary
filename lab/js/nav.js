@@ -13,15 +13,17 @@ export const ORIGINAL_SITES = [111, 112, 113, 114, 115].map(year => ({ year, hre
   Phase 6 起「學習計畫」正式開放（手機在「更多」選單與總覽的「妳的學習計畫」區塊；底部導覽維持 6 個按鈕）。
   Phase 7 起「學習分析」正式開放（手機在「更多」選單與總覽的「學習分析」摘要卡片；底部導覽維持 6 個按鈕）。
   Phase 8 新增「學測專區」與「學習工具」（列印講義、自動朗讀、資料匯出），都放在側邊欄與「更多」選單；底部導覽維持 6 個按鈕。
+  v8.4.0（與 Vocabulary 6000 Lab 相同）：手機底部導覽改為 總覽／字庫／單字卡／複習／測驗／更多（自我測驗一次點擊直達）；
+  「我的單字本」移到「更多」選單，並在學習總覽保留直達捷徑（錯題本、我的單字本、學習分析、學習計畫）。路由、key 與 /favorites 別名全部不變。
 */
 export const ROUTES = [
   { path: '/',           key: 'home',       label: '學習總覽',     en: 'Dashboard',          icon: 'home',    ready: true,  tab: '總覽' },
   { path: '/library',    key: 'library',    label: '歷屆學測字庫', en: 'Vocabulary Library', icon: 'book',    ready: true,  tab: '字庫' },
   { path: '/flashcards', key: 'flashcards', label: '單字卡',       en: 'Flashcards',         icon: 'cards',   ready: true,  tab: '單字卡' },
   { path: '/review',     key: 'review',     label: '智慧複習',     en: 'Smart Review',       icon: 'refresh', ready: true,  tab: '複習', desc: '依每個字義的記憶狀態（FSRS）安排間隔複習。' },
-  { path: '/quiz',       key: 'quiz',       label: '自我測驗',     en: 'Quiz',               icon: 'target',  ready: true,  desc: '多種題型的自我測驗，並自動整理錯題。' },
+  { path: '/quiz',       key: 'quiz',       label: '自我測驗',     en: 'Quiz',               icon: 'target',  ready: true,  tab: '測驗', desc: '多種題型的自我測驗，並自動整理錯題。' },
   { path: '/planner',    key: 'planner',    label: '學習計畫',     en: 'Study Planner',      icon: 'calendar',ready: true,  desc: '依考試日期與每日時間安排個人化學習計畫。' },
-  { path: '/my',         key: 'my',         label: '我的單字本',   en: 'My Vocabulary',      icon: 'star',    ready: true,  tab: '單字本' },
+  { path: '/my',         key: 'my',         label: '我的單字本',   en: 'My Vocabulary',      icon: 'star',    ready: true },
   { path: '/gsat',       key: 'gsat',       label: '學測專區',     en: 'GSAT Insights',      icon: 'layers',  ready: true,  desc: '歷屆高頻字彙、多義字與多詞性、熟字僻義、衍生字與搭配詞、大考中心字彙級別。' },
   { path: '/analytics',  key: 'analytics',  label: '學習分析',     en: 'Analytics',          icon: 'chart',   ready: true,  desc: '學習進度、熟悉度變化、測驗表現、弱點診斷與學習報告。' },
   { path: '/tools',      key: 'tools',      label: '學習工具',     en: 'Tools',              icon: 'printer', ready: true,  desc: '列印單字講義、自動朗讀清單、CSV／JSON 資料匯出。' },

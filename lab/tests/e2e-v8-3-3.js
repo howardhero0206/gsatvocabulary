@@ -274,7 +274,7 @@ const consistent = st => st.every(x => (x.exp === 'true') === x.shown && x.shown
         await p.evaluate(() => localStorage.setItem('gsatVocabLab.ui.v1', JSON.stringify({ settings: { open: [] } })));
         const bad = [];
         for (const [k, , hid] of SECS) {
-          await p.goto(base + '#/'); await p.waitForSelector('.stats');
+          await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
           await p.goto(base + `#/settings?section=${k}`); await p.waitForSelector('.settings-view'); await p.waitForTimeout(250);
           const r = await p.evaluate(([key]) => { const s = document.querySelector(`[data-section="${key}"]`).getBoundingClientRect(); const h = document.querySelector(`[data-section="${key}"] .set-sec-head`).getBoundingClientRect(); return { top: Math.round(s.top), hTop: Math.round(h.top), hBot: Math.round(h.bottom), vh: innerHeight, focus: document.activeElement && document.activeElement.id }; }, [k]);
           const st = await p.evaluate(secState);
@@ -450,7 +450,7 @@ const consistent = st => st.every(x => (x.exp === 'true') === x.shown && x.shown
     });
 
     /* ============================================================ Y11 */
-    await step('Y11', '內容不變', `每個區塊展開後的文字、按鈕與輸入元件和 v8.3.2（${OLD_REF}）完全相同（只差版本號、新增的更新紀錄與 v8.3.4 改寫的 iPhone／iPad 發音說明）`, async () => {
+    await step('Y11', '內容不變', `每個區塊展開後的文字、按鈕與輸入元件和 v8.3.2（${OLD_REF}）完全相同（只差版本號、新增的更新紀錄與 v8.3.4 改寫的 iPhone／iPad 發音說明、v8.4.0 移除的首頁卡片選項與改寫的新手指南第 11 步）`, async () => {
       const snap = async (site, tag) => {
         const { c, p } = await newCtx(DESK, tag);
         await goSettings(p, '#/settings', site);
@@ -478,13 +478,18 @@ const consistent = st => st.every(x => (x.exp === 'true') === x.shown && x.shown
       const diffs = []; let nCtrl = 0;
       for (const k of KEYS) {
         let a = oldS[k].text, b = newS[k].text;
-        if (k === 'about') { a = a.replace(/v8\.3\.2（Phase 8\.3\.2）/, 'VER').replace(/2026-12-14/, 'DATE'); b = b.replace(new RegExp(`v${SITE_VERSION.replace(/\./g, '\\.')}（Phase ${SITE_VERSION.replace(/\./g, '\\.')}）`), 'VER').replace(/2026-12-16/, 'DATE'); }
+        if (k === 'about') { a = a.replace(/v8\.3\.2（Phase 8\.3\.2）/, 'VER').replace(/2026-12-14/, 'DATE'); b = b.replace(new RegExp(`v${SITE_VERSION.replace(/\./g, '\\.')}（Phase ${SITE_VERSION.replace(/\./g, '\\.')}）`), 'VER').replace(/更新日期\s*20\d\d-\d\d-\d\d/, '更新日期DATE'); }
         if (k === 'changelog') { const i = b.indexOf('v8.3.2・'); b = i >= 0 ? b.slice(i) : b; a = a.slice(a.indexOf('v8.3.2・')); }
         /* v8.3.4 改寫了「聽不到發音？」的 iPhone／iPad 步驟（刻意的內容修改），比對時略過這一段 */
         if (k === 'voice') { const cut = t => t.replace(/(聽不到發音？)\s*iPhone／iPad[\s\S]*?(Android)/, '$1 IOS-HELP $2'); a = cut(a); b = cut(b); }
         if (k === 'offline') { a = a.replace(/v8\.3\.2（build [0-9a-f]+）|v8\.3\.2/g, 'VER').replace(/已完成：VER，核心檔案[^需]*/, ''); b = b.replace(new RegExp(`v${SITE_VERSION.replace(/\./g, '\\.')}（build [0-9a-f]+）|v${SITE_VERSION.replace(/\./g, '\\.')}`, 'g'), 'VER').replace(/已完成：VER，核心檔案[^需]*/, ''); }
+        /* v8.4.0 學習總覽改版（刻意的內容修改）：移除「外觀」的「首頁學習功能卡片」選項、改寫「恢復預設顯示設定」說明與新手指南第 11 步，比對時略過這三處 */
+        let oc = oldS[k].ctrls, nc = newS[k].ctrls;
+        if (k === 'appearance') { a = a.replace(/\s*首頁學習功能卡片學習總覽上[\s\S]*?依裝置展開收合/, ''); oc = oc.filter(x => !/data-home-tools/.test(x)); }
+        if (k === 'privacy') { a = a.replace('動態效果與首頁卡片收合恢復預設', 'HOME-RESET'); b = b.replace('動態效果與首頁「詳細學習統計」收合恢復預設', 'HOME-RESET'); }
+        if (k === 'guide') { a = a.replace(/收合首頁功能卡片學習總覽右上方[\s\S]*?網站會記住妳的選擇。/, 'GUIDE-11'); b = b.replace(/查看詳細學習統計學習總覽下方[\s\S]*?網站會記住妳展開或收合的選擇。/, 'GUIDE-11'); oc = oc.map(x => x.replace('收合首頁功能卡片', 'GUIDE-11')); nc = nc.map(x => x.replace('查看詳細學習統計', 'GUIDE-11')); }
         if (a !== b) diffs.push(`${k} 文字`);
-        if (JSON.stringify(oldS[k].ctrls) !== JSON.stringify(newS[k].ctrls)) diffs.push(`${k} 按鈕（舊 ${oldS[k].ctrls.length}／新 ${newS[k].ctrls.length}）`);
+        if (JSON.stringify(oc) !== JSON.stringify(nc)) diffs.push(`${k} 按鈕（舊 ${oldS[k].ctrls.length}／新 ${newS[k].ctrls.length}）`);
         if (!newS[k].visible) diffs.push(`${k} 未顯示`);
         nCtrl += newS[k].ctrls.length;
       }

@@ -144,7 +144,7 @@ function speechInit(on) {
   });
   async function setup(p, hash = '#/flashcards') {
     // 已在單字卡頁時，同一個網址不會觸發重新繪製：先回總覽再進入
-    if (/#\/flashcards/.test(p.url())) { await p.goto(base + '#/'); await p.waitForSelector('.stats'); }
+    if (/#\/flashcards/.test(p.url())) { await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); }
     await p.goto(base + hash); await p.waitForSelector('.fc-setup');
   }
   /* 設定面板的開關（核取方塊外觀被自訂，直接點擊原生 input） */
@@ -172,11 +172,12 @@ function speechInit(on) {
   /* ============================ 2. 導覽與入口 ============================ */
   await step('F02', '導覽', '單字卡已啟用（不再是開發中），可從導覽、總覽、歷屆字庫、我的單字本進入', async () => {
     const { c, p } = await fresh();
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     const nav = await p.$$eval('#side-nav .nav-item', a => a.map(x => ({ t: x.querySelector('.nav-label').textContent, soon: !!x.querySelector('.soon') })));
     const fcNav = nav.find(x => x.t === '單字卡');
-    const home = await p.getAttribute('#h-fc', 'data-fc-home').catch(() => null) || await p.getAttribute('.fc-home', 'data-fc-home');
-    await p.click('.fc-home a'); await p.waitForSelector('.fc-setup');
+    /* v8.4.0：學習總覽不再有單字卡卡片；沒有進行中的練習時主按鈕是「開始學習新字義」，單字卡從側邊欄／手機底部導覽進入 */
+    const home = await p.getAttribute('[data-home-today]', 'data-home-today');
+    await p.click('#side-nav a[href="#/flashcards"]'); await p.waitForSelector('.fc-setup');
     const fromHome = await p.evaluate(() => location.hash);
     await p.goto(base + '#/library'); await p.waitForSelector('#count-library [data-count="entries"]');
     await p.fill('#q-library', 'take'); await p.waitForTimeout(450);
@@ -187,7 +188,7 @@ function speechInit(on) {
     await p.goto(base + '#/my'); await p.waitForSelector('#count-my');
     const myBtn = !!(await p.$('[data-act="flashcards"]'));
     await c.close();
-    return { ok: fcNav && !fcNav.soon && home === 'idle' && fromHome.startsWith('#/flashcards') && src === 'true' && s1.entries === libN && myBtn,
+    return { ok: fcNav && !fcNav.soon && home === 'first-study' && fromHome.startsWith('#/flashcards') && src === 'true' && s1.entries === libN && myBtn,
       detail: `導覽「單字卡」開發中=${fcNav && fcNav.soon}；總覽卡片狀態 ${home}；字庫搜尋 take（${libN} 詞條）→ 單字卡範圍 ${s1.entries} 詞條／${s1.senses} 字義；我的單字本有入口 ${myBtn}` };
   });
 
@@ -503,7 +504,7 @@ function speechInit(on) {
     await p.fill('#q-library', e0.headword); await p.waitForTimeout(450);
     const libLv = await p.$eval(`#list-library [data-act="slv"][data-sid="${ids[3]}"][aria-pressed="true"]`, el => el.dataset.v).catch(() => null);
     await p.evaluate(async () => { const s = await import(new URL('js/settings.js', location.href).href); s.setSetting('expandAll', false); });
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
     const studied = await p.textContent('.stats').then(ws);
     await c.close();
     return { ok: step1.join() === '1,2,3,4' && step2.join() === '3,3,3,4' && sibOk && libLv === '4',
@@ -663,13 +664,13 @@ function speechInit(on) {
     const tally = ws(await p.textContent('#fc-tally'));
     // 只剩 IndexedDB 備份（localStorage 被清掉）也能繼續
     await p.evaluate(() => localStorage.removeItem('gsatVocabLab.flashcards.session.v1'));
-    await p.goto(base + '#/'); await p.waitForSelector('.stats');
-    await p.reload(); await p.waitForSelector('.stats');
+    await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
+    await p.reload(); await p.waitForSelector('.home-stats, .stats');
     await p.goto(base + '#/flashcards'); await p.waitForSelector('.fc-resume');
     const fromIdb = ws(await p.textContent('.fc-resume'));
     // 首頁顯示繼續
-    await p.goto(base + '#/'); await p.waitForSelector('.fc-home');
-    const home = await p.getAttribute('.fc-home', 'data-fc-home');
+    await p.goto(base + '#/'); await p.waitForSelector('[data-home-today]');
+    const home = await p.getAttribute('[data-home-today]', 'data-home-today');
     // 關閉瀏覽器分頁後重新開啟（同一設定檔）
     await p.close();
     const p2 = await c.newPage(); watch(p2, 'reopen');
@@ -682,7 +683,7 @@ function speechInit(on) {
     const gone = !(await p2.$('.fc-resume')) && !(await session(p2));
     await c.close();
     const ok = s0.pos === 3 && /已完成 3 \/ 20/.test(panel) && s1.pos === 3 && k.key === s0.cards[3].k && /不會 1/.test(tally) && /會 1/.test(tally)
-      && JSON.stringify(s1.cards) === JSON.stringify(s0.cards) && s1.config.years.join() === '112' && /已完成 3/.test(fromIdb) && home === 'active'
+      && JSON.stringify(s1.cards) === JSON.stringify(s0.cards) && s1.config.years.join() === '112' && /已完成 3/.test(fromIdb) && home === 'flashcards-resume'
       && s2.pos === 0 && s2.results.every(r => !r) && lvKept === 3 && gone;
     return { ok, detail: `重新整理後顯示「${panel.slice(0, 40)}…」，繼續到第 ${s1.pos + 1} 張（順序與範圍相同）；只剩 IndexedDB 備份仍可繼續；總覽顯示 ${home}；重新開始→第 1 張且熟悉度保留（${lvKept}）；放棄本輪後進度清除 ${gone}` };
   });
@@ -865,7 +866,7 @@ function speechInit(on) {
     for (let i = 0; i < 10; i++) await press(p, 'ArrowRight');
     await p.waitForSelector('.fc-report'); await ov('report');
     await c.close();
-    return { ok: !over.length && sticky && tabs.join() === '總覽,字庫,單字卡,複習,單字本,更多' && btnH >= 44 && tools.join() === 'prev,undo,skip,master,restart' && fits,
+    return { ok: !over.length && sticky && tabs.join() === '總覽,字庫,單字卡,複習,測驗,更多' && btnH >= 44 && tools.join() === 'prev,undo,skip,master,restart' && fits,
       detail: `水平溢出 ${over.length ? over.join(' ') : '無'}；開始按鈕固定在下方 ${sticky}；底部導覽 ${tabs.join('／')}；評價按鈕高 ${Math.round(btnH)}px；工具 ${tools.join('、')}；評價按鈕未被導覽列遮住 ${fits}` };
   });
 
@@ -989,7 +990,7 @@ function speechInit(on) {
     for (let i = 1; i <= 6; i++) await p.mouse.move(b.x + b.width / 2 + i * 30, b.y + b.height / 2 + i * 2);
     await snap('11-swipe-right'); await p.mouse.up(); await settle(p);
     await p.click('[data-fc="focus"]'); await snap('12-focus-mode'); await p.click('[data-fc="focus"]');
-    await p.goto(base + '#/'); await p.waitForSelector('.fc-home'); await p.evaluate(() => document.querySelector('.fc-home').scrollIntoView({ block: 'center' })); await snap('13-home-resume');
+    await p.goto(base + '#/'); await p.waitForSelector('[data-home-today]'); await p.evaluate(() => document.querySelector('[data-home-today]').scrollIntoView({ block: 'center' })); await snap('13-home-resume');
     await start(p, [['mode', 'original'], ['unit', 'entry'], ['multiSense', 1], ['size', 10], ['order', 'original']]); await snap('17-original-front');
     await p.focus('#fc-card'); await press(p, 'Space'); await p.click('.fc-back [data-fc="ext"]'); await p.waitForTimeout(250);
     await p.evaluate(() => { const b = document.querySelector('.fc-back .fc-face-body'); b.scrollTop = b.scrollHeight; }); await snap('18-original-view-only');

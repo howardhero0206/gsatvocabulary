@@ -172,7 +172,7 @@ async function seed(p) {
   const act = async (p, sel, touch) => { if (touch) await p.tap(sel, { timeout: 8000 }); else await p.click(sel, { timeout: 8000 }); };
   /* 自我測驗：只選指定題型的練習（預設題型是「選出中文意思」，先加入 type 再取消預設） */
   async function qzStart(p, site, touch, type = 'listening') {
-    await p.goto(site + '#/'); await p.waitForSelector('.stats');
+    await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats');
     await p.goto(site + '#/quiz'); await p.waitForSelector('.qz-setup');
     // 只留下指定的題型（題型設定會記住上一次的選擇，所以依 aria-checked 逐一調整）
     await act(p, `.qz-setup [data-cfg="types"][data-v="${type}"]`, touch);
@@ -256,7 +256,7 @@ async function seed(p) {
       if (await p.$('.modal')) await act(p, '.modal-actions .btn.primary', true);
       await p.waitForSelector('#fc-card'); await p.waitForTimeout(400);
       await run('fc-speak', () => act(p, '[data-fc="speak"]', true));
-      await p.goto(base + '#/'); await p.waitForSelector('.stats');
+      await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
       await p.goto(base + '#/flashcards'); await p.waitForSelector('.fc-setup');
       await act(p, '.fc-setup [data-cfg="mode"][data-v="listen-meaning"]', true);
       await resetLog(p);
@@ -266,7 +266,7 @@ async function seed(p) {
       r['fc-listen-auto'] = await snap(p);
       // 智慧複習
       mark('review');
-      await p.goto(base + '#/'); await p.waitForSelector('.stats');
+      await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
       await p.goto(base + '#/review'); await p.waitForSelector('[data-rv="start-today"]');
       await act(p, '[data-rv="start-today"]', true);
       const m = await p.waitForSelector('#fc-card, .modal', { timeout: 8000 });
@@ -278,7 +278,7 @@ async function seed(p) {
       await qzStart(p, base, true, 'listening');
       const f = await listenFlow(p, true);
       Object.assign(r, { 'qz-q1': f.q1, 'qz-q2': f.q2, 'qz-replay1': f.replay1, 'qz-replay2': f.replay2 });
-      await p.goto(base + '#/'); await p.waitForSelector('.stats');
+      await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
       // 自我測驗：聽音拼字（上一份聽音辨義還沒交卷，改用新的分頁環境開始，同樣是 iOS 嚴格模型）
       mark('quiz-spell');
       await c.close();
@@ -290,7 +290,7 @@ async function seed(p) {
       await run('qz-spell-play', () => act(p, '.qz-stem [data-qz="play"]', true));
       // 設定試聽
       mark('settings');
-      await p.goto(base + '#/'); await p.waitForSelector('.stats');
+      await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats');
       await p.goto(base + '#/settings?section=voice'); await p.waitForSelector('[data-act="voice-test"]');
       await run('settings-test', () => act(p, '[data-act="voice-test"]', true));
       await c.close();
