@@ -143,15 +143,17 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     await qsEval(p, async m => m.clearDraft());
   }
   const cfgBtn = (g, v) => `.qz-setup [data-cfg="${g}"][data-v="${v}"]`;
+  /* v8.5.0：大題、字義範圍、字詞類型、熟悉度、個人紀錄收在「更多範圍條件」，點選前先展開 */
+  async function openAdv(p) { if (!(await p.$eval('.qz-setup details.qz-adv', d => d.open))) await p.click('.qz-setup details.qz-adv > summary'); }
   async function setup(p, o = {}) {
     if (o.mode) await p.click(cfgBtn('mode', o.mode));
     if (o.types) {
       for (const t of o.types) if (t !== 'meaning-choice') await p.click(cfgBtn('types', t));
       if (!o.types.includes('meaning-choice')) await p.click(cfgBtn('types', 'meaning-choice'));
     }
-    for (const [g, v] of [['size', o.size], ['style', o.style], ['timing', o.timing], ['perSec', o.perSec], ['wholeMin', o.wholeMin], ['kinds', o.kinds], ['difficulty', o.difficulty]]) if (v !== undefined) await p.click(cfgBtn(g, v));
+    for (const [g, v] of [['size', o.size], ['style', o.style], ['timing', o.timing], ['perSec', o.perSec], ['wholeMin', o.wholeMin], ['kinds', o.kinds], ['difficulty', o.difficulty]]) if (v !== undefined) { if (g === 'kinds') await openAdv(p); await p.click(cfgBtn(g, v)); }
     for (const y of o.years || []) await p.click(cfgBtn('years', y));
-    for (const k of o.personal || []) await p.click(cfgBtn('personal', k));
+    for (const k of o.personal || []) { await openAdv(p); await p.click(cfgBtn('personal', k)); }
   }
   async function start(p) {
     await p.click('.qz-summary [data-qa="start"]');
@@ -227,7 +229,7 @@ const srsLog = (id, sid, rating, at, extra = {}) => ({ logId: id, source: 'srs',
     const a = await summaryNum(p, 'senses');
     const occ113 = u => u.occ.some(o => o.year === 113 && o.kind === 'original');
     const wantA = E.reduce((n, e) => n + U.unitsOf(e).filter(occ113).length, 0);
-    await p.click(cfgBtn('multiSense', 1));
+    await openAdv(p); await p.click(cfgBtn('multiSense', 1));
     const b = await summaryNum(p, 'senses');
     const wantB = E.filter(e => U.unitsOf(e).length >= 3).reduce((n, e) => n + U.unitsOf(e).filter(occ113).length, 0);
     await setup(p, { size: 100 });

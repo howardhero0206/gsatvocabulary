@@ -15,6 +15,8 @@
 >
 > v8.4.0（學習總覽改版與手機底部導覽）只修改學習總覽的版面、手機底部導覽與設定頁，沒有修改字庫、題庫、學習紀錄或任何資料結構，也沒有新增儲存鍵；「詳細學習統計」的展開狀態是既有 `gsatVocabLab.settings.v1` 的選填欄位 `homeDetails`（見 `STORAGE.md`）。
 >
+> v8.5.0（自我測驗設定頁改版）只修改自我測驗設定頁的版面（`js/views/quiz.js`、`css/quiz.css`、`js/ui.js` 對話框可加樣式），沒有修改字庫、題庫、學習紀錄或任何資料結構，也沒有新增儲存鍵；測驗條件仍存在既有 `gsatVocabLab.quiz.settings.v1` 的 `lastConfig`，格式不變。
+>
 > v8.4.1（字庫搜尋完全相同的單字排最前）只修改搜尋結果的排列順序（`js/search.js` 的 `matchRank()`，規則見 `docs/v8.4.1-notes.md`），沒有修改字庫、題庫、學習紀錄或任何資料結構，也沒有新增儲存鍵；搜尋字與篩選仍存在既有的 `gsatVocabLab.ui.v1`，格式不變。
 > v8.2.3（測驗個別字義收藏）沒有修改字庫、題庫或資料結構：測驗中的字義星星沿用既有的 `senseStates.fav`（見 `STORAGE.md`），IndexedDB 仍為 v1、備份格式仍為 v6。
 > v8.3.0（跨年度重複義項整合）**沒有修改 `lexicon.json`**（2,616 個原始字義與 ID 全部保留），另外新增跨年度相同義項的對照層 `data/canonical-senses.json`（第 15 節）：網站把同一詞條、同詞性、同語義的原始字義當作一個學習單位（canonical sense，2,454 個）。
