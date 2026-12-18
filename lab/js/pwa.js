@@ -99,6 +99,8 @@ export async function ownCacheNames() {
 }
 
 /* ------------------------------ 更新 ------------------------------ */
+/* v8.6.0：上次檢查更新的時間（學生按「檢查更新」、恢復連線或定期自動檢查）；從未檢查時為 null（供學習總覽「資料與版本」面板） */
+export function lastCheck() { const t = Number(meta().lastCheck); return Number.isFinite(t) && t > 0 ? t : null; }
 export async function checkUpdate() {
   if (!reg) return 'unsupported';
   if (!navigator.onLine) return 'offline';
