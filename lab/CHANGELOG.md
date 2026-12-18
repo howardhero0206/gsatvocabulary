@@ -2,6 +2,24 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
+## [v8.4.1] — 2026-12-18　字庫搜尋完全相同的單字排最前（claude/project-thread-jfn3wt）｜網站版本 v8.4.1（Beta）
+
+Howard 傳 iPhone 截圖：字庫篩選「字義：尚未學習」、搜尋 `secure`，第一張卡片是 mechanism（例句有 *securely*），secure 排在後面。原因是搜尋結果只依排序選單（預設「字母 A → Z」）排列。
+歷屆學測字庫（`lexicon.json`：868 詞條／2,616 個原始字義、2,454 個學習單位）、111～115 原始 HTML、題庫、計分、所有 entryId／senseId、學習紀錄（IndexedDB v1、localStorage 鍵名）、備份格式（v6）都沒有改變，也沒有新增儲存鍵。
+修改說明見 `docs/v8.4.1-notes.md`，測試見 `docs/reports/v8.4.1-test-report.md`。
+
+### 變更
+- 有輸入搜尋字時，結果先依符合程度排列，同一程度內再依排序選單：英文單字完全相同 → 字義列出的英文詞形或某一項中文意思完全相同 → 英文單字開頭相同（含片語中的字）→ 英文單字包含搜尋字 → 字義中的英文（衍生字、搭配詞）包含搜尋字 → 中文意思、詞性或學測來源符合 → 只有例句符合（`js/search.js` 的 `matchRank()`）。只看勾選的搜尋範圍與通過其他篩選的字義。
+- 搜尋結果的詞條、字義與數量不變；沒有搜尋字時排序與 v8.4.0 完全相同。歷屆學測字庫、我的單字本、自訂單字本都套用；單字卡、自我測驗、學習計畫、列印講義取用的範圍不變。
+- 有 2 個以上搜尋結果時，筆數下方顯示「依符合程度排列，同程度再依「（排序名稱）」」（`[data-count="rank"]`、`.count-rank`）。
+
+### 版本與文件
+- `js/site.js` 8.4.1（Phase 8.4.1）、`data/changelog.json` 新增 8.4.1、`sw.js` 重建（`js/search.js`、`js/views/library.js`、`css/app.css`、`js/site.js`、`data/changelog.json` 雜湊改變）。
+- `README.md`、`docs/DATA-STRUCTURE.md`（註明沒有修改資料結構）、`docs/STUDENT-GUIDE.md`、`docs/RELEASE-CHECKLIST.md`。
+
+### 測試
+- 新增 `tests/unit-v8-4-1.mjs`（R01～R11）與 `tests/e2e-v8-4-1.js`（G01～G10）。既有測試沒有修改。
+
 ## [v8.4.0] — 2026-12-17　學習總覽改版與手機底部導覽（claude/project-thread-npalp7）｜網站版本 v8.4.0（Beta）
 
 Howard 提供另一個網站（Vocabulary 6000 Lab）學習總覽的手機螢幕錄影，希望本站的首頁改成相同版面。Vocabulary 6000 Lab 是由本專案程式延伸出來的網站，這次把它 Phase 5.2 的學習總覽版面移植回來，顏色維持本站的綠色。

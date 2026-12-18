@@ -117,9 +117,94 @@ function senseMatchesQuery(s, nq, sc, pq) {
   return false;
 }
 
+/* --------------------------------------------------------------------------
+   v8.4.1：搜尋結果依符合程度排列
+   有搜尋字時，先依符合程度分成 7 級，同一級內再依使用者選的排序方式（字母、年度、熟悉度…）。
+   原則：詞條本身符合 → 字義內容符合 → 只有例句符合；同一層裡「完全相同」優先於「開頭相同」與「包含」。
+   只看目前勾選的搜尋範圍，也只看通過其他篩選條件的字義；沒有搜尋字時排序與 v8.4.0 完全相同。
+     0 英文單字完全相同（詞條本身，含原始寫法與變化形，例如 matches → match）
+     1 字義列出的英文詞形完全相同（例如 absolutely → absolute 的字義），或某一項中文意思完全相同（「獲得、確保」的「確保」）
+     2 英文單字以搜尋字開頭，含片語中的某個字（例如 secur → secure、take → take on）
+     3 英文單字在其他位置包含搜尋字（例如 secure → insecure）
+     4 字義中的英文（衍生字、搭配詞，例如 take the initiative）包含搜尋字
+     5 中文意思、詞性或學測來源符合
+     6 只有例句符合
+   -------------------------------------------------------------------------- */
+export const MATCH_RANKS = [
+  '英文單字完全相同',
+  '字義詞形或中文意思完全相同',
+  '英文單字開頭相同',
+  '英文單字包含搜尋字',
+  '字義中的英文包含搜尋字',
+  '中文意思、詞性或學測來源符合',
+  '只有例句符合',
+];
+const ZH_SEP = /[\s\u0001、，,；;／/。．.：:（）()「」『』［］\[\]〔〕【】<>＜＞《》…~～=＝+＋|｜!！?？]+/;
+const formCache = new WeakMap();
+const zhCache = new WeakMap();
+function wordForms(e) {
+  let f = formCache.get(e);
+  if (!f) { f = [...new Set(String(e._.hayWord || '').split('\u0001').map(x => x.trim()).filter(Boolean))]; formCache.set(e, f); }
+  return f;
+}
+/* 字義列出的英文詞形（跨年度合併的學習單位：每個原始字義的詞形都算） */
+function senseForms(s) {
+  let f = formCache.get(s);
+  if (!f) {
+    const d = getData();
+    const raw = d && d.rawSenseById;
+    const out = new Set();
+    const add = v => { const t = normalizeForMatch(String(v || '')).trim(); if (t) out.add(t); };
+    add(s.form);
+    ((s._ && s._.members) || []).forEach(id => { const r = raw && raw.get(id); if (r) add(r.form); });
+    f = [...out];
+    formCache.set(s, f);
+  }
+  return f;
+}
+function zhItems(s) {
+  let z = zhCache.get(s);
+  if (!z) { z = new Set(String(s._.hay.zh || '').split(ZH_SEP).filter(Boolean)); zhCache.set(s, z); }
+  return z;
+}
+/* 搜尋字出現在某個英文字的開頭（整串開頭，或前一個字元不是英文字母、數字、撇號） */
+function startsWord(str, q) {
+  let i = str.indexOf(q);
+  while (i !== -1) {
+    if (i === 0 || !/[a-z0-9']/.test(str[i - 1])) return true;
+    i = str.indexOf(q, i + 1);
+  }
+  return false;
+}
+export function matchRank(e, matched, nq, sc, pq) {
+  let best = 6;
+  if (sc.en) {
+    for (const f of wordForms(e)) {
+      if (f === nq) return 0;
+      if (best > 2 && startsWord(f, nq)) best = 2;
+      else if (best > 3 && f.indexOf(nq) !== -1) best = 3;
+    }
+  }
+  for (const s of e.senses || []) {
+    if (best <= 1) break;
+    if (matched && !matched.has(s.senseId)) continue;
+    const h = s._.hay;
+    /* 搜尋詞性（adv.、形容詞…）時，字義文字裡的詞性標記不算「字義中的英文」 */
+    const posHit = !!(sc.pos && matchPos(h.pos, pq));
+    if (sc.en) {
+      if (senseForms(s).includes(nq)) { best = 1; break; }
+      if (best > 4 && !posHit && h.en.indexOf(nq) !== -1) best = 4;
+    }
+    if (sc.zh && h.zh.indexOf(nq) !== -1) { if (zhItems(s).has(nq)) { best = 1; break; } if (best > 5) best = 5; }
+    if (best > 5 && (posHit || (sc.src && h.src.indexOf(nq) !== -1))) best = 5;
+  }
+  return best;
+}
+
 /*
-  回傳 { items: [{ e, matched: Set<senseId>|null }], entryCount, senseCount }
+  回傳 { items: [{ e, matched: Set<senseId>|null, rank? }], entryCount, senseCount, ranked }
   matched 為 null 表示全部字義都符合（沒有字義層條件時）。
+  ranked：有搜尋字時為 true，items 先依符合程度（rank 0～6，見 MATCH_RANKS）再依 state.sort 排列。
   opts.forceFav：「我的單字本」頁固定只列出收藏。
   opts.base：Phase 8 單字本（Map<entryId, Set<senseId>>）；只列出單字本中的詞條與字義。
 */
@@ -174,9 +259,16 @@ export function filterAndSort(data, state, opts = {}) {
       if (!matched.size) continue;
     }
     senseCount += matched ? matched.size : (e.senses || []).length;
-    items.push({ e, matched });
+    items.push(nq ? { e, matched, rank: matchRank(e, matched, nq, sc, pq) } : { e, matched });
   }
-  return { items: sortItems(items, state.sort, state.seed), entryCount: items.length, senseCount };
+  let sorted = sortItems(items, state.sort, state.seed);
+  if (nq) {
+    /* v8.4.1：完全相同的單字排最前；同一級內保留 sortItems 的順序（含隨機排序） */
+    const buckets = MATCH_RANKS.map(() => []);
+    sorted.forEach(it => buckets[it.rank].push(it));
+    sorted = buckets.flat();
+  }
+  return { items: sorted, entryCount: items.length, senseCount, ranked: !!nq };
 }
 
 export function sortItems(list, sort, seed) {
