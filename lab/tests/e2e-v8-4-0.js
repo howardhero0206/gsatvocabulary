@@ -13,6 +13,7 @@ const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const DC = require('./data-changes.cjs');
 
 const base = process.argv[2];
 const lexPath = process.argv[3];
@@ -519,13 +520,16 @@ const order = (pos, keys) => keys.filter(k => pos[k] && pos[k].vis).every((k, i,
       // 舊版重新開啟一次：讓舊版自己寫入今天的學習分析快照（Phase 7 起每次開啟都會做），升級比對才不會把它算成差異
       await p.goto(OLD + '#/'); await p.reload(); await p.waitForFunction(() => window.__gsatBooted === true, null, { timeout: 30000 }); await p.waitForSelector('.stats'); await p.waitForTimeout(1500);
       const oldNums = await p.evaluate(() => ({ learnedEntries: document.querySelector('[data-stat="learnedEntries"] .stat-value').textContent.trim(), fav: document.querySelector('[data-stat="fav"] .stat-value').textContent.replace(/\s+/g, '') }));
-      const before = await p.evaluate(dumpAll);
+      let before = await p.evaluate(dumpAll);
       const draft = await p.evaluate(async () => { const m = await import(new URL('js/quiz/qstore.js', location.href).href); return m.peekDraft(); });
       await p.goto(base + '#/'); await p.waitForFunction(() => window.__gsatBooted === true, null, { timeout: 30000 }); await p.waitForSelector('[data-home-today]'); await p.waitForTimeout(1500);
-      const after = await p.evaluate(dumpAll);
+      let after = await p.evaluate(dumpAll);
       const L = await p.evaluate(homeLayout);
       const newNums = await p.evaluate(() => ({ learnedEntries: document.querySelector('[data-stat="learnedEntries"] .stat-value').textContent.trim(), fav: document.querySelector('[data-stat="fav"] .stat-value').textContent.replace(/\s+/g, '') }));
       await c.close();
+      /* v8.6.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
+      let stripped = [];
+      if (DC.canonMapChanged(repo, OLD_REF)) [before, after, stripped] = DC.stripCanonUpgrade(before, after);
       const norm = o => JSON.stringify({ idb: o.idb, ls: Object.fromEntries(Object.entries(o.ls).filter(([k]) => !/lastView|pwa/.test(k)).sort()) });
       const same = norm(before) === norm(after);
       const diff = [];
@@ -534,7 +538,7 @@ const order = (pos, keys) => keys.filter(k => pos[k] && pos[k].vis).every((k, i,
       const counts = Object.fromEntries(Object.entries(before.idb).map(([k, v]) => [k, v.length]));
       const ok = same && counts.senseStates >= 10 && draft && L.next.key === 'quiz-draft' && L.next.href === `#/quiz?run=${encodeURIComponent(draft.attemptId)}` && JSON.parse(after.ls['gsatVocabLab.settings.v1']).homeTools === 'open'
         && L.fold.exp === 'false' && JSON.stringify(oldNums) === JSON.stringify(newNums);
-      return { ok, detail: `IndexedDB ${JSON.stringify(counts)}、localStorage ${Object.keys(before.ls).length} 鍵：逐筆相同 ${same}${diff.length ? '（不同：' + diff.join('、') + '）' : ''}；新版主按鈕 ${L.next.key}（同一份測驗 ${!!draft && L.next.href.includes(encodeURIComponent(draft.attemptId))}）；舊設定 homeTools 保留；已學習詞條／收藏 舊 ${JSON.stringify(oldNums)} 新 ${JSON.stringify(newNums)}` };
+      return { ok, detail: `IndexedDB ${JSON.stringify(counts)}、localStorage ${Object.keys(before.ls).length} 鍵：逐筆相同 ${same}${diff.length ? '（不同：' + diff.join('、') + '）' : ''}${stripped.length ? `（學習單位對照更新，比對前排除：${stripped.join('、')}）` : ''}；新版主按鈕 ${L.next.key}（同一份測驗 ${!!draft && L.next.href.includes(encodeURIComponent(draft.attemptId))}）；舊設定 homeTools 保留；已學習詞條／收藏 舊 ${JSON.stringify(oldNums)} 新 ${JSON.stringify(newNums)}` };
     });
 
     /* ============================================================ D12 */

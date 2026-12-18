@@ -46,9 +46,10 @@ const senseSrc = (e, s) => e.sources.find(x => x.recordId === s.recordId) || nul
 const posGroup = t => { t = String(t).toLowerCase(); return t === 'n' ? 'n' : ['v', 'vt', 'vi', 'linking-v', 'pp'].includes(t) ? 'v' : t === 'adj' ? 'adj' : t === 'adv' ? 'adv' : 'other'; };
 const sGroups = s => (s.pos && s.pos.length ? s.pos.map(posGroup) : ['other']);
 /* 學習單位的任一出處（原始字義）符合條件即納入 */
-function expectSenses(pred) {
+/* v8.6.0：只看出處（年度、大題、原題／延伸）的條件，人工確認用法的 covers（複合欄位也列出這個用法）也算符合（withCovers） */
+function expectSenses(pred, withCovers = false) {
   let entries = 0, senses = 0;
-  E.forEach(e => { const n = unitsOf(e).filter(u => u.members.some(s => pred(e, s))).length; if (n) { entries++; senses += n; } });
+  E.forEach(e => { const n = unitsOf(e).filter(u => u.members.some(s => pred(e, s)) || (withCovers && (u.coverSenses || []).some(s => pred(e, s)))).length; if (n) { entries++; senses += n; } });
   return { entries, senses };
 }
 const rawSenses = E.reduce((n, e) => n + e.senses.length, 0);
@@ -171,7 +172,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     for (const y of lex.years) {
       await page.click(chip('years', y)); await page.waitForTimeout(150);
       const c = await counts();
-      const ex = expectSenses((e, s) => s.year === y);
+      const ex = expectSenses((e, s) => s.year === y, true);
       if (c.entries !== ex.entries || c.senses !== ex.senses) ok = false;
       det.push(`${y}:${c.entries}/${c.senses}${c.entries === ex.entries && c.senses === ex.senses ? '' : `≠${ex.entries}/${ex.senses}`}`);
       await page.click(chip('years', y)); await page.waitForTimeout(100);
@@ -184,7 +185,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     for (const p of lex.parts) {
       await page.click(chip('parts', p.code)); await page.waitForTimeout(150);
       const c = await counts();
-      const ex = expectSenses((e, s) => { const src = senseSrc(e, s); return src && src.part && src.part.code === p.code; });
+      const ex = expectSenses((e, s) => { const src = senseSrc(e, s); return src && src.part && src.part.code === p.code; }, true);
       if (c.entries !== ex.entries || c.senses !== ex.senses) ok = false;
       det.push(`${p.label}:${c.entries}/${c.senses}${c.entries === ex.entries && c.senses === ex.senses ? '' : `≠${ex.entries}/${ex.senses}`}`);
       await page.click(chip('parts', p.code)); await page.waitForTimeout(100);
@@ -194,7 +195,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
   await step('T06', '篩選', '多年度＋多大題複選（112、114 × 綜合測驗、閱讀測驗）', async () => {
     for (const s of [chip('years', 112), chip('years', 114), chip('parts', 'cloze'), chip('parts', 'reading')]) { await page.click(s); await page.waitForTimeout(100); }
     const c = await counts();
-    const ex = expectSenses((e, s) => { const src = senseSrc(e, s); return [112, 114].includes(s.year) && src && ['cloze', 'reading'].includes(src.part.code); });
+    const ex = expectSenses((e, s) => { const src = senseSrc(e, s); return [112, 114].includes(s.year) && src && ['cloze', 'reading'].includes(src.part.code); }, true);
     await clearAll();
     return { ok: c.entries === ex.entries && c.senses === ex.senses, detail: `${c.entries}/${c.senses}（預期 ${ex.entries}/${ex.senses}）` };
   });
@@ -288,7 +289,7 @@ const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
     det.push(`詞性 adv. ${c.entries}/${c.senses}（預期 ${ex.entries}/${ex.senses}）`);
     await setScopes(['src']); await setQ('113學測');
     c = await counts();
-    ex = expectSenses((e, s) => s.year === 113);
+    ex = expectSenses((e, s) => s.year === 113, true);
     if (c.entries !== ex.entries || c.senses !== ex.senses) ok = false;
     det.push(`來源 113學測 ${c.entries}/${c.senses}（預期 ${ex.entries}/${ex.senses}）`);
     await page.click('[data-act="clear-q"]'); await page.waitForTimeout(300);

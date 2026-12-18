@@ -12,6 +12,7 @@ const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const DC = require('./data-changes.cjs');
 
 const base = process.argv[2];
 const lexPath = process.argv[3];
@@ -270,9 +271,12 @@ const word = id => (byId.get(id) || {}).headword;
       await lib(p, OLD); await filterUnlearned(p, true);
       const old = await search(p, 'secure');
       await p.goto(OLD + '#/'); await p.reload(); await p.waitForFunction(() => window.__gsatBooted === true, null, { timeout: 30000 }); await p.waitForTimeout(1500);
-      const before = await p.evaluate(dumpAll);
+      let before = await p.evaluate(dumpAll);
       await boot(p, base); await p.waitForTimeout(1500);
-      const mid = await p.evaluate(dumpAll);
+      let mid = await p.evaluate(dumpAll);
+      /* v8.6.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
+      let stripped = [];
+      if (DC.canonMapChanged(repo, OLD_REF)) [before, mid, stripped] = DC.stripCanonUpgrade(before, mid);
       await lib(p);
       const now = await p.evaluate(libState, 'library');
       await c.close();
@@ -280,7 +284,7 @@ const word = id => (byId.get(id) || {}).headword;
       for (const k of new Set([...Object.keys(before.ls), ...Object.keys(mid.ls)])) if (before.ls[k] !== mid.ls[k]) diffs.push('LS ' + k);
       for (const k of new Set([...Object.keys(before.idb), ...Object.keys(mid.idb)])) if (JSON.stringify(before.idb[k]) !== JSON.stringify(mid.idb[k])) diffs.push('IDB ' + k);
       const ok = !diffs.length && n >= 10 && word(old.ids[0]) === 'mechanism' && word(now.ids[0]) === 'secure' && now.entries === old.entries && now.senses === old.senses;
-      return { ok, detail: `舊版 ${n} 筆熟悉度、1 筆收藏；IndexedDB ${Object.keys(mid.idb).length} 個表、localStorage ${Object.keys(mid.ls).length} 個鍵，差異：${diffs.join('、') || '無'}；舊版 ${old.ids.map(word).join('、')} → 新版 ${now.ids.map(word).join('、')}` };
+      return { ok, detail: `舊版 ${n} 筆熟悉度、1 筆收藏；IndexedDB ${Object.keys(mid.idb).length} 個表、localStorage ${Object.keys(mid.ls).length} 個鍵，差異：${diffs.join('、') || '無'}${stripped.length ? `（學習單位對照更新，比對前排除：${stripped.join('、')}）` : ''}；舊版 ${old.ids.map(word).join('、')} → 新版 ${now.ids.map(word).join('、')}` };
     });
 
     /* ============================================================ G09 */

@@ -62,6 +62,7 @@ function buildUnits(lex, canon) {
         senseId: s.senseId, entryId: e.entryId, base, members, occ, examples: exs,
         text: cur ? cur.text : base.text, pos: cur ? cur.pos : base.pos, form: base.form, kind: members.some(r => r.kind === 'original') ? 'original' : 'extended',
         curated: cur || null, covers: cur ? (g.covers || []).slice() : [],
+        coverSenses: cur ? (g.covers || []).map(c => raw.get(c.senseId).s) : [],   // 年度／大題／原題延伸篩選也會找到（複合欄位也列出這個用法）
         years: [...new Set(occ.map(o => o.year))].sort((a, b) => a - b),
       };
       units.push(u);

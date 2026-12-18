@@ -12,6 +12,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const DC = require('./data-changes.cjs');
 
 const base = process.argv[2];
 const lexPath = process.argv[3];
@@ -269,15 +270,18 @@ function contrastOf(sel) {
       const sd = await seed(p);
       await p.evaluate(() => { const k = 'gsatVocabLab.settings.v1'; const s = JSON.parse(localStorage.getItem(k) || '{}'); s.theme = 'dark'; s.fontScale = 'lg'; localStorage.setItem(k, JSON.stringify(s)); });
       await p.reload(); await p.waitForFunction(() => window.__gsatBooted === true); await p.waitForTimeout(800);
-      const a = await p.evaluate(dumpAll);
+      let a = await p.evaluate(dumpAll);
       const b1 = await boot(p, base + '#/');
       await p.waitForTimeout(1200);
       const v1 = ws(await p.textContent('.footer-ver'));
       await p.goto(base + '#/settings?section=feedback'); await p.waitForSelector(SEL);
       await p.waitForTimeout(600);
-      const b = await p.evaluate(dumpAll);
+      let b = await p.evaluate(dumpAll);
       const lv = await p.evaluate(async ids => { const S = await import(new URL('js/store.js', location.href).href); return ids.map(id => S.getSenseLevel(id)); }, sd.senses);
       await c.close();
+      /* v8.6.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
+      let stripped = [];
+      if (DC.canonMapChanged(repo, OLD_REF)) [a, b, stripped] = DC.stripCanonUpgrade(a, b);
       /* 只有本站畫面狀態類的鍵（最後瀏覽頁面）可能因開啟頁面而更新，其餘必須完全相同 */
       const VOLATILE = ['gsatVocabLab.lastView.v1'];
       const diffs = [];
@@ -285,7 +289,7 @@ function contrastOf(sel) {
       for (const k of new Set([...Object.keys(a.ls), ...Object.keys(b.ls)])) if (!VOLATILE.includes(k) && a.ls[k] !== b.ls[k]) diffs.push('LS ' + k);
       const nSense = (b.idb.senseStates || []).length;
       const ok = b0 === true && b1 === true && v0 === 'v8.3.0' && v1 === `v${SITE_VERSION}` && sd.n > 0 && nSense >= 10 && !diffs.length && JSON.stringify(lv) === JSON.stringify(sd.levels);
-      return { ok, detail: `${v0} → ${v1}；寫入 ${sd.n} 筆；senseStates ${nSense} 筆；不同的項目 ${diffs.length ? diffs.join('、') : '無'}；新版讀到的熟悉度 ${lv.join(',')}（寫入 ${sd.levels.join(',')}）` };
+      return { ok, detail: `${v0} → ${v1}；寫入 ${sd.n} 筆；senseStates ${nSense} 筆；不同的項目 ${diffs.length ? diffs.join('、') : '無'}${stripped.length ? `（學習單位對照更新，比對前排除：${stripped.join('、')}）` : ''}；新版讀到的熟悉度 ${lv.join(',')}（寫入 ${sd.levels.join(',')}）` };
     });
 
     /* ============================================================ W08 */

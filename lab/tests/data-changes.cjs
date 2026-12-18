@@ -60,4 +60,59 @@ function quizChangesBeyondFixes(repo, ref, dirs = ['lab/data/quiz', 'lab/data/su
   return bad;
 }
 
-module.exports = { quizChangesBeyondFixes, zhOnlyFixes };
+/* --------------------------------------------------------------------------
+   升級測試（舊版留下紀錄 → 開新版 → IndexedDB／localStorage 逐筆比對）用：
+   學習單位對照（data/canonical-senses.json 的 mapHash）改變時，新版第一次開啟會「依設計」寫入下列項目，
+   比對前先從前後兩份資料移除；其他資料（熟悉度、收藏、作答紀錄、排程、測驗、計畫、設定…）仍須逐筆相同。
+   - IndexedDB meta：canonicalMigration（遷移標記，含新的 mapHash）、canonicalMigrationBackup:*（遷移前備份）、
+     canonicalLegacy（複合欄位舊紀錄）、analyticsOrder:*（字義排列順序，學習單位數改變後會新增一組）、
+     最新一天的 analyticsDay:*（只有「今天」的快照會依新的學習單位重寫，過去的快照不改）。
+   - localStorage：gsatVocabLab.canonical.migration.v1／canonical.backup.v1／canonical.legacy.v1，
+     gsatVocabLab.analytics.v1 只移除 savedAt、orders 與最新一天的快照。
+   canonMapChanged(repo, ref)：舊版（git ref）與目前的 mapHash 不同時回傳 true（舊版沒有對照檔也算不同）。
+   -------------------------------------------------------------------------- */
+function canonMapChanged(repo, ref) {
+  const cur = JSON.parse(fs.readFileSync(path.join(repo, 'lab/data/canonical-senses.json'), 'utf8')).mapHash;
+  try {
+    const old = JSON.parse(execFileSync('git', ['show', `${ref}:lab/data/canonical-senses.json`], { cwd: repo, maxBuffer: 1 << 30 })).mapHash;
+    return old !== cur;
+  } catch (e) { return true; }
+}
+const LS_CANON = ['gsatVocabLab.canonical.migration.v1', 'gsatVocabLab.canonical.backup.v1', 'gsatVocabLab.canonical.legacy.v1'];
+const META_CANON = k => typeof k === 'string' && (/^canonicalMigration/.test(k) || k === 'canonicalLegacy' || /^analyticsOrder:/.test(k));
+function latestDay(...dumps) {
+  let d = '';
+  dumps.forEach(x => {
+    ((x.idb && x.idb.meta) || []).forEach(([k]) => { if (typeof k === 'string' && k.startsWith('analyticsDay:') && k.slice(13) > d) d = k.slice(13); });
+    try { const a = JSON.parse((x.ls || {})['gsatVocabLab.analytics.v1'] || 'null'); (a && a.days || []).forEach(s => { if (s.day > d) d = s.day; }); } catch (e) { /* noop */ }
+  });
+  return d;
+}
+/* 回傳 [移除後的 a, 移除後的 b, 移除的項目名稱] */
+function stripCanonUpgrade(a, b) {
+  const day = latestDay(a, b);
+  const removed = new Set();
+  const one = x => {
+    const y = { idb: { ...x.idb }, ls: { ...x.ls } };
+    if (y.idb.meta) y.idb.meta = y.idb.meta.filter(([k]) => {
+      const drop = META_CANON(k) || (day && k === 'analyticsDay:' + day);
+      if (drop) removed.add('IDB meta ' + String(k).replace(/:.*$/, ':*'));
+      return !drop;
+    });
+    LS_CANON.forEach(k => { if (k in y.ls) { removed.add('LS ' + k); delete y.ls[k]; } });
+    const ak = 'gsatVocabLab.analytics.v1';
+    if (y.ls[ak]) {
+      try {
+        const o = JSON.parse(y.ls[ak]);
+        delete o.savedAt; delete o.orders;
+        if (Array.isArray(o.days)) o.days = o.days.filter(s => s.day !== day);
+        y.ls[ak] = JSON.stringify(o);
+        removed.add('LS ' + ak + '（今天的快照）');
+      } catch (e) { /* 保留原值 */ }
+    }
+    return y;
+  };
+  return [one(a), one(b), [...removed]];
+}
+
+module.exports = { quizChangesBeyondFixes, zhOnlyFixes, canonMapChanged, stripCanonUpgrade };

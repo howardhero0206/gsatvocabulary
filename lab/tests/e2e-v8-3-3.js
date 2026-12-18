@@ -22,6 +22,12 @@ const labDir = path.resolve(path.dirname(path.dirname(lexPath)));
 const repo = path.dirname(labDir);
 const origin = new URL(base).origin;
 const OLD_REF = process.env.OLD_REF || '40d82b5';   // v8.3.2
+/* v8.6.0 起：學習單位對照（data/canonical-senses.json）新舊版不同時，Y11／Y12 依設計排除對照造成的差異（見 tests/data-changes.cjs） */
+const DC = require('./data-changes.cjs');
+const CANON_NOW = JSON.parse(fs.readFileSync(path.join(labDir, 'data/canonical-senses.json'), 'utf8'));
+const CANON_OLD = JSON.parse(execFileSync('git', ['show', `${OLD_REF}:lab/data/canonical-senses.json`], { cwd: repo, maxBuffer: 1 << 30 }));
+const CANON_CHANGED = CANON_NOW.mapHash !== CANON_OLD.mapHash;
+const fmt = n => Number(n).toLocaleString('en-US');
 const OLD = `${origin}/_old833/lab/`;
 const SITE_SRC = fs.readFileSync(path.join(labDir, 'js/site.js'), 'utf8');
 const SITE_VERSION = (SITE_SRC.match(/version:\s*'([^']+)'/) || [])[1];
@@ -488,6 +494,16 @@ const consistent = st => st.every(x => (x.exp === 'true') === x.shown && x.shown
         if (k === 'appearance') { a = a.replace(/\s*首頁學習功能卡片學習總覽上[\s\S]*?依裝置展開收合/, ''); oc = oc.filter(x => !/data-home-tools/.test(x)); }
         if (k === 'privacy') { a = a.replace('動態效果與首頁卡片收合恢復預設', 'HOME-RESET'); b = b.replace('動態效果與首頁「詳細學習統計」收合恢復預設', 'HOME-RESET'); }
         if (k === 'guide') { a = a.replace(/收合首頁功能卡片學習總覽右上方[\s\S]*?網站會記住妳的選擇。/, 'GUIDE-11'); b = b.replace(/查看詳細學習統計學習總覽下方[\s\S]*?網站會記住妳展開或收合的選擇。/, 'GUIDE-11'); oc = oc.map(x => x.replace('收合首頁功能卡片', 'GUIDE-11')); nc = nc.map(x => x.replace('查看詳細學習統計', 'GUIDE-11')); }
+        /* v8.6.0 起：學習單位對照更新（feature 整併，mapHash 改變）時，字庫資訊的學習單位數、合併組數與「對照第 N 版」依設計改變；
+           新版必須顯示目前對照檔的數字，舊版必須顯示舊對照檔的數字，其餘文字逐字比對 */
+        if (CANON_CHANGED && (k === 'about' || k === 'privacy')) {
+          const canonNums = (t, c, tag) => {
+            const want = k === 'about' ? [`字義／例句${fmt(c.counts.canonicalSenses)}／`, `合併為一個學習單位（${fmt(c.counts.mergedGroups)} 組）`] : [`對照第 ${c.mapVersion} 版`];
+            want.forEach(w => { if (!t.includes(w)) diffs.push(`${k} ${tag}沒有「${w}」`); });
+            return t.replace(/字義／例句[\d,]+／/, '字義／例句UNITS／').replace(/合併為一個學習單位（[\d,]+ 組）/, '合併為一個學習單位（N 組）').replace(/對照第 \d+ 版/, '對照第 N 版');
+          };
+          a = canonNums(a, CANON_OLD, '舊版'); b = canonNums(b, CANON_NOW, '新版');
+        }
         if (a !== b) diffs.push(`${k} 文字`);
         if (JSON.stringify(oc) !== JSON.stringify(nc)) diffs.push(`${k} 按鈕（舊 ${oldS[k].ctrls.length}／新 ${newS[k].ctrls.length}）`);
         if (!newS[k].visible) diffs.push(`${k} 未顯示`);
@@ -506,16 +522,19 @@ const consistent = st => st.every(x => (x.exp === 'true') === x.shown && x.shown
       await p.evaluate(() => { const k = 'gsatVocabLab.settings.v1'; const s = JSON.parse(localStorage.getItem(k) || '{}'); s.theme = 'dark'; s.fontScale = 'lg'; localStorage.setItem(k, JSON.stringify(s)); });
       await p.goto(OLD + '#/library'); await p.waitForSelector('#count-library'); await p.fill('#search-library, .lib-search input, input[type="search"]', 'abandon').catch(() => {}); await p.waitForTimeout(600);
       await p.reload(); await p.waitForFunction(() => window.__gsatBooted === true); await p.waitForTimeout(800);
-      const a = await p.evaluate(dumpAll);
+      let a = await p.evaluate(dumpAll);
       const b1 = await boot(p, base + '#/');
       await p.waitForTimeout(1200);
       const v1 = ws(await p.textContent('.footer-ver'));
       await p.goto(base + '#/settings'); await p.waitForSelector('.settings-view'); await p.waitForTimeout(400);
       const first = openKeys(await p.evaluate(secState));
       await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-act="export"]'); await p.waitForTimeout(800);
-      const b = await p.evaluate(dumpAll);
+      let b = await p.evaluate(dumpAll);
       const lv = await p.evaluate(async ids => { const S = await import(new URL('js/store.js', location.href).href); return ids.map(id => S.getSenseLevel(id)); }, sd.senses);
       await c.close();
+      /* v8.6.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
+      let stripped = [];
+      if (CANON_CHANGED) [a, b, stripped] = DC.stripCanonUpgrade(a, b);
       const VOLATILE = ['gsatVocabLab.lastView.v1'];
       const diffs = [];
       for (const n of new Set([...Object.keys(a.idb), ...Object.keys(b.idb)])) if (JSON.stringify(a.idb[n]) !== JSON.stringify(b.idb[n])) diffs.push('IDB ' + n);
@@ -523,7 +542,7 @@ const consistent = st => st.every(x => (x.exp === 'true') === x.shown && x.shown
       const nSense = (b.idb.senseStates || []).length;
       const ok = b0 === true && b1 === true && v0 === 'v8.3.2' && v1 === `v${SITE_VERSION}` && sd.n > 0 && nSense >= 10 && !diffs.length
         && JSON.stringify(lv) === JSON.stringify(sd.levels) && JSON.stringify(first) === '["appearance"]';
-      return { ok, detail: `${v0} → ${v1}；寫入 ${sd.n} 筆；senseStates ${nSense} 筆；localStorage ${Object.keys(a.ls).length} 個鍵；不同的項目 ${diffs.length ? diffs.join('、') : '無'}；熟悉度 ${lv.join(',')}；新版第一次開啟設定展開 ${first.join(',')}` };
+      return { ok, detail: `${v0} → ${v1}；寫入 ${sd.n} 筆；senseStates ${nSense} 筆；localStorage ${Object.keys(a.ls).length} 個鍵；不同的項目 ${diffs.length ? diffs.join('、') : '無'}${stripped.length ? `（學習單位對照更新，比對前排除：${stripped.join('、')}）` : ''}；熟悉度 ${lv.join(',')}；新版第一次開啟設定展開 ${first.join(',')}` };
     });
 
     /* ============================================================ Y13 */
