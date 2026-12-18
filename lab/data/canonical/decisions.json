@@ -1,8 +1,8 @@
 {
   "format": "gsat-vocabulary-lab/canonical-sense-decisions",
   "formatVersion": 1,
-  "updatedAt": "2026-12-13",
-  "description": "跨年度（及同年度不同題目）重複義項的人工判斷紀錄。建置工具 lab/tools/build_canonical.mjs 依本檔與 lexicon.json 產生 data/canonical-senses.json。字庫原始資料（lexicon.json、111～115 原始 HTML）完全不修改。",
+  "updatedAt": "2026-12-18",
+  "description": "跨年度（及同年度不同題目）重複義項的人工判斷紀錄。建置工具 lab/tools/build_canonical.mjs 依本檔與 lexicon.json 產生 data/canonical-senses.json。字庫原始資料（lexicon.json、111～115 原始 HTML）完全不修改。v8.6.0 起另有 curated：Howard 逐筆確認用法的詞條（第一個是 feature）。",
   "policy": [
     "1. 同一學習單位必須同時符合：同一個整合詞條（entryId）、相同詞性標示（posRaw 拆出的詞性集合）、相同字形欄位（延伸字如 call on）、相同的實際語義（依字義與例句用法判斷，不只比對中文字串）。",
     "2. 同一詞條內，字義文字（去除多餘空白後）完全相同者自動視為同一義項（identical-text），由建置工具自動找出，不需逐筆列在本檔。",
@@ -11,7 +11,8 @@
     "5. 同一張原始詞卡（recordId 相同）內文字不同的兩個字義，視為原作者刻意分列的不同義項，不合併；同卡內文字完全相同者（例如 113 atmosphere 的兩個「n. 大氣層」）合併。",
     "6. 詞性標示不同（例如 vi./vt. 與 vi.）、字形不同（agenda n. 與片語 hidden agenda）、或語義不同（evolve 演變 與 演化）一律不合併，列在 notMerged 供日後審查。",
     "7. 跨詞條（延伸字與另一個主詞條相同，例如 stick 的延伸字 stick to 與詞條 stick to）依「相同詞條」原則本版不合併，另列於報告。",
-    "8. canonical sense ID 沿用該義項最早出現（年度 → 原始詞條序 → 字義位置）的原始字義 ID；一經發布永久不變（data/canonical/registry.json）。"
+    "8. canonical sense ID 沿用該義項最早出現（年度 → 原始詞條序 → 字義位置）的原始字義 ID；一經發布永久不變（data/canonical/registry.json）。",
+    "9. 人工確認的詞條（curated，v8.6.0 起；第一個是 feature，Howard 2026-12-18 確認）：依「詞性＋實際字義」把該詞條的全部原始字義分到指定的用法（units），同一用法共用一筆熟悉度。可以合併同一張詞卡內的不同字義（不受規則 5 限制）；複合欄位（一個欄位寫了兩個以上詞性或用法）歸到它例句所屬的用法，其餘用法列在 covers（只列出處、不帶例句，舊熟悉度不帶入）。不同詞性，以及同詞性但語意不同的用法（例：特色／專題報導）各自獨立。網站顯示人工確認的詞性、句型與中文，各出處的原始寫法與「原題義／延伸義／補充」角色全部保留。canonical ID 取最早的單一用法原始字義 ID（延續既有 ID），已發布的學習單位被整併時登記在 registry.json 的 merged。"
   ],
   "groups": [
     { "members": ["R112-0131-O", "R115-0135-O"], "note": "acquire vt. 習得、獲得／獲得：acquired knowledge；兩句皆為「習得、取得（知識、能力）」。" },
@@ -32,8 +33,6 @@
     { "members": ["R113-0044-O", "R115-0144-O"], "note": "engage in phr. 參與、從事／從事、參與；同義。" },
     { "members": ["R111-0145-O", "R115-0100-O"], "note": "evolve vi. 演變／演變(Q43C)；括號為題號註記。112 的「演化」（生物演化）語義不同，不合併。" },
     { "members": ["R113-0058-O", "R115-0011-O"], "note": "expectation n. 期待／期待、預期；同一義項。" },
-    { "members": ["R114-0128-O", "R115-0223-O"], "note": "feature vt. 以…為特色／以…為特色：store features accessories；冒號後為原題語境。" },
-    { "members": ["R114-0128-X1", "R115-0182-O"], "note": "feature n. 特徵／特色：feature of castles；皆為「顯著的特點、特色」（a striking feature of the park / a feature of castles）。" },
     { "members": ["R114-0094-O", "R115-0232-O"], "note": "innovation n. 創新／創新(47：innovative 的名詞形式)；括號為題目說明。" },
     { "members": ["R114-0056-O", "R115-0212-O"], "note": "look out for phr. 留意、照顧／照顧、留意；兩個義項相同、只是順序不同。" },
     { "members": ["R112-0052-X1", "R114-0053-X1"], "note": "make up for 的延伸字 make up 編造、組成／組成、編造；內容相同、只是順序不同。" },
@@ -86,5 +85,36 @@
     { "members": ["R111-0090-X1", "R115-0009-X1"], "reason": "career 115 延伸義另含名詞搭配 career prospects 職涯前景，依規則 4 不合併。" },
     { "members": ["R111-0165-X1", "R113-0116-X1"], "reason": "claim 111「vt. 聲稱；n. 主張」涵蓋兩個詞性，依規則 4 不與「vt. 聲稱」合併。" },
     { "members": ["R111-0135-O", "R115-0081-O"], "reason": "retain 115「保留、記住」涵蓋兩個義項，依規則 4 不與「保留」合併。" }
+  ],
+  "curated": [
+    {
+      "entryId": "E00329", "headword": "feature", "confirmedBy": "Howard", "confirmedAt": "2026-12-18",
+      "source": "Howard 提供的兩張 feature 截圖（字庫詳細畫面）為重現案例；四種用法、例句歸屬與中文由 Howard 指定。",
+      "units": [
+        { "key": "vi-feature-in", "posRaw": "vi.", "pattern": "feature in + 名詞", "gloss": "在……中是顯眼或重要的一部分",
+          "members": ["R112-0141-O"],
+          "covers": [{"senseId": "R115-0182-X1", "part": "feature in"}],
+          "note": "112 閱讀測驗 35–38 第 3 段原題義（原文 hoops featured prominently in the ritual dances）。115 閱讀測驗延伸義的複合欄位也列了 feature in。" },
+        { "key": "vt-feature", "posRaw": "vt.", "pattern": "feature + 名詞", "gloss": "以……為特色、主打……、由……演出",
+          "members": ["R112-0141-X1", "R112-0141-X3", "R114-0128-O", "R114-0128-X3", "R115-0182-X1", "R115-0223-O"],
+          "covers": [{"senseId": "R115-0223-X1", "part": "vt. 以…為特色"}],
+          "note": "112 延伸義（電影由知名演員主演；複合欄位「n. 特徵；vt. 以…為特色」，例句是 vt. 用法）、112／114 補充 2（電影由年輕演員主演）、114 篇章結構原題義（旅館主打現代室內設計）、115 閱讀延伸義（旅館的特色是頂樓花園；複合欄位，例句是 vt. 用法）、115 混合題原題義（商店主打傳統居家配飾）都是「以……為特色、主打……、由……演出」。" },
+        { "key": "n-feature-trait", "posRaw": "n.", "pattern": "feature", "gloss": "特徵、特色",
+          "members": ["R114-0128-X1", "R115-0182-O", "R115-0223-X1"],
+          "covers": [{"senseId": "R112-0141-X1", "part": "n. 特徵"}, {"senseId": "R115-0182-X1", "part": "n. 特徵"}],
+          "note": "115 閱讀測驗原題義 a feature of castles、114 延伸義 a striking feature of the park、115 混合題延伸義 my favorite feature of the house（複合欄位，例句是名詞用法）都是「顯著的特點、特色」。112 延伸義複合欄位的名詞部分「n. 特徵」拆到這裡（該欄位的例句屬於 vt.）。" },
+        { "key": "n-feature-story", "posRaw": "n.", "pattern": "feature", "gloss": "專題報導",
+          "members": ["R112-0141-X2", "R114-0128-X2", "R115-0182-X2", "R115-0223-X2"],
+          "covers": [{"senseId": "R115-0182-X1", "part": "n. 專題"}, {"senseId": "R115-0223-X1", "part": "n. 專題報導"}],
+          "note": "與「特徵、特色」同為名詞但語意不同，獨立為一個用法；保留 112、114、115 的補充 1 出處。" }
+      ],
+      "exampleFixes": [
+        { "senseId": "R112-0141-O",
+          "zhBefore": "呼拉圈曾出現在世界好幾個地區傳統慶典中所表演的儀式舞蹈裡。",
+          "zh": "在世界上好幾個不同地區的傳統慶典上，圓環都是儀式舞蹈中重要的一部分。",
+          "reason": "feature in＝在……中是顯眼或重要的一部分。112 學測閱讀第 3 段原文是 hoops featured prominently in the ritual dances（圓環象徵生命循環，在儀式舞蹈中占重要地位）；原譯「曾出現在」沒有譯出圓環在舞蹈中的角色，而且這一段談的是傳統儀式中的圓環，不是後來的塑膠呼拉圈玩具。字庫與原始 HTML 保留原譯（zhBefore）。" }
+      ],
+      "pending": ["115 閱讀測驗延伸義複合欄位寫了「五官」（n. features 臉部五官），沒有例句，也不在四種用法中；目前只保留在原始寫法，沒有另立用法，請 Howard 確認是否需要第五種用法。"]
+    }
   ]
 }

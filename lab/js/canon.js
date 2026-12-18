@@ -13,19 +13,54 @@ export const CANONICAL_FORMAT = 'gsat-vocabulary-lab/canonical-senses';
 const alias = new Map();     // alias senseId → canonical senseId
 const members = new Map();   // canonical senseId → [canonical, alias…]（依年度排序）
 let meta = null;             // { mapVersion, mapHash, aliasCount, groupCount }
+/*
+  v8.6.0：人工確認的詞條（curated，例：feature）
+  - curated：canonical ID → { key, order, posRaw, pos, pattern, gloss, text }（網站顯示的用法）
+  - covers：canonical ID → [{ senseId, part }]（複合欄位也列出這個用法，但例句與舊熟悉度屬於別的用法）
+  - compound：複合欄位的原始字義 ID（一個欄位寫了兩個以上詞性或用法）→ { unit：例句所屬的用法, covers：也列出的其他用法 }
+    舊版以複合欄位記錄的熟悉度只有一個狀態，無法明確歸屬到拆出來的用法，所以不併入任何用法（store.js 另外保留原紀錄）。
+  - exampleFixes：原始字義 ID → { zh, zhBefore, reason }（網站顯示修正後的中文譯文，字庫原文保留）
+*/
+const curated = new Map();
+const coverMap = new Map();
+const compound = new Map();
+const exFixes = new Map();
+const curatedEntries = new Map();
 
 /* 由 canonical-senses.json 建立對照；格式不符時不建立（網站照常運作，只是不整合） */
 export function setCanonical(raw) {
   alias.clear(); members.clear(); meta = null;
+  curated.clear(); coverMap.clear(); compound.clear(); exFixes.clear(); curatedEntries.clear();
   if (!raw || raw.format !== CANONICAL_FORMAT || !Array.isArray(raw.groups)) return false;
   raw.groups.forEach(g => {
     if (!g || typeof g.id !== 'string' || !Array.isArray(g.members) || g.members[0] !== g.id) return;
     members.set(g.id, g.members.slice());
     g.members.slice(1).forEach(m => { if (typeof m === 'string' && m !== g.id && !alias.has(m)) alias.set(m, g.id); });
+    if (g.curated && typeof g.curated.text === 'string') {
+      curated.set(g.id, { ...g.curated, pos: Array.isArray(g.curated.pos) ? g.curated.pos.slice() : [] });
+      const cv = Array.isArray(g.covers) ? g.covers.filter(c => c && typeof c.senseId === 'string') : [];
+      coverMap.set(g.id, cv.map(c => ({ senseId: c.senseId, part: String(c.part || '') })));
+      (Array.isArray(g.compound) ? g.compound : []).forEach(id => { if (typeof id === 'string') compound.set(id, { unit: g.id, covers: [] }); });
+    }
   });
+  coverMap.forEach((cv, cid) => cv.forEach(c => {
+    if (!compound.has(c.senseId)) compound.set(c.senseId, { unit: alias.get(c.senseId) || c.senseId, covers: [] });
+    compound.get(c.senseId).covers.push(cid);
+  }));
+  if (raw.exampleFixes && typeof raw.exampleFixes === 'object') Object.entries(raw.exampleFixes).forEach(([id, f]) => { if (f && typeof f.zh === 'string') exFixes.set(id, { zh: f.zh, zhBefore: f.zhBefore || '', reason: f.reason || '' }); });
+  if (raw.curatedEntries && typeof raw.curatedEntries === 'object') Object.entries(raw.curatedEntries).forEach(([eid, x]) => { if (x && Array.isArray(x.units)) curatedEntries.set(eid, { units: x.units.slice(), pending: Array.isArray(x.pending) ? x.pending.slice() : [], confirmedBy: x.confirmedBy || '' }); });
   meta = { mapVersion: Number(raw.mapVersion) || 0, mapHash: String(raw.mapHash || ''), aliasCount: alias.size, groupCount: members.size };
   return true;
 }
+/* v8.6.0：人工確認的用法（不是時回傳 null） */
+export function curatedOf(id) { const c = curated.get(canonId(id)); return c ? { ...c } : null; }
+export function coversOf(id) { return (coverMap.get(canonId(id)) || []).map(c => ({ ...c })); }
+/* 複合欄位的原始字義 ID（不是時回傳 null）：{ unit, covers:[…] } */
+export function compoundInfo(id) { const c = compound.get(id); return c ? { unit: c.unit, covers: c.covers.slice() } : null; }
+export function isCompoundSource(id) { return typeof id === 'string' && compound.has(id); }
+export function compoundIds() { return [...compound.keys()]; }
+export function exampleFixOf(id) { const f = exFixes.get(id); return f ? { ...f } : null; }
+export function curatedEntryOf(eid) { const x = curatedEntries.get(eid); return x ? { units: x.units.slice(), pending: x.pending.slice(), confirmedBy: x.confirmedBy } : null; }
 export function canonicalInfo() { return meta ? { ...meta } : null; }
 export function isCanonicalReady() { return !!meta; }
 
@@ -112,7 +147,7 @@ export function partsOf(s) {
 /* 全部年度模式顯示合併義項的位置：第一個「原題義」出處，沒有就用最早的出處（回傳原始字義 ID） */
 export function homeOf(s) {
   const occ = (s && s._ && s._.occ) || [];
-  const o = occ.find(x => x.kind === 'original') || occ[0];
+  const o = occ.find(x => x.kind === 'original' && !x.cover) || occ.find(x => !x.cover) || occ[0];
   return o ? o.senseId : (s ? s.senseId : null);
 }
 /* 出處文字：「113 第二部分 · 第 3 題」 */
@@ -123,5 +158,6 @@ export function occSourceLabel(o) {
 }
 /* 出處的義項類別文字：原題義／延伸義 1／補充…（沿用原始資料的 slotLabel） */
 export function occKindLabel(o) {
-  return (o && o.slotLabel) || (o && o.kind === 'original' ? '原題義' : '延伸義');
+  const k = (o && o.slotLabel) || (o && o.kind === 'original' ? '原題義' : '延伸義');
+  return o && o.cover ? k + '・複合欄位' : k;   // v8.6.0：複合欄位也列出這個用法（例句屬於其他用法）
 }
