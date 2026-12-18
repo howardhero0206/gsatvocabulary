@@ -267,19 +267,23 @@ await check('R10', '效能：868 個詞條逐一搜尋平均 10 ms 內；大量�
 });
 
 /* ================================================================ R11 */
-await check('R11', '版本與範圍：site 8.4.1、changelog、離線清單、介面用字；資料與題庫沒改；只改 3 個網站程式、沒有新增儲存操作', () => {
+await check('R11', '版本與範圍：site ≥ 8.4.1、changelog、離線清單、介面用字；資料與題庫沒改；v8.4.1 只改 3 個網站程式、沒有新增儲存操作', () => {
   const site = readFileSync(resolve(lab, 'js/site.js'), 'utf8');
   const ver = (/version:\s*'([^']+)'/.exec(site) || [])[1];
   const cl = JSON.parse(readFileSync(resolve(lab, 'data/changelog.json'), 'utf8'));
   const off = spawnSync(process.execPath, [resolve(lab, 'tools/build_offline.mjs'), '--check'], { cwd: repo, encoding: 'utf8' });
   const ui = spawnSync(process.execPath, [resolve(lab, 'tests/check-ui-text.mjs')], { cwd: repo, encoding: 'utf8' });
+  /* v8.5.0 起：網站版本較新時，「只改 3 個網站程式」改為檢查 v8.4.1 發布時（main 4a5199f）的修改範圍；版本與 changelog 改為 ≥ 8.4.1 且一致 */
+  const geq = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return true; };
+  const later = ver !== '8.4.1';
+  const REL = later ? [process.env.REL_REF || '4a5199f'] : [];
   const dataDiff = git('diff', '--name-only', OLD_REF, '--', '111gsat.html', '112gsat.html', '113gsat.html', '114gsat.html', '115gsat.html', 'lab/data/lexicon.json', 'lab/data/quiz', 'lab/data/supplement', 'lab/data/canonical', 'lab/data/canonical-senses.json', 'lab/data/years', 'lab/data/index.json', 'lab/data/id-registry.json').toString().trim();
-  const jsDiff = git('diff', '--name-only', OLD_REF, '--', 'lab/js', 'lab/index.html').toString().trim().split('\n').filter(Boolean).sort();
-  const patch = git('diff', OLD_REF, '--', 'lab/js/search.js', 'lab/js/views/library.js').toString().split('\n').filter(l => l.startsWith('+') && !l.startsWith('+++')).join('\n');
+  const jsDiff = git('diff', '--name-only', OLD_REF, ...REL, '--', 'lab/js', 'lab/index.html').toString().trim().split('\n').filter(Boolean).sort();
+  const patch = git('diff', OLD_REF, ...REL, '--', 'lab/js/search.js', 'lab/js/views/library.js').toString().split('\n').filter(l => l.startsWith('+') && !l.startsWith('+++')).join('\n');
   const storage = /localStorage|sessionStorage|indexedDB|store\.change|saveViewState|setSetting|\.put\(|\.delete\(/.test(patch);
-  const ok = ver === '8.4.1' && cl.versions[0].version === '8.4.1' && off.status === 0 && ui.status === 0 && !dataDiff
+  const ok = geq(ver, '8.4.1') && cl.versions[0].version === ver && cl.versions.some(v => v.version === '8.4.1') && off.status === 0 && ui.status === 0 && !dataDiff
     && jsDiff.join() === ['lab/js/search.js', 'lab/js/site.js', 'lab/js/views/library.js'].join() && !storage;
-  return { ok, detail: `site ${ver}、changelog ${cl.versions[0].version}；${off.stdout.trim().split('\n').pop()}；介面用字 ${ui.status === 0 ? '通過' : '失敗 ' + ui.stdout.slice(-200)}；資料／題庫變更：${dataDiff || '無'}；程式變更：${jsDiff.join('、')}；新增儲存操作：${storage ? '有' : '無'}` };
+  return { ok, detail: `site ${ver}、changelog ${cl.versions[0].version}；${off.stdout.trim().split('\n').pop()}；介面用字 ${ui.status === 0 ? '通過' : '失敗 ' + ui.stdout.slice(-200)}；資料／題庫變更：${dataDiff || '無'}；v8.4.1 程式變更${later ? `（${OLD_REF}..${REL[0]}）` : ''}：${jsDiff.join('、')}；新增儲存操作：${storage ? '有' : '無'}` };
 });
 
 rmSync(oldDir, { recursive: true, force: true });

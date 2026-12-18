@@ -2,6 +2,8 @@
    自我測驗（Phase 5）：測驗設定 → 作答（練習／考試）→ 結果；另有弱點分析、測驗紀錄、教師題庫
    網址：#/quiz（開始測驗）、#/quiz?tab=weak|history|bank、#/quiz?result=<測驗 ID>[&view=paper]
    測驗結果只寫入 quizResults 與測驗紀錄；不會修改熟悉度、單字卡紀錄或智慧複習排程。
+   v8.5.0：設定頁版面比照 Vocabulary 6000 Lab（測驗範圍在前、更多範圍條件可收合、題型分三組單行、
+   手機與平板只浮動一條精簡列；完整「本次測驗」面板留在頁尾）。測驗設定欄位與出題規則不變。
    ========================================================================== */
 import * as store from '../store.js';
 import * as speech from '../flashcards/speech.js';
@@ -216,13 +218,179 @@ export function createQuizView(root) {
     }));
     return { years, parts, levels };
   }
+  /* v8.5.0：題型可用狀態以「圖示＋文字」呈現，不只靠顏色；原因沿用 builder 的 availability()，UI 只做分類，不放寬任何審查或語音限制 */
+  function typeStatus(t, a) {
+    if (a && a.questions) return { k: 'ok', label: '可用', reason: t.key === 'matching' ? `可出 ${fmtNum(a.questions)} 題（每題 4 組）` : `可出 ${fmtNum(a.questions)} 題` };
+    const r = a && a.reason;
+    if (r === 'no-speech') return { k: 'no-speech', label: '語音不可用', reason: UNAVAILABLE_REASON['no-speech'] };
+    if (r === 'not-reviewed' || r === 'auto-not-reviewed') return { k: 'not-open', label: '尚未開放', reason: UNAVAILABLE_REASON[r] };
+    if (r === 'no-difficulty') return { k: 'difficulty', label: '此難度不出題', reason: UNAVAILABLE_REASON['no-difficulty'] };
+    return { k: 'none', label: '目前範圍無題', reason: UNAVAILABLE_REASON[r] || UNAVAILABLE_REASON.none };
+  }
+  const STATUS_ICON = { ok: 'check', 'no-speech': 'sound', 'not-open': 'info', difficulty: 'info', none: 'info' };
   function typeCard(t, avail, multi) {
-    const a = avail.byType[t.key];
-    const dis = !a || !a.questions;
+    const st = typeStatus(t, avail.byType[t.key]);
+    const dis = st.k !== 'ok';
     const on = cfg.types.includes(t.key);
-    const reason = dis ? (UNAVAILABLE_REASON[a && a.reason] || UNAVAILABLE_REASON.none) : `${t.key === 'matching' ? `可出 ${fmtNum(a.questions)} 題（每題 4 組）` : `可出 ${fmtNum(a.questions)} 題`}`;
-    return `<button type="button" class="fc-mode qz-type" role="${multi ? 'checkbox' : 'radio'}" data-cfg="types" data-v="${t.key}" aria-checked="${on && !dis}" ${dis ? 'aria-disabled="true"' : ''}>
-      <span class="qz-type-no" aria-hidden="true">${t.no}</span><span class="fc-mode-text"><span class="t">${esc(t.label)}</span><span class="d">${esc(t.desc)}</span><span class="d qz-avail ${dis ? 'off' : ''}">${esc(reason)}</span></span></button>`;
+    return `<button type="button" class="fc-mode qz-type" role="${multi ? 'checkbox' : 'radio'}" data-cfg="types" data-v="${t.key}" data-avail="${st.k}" aria-checked="${on && !dis}" ${dis ? 'aria-disabled="true"' : ''}>
+      <span class="qz-type-no" aria-hidden="true">${t.no}</span><span class="fc-mode-text"><span class="t">${esc(t.label)}</span><span class="d qz-type-desc">${esc(t.desc)}</span><span class="d qz-avail ${dis ? 'off' : ''}"><span class="qz-avail-tag" data-k="${st.k}">${icon(STATUS_ICON[st.k] || 'info', 'icon-sm')}${esc(st.label)}<span class="sr-only">：</span></span>${esc(st.reason)}</span></span></button>`;
+  }
+  /* v8.5.0：13 種題型分成三組（可收合；預設展開）。題型 key、編號與順序不變 */
+  const TYPE_GROUPS = [
+    { key: 'meaning', label: '字義與語境', keys: ['meaning-choice', 'word-choice', 'cloze-choice', 'polysemy', 'rare-sense', 'preposition', 'gsat-mock'] },
+    { key: 'form', label: '拼寫與詞性', keys: ['spelling', 'cloze-typing', 'pos-choice'] },
+    { key: 'listen', label: '聽力與配對', keys: ['listening', 'listen-spell', 'matching'] },
+  ];
+  const typeGroupOpen = {};
+  let advUserOpen = null;
+  function typeGroupsHTML(avail) {
+    const used = new Set();
+    const groups = TYPE_GROUPS.map(g => {
+      const ts = g.keys.map(k => TYPE_BY_KEY[k]).filter(Boolean);
+      ts.forEach(t => used.add(t.key));
+      const okN = ts.filter(t => typeStatus(t, avail.byType[t.key]).k === 'ok').length;
+      const selN = ts.filter(t => cfg.types.includes(t.key) && typeStatus(t, avail.byType[t.key]).k === 'ok').length;
+      const open = typeGroupOpen[g.key] !== false;
+      /* 本組可用題型全部已選 →「清除」，否則「全選」（只加入「可用」的題型） */
+      const allOn = okN > 0 && selN === okN;
+      const allBtn = okN ? `<button type="button" class="link-btn qz-tgroup-all" data-qa="tgroup-all" data-g="${g.key}" aria-label="${allOn ? '清除' : '全選'}「${esc(g.label)}」的可用題型">${allOn ? '清除' : '全選'}</button>` : '';
+      return `<details class="qz-tgroup" data-tgroup="${g.key}" ${open ? 'open' : ''}><summary class="qz-tgroup-sum${okN ? ' has-all' : ''}"><span class="qz-tgroup-title">${esc(g.label)}</span><span class="qz-tgroup-note">可用 ${fmtNum(okN)}／${fmtNum(ts.length)} 種${selN ? `・已選 ${fmtNum(selN)}` : ''}</span>${icon('chevron', 'qz-tgroup-icon')}</summary>${allBtn}
+        <div class="fc-modes qz-types" role="group" aria-label="${esc(g.label)}">${ts.map(t => typeCard(t, avail, true)).join('')}</div></details>`;
+    }).join('');
+    const rest = QUIZ_TYPES.filter(t => !used.has(t.key));
+    return groups + (rest.length ? `<div class="fc-modes qz-types" role="group" aria-label="其他題型">${rest.map(t => typeCard(t, avail, true)).join('')}</div>` : '');
+  }
+  /* 非同步重繪設定畫面（外部資料變更、跨越 900px 寬度）時保留鍵盤焦點、輸入中的文字與捲動位置 */
+  function focusKeyOf(el) {
+    if (!el || !root.contains(el) || el === root) return null;
+    if (el.dataset.cfg) return `[data-cfg="${el.dataset.cfg}"][data-v="${CSS.escape(el.dataset.v || '')}"]`;
+    if (el.dataset.cfgInput) return `[data-cfg-input="${CSS.escape(el.dataset.cfgInput)}"]`;
+    if (el.dataset.qa) return `[data-qa="${CSS.escape(el.dataset.qa)}"]${el.dataset.g ? `[data-g="${CSS.escape(el.dataset.g)}"]` : ''}`;
+    if (el.dataset.tab) return `[data-tab="${CSS.escape(el.dataset.tab)}"]`;
+    if (el.matches('summary') && el.parentElement) {
+      const d = el.parentElement;
+      if (d.dataset.tgroup) return `details[data-tgroup="${CSS.escape(d.dataset.tgroup)}"] > summary`;
+      if (d.matches('.qz-adv')) return 'details.qz-adv > summary';
+    }
+    if (el.id) return '#' + CSS.escape(el.id);
+    if (el.matches('a[href]')) return `a[href="${CSS.escape(el.getAttribute('href'))}"]`;
+    return null;
+  }
+  function refreshSetup(fallback = null) {
+    if (destroyed || screen !== 'setup') return;
+    const a = document.activeElement;
+    const had = a && a !== document.body && root.contains(a);
+    const key = had ? focusKeyOf(a) : null;
+    const typed = had && a.matches('input, textarea') ? { value: a.value, start: a.selectionStart, end: a.selectionEnd } : null;
+    const x = window.scrollX, y = window.scrollY;
+    renderSetup();
+    window.scrollTo(x, y);
+    if (!had) return;
+    let el = key ? root.querySelector(key) : null;
+    if (!el && fallback) el = root.querySelector(fallback);
+    if (!el) el = root.querySelector('#qz-h-scope');
+    if (!el) return;
+    if (el.id === 'qz-h-scope' && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    if (typed && el.matches('input, textarea')) { el.value = typed.value; try { el.setSelectionRange(typed.start, typed.end); } catch (err) { /* noop */ } }
+    el.focus({ preventScroll: true });
+  }
+  /* ------------------------------ 手機浮動列、題數選單、題型說明、分組全選 ------------------------------
+     手機與平板（≤899px）：完整的「本次測驗」面板（v8.2.2 的 2×2 資訊格、全寬主按鈕、單行錯題本入口）留在頁尾、不再整塊浮動；
+     浮動的只剩一條精簡列（題數按鈕、預估時間／時間限制、開始按鈕），捲到頁尾看見完整面板時自動隱藏。 */
+  const WIDE_MQ = '(min-width: 900px)';
+  const isWide = () => !window.matchMedia || window.matchMedia(WIDE_MQ).matches;
+  let dockIO = null;
+  function watchDock() {
+    if (dockIO) { dockIO.disconnect(); dockIO = null; }
+    const dock = root.querySelector('[data-qz-dock]'), sumEl = root.querySelector('.qz-summary');
+    if (!dock || !sumEl) return;
+    const set = on => { dock.classList.toggle('is-off', on); dock.inert = on; };
+    const r = sumEl.getBoundingClientRect();
+    set(r.top < window.innerHeight && r.bottom > 0);
+    if (!('IntersectionObserver' in window)) return;
+    dockIO = new IntersectionObserver(es => { const e = es[es.length - 1]; if (e) set(e.isIntersecting); });
+    dockIO.observe(sumEl);
+  }
+  cleanups.push(() => { if (dockIO) dockIO.disconnect(); dockIO = null; });
+  if (window.matchMedia) {
+    const mq = window.matchMedia(WIDE_MQ);
+    const onWide = () => { if (!destroyed && screen === 'setup') refreshSetup(); };
+    if (mq.addEventListener) { mq.addEventListener('change', onWide); cleanups.push(() => mq.removeEventListener('change', onWide)); }
+  }
+  /* 題數選單（手機為底部選單）：與「題數」相同的選項與上限（1～CUSTOM_SIZE_MAX），選了立即套用並關閉 */
+  function applySize(size, customSize) {
+    const next = { ...cfg, size };
+    if (customSize != null) next.customSize = customSize;
+    cfg = sanitizeConfig(next);
+    setQz('lastConfig', cfg);
+    const y = window.scrollY;
+    renderSetup();
+    window.scrollTo(0, y);
+  }
+  async function openSizeSheet() {
+    const p = preview(cfg);
+    const cur = cfg.size, isCustom = cur === 'custom';
+    const opts = SIZES.map(n => `<button type="button" class="qz-ss-opt" data-ss="${n}" aria-pressed="${cur === n}">${n} 題</button>`).join('');
+    const html = `<p class="qz-ss-note">目前範圍最多可出 ${fmtNum(p.cap)} 題（每個字義一題）；超過時會自動調整。</p>
+      <div class="qz-ss-grid" role="group" aria-label="題數">${opts}<button type="button" class="qz-ss-opt" data-ss-more aria-pressed="${isCustom}" aria-expanded="${isCustom}" aria-controls="qz-ss-custom">自訂</button></div>
+      <div class="qz-ss-custom" id="qz-ss-custom" ${isCustom ? '' : 'hidden'}><label class="qz-inline-field"><span>自訂題數</span><input class="input qz-num-input" type="number" min="1" max="${CUSTOM_SIZE_MAX}" step="1" value="${cfg.customSize}" inputmode="numeric" data-ss-input aria-describedby="qz-ss-hint"> 題</label>
+        <button type="button" class="btn sm primary" data-ss="custom">套用</button>
+        <p class="qz-ss-hint" id="qz-ss-hint">可輸入 1～${CUSTOM_SIZE_MAX} 題。</p></div>`;
+    let picked = null;
+    const v = await modal({
+      title: '題數', html, cls: 'qz-sheet', actions: [{ label: '取消', value: null }],
+      onRender: (wrap, close) => {
+        const body = wrap.querySelector('.modal-body');
+        const box = body.querySelector('#qz-ss-custom'), inp = body.querySelector('[data-ss-input]');
+        body.addEventListener('click', e => {
+          const more = e.target.closest('[data-ss-more]');
+          if (more) { box.hidden = false; more.setAttribute('aria-expanded', 'true'); inp.focus(); inp.select(); return; }
+          const b = e.target.closest('[data-ss]');
+          if (!b) return;
+          if (b.dataset.ss === 'custom') {
+            const n = Math.round(Number(inp.value));
+            if (!Number.isFinite(n) || n < 1 || n > CUSTOM_SIZE_MAX) { toast(`自訂題數請輸入 1～${CUSTOM_SIZE_MAX}`); inp.focus(); return; }
+            picked = { size: 'custom', customSize: n };
+          } else picked = { size: Number(b.dataset.ss) };
+          close('ok');
+        });
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); body.querySelector('[data-ss="custom"]').click(); } });
+        requestAnimationFrame(() => { const f = body.querySelector('.qz-ss-opt[aria-pressed="true"]') || body.querySelector('.qz-ss-opt'); if (f && wrap.isConnected) f.focus(); });
+      },
+    });
+    if (destroyed || screen !== 'setup') return;
+    if (v === 'ok' && picked) applySize(picked.size, picked.customSize);
+    const btn = root.querySelector('[data-qa="size-sheet"]');
+    if (btn) btn.focus({ preventScroll: true });
+  }
+  /* 題型說明：畫面上題型改為單行，13 種題型的說明與目前狀態集中在這裡（讀屏仍會讀出卡片上的說明） */
+  function showTypesHelp() {
+    const avail = preview(cfg).avail;
+    const html = TYPE_GROUPS.map(g => `<h3 class="qz-th-group">${esc(g.label)}</h3><dl class="qz-th-list">${g.keys.map(k => TYPE_BY_KEY[k]).filter(Boolean).map(t => {
+      const st = typeStatus(t, avail.byType[t.key]);
+      return `<div><dt>${t.no}. ${esc(t.label)}</dt><dd>${esc(t.desc)}<span class="qz-th-st">${esc(st.label)}：${esc(st.reason)}</span></dd></div>`;
+    }).join('')}</dl>`).join('');
+    modal({ title: '題型說明', html: `<div class="qz-th">${html}</div>`, actions: [{ label: '知道了', kind: 'primary', value: true }],
+      onRender: wrap => requestAnimationFrame(() => { const m = wrap.querySelector('.modal'); if (m) m.scrollTop = 0; }) });
+  }
+  /* 分組全選／清除：只加入目前「可用」的題型；清除後至少要留一種題型（與逐一取消相同規則） */
+  function toggleTypeGroup(gk) {
+    const g = TYPE_GROUPS.find(x => x.key === gk);
+    if (!g) return;
+    const avail = preview(cfg).avail;
+    const okKeys = g.keys.filter(k => TYPE_BY_KEY[k] && typeStatus(TYPE_BY_KEY[k], avail.byType[k]).k === 'ok');
+    if (!okKeys.length) return;
+    const allOn = okKeys.every(k => cfg.types.includes(k));
+    const types = allOn ? cfg.types.filter(k => !g.keys.includes(k)) : [...new Set([...cfg.types, ...okKeys])];
+    if (!types.length) { toast('至少要選一種題型'); return; }
+    cfg = sanitizeConfig({ ...cfg, types });
+    setQz('lastConfig', cfg);
+    const y = window.scrollY;
+    renderSetup();
+    window.scrollTo(0, y);
+    const b = root.querySelector(`[data-qa="tgroup-all"][data-g="${CSS.escape(gk)}"]`);
+    if (b) b.focus({ preventScroll: true });
+    toast(allOn ? `已清除「${g.label}」的題型` : `已選取「${g.label}」的 ${fmtNum(okKeys.length)} 種可用題型`);
   }
   function renderSetup(opts = {}) {
     screen = 'setup';
@@ -235,26 +403,23 @@ export function createQuizView(root) {
     const pendingRare = bank.pendingAuto().filter(x => !bank.hasAuto(x.senseId, x.type)).length;
     const modeDesc = { custom: '自己選擇一種或多種題型（第 1～13 種）。', mixed: '第 14 種：從目前範圍所有可用題型平均混合出題。', retest: '第 15 種：從錯題本出題，優先使用上次答錯的題型。', weakness: '第 16 種：依實際作答與複習紀錄找出弱點字義出題。' };
     const nb = notebookItems(ps.stats, qstore.getNotes()).filter(x => !x.hidden && x.status !== 'improved').length;
+    /* v8.5.0：大題、字義範圍、字詞類型、熟悉度、個人紀錄收在「更多範圍條件」；有設定任何條件時自動展開並列出摘要 */
+    const advSet = [cfg.parts.length && '大題', cfg.kinds !== 'all' && '字義範圍', (cfg.wordTypes.length || cfg.multiSense || cfg.multiPos || cfg.highFreq) && '字詞類型', cfg.levels.length && '熟悉度', cfg.personal.length && '個人紀錄'].filter(Boolean);
+    const advOpen = advUserOpen != null ? advUserOpen : advSet.length > 0;
+    const advNote = advSet.length ? `已設定：${advSet.join('、')}` : '大題、字義範圍、字詞類型、熟悉度、個人紀錄';
+    /* 電腦版（≥900px）題數放在右側「本次測驗」開始按鈕上方；手機與平板留在「題數、模式與時間」，
+       另由下方浮動列的「題數」按鈕開啟選單。題數按鈕在畫面上只出現一組（跨越寬度時重繪） */
+    const wide = isWide();
+    const sizeField = `<div class="fc-field qz-size-field"><div class="fc-label">題數</div>
+              ${seg('size', SIZES.map(s => [s, `${s} 題`]).concat([['custom', '自訂']]), cfg.size, '題數')}
+              ${cfg.size === 'custom' ? `<label class="qz-inline-field"><span>自訂題數</span><input class="input qz-num-input" type="number" min="1" max="${CUSTOM_SIZE_MAX}" step="1" value="${cfg.customSize}" data-cfg-input="customSize" inputmode="numeric"> 題（1～${CUSTOM_SIZE_MAX}）</label>` : ''}</div>`;
+    const startOk = !!p.n && !(cfg.source === 'list' && !cfg.listId) && !(cfg.source === 'wlist' && !cfg.wlistKey);
+    const estText = p.n ? `約 ${Math.max(1, Math.round(p.est / 60))} 分` : '—';
+    const timeText = timingLabel({ kind: cfg.timing, perSec: cfg.perSec, wholeSec: cfg.wholeMin * 60 });
     const panel = `
       ${resumeHTML()}
       <div class="fc-setup qz-setup">
         <div class="fc-setup-main">
-          <section class="card fc-sec" aria-labelledby="qz-h-mode">
-            <h2 class="fc-sec-title" id="qz-h-mode">測驗方式</h2>
-            <div class="fc-modes qz-modes" role="radiogroup" aria-label="測驗方式">
-              ${QUIZ_MODES.map(m => {
-                const dis = (m.key === 'retest' && !nb);
-                return `<button type="button" class="fc-mode" role="radio" data-cfg="mode" data-v="${m.key}" aria-checked="${cfg.mode === m.key}" ${dis ? 'disabled' : ''}>
-                  <span class="fc-mode-icon">${icon({ custom: 'check-square', mixed: 'shuffle', retest: 'undo', weakness: 'chart' }[m.key])}</span><span class="fc-mode-text"><span class="t">${m.no ? `${m.no}. ` : ''}${esc(m.label)}</span><span class="d">${esc(dis ? '錯題本目前沒有待加強的字義' : modeDesc[m.key])}</span></span></button>`;
-              }).join('')}
-            </div>
-            ${cfg.mode === 'custom' ? `<div class="fc-field qz-types-field"><div class="fc-label">題型 <span class="fc-label-note">可多選；數字是目前範圍可出的題數</span></div>
-              <div class="fc-modes qz-types" role="group" aria-label="題型">${QUIZ_TYPES.map(t => typeCard(t, p.avail, true)).join('')}</div></div>` : `<div class="fc-field"><div class="fc-label">本次會使用的題型</div>
-              <div class="chips">${p.types.length ? p.types.map(t => `<span class="badge">${esc(typeLabel(t))}</span>`).join('') : '<span class="muted">目前範圍沒有可用題型</span>'}</div></div>`}
-            ${!speechOK ? `<p class="fc-hint warn">${icon('info', 'icon-sm')}這個瀏覽器不支援英文語音（Web Speech API），聽音辨義與聽音拼字暫不開放，其他題型不受影響。</p>` : ''}
-            <p class="fc-hint">${icon('info', 'icon-sm')}學測詞彙模擬題共 ${mockTotal} 題，已通過教師審查 ${mockOk} 題；熟字僻義題目前 ${pendingRare} 題待教師審查。未通過審查的題目不會出現在測驗中。</p>
-          </section>
-
           <section class="card fc-sec" aria-labelledby="qz-h-scope">
             <h2 class="fc-sec-title" id="qz-h-scope">測驗範圍</h2>
             <div class="fc-field">
@@ -272,6 +437,7 @@ export function createQuizView(root) {
             </div>
             <div class="fc-field"><div class="fc-label">學測年度 <span class="fc-label-note">可多選，不選＝全部</span></div>
               <div class="chips">${data.years.map(y => chip('years', y, `${y} 學測`, cfg.years.includes(y), sc.years.get(y) || 0)).join('')}</div></div>
+            <details class="qz-adv" data-qz-adv ${advOpen ? 'open' : ''}><summary class="qz-adv-sum"><span>更多範圍條件</span><span class="qz-adv-note">${esc(advNote)}</span>${icon('chevron', 'qz-tgroup-icon')}</summary>
             <div class="fc-field"><div class="fc-label">大題 <span class="fc-label-note">可多選，不選＝全部</span></div>
               <div class="chips">${data.parts.map(pp => chip('parts', pp.code, pp.label, cfg.parts.includes(pp.code), sc.parts.get(pp.code) || 0)).join('')}</div></div>
             <div class="fc-field"><div class="fc-label">字義範圍</div>
@@ -293,13 +459,28 @@ export function createQuizView(root) {
                 ${chip('personal', 'leech', '反覆遺忘', cfg.personal.includes('leech'), ps.leech.size)}
               </div>
               <p class="fc-hint">「今日到期複習」包含今天到期與已逾期的字義；「反覆遺忘」沿用智慧複習的規則。測驗不會改變智慧複習排程。</p></div>
+            </details>
+          </section>
+
+          <section class="card fc-sec" aria-labelledby="qz-h-mode">
+            <h2 class="fc-sec-title" id="qz-h-mode">測驗方式</h2>
+            <div class="fc-modes qz-modes" role="radiogroup" aria-label="測驗方式">
+              ${QUIZ_MODES.map(m => {
+                const dis = (m.key === 'retest' && !nb);
+                return `<button type="button" class="fc-mode" role="radio" data-cfg="mode" data-v="${m.key}" aria-checked="${cfg.mode === m.key}" ${dis ? 'disabled' : ''}>
+                  <span class="fc-mode-icon">${icon({ custom: 'check-square', mixed: 'shuffle', retest: 'undo', weakness: 'chart' }[m.key])}</span><span class="fc-mode-text"><span class="t">${m.no ? `${m.no}. ` : ''}${esc(m.label)}</span><span class="d">${esc(dis ? '錯題本目前沒有待加強的字義' : modeDesc[m.key])}</span></span></button>`;
+              }).join('')}
+            </div>
+            ${cfg.mode === 'custom' ? `<div class="fc-field qz-types-field"><div class="fc-label qz-types-label"><span>題型 <span class="fc-label-note">可多選・右側為目前範圍可出題數</span></span><button type="button" class="link-btn qz-types-help" data-qa="types-help" aria-haspopup="dialog">${icon('info', 'icon-sm')}題型說明</button></div>
+              <div class="qz-tgroups" role="group" aria-label="題型">${typeGroupsHTML(p.avail)}</div></div>` : `<div class="fc-field"><div class="fc-label">本次會使用的題型</div>
+              <div class="chips">${p.types.length ? p.types.map(t => `<span class="badge">${esc(typeLabel(t))}</span>`).join('') : '<span class="muted">目前範圍沒有可用題型</span>'}</div></div>`}
+            ${!speechOK ? `<p class="fc-hint warn">${icon('info', 'icon-sm')}這個瀏覽器不支援英文語音（Web Speech API），聽音辨義與聽音拼字暫不開放，其他題型不受影響。</p>` : ''}
+            <p class="fc-hint">${icon('info', 'icon-sm')}學測詞彙模擬題共 ${mockTotal} 題，已通過教師審查 ${mockOk} 題；熟字僻義題目前 ${pendingRare} 題待教師審查。未通過審查的題目不會出現在測驗中。</p>
           </section>
 
           <section class="card fc-sec" aria-labelledby="qz-h-size">
-            <h2 class="fc-sec-title" id="qz-h-size">題數、模式與時間</h2>
-            <div class="fc-field"><div class="fc-label">題數</div>
-              ${seg('size', SIZES.map(s => [s, `${s} 題`]).concat([['custom', '自訂']]), cfg.size, '題數')}
-              ${cfg.size === 'custom' ? `<label class="qz-inline-field"><span>自訂題數</span><input class="input qz-num-input" type="number" min="1" max="${CUSTOM_SIZE_MAX}" step="1" value="${cfg.customSize}" data-cfg-input="customSize" inputmode="numeric"> 題（1～${CUSTOM_SIZE_MAX}）</label>` : ''}</div>
+            <h2 class="fc-sec-title" id="qz-h-size">${wide ? '作答模式與時間' : '題數、模式與時間'}</h2>
+            ${wide ? '' : sizeField}
             <div class="fc-field"><div class="fc-label">作答模式</div>
               ${seg('style', [['practice', '練習模式（即時公布答案）'], ['exam', '考試模式（交卷後公布）']], cfg.style, '作答模式')}</div>
             <div class="fc-field"><div class="fc-label">時間</div>
@@ -319,12 +500,13 @@ export function createQuizView(root) {
             <div><dt>範圍內字義</dt><dd data-k="senses">${fmtNum(p.scope.length)}</dd></div>
             <div><dt>可用題數</dt><dd data-k="available">${fmtNum(p.cap)}</dd></div>
             <div class="big"><dt>本次題數</dt><dd data-k="n">${fmtNum(p.n)}<span class="unit">題</span></dd></div>
-            <div><dt>預估時間</dt><dd data-k="est">${p.n ? `約 ${Math.max(1, Math.round(p.est / 60))} 分` : '—'}</dd></div>
-            <div><dt>時間限制</dt><dd class="sm">${esc(timingLabel({ kind: cfg.timing, perSec: cfg.perSec, wholeSec: cfg.wholeMin * 60 }))}</dd></div>
+            <div><dt>預估時間</dt><dd data-k="est">${estText}</dd></div>
+            <div><dt>時間限制</dt><dd class="sm">${esc(timeText)}</dd></div>
           </dl>
+          ${wide ? sizeField : ''}
           <p class="fc-sum-desc">${esc(scopeLabel(cfg))}</p>
           ${p.n && p.n < sizeOf(cfg) ? `<p class="fc-sum-note">目前範圍最多只能出 ${fmtNum(p.cap)} 題（每個字義一題），已自動調整。</p>` : ''}
-          <button type="button" class="btn primary fc-start" data-qa="start" ${p.n && !(cfg.source === 'list' && !cfg.listId) && !(cfg.source === 'wlist' && !cfg.wlistKey) ? '' : 'disabled'}>${icon('target')}開始${cfg.style === 'exam' ? '考試' : '練習'}${p.n ? `<span class="fc-start-n">（${fmtNum(p.n)} 題）</span>` : ''}</button>
+          <button type="button" class="btn primary fc-start" data-qa="start" ${startOk ? '' : 'disabled'}>${icon('target')}開始${cfg.style === 'exam' ? '考試' : '練習'}${p.n ? `<span class="fc-start-n">（${fmtNum(p.n)} 題）</span>` : ''}</button>
           ${p.n ? '' : `<p class="fc-sum-note">${cfg.mode === 'custom' && !p.types.length ? '所選題型在目前範圍沒有可用題目，請改選題型或放寬範圍。' : '沒有符合條件的題目，請放寬範圍。'}</p>`}
           <div class="fc-sum-links">
             <button type="button" class="link-btn" data-qa="settings">${icon('sliders', 'icon-sm')}作答與發音設定</button>
@@ -335,8 +517,14 @@ export function createQuizView(root) {
             <a class="quick-item qz-eb-link" href="#/my?tab=errors"><span class="qi-icon">${icon('book')}</span><span class="qz-eb-text"><span class="qi-title">錯題本</span><span class="qi-desc">待加強 ${fmtNum(nb)} 個字義</span></span><span class="qz-eb-chev" aria-hidden="true">${icon('chevron')}</span></a>
           </div>
         </aside>
-      </div>`;
+      </div>
+      ${wide ? '' : `<div class="qz-dock" role="group" aria-label="本次測驗快速操作" data-qz-dock>
+        <button type="button" class="qz-dock-size" data-qa="size-sheet" aria-haspopup="dialog" aria-label="題數 ${fmtNum(p.n)} 題，按一下更改"><span class="k" aria-hidden="true">題數</span><span class="v" aria-hidden="true"><span data-k="dock-n">${fmtNum(p.n)}</span> 題${icon('chevron', 'icon-sm')}</span></button>
+        <span class="qz-dock-info"><span data-k="dock-est">${estText}</span><span>${esc(timeText)}</span></span>
+        <button type="button" class="btn primary qz-dock-start" data-qa="start-dock" ${startOk ? '' : 'disabled'}>${icon('target')}開始${cfg.style === 'exam' ? '考試' : '練習'}</button>
+      </div>`}`;
     frame(panel);
+    watchDock();
     if (opts.focus) {
       const el = root.querySelector(`[data-cfg="${opts.focus.g}"][data-v="${CSS.escape(opts.focus.v)}"]`);
       if (el) el.focus({ preventScroll: true });
@@ -674,7 +862,10 @@ export function createQuizView(root) {
     const b = e.target.closest('[data-qa]');
     if (!b || b.disabled) return;
     const act = b.dataset.qa;
-    if (act === 'start') startCurrent();
+    if (act === 'start' || act === 'start-dock') startCurrent();
+    else if (act === 'size-sheet') openSizeSheet();
+    else if (act === 'types-help') showTypesHelp();
+    else if (act === 'tgroup-all') toggleTypeGroup(b.dataset.g);
     else if (act === 'resume') { const d = draft; if (d) { draft = d; runDraft(d); } }
     else if (act === 'abandon') {
       modal({ title: '放棄這份測驗？', html: '<p>未交卷的作答內容會被刪除，不會留下成績或錯題紀錄。</p>', actions: [{ label: '取消', value: null }, { label: '放棄', kind: 'danger-solid', value: 'ok' }] })
@@ -706,6 +897,12 @@ export function createQuizView(root) {
         set('est', sum.n ? `約 ${Math.max(1, Math.round(sum.est / 60))} 分` : '—');
         const st = root.querySelector('[data-qa="start"]');
         if (st) { st.disabled = !sum.n; const n2 = st.querySelector('.fc-start-n'); if (n2) n2.textContent = `（${fmtNum(sum.n)} 題）`; }
+        set('dock-n', fmtNum(sum.n));
+        set('dock-est', sum.n ? `約 ${Math.max(1, Math.round(sum.est / 60))} 分` : '—');
+        const sz = root.querySelector('[data-qa="size-sheet"]');
+        if (sz) sz.setAttribute('aria-label', `題數 ${fmtNum(sum.n)} 題，按一下更改`);
+        const sd = root.querySelector('[data-qa="start-dock"]');
+        if (sd) sd.disabled = !sum.n;
       }, 350);
     }
     if (t.matches('[data-h-input]')) {
@@ -730,7 +927,15 @@ export function createQuizView(root) {
     const n = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
     switchTab(TABS[n].key);
   }
+  /* v8.5.0：題型分組與「更多範圍條件」的展開狀態在本頁重繪時保持（不寫入儲存空間） */
+  function onToggle(e) {
+    const d = e.target;
+    if (!d || !d.matches) return;
+    if (d.matches('details.qz-tgroup')) typeGroupOpen[d.dataset.tgroup] = d.open;
+    else if (d.matches('details.qz-adv')) advUserOpen = d.open;
+  }
   root.addEventListener('click', onClick);
+  root.addEventListener('toggle', onToggle, true);
   root.addEventListener('input', onInput);
   root.addEventListener('change', onInput);
   root.addEventListener('keydown', onTabKey);
@@ -740,7 +945,8 @@ export function createQuizView(root) {
     if (destroyed || screen === 'run' || screen === 'result') return;
     if (['external', 'import', 'clear', 'lists', 'delete', 'draft-external'].includes(evt.type)) {
       draft = qstore.peekDraft();
-      if (screen === 'setup' || screen === 'history' || screen === 'weak') { const y = window.scrollY; renderTab(); window.scrollTo(0, y); }
+      if (screen === 'setup') refreshSetup();
+      else if (screen === 'history' || screen === 'weak') { const y = window.scrollY; renderTab(); window.scrollTo(0, y); }
     }
   }));
 
@@ -801,6 +1007,7 @@ export function createQuizView(root) {
       sub = null;
       speech.stop();
       root.removeEventListener('click', onClick);
+      root.removeEventListener('toggle', onToggle, true);
       root.removeEventListener('input', onInput);
       root.removeEventListener('change', onInput);
       root.removeEventListener('keydown', onTabKey);

@@ -7,6 +7,10 @@
    測試會在 repo 根目錄建立暫存資料夾 _old822/lab（origin/main 的網站：比對電腦版與單字卡頁面是否完全沒變、
    驗證舊版紀錄升級後保留；結束時刪除，已列在 .git/info/exclude 時不會被提交）。
    ONLY=N01,N05 只跑部分項目。截圖輸出到 <out>/shots。
+   v8.5.0（測驗設定頁比照 Vocabulary 6000 Lab）：手機與平板的完整面板改為留在頁尾、不再浮動，浮動的只剩精簡列 .qz-dock。
+   N01 改為捲到頁尾後量測（面板樣式與 v8.2.2 相同、不被導覽列遮住）；N04 的鍵盤 focus 改為檢查不在浮動列後方；
+   N05、N06 的「距離導覽列／畫面下方」改量浮動列；N07 不再比較電腦版自我測驗（刻意改版，由 e2e-v8-5-0.js 檢查）；
+   N09 的「反覆遺忘」在「更多範圍條件」裡，先展開。
    ========================================================================== */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -119,19 +123,26 @@ function measurePanel() {
   }
   const cfgBtn = (g, v) => `.qz-setup [data-cfg="${g}"][data-v="${v}"]`;
   const val = (p, k) => p.textContent(`.qz-summary [data-k="${k}"]`);
+  /* v8.5.0：完整面板在頁尾，量測前先捲到最下方；浮動列的位置另外量測 */
+  async function toPanel(p) { await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(350); }
+  const dockBox = p => p.evaluate(() => { const d = document.querySelector('[data-qz-dock]'); if (!d) return null; const r = d.getBoundingClientRect(); const t = document.querySelector('.tabbar'); const tr = t && getComputedStyle(t).display !== 'none' ? t.getBoundingClientRect() : null; return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height), pos: getComputedStyle(d).position, tabTop: tr ? Math.round(tr.top) : null, vh: innerHeight }; });
+  async function openAdv(p) { if (!(await p.$eval('.qz-setup details.qz-adv', d => d.open))) await p.click('.qz-setup details.qz-adv > summary'); }
   const heights = [];
 
   /* ============================================================ N01 */
-  await step('N01', '手機版排版', '320／375／390／414／430px × 淺色／深色：面板 ≤230px、2×2 等寬等高資訊格、44px 全寬主按鈕、單行錯題本入口、固定在導覽列上方，無換行／截斷／溢出', async () => {
+  await step('N01', '手機版排版', '320／375／390／414／430px × 淺色／深色：面板 ≤230px、2×2 等寬等高資訊格、44px 全寬主按鈕、單行錯題本入口；v8.5.0 起面板留在頁尾（捲到底時在導覽列上方，不被遮住）、浮動精簡列固定在導覽列上方；無換行／截斷／溢出', async () => {
     const fails = [];
     for (const scheme of ['light', 'dark']) for (const [w, h] of PHONES) {
       const { c, p } = await open(base, phone(w, h, { colorScheme: scheme, deviceScaleFactor: 2 }), { tag: `N01-${w}` });
       await goQuiz(p);
+      const dk = await dockBox(p);
+      await toPanel(p);
       const m = await p.evaluate(measurePanel);
       heights.push({ scheme, w, h, height: m.height });
       const f = [];
       if (m.height > HEIGHT_MAX) f.push(`高度 ${m.height}`);
-      if (m.position !== 'sticky') f.push('非固定');
+      if (m.position !== 'relative') f.push('面板位置 ' + m.position);
+      if (!dk || dk.pos !== 'fixed' || dk.tabTop === null || dk.bottom > dk.tabTop) f.push('浮動列 ' + JSON.stringify(dk));
       if (m.cellLabels.join() !== '範圍內字義,可用題數,預估時間,時間限制') f.push('資訊格 ' + m.cellLabels.join());
       if (m.cellCols !== 2 || m.cellRows !== 2) f.push(`格線 ${m.cellCols}×${m.cellRows}`);
       if (new Set(m.cellW).size !== 1 || new Set(m.cellH).size !== 1) f.push(`格子不等大 ${m.cellW}/${m.cellH}`);
@@ -239,23 +250,26 @@ function measurePanel() {
       const lastType = types[types.length - 1];
       await p.locator(cfgBtn('types', lastType)).focus();
       await p.waitForTimeout(150);
-      const fr = await p.locator(cfgBtn('types', lastType)).evaluate(e => { const r = e.getBoundingClientRect(); return { b: Math.round(r.bottom), t: Math.round(r.top), p: Math.round(document.querySelector('.qz-summary').getBoundingClientRect().top) }; });
-      if (fr.t >= fr.p) fails.push(`${w}: focus 後題型在面板後方`);
+      const fr = await p.locator(cfgBtn('types', lastType)).evaluate(e => { const r = e.getBoundingClientRect(); const d = document.querySelector('[data-qz-dock]'); return { b: Math.round(r.bottom), t: Math.round(r.top), p: Math.round((d || document.querySelector('.qz-summary')).getBoundingClientRect().top) }; });
+      if (fr.b > fr.p) fails.push(`${w}: focus 後題型在浮動列後方 ${fr.b}>${fr.p}`);   // v8.5.0：浮動的是精簡列
       await c.close();
     }
     return { ok: !fails.length, detail: fails.join(' | ') || '320／390／430px（含 34px 底部安全區域）全部通過' };
   });
 
   /* ============================================================ N05 */
-  await step('N05', '安全區域與 PWA', '模擬 iPhone 底部安全區域 34px（主畫面 App／Safari）：面板在導覽列上方約 8px（與修改前相同），導覽列含安全區域；網站沒有 display-mode 專屬排版，PWA 與瀏覽器版排版相同', async () => {
+  await step('N05', '安全區域與 PWA', '模擬 iPhone 底部安全區域 34px（主畫面 App／Safari）：浮動精簡列在導覽列上方約 8px（v8.5.0 起浮動的是精簡列；與修改前面板的距離相同），捲到底時完整面板不被導覽列遮住，導覽列含安全區域；網站沒有 display-mode 專屬排版，PWA 與瀏覽器版排版相同', async () => {
     const f = [];
     for (const [w, h] of [[375, 667], [390, 844], [430, 932]]) {
       const { c, p } = await open(base, phone(w, h, { deviceScaleFactor: 2 }), { tag: `N05-${w}`, safeBottom: 34 });
       await goQuiz(p);
+      const dk = await dockBox(p);
+      await toPanel(p);
       const m = await p.evaluate(measurePanel);
       const tb = await p.evaluate(() => { const t = document.querySelector('.tabbar'); const r = t.getBoundingClientRect(); return { h: Math.round(r.height), bottom: Math.round(r.bottom), pb: getComputedStyle(t).paddingBottom }; });
       if (tb.pb !== '34px' || tb.bottom !== h) f.push(`${w}: 導覽列 ${JSON.stringify(tb)}`);
-      if (m.tabTop - m.bottom < 6 || m.tabTop - m.bottom > 8) f.push(`${w}: 面板與導覽列距離 ${m.tabTop - m.bottom}`);   // 與修改前相同：導覽列上緣 1px 框線＋8px
+      if (!dk || dk.tabTop - dk.bottom < 6 || dk.tabTop - dk.bottom > 8) f.push(`${w}: 浮動列與導覽列距離 ${dk && dk.tabTop - dk.bottom}`);   // 與修改前面板相同：導覽列上緣 1px 框線＋8px
+      if (m.bottom > m.tabTop) f.push(`${w}: 捲到底時面板被導覽列遮住 ${m.bottom}>${m.tabTop}`);
       if (m.height > HEIGHT_MAX || m.bad.length) f.push(`${w}: ${m.height} ${m.bad.join('、')}`);
       if (w === 390) await p.screenshot({ path: path.join(shots, 'safe-area-390.png') });
       await c.close();
@@ -266,14 +280,18 @@ function measurePanel() {
   });
 
   /* ============================================================ N06 */
-  await step('N06', '平板', '平板直向（768／820px，沒有底部導覽列）也使用三層排版，固定在畫面下方 10px，無溢出', async () => {
+  await step('N06', '平板', '平板直向（768／820px，沒有底部導覽列）也使用三層排版、無溢出；v8.5.0 起面板留在頁尾，浮動精簡列固定在畫面下方 12px、在側邊圖示列右側', async () => {
     const f = [];
     for (const [w, h] of [[768, 1024], [820, 1180]]) {
       const { c, p } = await open(base, { viewport: { width: w, height: h }, hasTouch: true }, { tag: `N06-${w}` });
       await goQuiz(p);
+      const dk = await dockBox(p);
+      const rail = await p.evaluate(() => Math.round(document.querySelector('.sidebar').getBoundingClientRect().right));
+      await toPanel(p);
       const m = await p.evaluate(measurePanel);
       if (m.cellCols !== 2 || m.cellRows !== 2 || m.btnH !== 44 || m.height > HEIGHT_MAX || m.bad.length || m.docW > m.vw) f.push(`${w}: ${JSON.stringify({ h: m.height, cols: m.cellCols, bad: m.bad })}`);
-      if (m.vh - m.bottom !== 10) f.push(`${w}: 下方距離 ${m.vh - m.bottom}`);
+      if (m.position !== 'relative' || m.bottom > m.vh) f.push(`${w}: 面板 ${m.position} ${m.bottom}/${m.vh}`);
+      if (!dk || dk.vh - dk.bottom !== 12 || dk.left < rail || dk.right > w) f.push(`${w}: 浮動列 ${JSON.stringify(dk)}（側邊欄右緣 ${rail}）`);
       if (w === 820) await p.screenshot({ path: path.join(shots, 'tablet-820.png') });
       await c.close();
     }
@@ -281,12 +299,8 @@ function measurePanel() {
   });
 
   /* ============================================================ N07 */
-  await step('N07', '不受影響', '電腦版自我測驗（960／1100／1280px，淺色／深色）與單字卡設定頁（手機／電腦）和 origin/main 逐像素相同（頁尾版本號除外；v8.3.0 起數字一律換成 0 後比較；v8.4.0 起不比較手機底部導覽的圖示與文字）', async () => {
+  await step('N07', '不受影響', '單字卡設定頁（手機／電腦）和 origin/main 逐像素相同（頁尾版本號除外；v8.3.0 起數字一律換成 0 後比較；v8.4.0 起不比較手機底部導覽的圖示與文字；v8.5.0 起電腦版自我測驗刻意改版，不再比較，改由 e2e-v8-5-0.js 檢查）', async () => {
     const cases = [
-      ['quiz-1280', '#/quiz', '.qz-summary [data-qa="start"]', { width: 1280, height: 900 }, 'light'],
-      ['quiz-1280-dark', '#/quiz', '.qz-summary [data-qa="start"]', { width: 1280, height: 900 }, 'dark'],
-      ['quiz-1100', '#/quiz', '.qz-summary [data-qa="start"]', { width: 1100, height: 800 }, 'light'],
-      ['quiz-960', '#/quiz', '.qz-summary [data-qa="start"]', { width: 960, height: 800 }, 'light'],
       ['flashcards-375', '#/flashcards', '.fc-summary [data-fc="start"]', { width: 375, height: 667 }, 'light'],
       ['flashcards-320-dark', '#/flashcards', '.fc-summary [data-fc="start"]', { width: 320, height: 568 }, 'dark'],
       ['flashcards-1280', '#/flashcards', '.fc-summary [data-fc="start"]', { width: 1280, height: 900 }, 'light'],
@@ -361,6 +375,7 @@ function measurePanel() {
     const { c, p } = await open(base, phone(375, 667, { deviceScaleFactor: 2 }), { tag: 'N09' });
     await goQuiz(p);
     const f = [];
+    await openAdv(p);   // v8.5.0：個人紀錄在「更多範圍條件」裡
     await p.click(cfgBtn('personal', 'leech')); await p.waitForTimeout(400);   // 新使用者沒有反覆遺忘的字義 → 0 題
     const dis = await p.locator('.qz-summary [data-qa="start"]').isDisabled();
     const note = await p.locator('.qz-summary .fc-sum-note').last().isVisible();
