@@ -414,6 +414,21 @@ export function mergeSenseRecs(cid, recs, actAt = null) {
     原紀錄原樣保留在 legacy（IndexedDB meta canonicalLegacy），字庫畫面在尚未評定的相關用法提示學生重新評定。
   - 收藏是書籤：沿用既有規則（任一筆有收藏就保留），跟著原本的 ID 對照到例句所屬的用法。
 */
+/* v8.6.0：把複合欄位的原紀錄原樣存進 legacy（同一個 ID 只保留較新的一筆）；回傳 [{ id, level, fav, unit, covers, kept }] */
+async function stashCompound(rows) {
+  try { await loadLegacy(); } catch (e) { /* 沿用記憶體中的紀錄 */ }
+  let changed = false;
+  const out = [];
+  rows.forEach(r => {
+    if (!(r.level > 0 || r.fav || r.firstStudiedAt)) return;
+    const info = compoundInfo(r.id) || { unit: canonId(r.id), covers: [] };
+    const prev = legacy.get(r.id);
+    if (!prev || (r.updatedAt || 0) > (prev.rec.updatedAt || 0)) { legacy.set(r.id, { rec: { ...r }, savedAt: Date.now(), unit: info.unit, covers: info.covers }); changed = true; }
+    out.push({ id: r.id, level: r.level, fav: r.fav, unit: info.unit, covers: info.covers, kept: true });
+  });
+  if (changed) { try { await saveLegacy(); } catch (e) { /* 原紀錄仍在整合前備份或匯入檔中 */ } }
+  return out;
+}
 export async function absorbAliases(actAt = null) {
   const byCanon = new Map();
   const compoundRows = [];
@@ -437,15 +452,8 @@ export async function absorbAliases(actAt = null) {
     out.puts.push(rec);
   });
   if (compoundRows.length) {
-    try { await loadLegacy(); } catch (e) { /* 沿用記憶體中的紀錄 */ }
-    let legacyChanged = false;
+    out.legacy = await stashCompound(compoundRows);
     compoundRows.forEach(r => {
-      const info = compoundInfo(r.id) || { unit: canonId(r.id), covers: [] };
-      if (r.level > 0 || r.fav || r.firstStudiedAt) {
-        const prev = legacy.get(r.id);
-        if (!prev || (r.updatedAt || 0) > (prev.rec.updatedAt || 0)) { legacy.set(r.id, { rec: { ...r }, savedAt: Date.now(), unit: info.unit, covers: info.covers }); legacyChanged = true; }
-        out.legacy.push({ id: r.id, level: r.level, fav: r.fav, unit: info.unit, covers: info.covers, kept: true });
-      }
       if (r.fav) {
         const tid = canonId(r.id);
         const cur = senses.get(tid);
@@ -457,7 +465,6 @@ export async function absorbAliases(actAt = null) {
       }
       senses.delete(r.id); out.dels.push(r.id); out.aliases++;
     });
-    if (legacyChanged) { try { await saveLegacy(); } catch (e) { /* 原紀錄仍在整合前備份中 */ } }
   }
   if (db) {
     try { await idbWrite([], out.puts, false, out.dels); }
@@ -616,16 +623,24 @@ export function parseImport(obj) {
     if (!r || typeof r.id !== 'string' || !(SENSE_ID_RE.test(r.id) || SUP_SENSE_ID_RE.test(r.id)) || (r.level !== undefined && !isValidLevel(r.level))) { invalid++; return; }
     raw.push(cleanSense(r));
   });
-  /* v8.3.0：舊版備份裡同一個學習單位的多筆紀錄（例：111 與 113 的 call for）先依合併規則整合成一筆 canonical 紀錄 */
+  /* v8.3.0：舊版備份裡同一個學習單位的多筆紀錄（例：111 與 113 的 call for）先依合併規則整合成一筆 canonical 紀錄
+     v8.6.0：舊版複合欄位（isCompoundSource）的熟悉度不併入任何用法，原紀錄放在 compound（匯入時保留到 legacy）；
+     收藏照既有規則跟著對照到例句所屬的用法（applyImport 只帶收藏，不帶熟悉度與學習時間） */
   const byCanon = new Map();
+  const compoundRows = [];
   let canonicalized = 0;
-  raw.forEach(r => { const c = canonId(r.id); if (c !== r.id) canonicalized++; if (!byCanon.has(c)) byCanon.set(c, []); byCanon.get(c).push(r); });
+  raw.forEach(r => {
+    const c = canonId(r.id);
+    if (c !== r.id) canonicalized++;
+    if (c !== r.id && isCompoundSource(r.id)) { compoundRows.push(r); return; }
+    if (!byCanon.has(c)) byCanon.set(c, []); byCanon.get(c).push(r);
+  });
   byCanon.forEach((list, cid) => {
     if (list.length === 1 && list[0].id === cid) ss.push(list[0]);
     else ss.push(mergeSenseRecs(cid, list).rec);
   });
   return {
-    ok: true, entries: es, senses: ss, invalid, canonicalized,
+    ok: true, entries: es, senses: ss, invalid, canonicalized, compound: compoundRows,
     settings: obj.settings && typeof obj.settings === 'object' ? obj.settings : null,
     info: { exportedAt: obj.exportedAt || null, dataset: obj.dataset || null, formatVersion: obj.formatVersion },
   };
@@ -645,6 +660,18 @@ export async function applyImport(parsed, mode) {
     parsed.entries.forEach(r => { const c = nextE.get(r.id); if (!c || r.updatedAt > c.updatedAt) { nextE.set(r.id, r); changedE.push(r); } });
     parsed.senses.forEach(r => { const c = nextS.get(r.id); if (!c || r.updatedAt > c.updatedAt) { nextS.set(r.id, r); changedS.push(r); } });
   }
+  /* v8.6.0：舊版複合欄位的紀錄——熟悉度不併入；有收藏時把收藏加到例句所屬的用法（任一筆有收藏就保留） */
+  (Array.isArray(parsed.compound) ? parsed.compound : []).forEach(r => {
+    if (!r.fav) return;
+    const tid = canonId(r.id);
+    const cur = nextS.get(tid);
+    if (cur && cur.fav) return;
+    const rec = { ...(cur || defaultSense(tid, r.entryId)), fav: true, favAt: Number.isFinite(r.favAt) ? r.favAt : (r.updatedAt || Date.now()) };
+    rec.updatedAt = Math.max(rec.updatedAt || 0, r.updatedAt || 0);
+    nextS.set(tid, rec);
+    const i = changedS.findIndex(x => x.id === tid);
+    if (i >= 0) changedS[i] = rec; else changedS.push(rec);
+  });
   if (status.idb) {
     try {
       await idbWrite(mode === 'replace' ? [...nextE.values()] : changedE, mode === 'replace' ? [...nextS.values()] : changedS, mode === 'replace');
@@ -658,6 +685,7 @@ export async function applyImport(parsed, mode) {
   entries.clear(); senses.clear();
   nextE.forEach((r, k) => entries.set(k, r));
   nextS.forEach((r, k) => senses.set(k, r));
+  if (Array.isArray(parsed.compound) && parsed.compound.length) { try { await stashCompound(parsed.compound); } catch (e) { /* 熟悉度與收藏已匯入；原紀錄另在匯入檔中 */ } }
   if (!writeSnapshotNow() && !status.idb) throw new Error('localStorage 寫入失敗');
   undoStack.length = 0;
   notify({ type: 'import' });

@@ -481,7 +481,8 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .sense-alt { margin-top: 4px; font-size: calc(12.5px * var(--fs)); color: var(--text-2); line-height: 1.6; word-break: break-word; }
 .ex-year { display: inline-block; font-family: var(--font-sans, inherit); font-size: calc(11px * var(--fs)); color: var(--text-3); background: var(--surface-2); border-radius: 5px; padding: 0 5px; margin-right: 6px; vertical-align: 2px; }
 /* v8.6.0：人工確認的用法（例：feature）— 句型、例句來源與角色、複合欄位出處、各出處原始寫法、舊紀錄提示 */
-.sense-pattern { font-family: var(--font-serif); font-weight: 600; color: var(--text); margin-right: 8px; }
+.sense-pattern { font-family: var(--font-serif); font-weight: 600; color: var(--text); }
+.sense-sep { color: var(--text-3); margin: 0 4px; font-weight: 400; }
 .sense-gloss { color: var(--text); }
 .ex-src { display: flex; flex-wrap: wrap; gap: 3px 5px; margin: 0 0 4px; font-size: calc(11px * var(--fs)); line-height: 1.5; }
 .ex-src-one { padding: 0 6px; border-radius: 5px; background: var(--surface-2); color: var(--text-2); font-variant-numeric: tabular-nums; }

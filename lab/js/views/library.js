@@ -772,7 +772,7 @@ export function createLibraryView(root, { mode, listKey }) {
     const hlDef = q && (sc.includes('en') || sc.includes('zh'));
     const posHTML = pos ? masked(s.senseId + ':p', `<span class="sense-pos">${esc(pos)}</span>`, '詞性', S.showPos, 'mask-pos') + esc(gap) : '';
     const restHTML = cur
-      ? (s.pattern ? masked(s.senseId + ':pt', `<span class="sense-pattern" lang="en">${hlDef ? highlight(s.pattern, q) : esc(s.pattern)}</span>`, '點擊顯示英文', S.showWord, 'mask-word') : '')
+      ? (s.pattern ? masked(s.senseId + ':pt', `<span class="sense-pattern" lang="en">${hlDef ? highlight(s.pattern, q) : esc(s.pattern)}</span>`, '點擊顯示英文', S.showWord, 'mask-word') + '<span class="sense-sep" aria-hidden="true">｜</span>' : '')
         + masked(s.senseId + ':d', `<span class="sense-gloss">${hlDef ? highlight(s.gloss || '', q) : esc(s.gloss || '')}</span>`, '點擊顯示中文意思', S.showMeaning, 'mask-def')
       : masked(s.senseId + ':d', hlDef ? highlight(rest, q) : esc(rest), '點擊顯示中文意思', S.showMeaning, 'mask-def');
     const exs = cur ? curatedExamples(s, view && view.of)
