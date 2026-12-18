@@ -404,6 +404,8 @@ export function createLibraryView(root, { mode, listKey }) {
     u.disabled = !store.canUndo();
     u.title = store.canUndo() ? `復原：${store.undoLabel()}（Ctrl／⌘＋Z）` : '目前沒有可復原的動作';
   }
+  /* v8.4.1：有搜尋字時結果先依符合程度排列（search.js matchRank），在筆數下方說明，避免以為排序方式失效 */
+  function sortLabel() { const o = SORTS.find(x => x.key === state.sort); return o ? o.label : '字母 A → Z'; }
   function renderCount() {
     const total = isList
       ? `（單字本共 ${fmtNum(baseEntries().length)} 個詞條、${fmtNum(listInfo ? listInfo.ids.length : 0)} 個字義）`
@@ -412,6 +414,7 @@ export function createLibraryView(root, { mode, listKey }) {
       : `（全部 ${fmtNum(data.counts.entries)} 個詞條、${fmtNum(data.counts.senses)} 個字義）`;
     countEl.innerHTML = `符合 <strong data-count="entries">${fmtNum(result.entryCount)}</strong> 個詞條、<strong data-count="senses">${fmtNum(result.senseCount)}</strong> 個字義`
       + `<span class="count-total">${total}</span>`
+      + (result.ranked && result.entryCount > 1 ? `<span class="count-rank" data-count="rank" title="完全相同的單字排最前，其次是開頭相同、包含搜尋字，再來是中文意思、詞性或來源符合，最後是只有例句符合">依符合程度排列，同程度再依「${esc(sortLabel())}」</span>` : '')
       + (stale ? ` <button type="button" class="link-btn" data-act="refresh">${icon('refresh', 'icon-sm')}紀錄已變更，更新結果</button>` : '');
     const close = filterDrawer.foot.querySelector('[data-act="close-drawer"]');
     if (close) close.textContent = `顯示 ${fmtNum(result.entryCount)} 個詞條`;
