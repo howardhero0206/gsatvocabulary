@@ -15,7 +15,7 @@
 >
 > v8.4.0（學習總覽改版與手機底部導覽）只修改學習總覽的版面、手機底部導覽與設定頁，沒有修改字庫、題庫、學習紀錄或任何資料結構，也沒有新增儲存鍵；「詳細學習統計」的展開狀態是既有 `gsatVocabLab.settings.v1` 的選填欄位 `homeDetails`（見 `STORAGE.md`）。
 >
-> v8.6.0（學習總覽「資料與版本」更新按鈕）只修改學習總覽的標題列與新增面板（`js/views/home.js`、`css/app.css`），`js/pwa.js` 只新增讀取既有 `gsatVocabLab.pwa.v1` 的 `lastCheck` 的函式；沒有修改字庫、題庫、學習紀錄或任何資料結構，也沒有新增儲存鍵。
+> v8.7.0（學習總覽「資料與版本」更新按鈕）只修改學習總覽的標題列與新增面板（`js/views/home.js`、`css/app.css`），`js/pwa.js` 只新增讀取既有 `gsatVocabLab.pwa.v1` 的 `lastCheck` 的函式；沒有修改字庫、題庫、學習紀錄或任何資料結構，也沒有新增儲存鍵。
 >
 > v8.5.0（自我測驗設定頁改版）只修改自我測驗設定頁的版面（`js/views/quiz.js`、`css/quiz.css`、`js/ui.js` 對話框可加樣式），沒有修改字庫、題庫、學習紀錄或任何資料結構，也沒有新增儲存鍵；測驗條件仍存在既有 `gsatVocabLab.quiz.settings.v1` 的 `lastConfig`，格式不變。
 >

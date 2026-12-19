@@ -635,7 +635,7 @@ mark, .hl { background: var(--mark); color: inherit; border-radius: 3px; padding
 .home-head > * { grid-column: 1 / -1; }
 .home-head .hero-actions { margin-top: 0; }
 .home-head .hero-eyebrow { margin-bottom: 4px; }
-/* v8.6.0 標題列右側「資料與版本」膠囊（與 Vocabulary 6000 Lab 方案 C 相同）：與標題同一列垂直置中；
+/* v8.7.0 標題列右側「資料與版本」膠囊（與 Vocabulary 6000 Lab 方案 C 相同）：與標題同一列垂直置中；
    上下負邊距讓它不撐高標題列（不增加首屏高度），觸控範圍以 ::after 延伸到 44px 高 */
 .home-head > .page-title { grid-column: 1; }
 .home-ver { grid-column: 2; grid-row: 2; align-self: center; margin-block: -4px; position: relative; display: inline-flex; align-items: center; gap: 6px;

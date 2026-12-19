@@ -1,9 +1,9 @@
 /* ==========================================================================
-   v8.6.0 端對端測試：學習總覽「資料與版本」更新按鈕（與 Vocabulary 6000 Lab 方案 C 相同）
+   v8.7.0 端對端測試：學習總覽「資料與版本」更新按鈕（與 Vocabulary 6000 Lab 方案 C 相同）
    需求：Node.js 20+ 與 Playwright（Chromium）。只在本機執行，不連到正式網址或任何外部服務。
    用法（repo 根目錄）：
      1. python3 -m http.server 8000
-     2. node lab/tests/e2e-v8-6-0.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/v8-6-0-out
+     2. node lab/tests/e2e-v8-7-0.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/v8-7-0-out
    H07／H09 會在 127.0.0.1 的另一個連接埠啟動測試專用的小型靜態伺服器，在同一個網址把網站換成「下一個修訂版」
    （複製 lab/ 到 <out>/variants，只改版本號與 changelog 並重建 sw.js），驗證真正的背景下載與切換。
    AXE=<axe.min.js 路徑> 可加跑 axe-core（critical／serious 0）；沒有提供時略過。ONLY=H01,H07 只跑部分項目。截圖輸出到 <out>/shots。
@@ -29,7 +29,7 @@ const { spawnSync } = require('child_process');
 
 const base = process.argv[2];
 const lexPath = process.argv[3];
-const out = process.argv[4] || '/tmp/v8-6-0-out';
+const out = process.argv[4] || '/tmp/v8-7-0-out';
 const shots = path.join(out, 'shots');
 fs.mkdirSync(shots, { recursive: true });
 const labDir = path.resolve(path.dirname(path.dirname(lexPath)));
@@ -380,7 +380,7 @@ function compareDumps(a, b, ignoreLs = []) {
       const D = await import(new URL('js/data.js', location.href).href);
       const ops = [];
       D.getData().entries.slice(20, 26).forEach((e, i) => e.senses.slice(0, 2).forEach((s, j) => ops.push({ kind: 'sense', id: s.senseId, entryId: e.entryId, level: ((i + j) % 4) + 1, fav: (i + j) % 3 === 0 })));
-      S.change(ops, 'v8.6.0 測試資料');
+      S.change(ops, 'v8.7.0 測試資料');
       await S.whenSaved();
     });
     // 進行中的單字卡：評價一張後回首頁
@@ -433,7 +433,7 @@ function compareDumps(a, b, ignoreLs = []) {
 
   await browser.close();
   const failed = results.filter(r => !r.ok);
-  fs.writeFileSync(path.join(out, 'v8-6-0-e2e-results.json'), JSON.stringify({ version: CUR, next: NEXT, total: results.length, passed: results.length - failed.length, results }, null, 2));
+  fs.writeFileSync(path.join(out, 'v8-7-0-e2e-results.json'), JSON.stringify({ version: CUR, next: NEXT, total: results.length, passed: results.length - failed.length, results }, null, 2));
   console.log(`\n${results.length - failed.length}/${results.length} 通過`);
   process.exit(failed.length ? 1 : 0);
 })();

@@ -2,23 +2,23 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
-## [v8.6.0] — 2026-12-19　學習總覽「資料與版本」更新按鈕（claude/project-thread-gydrxq）｜網站版本 v8.6.0（Beta）
+## [v8.7.0] — 2026-12-19　學習總覽「資料與版本」更新按鈕（claude/project-thread-gydrxq）｜網站版本 v8.7.0（Beta）
 
-Howard 傳 Vocabulary 6000 Lab 學習總覽的 iPhone 截圖並圈出標題右上角：「也像 Vocab 6000 lab 一樣加入更新按鈕，方案跟 Vocab 6000 lab 一樣」。移植該站 PR #46 的「資料與版本」膠囊（方案 C），顏色維持本站綠色。
+Howard 傳 Vocabulary 6000 Lab 學習總覽的 iPhone 截圖並圈出標題右上角：「也像 Vocab 6000 lab 一樣加入更新按鈕，方案跟 Vocab 6000 lab 一樣」。移植該站 PR #46 的「資料與版本」膠囊（方案 C），顏色維持本站綠色。版本號用 8.7.0，因為同時進行中的 PR #25 已使用 8.6.0。
 歷屆學測字庫（`lexicon.json`：868 詞條／2,616 個原始字義、2,454 個學習單位）、111～115 原始 HTML、題庫、出題與計分規則、所有 entryId／senseId、學習紀錄（IndexedDB v1、localStorage 鍵名）、備份格式（v6）都沒有改變，也沒有新增儲存鍵。
-修改說明見 `docs/v8.6.0-notes.md`，測試見 `docs/reports/v8.6.0-test-report.md`。
+修改說明見 `docs/v8.7.0-notes.md`，測試見 `docs/reports/v8.7.0-test-report.md`。
 
 ### 新增
-- 學習總覽標題同一列右側的「資料與版本」膠囊（`js/views/home.js`、`css/app.css` 的 `.home-ver`）：平時 ✓＋目前版本；新版下載完成（Service Worker `waiting`）時改為實心「有新版本」；離線時為離線圖示。狀態改變時即時更新（`pwa.onPwa`）。讀屏名稱包含畫面文字（例：「資料與版本：目前 v8.6.0，點一下檢查更新」），`aria-haspopup="dialog"`。
+- 學習總覽標題同一列右側的「資料與版本」膠囊（`js/views/home.js`、`css/app.css` 的 `.home-ver`）：平時 ✓＋目前版本；新版下載完成（Service Worker `waiting`）時改為實心「有新版本」；離線時為離線圖示。狀態改變時即時更新（`pwa.onPwa`）。讀屏名稱包含畫面文字（例：「資料與版本：目前 v8.7.0，點一下檢查更新」），`aria-haspopup="dialog"`。
 - 點開「資料與版本」面板（`modal` 的 `cls: 'ver-sheet'`；≤ 767px 為底部面板、按鈕 ≥ 44px）：目前版本、更新狀態（`aria-live`）、上次檢查（相對時間＋日期時間）、字庫資料、離線檔案、「離線與 App 設定」連結。動作「版本更新紀錄／檢查更新」；有新版時「稍後／立即更新」，並可展開「更新內容」（從新版快取讀取 `changelog.json`，與原本「查看更新內容」相同）。離線時「檢查更新」停用並說明。
 - `js/pwa.js` 新增 `lastCheck()`（讀取既有 `gsatVocabLab.pwa.v1.lastCheck`）；檢查、下載、切換、儲存進度與防循環都沿用既有流程，沒有修改。
 
 ### 版本與文件
-- `js/site.js` 8.6.0（Phase 8.6.0）、`data/changelog.json` 新增 8.6.0、`sw.js` 重建（`js/views/home.js`、`js/pwa.js`、`css/app.css`、`js/site.js`、`data/changelog.json` 雜湊改變）。
+- `js/site.js` 8.7.0（Phase 8.7.0）、`data/changelog.json` 新增 8.7.0、`sw.js` 重建（`js/views/home.js`、`js/pwa.js`、`css/app.css`、`js/site.js`、`data/changelog.json` 雜湊改變）。
 - `README.md`、`docs/DATA-STRUCTURE.md`（註明沒有修改資料結構）、`docs/PWA.md`、`docs/STUDENT-GUIDE.md`、`docs/RELEASE-CHECKLIST.md`。
 
 ### 測試
-- 新增 `tests/e2e-v8-6-0.js`（H01～H10），H07／H09 在測試專用伺服器把網站換成下一個修訂版，實際下載新版並從膠囊更新。
+- 新增 `tests/e2e-v8-7-0.js`（H01～H10），H07／H09 在測試專用伺服器把網站換成下一個修訂版，實際下載新版並從膠囊更新。
 - 既有測試沒有修改。
 
 ## [v8.5.0] — 2026-12-18　自我測驗設定頁改版（claude/project-thread-pvi8co）｜網站版本 v8.5.0（Beta）
