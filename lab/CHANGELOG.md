@@ -30,7 +30,7 @@ Howard 以 `feature` 的截圖回報：搜尋 feature 時同一個字出現 8 �
   - `tests/canon-model.js`（支援人工確認的用法）、`unit-v8-3-0.mjs`（數量改為 v8.8.0、人工確認的組另依 curated 規則、允許核准的譯文修正與新的 legacy 鍵）、`unit-v8-4-1.mjs`（R04 排除人工確認的詞條、R11 檢查 v8.4.1 發布範圍）。
   - `e2e-phase2.js`、`e2e-phase3.js`（年度、大題、原題／延伸篩選的預期值含複合欄位出處）、`e2e-v8-3-0.js`（數量、mapVersion 與 feature 的 canonical ID 改由對照檔讀取）。
   - 從舊版升級後「IndexedDB／localStorage 逐筆相同」的檢查：`e2e-v8-3-1.js` W07、`e2e-v8-3-2.js` X11、`e2e-v8-3-3.js` Y12、`e2e-v8-3-4.js` Z07、`e2e-v8-4-0.js` D11、`e2e-v8-4-1.js` G08、`e2e-v8-5-0.js` Q13，比對前排除 `meta` 的 canonicalMigration*／canonicalLegacy／analyticsOrder:*、今天的 analyticsDay 與 localStorage 的 canonical.*.v1、analytics.v1 今天的快照（熟悉度、收藏、作答紀錄、排程、測驗、計畫、設定仍逐筆比對）。
-  - `e2e-v8-3-3.js` Y11：「關於本站」的學習單位數、合併組數與「資料與隱私」的「對照第 N 版」，新舊版各自必須等於自己的對照檔，其餘文字逐字比對。
+  - `e2e-v8-3-3.js` Y11：「關於本站」的學習單位數、合併組數與「資料與隱私」的「對照第 N 版」，新舊版各自必須等於自己的對照檔，其餘文字逐字比對；「本站約使用 X MB（含離線檔案）」是瀏覽器估計的實際用量（合併 v8.7.0 後由 4.9 MB 變 5.0 MB），只確認格式。
   - `e2e-v8-5-0.js` Q03：新版程式載入 v8.4.1 的對照檔時與 v8.4.1 逐字相同；用目前資料時只有「範圍內字義／可用題數」可以不同。
   - `e2e-phase2-1.js` P17（給舊版網址時）：舊版自己的學習單位數（v8.5.0 為 2,454）與目前對照不同時，新版「全部字義」必須是目前的 2,450，其他總覽數字仍須相同。
 

@@ -493,6 +493,8 @@ const consistent = st => st.every(x => (x.exp === 'true') === x.shown && x.shown
         let oc = oldS[k].ctrls, nc = newS[k].ctrls;
         if (k === 'appearance') { a = a.replace(/\s*首頁學習功能卡片學習總覽上[\s\S]*?依裝置展開收合/, ''); oc = oc.filter(x => !/data-home-tools/.test(x)); }
         if (k === 'privacy') { a = a.replace('動態效果與首頁卡片收合恢復預設', 'HOME-RESET'); b = b.replace('動態效果與首頁「詳細學習統計」收合恢復預設', 'HOME-RESET'); }
+        /* v8.8.0 起：「瀏覽器儲存空間」是瀏覽器估計的實際用量（含離線檔案），新版離線檔案變大時四捨五入後可能不同（例：4.9 MB → 5.0 MB），比對時只確認格式 */
+        if (k === 'privacy') { const use = /本站約使用 [\d.,]+ (?:KB|MB|GB)/; if (!use.test(a) || !use.test(b)) diffs.push('privacy 儲存空間格式'); a = a.replace(use, '本站約使用 USAGE'); b = b.replace(use, '本站約使用 USAGE'); }
         if (k === 'guide') { a = a.replace(/收合首頁功能卡片學習總覽右上方[\s\S]*?網站會記住妳的選擇。/, 'GUIDE-11'); b = b.replace(/查看詳細學習統計學習總覽下方[\s\S]*?網站會記住妳展開或收合的選擇。/, 'GUIDE-11'); oc = oc.map(x => x.replace('收合首頁功能卡片', 'GUIDE-11')); nc = nc.map(x => x.replace('查看詳細學習統計', 'GUIDE-11')); }
         /* v8.8.0 起：學習單位對照更新（feature 整併，mapHash 改變）時，字庫資訊的學習單位數、合併組數與「對照第 N 版」依設計改變；
            新版必須顯示目前對照檔的數字，舊版必須顯示舊對照檔的數字，其餘文字逐字比對 */
