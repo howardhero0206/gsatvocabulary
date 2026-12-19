@@ -15,8 +15,8 @@
      R11 版本與範圍：site.js 8.4.1、changelog 一致、build_offline --check 與介面用字檢查通過；
          字庫、原始 HTML、題庫、canonical 對照沒有改動；網站程式只改 search.js、views/library.js、site.js，沒有新增任何儲存操作
    需要 git（R04、R05、R08、R11 以 v8.4.0＝b24d114 為基準）。ONLY=R01,R02 只跑指定項目。
-   v8.6.0：feature 改為人工確認的 4 種用法（句型、例句中文校訂、複合欄位出處），舊程式不認得這些欄位，
-     R04 比對時排除人工確認的詞條（另由 unit-v8-6-0／e2e-v8-6-0 驗證）；R11 的資料檢查改為 v8.4.1 發布範圍（b24d114..4a5199f）。
+   v8.8.0：feature 改為人工確認的 4 種用法（句型、例句中文校訂、複合欄位出處），舊程式不認得這些欄位，
+     R04 比對時排除人工確認的詞條（另由 unit-v8-8-0／e2e-v8-8-0 驗證）；R11 的資料檢查改為 v8.4.1 發布範圍（b24d114..4a5199f）。
    ========================================================================== */
 import { readFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -147,7 +147,7 @@ await check('R04', '搜尋結果的詞條、字義與數量和 v8.4.0 完全相�
   const list = [...qs];
   const bad = [];
   let n = 0;
-  /* v8.6.0：人工確認用法的詞條（feature）不比較 */
+  /* v8.8.0：人工確認用法的詞條（feature）不比較 */
   const CUR = new Set(data.entries.filter(e => e._ && e._.curated).map(e => e.entryId));
   const strip = r => { const its = r.items.filter(it => !CUR.has(it.e.entryId)); const cut = r.items.filter(it => CUR.has(it.e.entryId)); return { items: its, entryCount: r.entryCount - cut.length, senseCount: r.senseCount - cut.reduce((t, it) => t + (it.matched ? it.matched.size : (it.e.senses || []).length), 0) }; };
   const cmpRun = (q, extra, opts = {}) => {

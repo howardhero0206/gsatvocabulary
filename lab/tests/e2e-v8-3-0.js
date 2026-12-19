@@ -35,7 +35,7 @@ const DAY = 86400000;
 const CALL = 'R111-0087-O', CALL113 = 'R113-0041-O';          // call for「需要」111 原題義＋113 原題義
 const EDGE = 'R111-0102-X1', EDGE113 = 'R113-0103-O';         // edge「優勢」111 延伸義＋113 原題義
 const FEAT = 'R114-0128-O', FEAT115 = 'R115-0223-O';          // feature 同義（只有 115 的舊紀錄）
-/* v8.6.0：數量與 ID 改由目前的對照檔讀取（feature 由 Howard 確認整併為 4 種用法：2,454 → 2,450、mapVersion 2；
+/* v8.8.0：數量與 ID 改由目前的對照檔讀取（feature 由 Howard 確認整併為 4 種用法：2,454 → 2,450、mapVersion 2；
    R114-0128-O 整併到及物義 R112-0141-X3，舊 ID 仍對照到同一個學習單位） */
 const CANON_NOW = JSON.parse(fs.readFileSync(path.join(labDir, 'data/canonical-senses.json'), 'utf8'));
 const UNITS = CANON_NOW.counts.canonicalSenses, UNITS_TXT = UNITS.toLocaleString('en-US'), MAPV = CANON_NOW.mapVersion;

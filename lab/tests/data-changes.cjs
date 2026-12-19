@@ -1,6 +1,6 @@
 /* ==========================================================================
-   測試共用（v8.6.0 起）：比對題庫與舊版時，辨認「經人工核准的資料修正」造成的預期差異。
-   - v8.6.0：feature（112 學測閱讀）例句中文譯文校訂（data/canonical/decisions.json 的 exampleFixes，
+   測試共用（v8.8.0 起）：比對題庫與舊版時，辨認「經人工核准的資料修正」造成的預期差異。
+   - v8.8.0：feature（112 學測閱讀）例句中文譯文校訂（data/canonical/decisions.json 的 exampleFixes，
      同步寫入 data/quiz/quality-fixes.json 只改中文的 exampleFixes）。字庫檔案與原始 HTML 不改，
      題庫只會有對應字義題目的 translation 與 qualityFix 欄位改變；manifest 的檔案雜湊因此更新。
    quizChangesBeyondFixes(repo, ref) 回傳「預期以外」的差異清單（空陣列＝只有核准的修正）。

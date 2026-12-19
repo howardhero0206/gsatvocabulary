@@ -25,7 +25,7 @@ export const RESERVED_STORES = [
 ];
 export const LS_PREFIX = 'gsatVocabLab.';
 export const LS_BACKUP = LS_PREFIX + 'progressBackup.v1';
-/* v8.6.0：舊版複合欄位（例：feature 的「n. 特徵；vt. 以…為特色」）的原紀錄。只在確實有這類紀錄時才寫入；
+/* v8.8.0：舊版複合欄位（例：feature 的「n. 特徵；vt. 以…為特色」）的原紀錄。只在確實有這類紀錄時才寫入；
    IndexedDB meta canonicalLegacy 為主，無法使用 IndexedDB 時才寫 localStorage。 */
 export const META_LEGACY = 'canonicalLegacy';
 export const LS_LEGACY = LS_PREFIX + 'canonical.legacy.v1';
@@ -321,7 +321,7 @@ export async function init() {
   return getStatus();
 }
 
-/* ------------------------- v8.6.0：複合欄位的原紀錄 ------------------------- */
+/* ------------------------- v8.8.0：複合欄位的原紀錄 ------------------------- */
 let legacy = new Map(); // 原始字義 ID → { rec（原樣的字義紀錄）, savedAt, unit, covers }
 function metaReq(mode, fn) {
   return new Promise((resolve, reject) => {
@@ -409,12 +409,12 @@ export function mergeSenseRecs(cid, recs, actAt = null) {
   回傳 { aliases, groups, conflicts:[{ id, members, levels, level, rule }], puts, dels }；重複執行沒有 alias 時不做任何事（冪等）。
 */
 /*
-  v8.6.0：舊版的複合欄位（一個欄位寫了兩個以上詞性或用法，例：feature「n. 特徵；vt. 以…為特色」）
+  v8.8.0：舊版的複合欄位（一個欄位寫了兩個以上詞性或用法，例：feature「n. 特徵；vt. 以…為特色」）
   - 熟悉度只有一個狀態，無法明確歸屬到拆出來的用法 → 不併入任何用法（拆出來的用法沒有其他明確紀錄時維持「尚未學習」），
     原紀錄原樣保留在 legacy（IndexedDB meta canonicalLegacy），字庫畫面在尚未評定的相關用法提示學生重新評定。
   - 收藏是書籤：沿用既有規則（任一筆有收藏就保留），跟著原本的 ID 對照到例句所屬的用法。
 */
-/* v8.6.0：把複合欄位的原紀錄原樣存進 legacy（同一個 ID 只保留較新的一筆）；回傳 [{ id, level, fav, unit, covers, kept }] */
+/* v8.8.0：把複合欄位的原紀錄原樣存進 legacy（同一個 ID 只保留較新的一筆）；回傳 [{ id, level, fav, unit, covers, kept }] */
 async function stashCompound(rows) {
   try { await loadLegacy(); } catch (e) { /* 沿用記憶體中的紀錄 */ }
   let changed = false;
@@ -624,7 +624,7 @@ export function parseImport(obj) {
     raw.push(cleanSense(r));
   });
   /* v8.3.0：舊版備份裡同一個學習單位的多筆紀錄（例：111 與 113 的 call for）先依合併規則整合成一筆 canonical 紀錄
-     v8.6.0：舊版複合欄位（isCompoundSource）的熟悉度不併入任何用法，原紀錄放在 compound（匯入時保留到 legacy）；
+     v8.8.0：舊版複合欄位（isCompoundSource）的熟悉度不併入任何用法，原紀錄放在 compound（匯入時保留到 legacy）；
      收藏照既有規則跟著對照到例句所屬的用法（applyImport 只帶收藏，不帶熟悉度與學習時間） */
   const byCanon = new Map();
   const compoundRows = [];
@@ -660,7 +660,7 @@ export async function applyImport(parsed, mode) {
     parsed.entries.forEach(r => { const c = nextE.get(r.id); if (!c || r.updatedAt > c.updatedAt) { nextE.set(r.id, r); changedE.push(r); } });
     parsed.senses.forEach(r => { const c = nextS.get(r.id); if (!c || r.updatedAt > c.updatedAt) { nextS.set(r.id, r); changedS.push(r); } });
   }
-  /* v8.6.0：舊版複合欄位的紀錄——熟悉度不併入；有收藏時把收藏加到例句所屬的用法（任一筆有收藏就保留） */
+  /* v8.8.0：舊版複合欄位的紀錄——熟悉度不併入；有收藏時把收藏加到例句所屬的用法（任一筆有收藏就保留） */
   (Array.isArray(parsed.compound) ? parsed.compound : []).forEach(r => {
     if (!r.fav) return;
     const tid = canonId(r.id);
@@ -698,7 +698,7 @@ export async function clearAll() {
   pendingE.clear(); pendingS.clear();
   if (status.idb) { try { await idbWrite([], [], true); } catch (e) { status.error = 'IndexedDB 清除失敗。'; } }
   if (status.ls) { try { localStorage.removeItem(LS_BACKUP); localStorage.removeItem(LS_LASTVIEW); localStorage.removeItem(LS_LEGACY); } catch (e) { /* noop */ } }
-  /* v8.6.0：複合欄位的原紀錄也是學習紀錄，一併清除 */
+  /* v8.8.0：複合欄位的原紀錄也是學習紀錄，一併清除 */
   if (legacy.size) { legacy.clear(); if (db) { try { await metaReq('readwrite', st => st.delete(META_LEGACY)); } catch (e) { /* noop */ } } }
   undoStack.length = 0;
   status.lastSavedAt = Date.now();

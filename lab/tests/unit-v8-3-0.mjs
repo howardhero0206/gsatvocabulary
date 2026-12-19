@@ -21,7 +21,7 @@
      C17 版本與離線清單：site.js 8.3.0、changelog 一致、sw.js 含 canonical-senses.json、build_offline --check 與介面用字檢查通過
      C18 儲存：IndexedDB v1、備份 v6 不變；新增的儲存操作只在 canonmigrate.js（兩個專案前綴的鍵）；不清除資料、不刪資料庫或快取
    需要 git（C01 比對 v8.2.4＝d48a48d）。ONLY=C01,C05 只跑指定項目。
-   v8.6.0：feature 由 Howard 確認整併為 4 種用法（decisions.json curated，見 unit-v8-6-0.mjs）——
+   v8.8.0：feature 由 Howard 確認整併為 4 種用法（decisions.json curated，見 unit-v8-8-0.mjs）——
      學習單位 2,454 → 2,450、對照 mapVersion 2；人工確認的組另依 curated 規則檢查（C03／C04 不套用自動合併規則）；
      題庫只允許 112 例句中文校訂造成的 translation 差異（tests/data-changes.cjs）；出處含「複合欄位也列出這個用法」（covers）。
    ========================================================================== */
@@ -87,12 +87,12 @@ async function check(id, name, fn) {
   console.log(ok ? 'PASS' : 'FAIL', id, name, detail ? '— ' + detail : '');
 }
 const groups = CANON.groups;
-/* v8.6.0：人工確認的用法（curated）——不套用自動合併規則，改由 build_canonical 的 curated 檢查與 unit-v8-6-0 驗證 */
+/* v8.8.0：人工確認的用法（curated）——不套用自動合併規則，改由 build_canonical 的 curated 檢查與 unit-v8-8-0 驗證 */
 const CURATED = new Set(groups.filter(g => g.basis === 'curated').map(g => g.id));
 const coverOcc = new Map(); groups.forEach(g => (g.covers || []).forEach(c => { if (!coverOcc.has(g.id)) coverOcc.set(g.id, []); coverOcc.get(g.id).push(c.senseId); }));
 const EXFIX = CANON.exampleFixes || {};
 const fixedEx = (id, ex) => (ex && EXFIX[id] && ex.zh === EXFIX[id].zhBefore ? { ...ex, zh: EXFIX[id].zh } : ex);
-const EXPECT = { units: 2450, groups: 146, merged: 145, aliases: 166, mapVersion: 2, years: { 111: 477, 112: 489, 113: 493, 114: 503, 115: 617 } };   // v8.6.0（v8.3.0：2,454／146／146／162／1、114＝504、115＝618）
+const EXPECT = { units: 2450, groups: 146, merged: 145, aliases: 166, mapVersion: 2, years: { 111: 477, 112: 489, 113: 493, 114: 503, 115: 617 } };   // v8.8.0（v8.3.0：2,454／146／146／162／1、114＝504、115＝618）
 const aliasOf = new Map(); groups.forEach(g => g.members.slice(1).forEach(m => aliasOf.set(m, g.id)));
 const norm = t => String(t || '').replace(/\s+/g, ' ').trim();
 const posKey = s => [...new Set((s.pos || []).map(p => String(p).toLowerCase()))].sort().join('/');
@@ -103,7 +103,7 @@ await check('C01', '原始資料沒有改動：lexicon.json、111～115 原始 H
   const cur = sha(readFileSync(lexPath));
   const old = sha(git('show', `${OLD_REF}:lab/data/lexicon.json`));
   const htmlDiff = git('diff', '--name-only', OLD_REF, '--', '111gsat.html', '112gsat.html', '113gsat.html', '114gsat.html', '115gsat.html').toString().trim();
-  const quizDiff = DC.quizChangesBeyondFixes(repo, OLD_REF).join('、');   // v8.6.0：只允許核准的例句中文校訂
+  const quizDiff = DC.quizChangesBeyondFixes(repo, OLD_REF).join('、');   // v8.8.0：只允許核准的例句中文校訂
   const nE = rawLex.entries.length, nS = RAW.size;
   const nEx = [...RAW.values()].filter(x => x.s.example && (x.s.example.en || x.s.example.zh)).length;
   const ok = cur === old && !htmlDiff && !quizDiff && nE === 868 && nS === 2616 && data.counts.rawSenses === 2616 && data.counts.rawExamples === nEx;
@@ -111,7 +111,7 @@ await check('C01', '原始資料沒有改動：lexicon.json、111～115 原始 H
 });
 
 /* ================================================================ C02 */
-await check('C02', 'canonical 對照建置：--check 通過；2,616 → 2,450 學習單位（v8.6.0）、146 組、166 個 alias；登錄檔一致', async () => {
+await check('C02', 'canonical 對照建置：--check 通過；2,616 → 2,450 學習單位（v8.8.0）、146 組、166 個 alias；登錄檔一致', async () => {
   const chk = spawnSync(process.execPath, [resolve(lab, 'tools/build_canonical.mjs'), '--check'], { cwd: repo, encoding: 'utf8' });
   const r = BC.buildCanonical(clone(lex), DEC, REGISTRY);
   const c = CANON.counts || {};
@@ -128,7 +128,7 @@ await check('C03', '合併規則：同詞條、同詞性、同字詞；canonical
   groups.forEach(g => {
     const ms = g.members.map(id => RAW.get(id));
     if (ms.some(x => !x)) { bad.push(g.id + ' 成員不存在'); return; }
-    if (CURATED.has(g.id)) {   // v8.6.0：人工確認的用法：同詞條、列在 decisions.curated 並註明確認者
+    if (CURATED.has(g.id)) {   // v8.8.0：人工確認的用法：同詞條、列在 decisions.curated 並註明確認者
       const cu = (DEC.curated || []).find(x => x.entryId === g.entryId);
       if (!cu || !/Howard/.test(cu.confirmedBy || '') || new Set(ms.map(x => x.e.entryId)).size !== 1 || ms[0].e.entryId !== g.entryId) bad.push(g.id + ' 人工確認資料不完整');
       return;
@@ -153,7 +153,7 @@ await check('C04', '不會錯誤合併：成員文字相同，或屬於人工審
   const bad = [];
   let curated = 0;
   groups.forEach(g => {
-    if (CURATED.has(g.id)) { curated++; return; }   // v8.6.0：人工確認的用法（含複合欄位拆分）
+    if (CURATED.has(g.id)) { curated++; return; }   // v8.8.0：人工確認的用法（含複合欄位拆分）
     const texts = new Set(g.members.map(id => norm(RAW.get(id).s.text)));
     if (texts.size === 1) { same++; return; }
     /* 不同文字：每一組都必須出現在人工審定清單中（以成員是否被某一人工組完整包含判斷） */
@@ -169,7 +169,7 @@ await check('C04', '不會錯誤合併：成員文字相同，或屬於人工審
 });
 
 /* ================================================================ C05 */
-await check('C05', '資料層：868 詞條、2,450 學習單位（v8.6.0）；舊 ID 自動對應、列舉只含 canonical；每個原始字義屬於唯一學習單位', () => {
+await check('C05', '資料層：868 詞條、2,450 學習單位（v8.8.0）；舊 ID 自動對應、列舉只含 canonical；每個原始字義屬於唯一學習單位', () => {
   const unitIds = [...data.senseById.keys()];
   const aliasHits = [...aliasOf.entries()].filter(([a, cid]) => data.senseById.get(a) === data.senseById.get(cid) && data.senseById.has(a) && data.senseToEntry.get(a) === data.senseToEntry.get(cid)).length;
   const listed = unitIds.filter(id => aliasOf.has(id)).length;
@@ -193,7 +193,7 @@ await check('C06', '出處與例句不遺失：每個學習單位保留全部年
   data.entries.forEach(e => e.senses.forEach(u => {
     const ms = u._.members || [u.senseId];
     const occ = u._.occ || [];
-    const cv = coverOcc.get(u.senseId) || [];   // v8.6.0：複合欄位也列出這個用法的出處
+    const cv = coverOcc.get(u.senseId) || [];   // v8.8.0：複合欄位也列出這個用法的出處
     const okCover = cv.every(id => occ.some(o => o.senseId === id && o.cover));
     const okOcc = okCover && occ.length === ms.length + cv.length && ms.every(id => { const o = occ.find(x => x.senseId === id); const r = RAW.get(id).s; return o && o.kind === r.kind && o.slotLabel === r.slotLabel && o.year === r.year && o.text === r.text && (o.source ? o.source.recordId === r.recordId : true); });
     if (okOcc) occOk++; else bad.push(u.senseId + ' 出處');
@@ -213,7 +213,7 @@ await check('C07', '年度篩選：符合某年度的學習單位數＝該年度
   let ok = true;
   [111, 112, 113, 114, 115].forEach(y => {
     const want = new Set([...RAW.values()].filter(x => x.s.year === y).map(x => C.canonId(x.s.senseId))
-      .concat([...coverOcc.entries()].filter(([, ids]) => ids.some(id => RAW.get(id).s.year === y)).map(([cid]) => cid))).size;   // v8.6.0：複合欄位也列出的用法
+      .concat([...coverOcc.entries()].filter(([, ids]) => ids.some(id => RAW.get(id).s.year === y)).map(([cid]) => cid))).size;   // v8.8.0：複合欄位也列出的用法
     const Y = new Set([y]);
     const got = data.entries.reduce((n, e) => n + e.senses.filter(u => C.occMatch(u, Y, null, null)).length, 0);
     const wantO = new Set([...RAW.values()].filter(x => x.s.year === y && x.s.kind === 'original').map(x => C.canonId(x.s.senseId))).size;
@@ -397,7 +397,7 @@ await check('C18', '儲存：IndexedDB 仍為 v1、備份格式仍為 v6；新�
     if (l.startsWith('+++ ')) { file = l.slice(6); return; }
     if (l.startsWith('+') && /localStorage\.clear|caches\.delete|deleteDatabase|\.unregister\(|indexedDB\.open|LS_PREFIX \+|localStorage\.(set|remove)Item/.test(l)) hits.push({ file, l });
   });
-  /* v8.6.0：複合欄位舊熟悉度的保留區（store.js 的 LS_LEGACY：只在 IndexedDB 不能用時寫入，清除全部資料時一併清除） */
+  /* v8.8.0：複合欄位舊熟悉度的保留區（store.js 的 LS_LEGACY：只在 IndexedDB 不能用時寫入，清除全部資料時一併清除） */
   const outside = hits.filter(h => h.file !== 'lab/js/canonmigrate.js' && !(h.file === 'lab/js/store.js' && /LS_LEGACY/.test(h.l)));
   const banned = hits.filter(h => /localStorage\.clear|caches\.delete|deleteDatabase|\.unregister\(/.test(h.l));
   const keys = [...new Set(hits.map(h => (h.l.match(/LS_PREFIX \+ '([^']+)'/) || [])[1]).filter(Boolean))].sort();

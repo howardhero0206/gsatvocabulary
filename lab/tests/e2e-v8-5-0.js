@@ -108,7 +108,7 @@ function setupState() {
   const phone = (w, h, extra = {}) => ({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, ...extra });
   const DESK = { viewport: { width: 1280, height: 900 } };
   async function open(site, ctxOpts, { tag = 'q', fontScale = null, speech = false, lastConfig = null, canonData = null } = {}) {
-    /* canonData：以指定內容取代網站載入的 data/canonical-senses.json（v8.6.0 起 Q03 用舊版對照比較新版程式；需擋住離線快取才攔得到） */
+    /* canonData：以指定內容取代網站載入的 data/canonical-senses.json（v8.8.0 起 Q03 用舊版對照比較新版程式；需擋住離線快取才攔得到） */
     const c = await browser.newContext(canonData ? { ...ctxOpts, serviceWorkers: 'block' } : ctxOpts);
     if (canonData) {
       await c.route(/\/data\/canonical-senses\.json(\?.*)?$/, r => r.fulfill({ status: 200, contentType: 'application/json', body: canonData }));
@@ -179,12 +179,12 @@ function setupState() {
     });
 
     /* ============================================================ Q03 */
-    /* v8.6.0 起：feature 的學習單位由 8 個整併為 4 個（學習單位對照 mapHash 改變），用目前資料時「範圍內字義／可用題數」會依設計少幾個。
+    /* v8.8.0 起：feature 的學習單位由 8 個整併為 4 個（學習單位對照 mapHash 改變），用目前資料時「範圍內字義／可用題數」會依設計少幾個。
        因此 Q03 分兩段：(1) 新版程式改載入 v8.4.1 的對照檔，與 v8.4.1 逐字相同（確認程式本身沒有改變數字）；
        (2) 新版程式＋目前資料：只有這兩個數字可以不同，且差異不超過 feature 舊有的 8 個學習單位，其他文字必須相同。 */
     const CANON_OLD = execFileSync('git', ['show', `${OLD_REF}:lab/data/canonical-senses.json`], { cwd: repo, maxBuffer: 1 << 30 }).toString();
     const CANON_SAME = JSON.parse(CANON_OLD).mapHash === JSON.parse(fs.readFileSync(path.join(labDir, 'data/canonical-senses.json'), 'utf8')).mapHash;
-    await step('Q03', '數字不變', '8 組測驗條件（年度、大題、字義範圍、多義字、熟悉度、收藏、題型、難度、題數、時間）下，摘要數字、範圍說明、開始按鈕文字與 v8.4.1 完全相同（v8.6.0 起：新版程式載入 v8.4.1 的學習單位對照時逐字相同；目前資料只有範圍內字義／可用題數因 feature 整併而不同）', async () => {
+    await step('Q03', '數字不變', '8 組測驗條件（年度、大題、字義範圍、多義字、熟悉度、收藏、題型、難度、題數、時間）下，摘要數字、範圍說明、開始按鈕文字與 v8.4.1 完全相同（v8.8.0 起：新版程式載入 v8.4.1 的學習單位對照時逐字相同；目前資料只有範圍內字義／可用題數因 feature 整併而不同）', async () => {
       const configs = [
         null,
         { years: [113], kinds: 'original' },
@@ -511,7 +511,7 @@ function setupState() {
       await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await p.waitForTimeout(500);
       let after = await p.evaluate(dumpAll);
       await c.close();
-      /* v8.6.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
+      /* v8.8.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
       let stripped = [];
       if (DC.canonMapChanged(repo, OLD_REF)) [before, after, stripped] = DC.stripCanonUpgrade(before, after);
       const norm = x => JSON.stringify(x, (k, v) => (k === 'analyticsDay' ? undefined : v));

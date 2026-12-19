@@ -1,6 +1,6 @@
 /* ==========================================================================
-   v8.6.0 單元測試：feature 的用法整併（人工確認的用法 curated）與熟悉度相容（純 Node.js 20+，不需瀏覽器）
-   用法（在 repo 根目錄）：node lab/tests/unit-v8-6-0.mjs [lab/data/lexicon.json]
+   v8.8.0 單元測試：feature 的用法整併（人工確認的用法 curated）與熟悉度相容（純 Node.js 20+，不需瀏覽器）
+   用法（在 repo 根目錄）：node lab/tests/unit-v8-8-0.mjs [lab/data/lexicon.json]
    範圍：
      J01 原始資料不改：lexicon.json、111～115 原始 HTML 與 v8.5.0（017827a）相同；題庫只有 112 例句中文校訂（5 題 translation）
      J02 四種用法：順序、詞性、句型、中文與 Howard 指定的寫法相同；資料層 feature 只剩 4 個學習單位
@@ -320,7 +320,7 @@ await check('J10', '單字卡、自我測驗、學習統計：同一用法只出
 });
 
 /* ================================================================ J11 */
-await check('J11', '版本、離線清單、介面用字、儲存：site 8.6.0；IndexedDB v1、備份 v6；新增的儲存只有複合欄位原紀錄（canonicalLegacy／canonical.legacy.v1）', () => {
+await check('J11', '版本、離線清單、介面用字、儲存：site 8.8.0；IndexedDB v1、備份 v6；新增的儲存只有複合欄位原紀錄（canonicalLegacy／canonical.legacy.v1）', () => {
   const site = readFileSync(resolve(lab, 'js/site.js'), 'utf8');
   const ver = (site.match(/version:\s*'([^']+)'/) || [])[1];
   const phase = (site.match(/phase:\s*'([^']+)'/) || [])[1];
@@ -332,7 +332,7 @@ await check('J11', '版本、離線清單、介面用字、儲存：site 8.6.0�
   let file = ''; const hits = [];
   diff.forEach(l => { if (l.startsWith('+++ ')) { file = l.slice(6); return; } if (l.startsWith('+') && /localStorage\.|indexedDB\.|deleteDatabase|caches\.delete|LS_PREFIX \+|META_[A-Z]+ = '/.test(l)) hits.push(file + ': ' + l.trim()); });
   const allowed = hits.every(h => /LS_LEGACY|META_LEGACY|canonical\.legacy\.v1|canonicalLegacy/.test(h));
-  const ok = ver === '8.6.0' && phase === 'Phase 8.6.0' && cl.version === ver && off.status === 0 && ui.status === 0 && cc.status === 0 && store.DB_VERSION === 1 && store.EXPORT_FORMAT_VERSION === 6 && allowed && !/Howard|張/.test(JSON.stringify(cl));
+  const ok = ver === '8.8.0' && phase === 'Phase 8.8.0' && cl.version === ver && off.status === 0 && ui.status === 0 && cc.status === 0 && store.DB_VERSION === 1 && store.EXPORT_FORMAT_VERSION === 6 && allowed && !/Howard|張/.test(JSON.stringify(cl));
   return { ok, detail: `site ${ver}（${phase}）、changelog ${cl.version}；${(off.stdout.trim() || off.stderr.trim()).split('\n').pop()}；介面用字 ${ui.status === 0 ? '通過' : '失敗'}；canonical --check ${cc.status === 0 ? '通過' : '失敗'}；IndexedDB v${store.DB_VERSION}、備份 v${store.EXPORT_FORMAT_VERSION}；新增儲存相關程式 ${hits.length} 行，全部屬於複合欄位原紀錄 ${allowed}` };
 });
 

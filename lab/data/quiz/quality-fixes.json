@@ -1014,7 +1014,7 @@
     "R112-0141-O": {
       "zhBefore": "呼拉圈曾出現在世界好幾個地區傳統慶典中所表演的儀式舞蹈裡。",
       "zh": "在世界上好幾個不同地區的傳統慶典上，圓環都是儀式舞蹈中重要的一部分。",
-      "reason": "只修正中文譯文（v8.6.0，Howard 指定核對 feature 例句）：feature in＝在……中是顯眼或重要的一部分。112 學測閱讀第 3 段原文是 hoops featured prominently in the ritual dances（圓環象徵生命循環，在儀式舞蹈中占重要地位）；原譯「曾出現在」沒有譯出圓環在舞蹈中的角色，而且這一段談的是傳統儀式中的圓環，不是後來的塑膠呼拉圈玩具。字庫與原始 HTML 保留原譯（zhBefore）。"
+      "reason": "只修正中文譯文（v8.8.0，Howard 指定核對 feature 例句）：feature in＝在……中是顯眼或重要的一部分。112 學測閱讀第 3 段原文是 hoops featured prominently in the ritual dances（圓環象徵生命循環，在儀式舞蹈中占重要地位）；原譯「曾出現在」沒有譯出圓環在舞蹈中的角色，而且這一段談的是傳統儀式中的圓環，不是後來的塑膠呼拉圈玩具。字庫與原始 HTML 保留原譯（zhBefore）。"
     },
     "R111-0138-O": {
       "from": "patterned cloth that reflect their personal style and are suitable",

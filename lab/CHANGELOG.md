@@ -2,11 +2,13 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
-## [v8.6.0] — 2026-12-19　feature 的用法整併與熟悉度標記（claude/project-thread-3i8jqi）｜網站版本 v8.6.0（Beta）
+## [v8.8.0] — 2026-12-19　feature 的用法整併與熟悉度標記（claude/project-thread-3i8jqi）｜網站版本 v8.8.0（Beta）
+
+本 PR 原本使用 v8.6.0；同時進行的 PR #26 以 v8.7.0 先合併，為避免版本倒退改為 v8.8.0（檔名同步改號，功能與資料不變）。
 
 Howard 以 `feature` 的截圖回報：搜尋 feature 時同一個字出現 8 列字義，名詞與動詞寫在同一格，「以……為特色」也在不同年度各出現一次，同一個用法要標好幾次熟悉度。
-原因是 v8.3.0 的整合規則不合併複合欄位（一格寫了兩個以上詞性）與文字不同的同義字義，而熟悉度以學習單位 ID 儲存（詳見 `docs/v8.6.0-notes.md` 第 2 節）。
-`lexicon.json`（868 詞條／2,616 個原始字義與所有 ID、例句原文）與 111～115 原始 HTML 沒有修改；IndexedDB v1、備份格式 v6 不變。測試見 `docs/reports/v8.6.0-test-report.md`。
+原因是 v8.3.0 的整合規則不合併複合欄位（一格寫了兩個以上詞性）與文字不同的同義字義，而熟悉度以學習單位 ID 儲存（詳見 `docs/v8.8.0-notes.md` 第 2 節）。
+`lexicon.json`（868 詞條／2,616 個原始字義與所有 ID、例句原文）與 111～115 原始 HTML 沒有修改；IndexedDB v1、備份格式 v6 不變。測試見 `docs/reports/v8.8.0-test-report.md`。
 
 ### 變更
 - 新增「人工確認的用法」（`data/canonical/decisions.json` 的 `curated`、policy 9）：feature 的 14 個原始字義依「詞性＋實際字義」整併為 4 種用法，各共用一筆熟悉度：
@@ -19,18 +21,37 @@ Howard 以 `feature` 的截圖回報：搜尋 feature 時同一個字出現 8 �
 - 窄螢幕（≤ 480px）比卡片寬的來源標籤（例：115 混合題 · 47–50 D Something Different）改為換行，不再超出卡片（v8.5.0 在 320px 會超出）。
 
 ### 版本與文件
-- `js/site.js` 8.6.0（Phase 8.6.0）、`data/changelog.json` 新增 8.6.0、`sw.js` 重建。
-- `README.md`、`docs/v8.6.0-notes.md`、`docs/DATA-STRUCTURE.md`（第 15.5 節）、`docs/STORAGE.md`（第 11.4 節）、`docs/RELEASE-CHECKLIST.md`、`docs/reports/canonical-report.md`（第 3a 節）。
+- `js/site.js` 8.8.0（Phase 8.8.0）、`data/changelog.json` 新增 8.8.0、`sw.js` 重建。
+- `README.md`、`docs/v8.8.0-notes.md`、`docs/DATA-STRUCTURE.md`（第 15.5 節）、`docs/STORAGE.md`（第 11.4 節）、`docs/RELEASE-CHECKLIST.md`、`docs/reports/canonical-report.md`（第 3a 節）。
 
 ### 測試
-- 新增 `tests/unit-v8-6-0.mjs`（J01～J11）、`tests/e2e-v8-6-0.js`（E01～E10）、`tests/data-changes.cjs`（辨認核准的題庫譯文修正；升級比對時排除學習單位對照更新依設計寫入的遷移標記與今天的分析快照）。
+- 新增 `tests/unit-v8-8-0.mjs`（J01～J11）、`tests/e2e-v8-8-0.js`（E01～E10）、`tests/data-changes.cjs`（辨認核准的題庫譯文修正；升級比對時排除學習單位對照更新依設計寫入的遷移標記與今天的分析快照）。
 - 因整併而調整的既有測試（判斷條件不放寬，只把 feature 整併造成的預期差異改成依對照檔計算或明確排除）：
-  - `tests/canon-model.js`（支援人工確認的用法）、`unit-v8-3-0.mjs`（數量改為 v8.6.0、人工確認的組另依 curated 規則、允許核准的譯文修正與新的 legacy 鍵）、`unit-v8-4-1.mjs`（R04 排除人工確認的詞條、R11 檢查 v8.4.1 發布範圍）。
+  - `tests/canon-model.js`（支援人工確認的用法）、`unit-v8-3-0.mjs`（數量改為 v8.8.0、人工確認的組另依 curated 規則、允許核准的譯文修正與新的 legacy 鍵）、`unit-v8-4-1.mjs`（R04 排除人工確認的詞條、R11 檢查 v8.4.1 發布範圍）。
   - `e2e-phase2.js`、`e2e-phase3.js`（年度、大題、原題／延伸篩選的預期值含複合欄位出處）、`e2e-v8-3-0.js`（數量、mapVersion 與 feature 的 canonical ID 改由對照檔讀取）。
   - 從舊版升級後「IndexedDB／localStorage 逐筆相同」的檢查：`e2e-v8-3-1.js` W07、`e2e-v8-3-2.js` X11、`e2e-v8-3-3.js` Y12、`e2e-v8-3-4.js` Z07、`e2e-v8-4-0.js` D11、`e2e-v8-4-1.js` G08、`e2e-v8-5-0.js` Q13，比對前排除 `meta` 的 canonicalMigration*／canonicalLegacy／analyticsOrder:*、今天的 analyticsDay 與 localStorage 的 canonical.*.v1、analytics.v1 今天的快照（熟悉度、收藏、作答紀錄、排程、測驗、計畫、設定仍逐筆比對）。
   - `e2e-v8-3-3.js` Y11：「關於本站」的學習單位數、合併組數與「資料與隱私」的「對照第 N 版」，新舊版各自必須等於自己的對照檔，其餘文字逐字比對。
   - `e2e-v8-5-0.js` Q03：新版程式載入 v8.4.1 的對照檔時與 v8.4.1 逐字相同；用目前資料時只有「範圍內字義／可用題數」可以不同。
   - `e2e-phase2-1.js` P17（給舊版網址時）：舊版自己的學習單位數（v8.5.0 為 2,454）與目前對照不同時，新版「全部字義」必須是目前的 2,450，其他總覽數字仍須相同。
+
+## [v8.7.0] — 2026-12-19　學習總覽「資料與版本」更新按鈕（claude/project-thread-gydrxq）｜網站版本 v8.7.0（Beta）
+
+Howard 傳 Vocabulary 6000 Lab 學習總覽的 iPhone 截圖並圈出標題右上角：「也像 Vocab 6000 lab 一樣加入更新按鈕，方案跟 Vocab 6000 lab 一樣」。移植該站 PR #46 的「資料與版本」膠囊（方案 C），顏色維持本站綠色。版本號用 8.7.0，因為同時進行中的 PR #25 已使用 8.6.0。
+歷屆學測字庫（`lexicon.json`：868 詞條／2,616 個原始字義、2,454 個學習單位）、111～115 原始 HTML、題庫、出題與計分規則、所有 entryId／senseId、學習紀錄（IndexedDB v1、localStorage 鍵名）、備份格式（v6）都沒有改變，也沒有新增儲存鍵。
+修改說明見 `docs/v8.7.0-notes.md`，測試見 `docs/reports/v8.7.0-test-report.md`。
+
+### 新增
+- 學習總覽標題同一列右側的「資料與版本」膠囊（`js/views/home.js`、`css/app.css` 的 `.home-ver`）：平時 ✓＋目前版本；新版下載完成（Service Worker `waiting`）時改為實心「有新版本」；離線時為離線圖示。狀態改變時即時更新（`pwa.onPwa`）。讀屏名稱包含畫面文字（例：「資料與版本：目前 v8.7.0，點一下檢查更新」），`aria-haspopup="dialog"`。
+- 點開「資料與版本」面板（`modal` 的 `cls: 'ver-sheet'`；≤ 767px 為底部面板、按鈕 ≥ 44px）：目前版本、更新狀態（`aria-live`）、上次檢查（相對時間＋日期時間）、字庫資料、離線檔案、「離線與 App 設定」連結。動作「版本更新紀錄／檢查更新」；有新版時「稍後／立即更新」，並可展開「更新內容」（從新版快取讀取 `changelog.json`，與原本「查看更新內容」相同）。離線時「檢查更新」停用並說明。
+- `js/pwa.js` 新增 `lastCheck()`（讀取既有 `gsatVocabLab.pwa.v1.lastCheck`）；檢查、下載、切換、儲存進度與防循環都沿用既有流程，沒有修改。
+
+### 版本與文件
+- `js/site.js` 8.7.0（Phase 8.7.0）、`data/changelog.json` 新增 8.7.0、`sw.js` 重建（`js/views/home.js`、`js/pwa.js`、`css/app.css`、`js/site.js`、`data/changelog.json` 雜湊改變）。
+- `README.md`、`docs/DATA-STRUCTURE.md`（註明沒有修改資料結構）、`docs/PWA.md`、`docs/STUDENT-GUIDE.md`、`docs/RELEASE-CHECKLIST.md`。
+
+### 測試
+- 新增 `tests/e2e-v8-7-0.js`（H01～H10），H07／H09 在測試專用伺服器把網站換成下一個修訂版，實際下載新版並從膠囊更新。
+- 既有測試沒有修改。
 
 ## [v8.5.0] — 2026-12-18　自我測驗設定頁改版（claude/project-thread-pvi8co）｜網站版本 v8.5.0（Beta）
 

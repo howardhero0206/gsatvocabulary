@@ -13,7 +13,7 @@
    - 同一張原始詞卡內文字不同的字義不得被合併（原作者刻意分列）；notMerged 列出的組合不得被合併。
    - canonical sense ID＝該義項最早出現（年度 → 原始詞條序 → 字義位置）的原始字義 ID；
      已發布的對照（registry.json）不得消失或改指其他 ID，確保學生紀錄的遷移永遠穩定。
-   - v8.6.0：人工確認的詞條（decisions.json 的 curated，例：feature）由 Howard 逐筆確認用法：
+   - v8.8.0：人工確認的詞條（decisions.json 的 curated，例：feature）由 Howard 逐筆確認用法：
        · 依「詞性＋實際字義」把該詞條全部原始字義分到指定的學習單位（units），可合併同一張詞卡內的不同字義，
          也可把「複合欄位」（一個欄位寫了兩個以上詞性或用法，例：n. 特徵；vt. 以…為特色）歸到它例句所屬的用法；
        · 複合欄位其餘的用法記在 covers（只列出處、不帶例句、不併入熟悉度）；
@@ -63,7 +63,7 @@ export function cmpSenseId(a, b) {
 }
 
 /*
-  v8.6.0：讀取並檢查 decisions.json 的 curated（人工確認的詞條）。
+  v8.8.0：讀取並檢查 decisions.json 的 curated（人工確認的詞條）。
   curated[]：{ entryId, headword, confirmedBy, units:[{ key, posRaw, pattern, gloss, members:[…], covers:[{ senseId, part }], note }],
                exampleFixes:[{ senseId, zhBefore, zh, reason }], pending:[…] }
   檢查：詞條存在、該詞條每個原始字義恰好屬於一個用法（不遺漏、不重複）；單一用法成員的詞性與 display 相同；
@@ -136,10 +136,10 @@ export function buildCanonical(lex, decisions, registry) {
   const raw = new Map(); // senseId -> { s, e }
   lex.entries.forEach(e => (e.senses || []).forEach(s => raw.set(s.senseId, { s, e })));
 
-  /* v8.6.0：例句中文譯文修正（只影響網站顯示；字庫原文保留） */
+  /* v8.8.0：例句中文譯文修正（只影響網站顯示；字庫原文保留） */
   const exFix = new Map();
   const fixEx = (id, ex) => { const f = exFix.get(id); return f && ex ? { ...ex, zh: f.zh } : ex; };
-  /* v8.6.0：人工確認的詞條（curated） */
+  /* v8.8.0：人工確認的詞條（curated） */
   const cur = buildCurated(decisions, raw);
   cur.fixes.forEach((f, id) => exFix.set(id, f));
 
@@ -252,7 +252,7 @@ export function buildCanonical(lex, decisions, registry) {
   const aliases = {};
   groups.forEach(g => g.members.slice(1).forEach(m => { aliases[m] = g.id; }));
   const prev = registry && registry.aliases ? registry.aliases : {};
-  /* v8.6.0：已發布的學習單位整併到另一個學習單位（人工確認）時，登記在 merged（只能新增、不可改寫）；
+  /* v8.8.0：已發布的學習單位整併到另一個學習單位（人工確認）時，登記在 merged（只能新增、不可改寫）；
      已發布的 alias 改由承接的學習單位對照仍算同一個學習單位（舊 ID → 舊 canonical → 新 canonical） */
   const prevMerged = registry && registry.merged ? registry.merged : {};
   const merged = { ...prevMerged };
@@ -344,7 +344,7 @@ export function buildCanonical(lex, decisions, registry) {
     formatVersion: 1,
     mapVersion,
     mapHash,
-    note: '已發布的 alias → canonical 對照。不可刪除、不可改指；建置工具會檢查。學生紀錄的遷移依此對照進行。v8.6.0 起，經人工確認把已發布的學習單位整併到另一個學習單位時登記在 merged（只能新增），原本對照到它的 alias 改由承接的學習單位對照。',
+    note: '已發布的 alias → canonical 對照。不可刪除、不可改指；建置工具會檢查。學生紀錄的遷移依此對照進行。v8.8.0 起，經人工確認把已發布的學習單位整併到另一個學習單位時登記在 merged（只能新增），原本對照到它的 alias 改由承接的學習單位對照。',
     aliases: Object.fromEntries(aliasPairs),
     merged: Object.fromEntries(Object.keys(merged).sort(cmpSenseId).map(k => [k, merged[k]])),
     retired: (registry && registry.retired) || {},
@@ -395,7 +395,7 @@ function buildReport(res, lex, decisions) {
   const c = res.counts;
   const L = [];
   const fmt = n => Number(n).toLocaleString('en-US');
-  L.push('# 跨年度重複義項整合報告（v8.3.0 起；v8.6.0 加入人工確認的詞條）', '');
+  L.push('# 跨年度重複義項整合報告（v8.3.0 起；v8.8.0 加入人工確認的詞條）', '');
   L.push('> 由 `node lab/tools/build_canonical.mjs` 自動產生，請勿手動修改。判斷依據：`lab/data/canonical/decisions.json`。', '');
   L.push('## 1. 數量', '');
   L.push('| 項目 | 修正前 | 修正後 |', '|---|---:|---:|');
@@ -418,7 +418,7 @@ function buildReport(res, lex, decisions) {
   const src0 = s => { const e = res.raw.get(s.senseId).e; const so = (e.sources || []).find(x => x.recordId === s.recordId); return so ? `${so.year} ${so.part ? so.part.label : ''} ${so.src}` : String(s.year); };
   const cg = res.groups.filter(g => g.basis === 'curated');
   if (cg.length) {
-    L.push('', '## 3a. 人工確認的詞條（v8.6.0）', '');
+    L.push('', '## 3a. 人工確認的詞條（v8.8.0）', '');
     L.push('依 `decisions.json` 的 `curated`（規則 9）：該詞條全部原始字義依「詞性＋實際字義」分到指定用法，同一用法共用一筆熟悉度；複合欄位歸到例句所屬的用法，其餘用法只列出處（covers）。網站顯示人工確認的詞性、句型與中文，原始寫法保留。', '');
     Object.entries(res.out.curatedEntries || {}).forEach(([eid, info]) => {
       L.push(`### ${info.headword}（${eid}；${info.confirmedBy}）`, '');
@@ -468,7 +468,7 @@ function buildReport(res, lex, decisions) {
 }
 
 /*
-  v8.6.0：其他單字的疑似重複義候選（只列出、不合併；逐筆確認後才寫進 decisions.json 的 curated）
+  v8.8.0：其他單字的疑似重複義候選（只列出、不合併；逐筆確認後才寫進 decisions.json 的 curated）
   A. 複合欄位：一個欄位寫了兩個以上詞性或用法（以「；」分段、各段以詞性開頭，或詞性兩種以上），而同詞條另有同詞性的學習單位。
   B. 同詞性、中文意思有共同詞語，但目前是不同學習單位（多為同義改寫，或「以…為特色」與「以…為特色、由…主演」這類部分重疊）。
 */
@@ -496,7 +496,7 @@ function buildCandidates(res, lex) {
   });
   partialOverlaps(lex, cof).forEach(x => { if (!curatedE.has(x.e.entryId) && !isCompoundText(x.a) && !isCompoundText(x.b)) B.push(x); });
   const L = [];
-  L.push('# 疑似重複義候選（v8.6.0，待逐筆確認）', '');
+  L.push('# 疑似重複義候選（v8.8.0，待逐筆確認）', '');
   L.push('> 由 `node lab/tools/build_canonical.mjs` 自動產生，請勿手動修改。這裡只列候選，**沒有任何合併**；確認後請比照 feature，把該詞條寫進 `lab/data/canonical/decisions.json` 的 `curated`。', '');
   L.push(`- A. 複合欄位與其他學習單位重疊：${A.length} 筆（${new Set(A.map(x => x.e.entryId)).size} 個詞條）`);
   L.push(`- B. 同詞性、中文意思部分相同的不同學習單位：${B.length} 組（${new Set(B.map(x => x.e.entryId)).size} 個詞條）`, '');

@@ -14,7 +14,7 @@ const alias = new Map();     // alias senseId → canonical senseId
 const members = new Map();   // canonical senseId → [canonical, alias…]（依年度排序）
 let meta = null;             // { mapVersion, mapHash, aliasCount, groupCount }
 /*
-  v8.6.0：人工確認的詞條（curated，例：feature）
+  v8.8.0：人工確認的詞條（curated，例：feature）
   - curated：canonical ID → { key, order, posRaw, pos, pattern, gloss, text }（網站顯示的用法）
   - covers：canonical ID → [{ senseId, part }]（複合欄位也列出這個用法，但例句與舊熟悉度屬於別的用法）
   - compound：複合欄位的原始字義 ID（一個欄位寫了兩個以上詞性或用法）→ { unit：例句所屬的用法, covers：也列出的其他用法 }
@@ -52,7 +52,7 @@ export function setCanonical(raw) {
   meta = { mapVersion: Number(raw.mapVersion) || 0, mapHash: String(raw.mapHash || ''), aliasCount: alias.size, groupCount: members.size };
   return true;
 }
-/* v8.6.0：人工確認的用法（不是時回傳 null） */
+/* v8.8.0：人工確認的用法（不是時回傳 null） */
 export function curatedOf(id) { const c = curated.get(canonId(id)); return c ? { ...c } : null; }
 export function coversOf(id) { return (coverMap.get(canonId(id)) || []).map(c => ({ ...c })); }
 /* 複合欄位的原始字義 ID（不是時回傳 null）：{ unit, covers:[…] } */
@@ -159,5 +159,5 @@ export function occSourceLabel(o) {
 /* 出處的義項類別文字：原題義／延伸義 1／補充…（沿用原始資料的 slotLabel） */
 export function occKindLabel(o) {
   const k = (o && o.slotLabel) || (o && o.kind === 'original' ? '原題義' : '延伸義');
-  return o && o.cover ? k + '・複合欄位' : k;   // v8.6.0：複合欄位也列出這個用法（例句屬於其他用法）
+  return o && o.cover ? k + '・複合欄位' : k;   // v8.8.0：複合欄位也列出這個用法（例句屬於其他用法）
 }

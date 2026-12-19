@@ -46,7 +46,7 @@ const senseSrc = (e, s) => e.sources.find(x => x.recordId === s.recordId) || nul
 const posGroup = t => { t = String(t).toLowerCase(); return t === 'n' ? 'n' : ['v', 'vt', 'vi', 'linking-v', 'pp'].includes(t) ? 'v' : t === 'adj' ? 'adj' : t === 'adv' ? 'adv' : 'other'; };
 const sGroups = s => (s.pos && s.pos.length ? s.pos.map(posGroup) : ['other']);
 /* 學習單位的任一出處（原始字義）符合條件即納入 */
-/* v8.6.0：只看出處（年度、大題、原題／延伸）的條件，人工確認用法的 covers（複合欄位也列出這個用法）也算符合（withCovers） */
+/* v8.8.0：只看出處（年度、大題、原題／延伸）的條件，人工確認用法的 covers（複合欄位也列出這個用法）也算符合（withCovers） */
 function expectSenses(pred, withCovers = false) {
   let entries = 0, senses = 0;
   E.forEach(e => { const n = unitsOf(e).filter(u => u.members.some(s => pred(e, s)) || (withCovers && (u.coverSenses || []).some(s => pred(e, s)))).length; if (n) { entries++; senses += n; } });

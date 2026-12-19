@@ -1,4 +1,4 @@
-# 疑似重複義候選（v8.6.0，待逐筆確認）
+# 疑似重複義候選（v8.8.0，待逐筆確認）
 
 > 由 `node lab/tools/build_canonical.mjs` 自動產生，請勿手動修改。這裡只列候選，**沒有任何合併**；確認後請比照 feature，把該詞條寫進 `lab/data/canonical/decisions.json` 的 `curated`。
 

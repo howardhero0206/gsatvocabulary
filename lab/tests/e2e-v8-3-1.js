@@ -279,7 +279,7 @@ function contrastOf(sel) {
       let b = await p.evaluate(dumpAll);
       const lv = await p.evaluate(async ids => { const S = await import(new URL('js/store.js', location.href).href); return ids.map(id => S.getSenseLevel(id)); }, sd.senses);
       await c.close();
-      /* v8.6.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
+      /* v8.8.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
       let stripped = [];
       if (DC.canonMapChanged(repo, OLD_REF)) [a, b, stripped] = DC.stripCanonUpgrade(a, b);
       /* 只有本站畫面狀態類的鍵（最後瀏覽頁面）可能因開啟頁面而更新，其餘必須完全相同 */

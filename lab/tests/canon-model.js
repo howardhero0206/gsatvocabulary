@@ -5,7 +5,7 @@
    - 例句：依顯示出處在前、其他出處依序，英文（不分大小寫）與中文都相同者只留一句。
    - 篩選與搜尋：學習單位的任一出處（原始字義）符合即納入。
    對照檔不存在時（v8.3.0 以前的網站），學習單位＝原始字義。
-   v8.6.0：人工確認的用法（group.curated，例：feature）——
+   v8.8.0：人工確認的用法（group.curated，例：feature）——
    - 顯示內容＝人工確認的「詞性＋句型｜中文」（curated.text、curated.pos）。
    - 出處＝成員＋複合欄位也列出這個用法的出處（covers，cover:true，沒有例句、不參與熟悉度合併），依原始順序。
    - 例句：原題義出處的例句在前、其他依原始順序；例句中文修正（canonical.exampleFixes）先套用。
@@ -69,7 +69,7 @@ function buildUnits(lex, canon) {
       unitById.set(u.senseId, u);
     });
     const ce = canon && canon.curatedEntries && canon.curatedEntries[e.entryId];
-    if (ce && Array.isArray(ce.units)) units.sort((a, b) => ce.units.indexOf(a.senseId) - ce.units.indexOf(b.senseId));   // v8.6.0：依人工確認的用法順序
+    if (ce && Array.isArray(ce.units)) units.sort((a, b) => ce.units.indexOf(a.senseId) - ce.units.indexOf(b.senseId));   // v8.8.0：依人工確認的用法順序
     unitsByEntry.set(e.entryId, units);
   });
   return { cid, raw, unitsByEntry, unitById, total: unitById.size, examples, unitsOf: e => unitsByEntry.get(e.entryId || e) || [] };

@@ -527,7 +527,7 @@ const order = (pos, keys) => keys.filter(k => pos[k] && pos[k].vis).every((k, i,
       const L = await p.evaluate(homeLayout);
       const newNums = await p.evaluate(() => ({ learnedEntries: document.querySelector('[data-stat="learnedEntries"] .stat-value').textContent.trim(), fav: document.querySelector('[data-stat="fav"] .stat-value').textContent.replace(/\s+/g, '') }));
       await c.close();
-      /* v8.6.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
+      /* v8.8.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
       let stripped = [];
       if (DC.canonMapChanged(repo, OLD_REF)) [before, after, stripped] = DC.stripCanonUpgrade(before, after);
       const norm = o => JSON.stringify({ idb: o.idb, ls: Object.fromEntries(Object.entries(o.ls).filter(([k]) => !/lastView|pwa/.test(k)).sort()) });

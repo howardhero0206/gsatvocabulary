@@ -829,7 +829,7 @@ sessionStorage：`gsatVocabLab.pwa.updating`、`gsatVocabLab.pwa.reloadedAt`、`
 - 「清除全部學習紀錄」會一併清除整合前備份與完成標記。
 - 對照表無法載入時（例如舊快取），網站以原始字義運作，不執行遷移、不改寫任何紀錄。
 
-### 11.4 v8.6.0：人工確認的用法（feature）與複合欄位的舊紀錄
+### 11.4 v8.8.0：人工確認的用法（feature）與複合欄位的舊紀錄
 - `feature` 由 Howard 確認整併為 4 種用法（`DATA-STRUCTURE.md` 第 15.5 節），對照改為第 2 版（`mapVersion: 2`、`mapHash: 0883ed22a7cf`）。學生端依 11.3「對照改版」再整合一次，整合前備份存在 `canonicalMigrationBackup:2`。整合規則與 11.2 相同（IndexedDB 仍為 v1、備份格式仍為 v6）。
 - 同一個用法的多筆舊紀錄（例：及物義的 R112-0141-X3 與 R114-0128-O）依 11.2 第 3 點合併（最近一次有效操作優先；同時或無法判斷取較低）。
 - **複合欄位**（一格寫了兩個以上詞性的延伸義：`R112-0141-X1`、`R115-0182-X1`、`R115-0223-X1`；`canon.isCompoundSource()`）：熟悉度只有一個狀態，無法確定屬於哪一個用法，所以**不併入任何用法**。`store.absorbAliases()` 把原紀錄原樣存到 `meta` 鍵 `canonicalLegacy`，再刪除舊 ID 的 `senseStates`；拆出來的用法沒有其他紀錄時維持「尚未學習」。收藏沿用既有規則（任一筆有收藏就保留），加到例句所屬的用法。作答紀錄、排程、測驗、單字本、筆記、學習計畫照 11.2 改用例句所屬用法的 ID（作答紀錄保留 `srcSenseId`）。

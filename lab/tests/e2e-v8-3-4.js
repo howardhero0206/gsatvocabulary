@@ -482,7 +482,7 @@ async function seed(p) {
       const sp = await p2.evaluate(() => window.__spoken.filter(x => x.text)[0]);
       const lv = await p2.evaluate(async ids => { const S = await import(new URL('js/store.js', location.href).href); return ids.map(id => S.getSenseLevel(id)); }, sd.senses);
       await c2.close();
-      /* v8.6.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
+      /* v8.8.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
       let A2 = a2, B2 = b2, stripped = [];
       if (DC.canonMapChanged(repo, OLD_REF)) [A2, B2, stripped] = DC.stripCanonUpgrade(a2, b2);
       const d2 = diff(A2, B2).filter(x => x !== 'LS gsatVocabLab.lastView.v1');

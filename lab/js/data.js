@@ -123,7 +123,7 @@ export class AliasMap extends Map {
   has(k) { if (super.has(k)) return true; const c = canonId(k); return c !== k && super.has(c); }
 }
 
-/* 原始字義 → 出處描述（年度、大題、題號、原題義／延伸義、字義文字）；cover：v8.6.0 複合欄位也列出這個用法（part＝欄位中對應的文字） */
+/* 原始字義 → 出處描述（年度、大題、題號、原題義／延伸義、字義文字）；cover：v8.8.0 複合欄位也列出這個用法（part＝欄位中對應的文字） */
 function occOf(s, cover = null) {
   const x = s._ || {};
   const o = { senseId: s.senseId, recordId: s.recordId, year: x.year, part: x.part, origin: x.origin, kind: s.kind, slot: s.slot, slotLabel: s.slotLabel, source: x.source, text: s.text };
@@ -132,7 +132,7 @@ function occOf(s, cover = null) {
 }
 function exKey(ex) { return ex ? String(ex.en || '').replace(/\s+/g, ' ').trim().toLowerCase() + '\u0001' + String(ex.zh || '').replace(/\s+/g, ' ').trim() : ''; }
 /* 不重複例句（完全相同的英文＋中文只保留最早一筆）；每筆附上來源字義 ID 與年度
-   v8.6.0：另記 kind／slotLabel（原題義／延伸義／補充）、alsoFrom（例句完全相同的其他出處）、fixed（中文譯文經人工修正，原譯在 zhBefore） */
+   v8.8.0：另記 kind／slotLabel（原題義／延伸義／補充）、alsoFrom（例句完全相同的其他出處）、fixed（中文譯文經人工修正，原譯在 zhBefore） */
 function exampleList(raws) {
   const seen = new Map();
   const out = [];
@@ -185,7 +185,7 @@ function unitOf(canon, g, rawSenseById) {
 }
 
 /*
-  v8.6.0：人工確認的用法（curated）。顯示內容改用人工確認的詞性、句型與中文（canonical-senses.json 的 curated），
+  v8.8.0：人工確認的用法（curated）。顯示內容改用人工確認的詞性、句型與中文（canonical-senses.json 的 curated），
   原始寫法全部保留在 _.texts 與每個出處（_.occ），複合欄位也列出這個用法時另加一筆 cover 出處（沒有例句）。
   例句：原題義出處在前、其他出處在後（各自依年度 → 詞條序 → 字義位置），每句保留自己的來源與角色。
 */
@@ -256,7 +256,7 @@ function build(lex, manifest, supRaw = null, canonRaw = null) {
     rawList.forEach(s => {
       rawSenseById.set(s.senseId, s);
       rawTotal++;
-      /* v8.6.0：例句中文譯文修正（只改網站顯示；原譯保留在 exampleFix.zhBefore，字庫檔案不改） */
+      /* v8.8.0：例句中文譯文修正（只改網站顯示；原譯保留在 exampleFix.zhBefore，字庫檔案不改） */
       const fx = canonOk ? exampleFixOf(s.senseId) : null;
       if (fx && s.example && s.example.zh === fx.zhBefore && !s.exampleFix) { s.exampleFix = fx; s.example = { ...s.example, zh: fx.zh }; }
       if (s.example && (s.example.en || s.example.zh)) rawExampleTotal++;
@@ -301,7 +301,7 @@ function build(lex, manifest, supRaw = null, canonRaw = null) {
       units.push(unit);
     });
     rawList.forEach(s => { s._.canonical = canonId(s.senseId); });
-    /* v8.6.0：人工確認的詞條依確認的用法順序排列 */
+    /* v8.8.0：人工確認的詞條依確認的用法順序排列 */
     const ce = canonOk ? curatedEntryOf(e.entryId) : null;
     if (ce) { const ord = new Map(ce.units.map((id, i) => [id, i])); units.sort((a, b) => (ord.has(a.senseId) ? ord.get(a.senseId) : 99) - (ord.has(b.senseId) ? ord.get(b.senseId) : 99)); }
     e._raw = rawList;

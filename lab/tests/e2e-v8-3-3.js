@@ -22,7 +22,7 @@ const labDir = path.resolve(path.dirname(path.dirname(lexPath)));
 const repo = path.dirname(labDir);
 const origin = new URL(base).origin;
 const OLD_REF = process.env.OLD_REF || '40d82b5';   // v8.3.2
-/* v8.6.0 起：學習單位對照（data/canonical-senses.json）新舊版不同時，Y11／Y12 依設計排除對照造成的差異（見 tests/data-changes.cjs） */
+/* v8.8.0 起：學習單位對照（data/canonical-senses.json）新舊版不同時，Y11／Y12 依設計排除對照造成的差異（見 tests/data-changes.cjs） */
 const DC = require('./data-changes.cjs');
 const CANON_NOW = JSON.parse(fs.readFileSync(path.join(labDir, 'data/canonical-senses.json'), 'utf8'));
 const CANON_OLD = JSON.parse(execFileSync('git', ['show', `${OLD_REF}:lab/data/canonical-senses.json`], { cwd: repo, maxBuffer: 1 << 30 }));
@@ -494,7 +494,7 @@ const consistent = st => st.every(x => (x.exp === 'true') === x.shown && x.shown
         if (k === 'appearance') { a = a.replace(/\s*首頁學習功能卡片學習總覽上[\s\S]*?依裝置展開收合/, ''); oc = oc.filter(x => !/data-home-tools/.test(x)); }
         if (k === 'privacy') { a = a.replace('動態效果與首頁卡片收合恢復預設', 'HOME-RESET'); b = b.replace('動態效果與首頁「詳細學習統計」收合恢復預設', 'HOME-RESET'); }
         if (k === 'guide') { a = a.replace(/收合首頁功能卡片學習總覽右上方[\s\S]*?網站會記住妳的選擇。/, 'GUIDE-11'); b = b.replace(/查看詳細學習統計學習總覽下方[\s\S]*?網站會記住妳展開或收合的選擇。/, 'GUIDE-11'); oc = oc.map(x => x.replace('收合首頁功能卡片', 'GUIDE-11')); nc = nc.map(x => x.replace('查看詳細學習統計', 'GUIDE-11')); }
-        /* v8.6.0 起：學習單位對照更新（feature 整併，mapHash 改變）時，字庫資訊的學習單位數、合併組數與「對照第 N 版」依設計改變；
+        /* v8.8.0 起：學習單位對照更新（feature 整併，mapHash 改變）時，字庫資訊的學習單位數、合併組數與「對照第 N 版」依設計改變；
            新版必須顯示目前對照檔的數字，舊版必須顯示舊對照檔的數字，其餘文字逐字比對 */
         if (CANON_CHANGED && (k === 'about' || k === 'privacy')) {
           const canonNums = (t, c, tag) => {
@@ -532,7 +532,7 @@ const consistent = st => st.every(x => (x.exp === 'true') === x.shown && x.shown
       let b = await p.evaluate(dumpAll);
       const lv = await p.evaluate(async ids => { const S = await import(new URL('js/store.js', location.href).href); return ids.map(id => S.getSenseLevel(id)); }, sd.senses);
       await c.close();
-      /* v8.6.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
+      /* v8.8.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
       let stripped = [];
       if (CANON_CHANGED) [a, b, stripped] = DC.stripCanonUpgrade(a, b);
       const VOLATILE = ['gsatVocabLab.lastView.v1'];

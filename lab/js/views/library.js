@@ -663,7 +663,7 @@ export function createLibraryView(root, { mode, listKey }) {
     const extOk = S.showExtended || extOpen.has(id);
     const seen = new Set();
     let hiddenExt = 0;
-    /* v8.6.0：人工確認的詞條（例：feature）依確認的用法順序列出，每個用法只出現一次（不依出處分組）；
+    /* v8.8.0：人工確認的詞條（例：feature）依確認的用法順序列出，每個用法只出現一次（不依出處分組）；
        有年度／大題／來源／類別條件時，只列出有符合出處的用法（複合欄位也列出的用法同樣算） */
     if (e._.curated) {
       const list = [];
@@ -719,7 +719,7 @@ export function createLibraryView(root, { mode, listKey }) {
     return html;
   }
   /*
-    v8.6.0：人工確認的用法（curated）的顯示
+    v8.8.0：人工確認的用法（curated）的顯示
     - 字義：人工確認的詞性＋句型＋中文；各出處的原始寫法收在「各出處原始寫法」。
     - 例句：每句標出自己的來源與角色（原題義／延伸義／補充）；完全相同的例句合併並列出所有出處；有條件時只列符合條件的出處的例句。
     - 歷屆出處：每個出處一個標籤；複合欄位也列出這個用法時標「複合欄位」（沒有例句）。

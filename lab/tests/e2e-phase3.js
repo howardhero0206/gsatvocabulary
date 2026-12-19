@@ -44,7 +44,7 @@ const multiPos = e => new Set((e.pos || []).map(p => String(p).toLowerCase()).fi
 const canonPath = path.join(dataDir, 'canonical-senses.json');
 const CANON = fs.existsSync(canonPath) ? JSON.parse(fs.readFileSync(canonPath, 'utf8')) : null;
 const canonOf = new Map();
-/* v8.6.0：人工確認的用法整併（curated）另有 covers＝複合欄位也列出這個用法的出處；篩選也會找到（與網站 data.js、tests/canon-model.js 相同） */
+/* v8.8.0：人工確認的用法整併（curated）另有 covers＝複合欄位也列出這個用法的出處；篩選也會找到（與網站 data.js、tests/canon-model.js 相同） */
 const coversOf = new Map();
 if (CANON) CANON.groups.forEach(g => { g.members.forEach(m => canonOf.set(m, g.id)); if (g.covers && g.covers.length) coversOf.set(g.id, g.covers.map(c => c.senseId)); });
 const cid = id => canonOf.get(id) || id;

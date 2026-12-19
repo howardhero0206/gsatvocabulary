@@ -1,10 +1,10 @@
 /* ==========================================================================
-   v8.6.0 端對端測試：feature 的用法整併與熟悉度標記（Howard 2026-12-18 的驗收項目）
+   v8.8.0 端對端測試：feature 的用法整併與熟悉度標記（Howard 2026-12-18 的驗收項目）
    需求：Node.js 20+、git 與 Playwright（Chromium）。只在本機執行，不連到正式網址或任何外部服務。
    用法（repo 根目錄）：
      1. python3 -m http.server 8000
-     2. node lab/tests/e2e-v8-6-0.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/v8-6-0-out
-   會在 repo 根目錄建立暫存資料夾 _old860/lab（OLD_REF，預設 v8.5.0＝017827a），用來模擬「v8.5.0 留下的學習紀錄 → 更新到 v8.6.0」；
+     2. node lab/tests/e2e-v8-8-0.js http://localhost:8000/lab/ lab/data/lexicon.json /tmp/v8-8-0-out
+   會在 repo 根目錄建立暫存資料夾 _old880/lab（OLD_REF，預設 v8.7.0＝0f70ed1），用來模擬「v8.7.0 留下的學習紀錄 → 更新到 v8.8.0」；
    結束時刪除。ONLY=E01,E05 只跑部分項目。截圖輸出到 <out>/shots（給 Howard 看的截圖用 deviceScaleFactor 2）。
      E01 搜尋 feature：同一個詞條下 4 種用法（順序、詞性、句型、中文）；及物義列出 112、114、115 的出處與例句，每句標出來源與角色；
          112 不及物義顯示校訂後的譯文（標「譯文已校訂」，原譯在提示中）；各出處原始寫法可展開
@@ -13,7 +13,7 @@
      E04 標記：及物義標「不熟」→ 重新整理 → 從 112、114、115 的篩選結果進入都看到同一筆「不熟」；只寫入一筆紀錄；
          其他三種用法各自標記、互不影響
      E05 單字卡：以字庫「feature」搜尋結果開始單字卡，每種用法只有一張卡（及物義一張）
-     E06 舊紀錄（v8.5.0 → v8.6.0）：同義舊紀錄依現有規則合併（最近一次操作優先）、複合欄位的原紀錄原樣保留且不轉移熟悉度、
+     E06 舊紀錄（v8.7.0 → v8.8.0）：同義舊紀錄依現有規則合併（最近一次操作優先）、複合欄位的原紀錄原樣保留且不轉移熟悉度、
          收藏跟著例句用法、作答紀錄與單字本改用整合後的 ID、整合前備份（canonicalMigrationBackup:2）、設定頁說明
      E07 畫面：名詞「特徵、特色」尚未評定時顯示舊紀錄提示；評定後提示消失；重新整理兩次結果不變（冪等）
      E08 匯入舊備份（含 v8.3.0 以前的舊 ID 與複合欄位）：同義合併、複合欄位不轉移熟悉度
@@ -27,14 +27,14 @@ const { execFileSync } = require('child_process');
 
 const base = process.argv[2];
 const lexPath = process.argv[3];
-const out = process.argv[4] || '/tmp/v8-6-0-out';
+const out = process.argv[4] || '/tmp/v8-8-0-out';
 const shots = path.join(out, 'shots');
 fs.mkdirSync(shots, { recursive: true });
 const labDir = path.resolve(path.dirname(path.dirname(lexPath)));
 const repo = path.dirname(labDir);
 const origin = new URL(base).origin;
-const OLD_REF = process.env.OLD_REF || '017827a';   // v8.5.0（PR #24 合併）
-const OLD = `${origin}/_old860/lab/`;
+const OLD_REF = process.env.OLD_REF || '0f70ed1';   // v8.7.0（PR #26 合併）
+const OLD = `${origin}/_old880/lab/`;
 const DESK = { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 };
 const DESK2 = { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 };
 const PHONE = (w, dsf = 1) => ({ viewport: { width: w, height: w <= 320 ? 568 : 844 }, deviceScaleFactor: dsf, isMobile: true, hasTouch: true });
@@ -56,7 +56,7 @@ async function step(id, area, name, fn) {
   catch (e) { const m = e && e.message ? e.message.split('\n') : [String(e)]; rec(id, area, name, false, 'exception: ' + m[0]); }
 }
 function prepareOld() {
-  const old = path.join(repo, '_old860');
+  const old = path.join(repo, '_old880');
   fs.rmSync(old, { recursive: true, force: true });
   fs.mkdirSync(old, { recursive: true });
   const tar = execFileSync('git', ['archive', OLD_REF, 'lab'], { cwd: repo, maxBuffer: 512 * 1024 * 1024 });
@@ -152,7 +152,7 @@ async function setLevel(p, sid, v) {
   await p.evaluate(async () => (await import(new URL('js/store.js', location.href).href)).whenSaved());
 }
 
-/* ------------------------------ v8.5.0 的學習紀錄 ------------------------------ */
+/* ------------------------------ v8.7.0 的學習紀錄 ------------------------------ */
 function oldFixture(T) {
   const S = (id, level, at, fav = false) => ({ id, entryId: FEAT, level, fav, favAt: fav ? at : null, firstStudiedAt: at - DAY, lastStudiedAt: at, updatedAt: at });
   const L = (logId, at, senseId, rating) => ({ logId, v: 1, at, source: 'flashcards', senseId, entryId: FEAT, rating, grade: { again: 1, hard: 2, good: 3, mastered: 4 }[rating], levelBefore: null, levelAfter: null, mode: 'en-zh', cardUnit: 'sense', cardKey: senseId, sessionId: 'SEED860', flipped: true, revisit: false, elapsedMs: 3000 });
@@ -260,11 +260,11 @@ function oldFixture(T) {
     allErrs.push(...E1);
     await C1.close();
 
-    /* ============================================================ E06～E08：v8.5.0 的學習紀錄 */
+    /* ============================================================ E06～E08：v8.7.0 的學習紀錄 */
     const C2 = await browser.newContext(DESK2);
     const P2 = await C2.newPage(); const E2 = watch(P2);
     let fx = null;
-    await step('E06', '舊紀錄', 'v8.5.0 → v8.6.0：同義合併（最近一次操作優先）、複合欄位原紀錄保留且不轉移熟悉度、收藏跟著例句用法、作答紀錄與單字本、整合前備份、設定頁說明', async () => {
+    await step('E06', '舊紀錄', 'v8.7.0 → v8.8.0：同義合併（最近一次操作優先）、複合欄位原紀錄保留且不轉移熟悉度、收藏跟著例句用法、作答紀錄與單字本、整合前備份、設定頁說明', async () => {
       await boot(P2, OLD + '#/');
       fx = oldFixture(T);
       await IDB.put(P2, 'senseStates', fx.senses);
@@ -295,7 +295,7 @@ function oldFixture(T) {
         settings: /2 筆複合字義的舊熟悉度已原樣保留/.test(set) && /1 個義項的熟悉度不同/.test(set),
       };
       const bad = Object.entries(checks).filter(([, v]) => !v).map(([k]) => k);
-      return { ok: !bad.length && v0 === 'v8.5.0', detail: `${v0} → v8.6.0；未通過：${bad.join('、') || '無'}；熟悉度 不及物義 ${S(VI).level}、及物義 ${S(VT).level}（收藏 ${S(VT).fav}）、名詞特徵 ${S(NT).level || 0}、專題報導 ${S(NS).level}；原紀錄 ${legacy ? Object.entries(legacy.items).map(([k, v]) => k + '=' + v.rec.level + (v.rec.fav ? '★' : '')).join('、') : '無'}；作答紀錄 ${logs.map(l => l.logId + '→' + l.senseId).join('、')}；單字本 ${list && list.items.map(i => i.id).join(',')}；設定「${set}」` };
+      return { ok: !bad.length && v0 === 'v8.7.0', detail: `${v0} → v8.8.0；未通過：${bad.join('、') || '無'}；熟悉度 不及物義 ${S(VI).level}、及物義 ${S(VT).level}（收藏 ${S(VT).fav}）、名詞特徵 ${S(NT).level || 0}、專題報導 ${S(NS).level}；原紀錄 ${legacy ? Object.entries(legacy.items).map(([k, v]) => k + '=' + v.rec.level + (v.rec.fav ? '★' : '')).join('、') : '無'}；作答紀錄 ${logs.map(l => l.logId + '→' + l.senseId).join('、')}；單字本 ${list && list.items.map(i => i.id).join(',')}；設定「${set}」` };
     });
 
     await step('E07', '舊紀錄', '畫面：名詞「特徵、特色」尚未評定時顯示舊紀錄提示（112、115 複合欄位）；評定後提示消失；重新整理兩次結果不變', async () => {
@@ -383,7 +383,7 @@ function oldFixture(T) {
     await browser.close();
     cleanOld();
     const fail = results.filter(r => !r.ok);
-    fs.writeFileSync(path.join(out, 'results-v8-6-0.json'), JSON.stringify(results, null, 2));
+    fs.writeFileSync(path.join(out, 'results-v8-8-0.json'), JSON.stringify(results, null, 2));
     console.log(`\n${results.length - fail.length}/${results.length} 通過`);
     process.exit(fail.length ? 1 : 0);
   }

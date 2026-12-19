@@ -15,9 +15,11 @@
 >
 > v8.4.0（學習總覽改版與手機底部導覽）只修改學習總覽的版面、手機底部導覽與設定頁，沒有修改字庫、題庫、學習紀錄或任何資料結構，也沒有新增儲存鍵；「詳細學習統計」的展開狀態是既有 `gsatVocabLab.settings.v1` 的選填欄位 `homeDetails`（見 `STORAGE.md`）。
 >
+> v8.7.0（學習總覽「資料與版本」更新按鈕）只修改學習總覽的標題列與新增面板（`js/views/home.js`、`css/app.css`），`js/pwa.js` 只新增讀取既有 `gsatVocabLab.pwa.v1` 的 `lastCheck` 的函式；沒有修改字庫、題庫、學習紀錄或任何資料結構，也沒有新增儲存鍵。
+>
 > v8.5.0（自我測驗設定頁改版）只修改自我測驗設定頁的版面（`js/views/quiz.js`、`css/quiz.css`、`js/ui.js` 對話框可加樣式），沒有修改字庫、題庫、學習紀錄或任何資料結構，也沒有新增儲存鍵；測驗條件仍存在既有 `gsatVocabLab.quiz.settings.v1` 的 `lastConfig`，格式不變。
 >
-> v8.6.0（feature 的用法整併）**沒有修改 `lexicon.json`**：在對照層新增 Howard 確認的「人工確認的用法」（第 15.5 節），feature 的 14 個原始字義整併為 4 種用法，學習單位 2,454 → 2,450（mapVersion 2）；112 原題義例句只在網站顯示校訂後的中文（字庫保留原譯）。複合欄位的舊熟悉度原樣保留在 `meta` 的 `canonicalLegacy`（見 `STORAGE.md` 第 11.4 節）。
+> v8.8.0（feature 的用法整併）**沒有修改 `lexicon.json`**：在對照層新增 Howard 確認的「人工確認的用法」（第 15.5 節），feature 的 14 個原始字義整併為 4 種用法，學習單位 2,454 → 2,450（mapVersion 2）；112 原題義例句只在網站顯示校訂後的中文（字庫保留原譯）。複合欄位的舊熟悉度原樣保留在 `meta` 的 `canonicalLegacy`（見 `STORAGE.md` 第 11.4 節）。
 >
 > v8.4.1（字庫搜尋完全相同的單字排最前）只修改搜尋結果的排列順序（`js/search.js` 的 `matchRank()`，規則見 `docs/v8.4.1-notes.md`），沒有修改字庫、題庫、學習紀錄或任何資料結構，也沒有新增儲存鍵；搜尋字與篩選仍存在既有的 `gsatVocabLab.ui.v1`，格式不變。
 > v8.2.3（測驗個別字義收藏）沒有修改字庫、題庫或資料結構：測驗中的字義星星沿用既有的 `senseStates.fav`（見 `STORAGE.md`），IndexedDB 仍為 v1、備份格式仍為 v6。
@@ -487,9 +489,9 @@ Phase 7 **沒有新增或修改 `lab/data/` 下的任何檔案**；字庫、索�
 
 學習紀錄如何改用 canonical ID，見 [`STORAGE.md`](STORAGE.md) 第 11 節；整合結果與完整清單見 `docs/reports/canonical-report.md`、`canonical-groups.csv`。
 
-### 15.5 人工確認的用法 `curated`（v8.6.0 起）
+### 15.5 人工確認的用法 `curated`（v8.8.0 起）
 
-自動規則（15.1）不合併「一格寫了兩個以上詞性」的複合欄位，也不合併文字不同的同義字義。Howard 逐一確認過的詞條改寫在 `data/canonical/decisions.json` 的 `curated`，依「詞性＋實際字義」把該詞條的**每一個**原始字義分到一個用法（v8.6.0：`feature` E00329，4 種用法）：
+自動規則（15.1）不合併「一格寫了兩個以上詞性」的複合欄位，也不合併文字不同的同義字義。Howard 逐一確認過的詞條改寫在 `data/canonical/decisions.json` 的 `curated`，依「詞性＋實際字義」把該詞條的**每一個**原始字義分到一個用法（v8.8.0：`feature` E00329，4 種用法）：
 
 ```json
 "curated": [{

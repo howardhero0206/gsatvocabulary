@@ -203,7 +203,7 @@ function lastActByRaw(logs) {
 function summarizeAbsorb(r) {
   const rules = {};
   r.conflicts.forEach(c => { rules[c.rule] = (rules[c.rule] || 0) + 1; });
-  /* v8.6.0：複合欄位的舊紀錄（熟悉度不併入任何用法，原紀錄另外保留） */
+  /* v8.8.0：複合欄位的舊紀錄（熟悉度不併入任何用法，原紀錄另外保留） */
   const legacy = (r.legacy || []).map(x => ({ id: x.id, level: x.level, fav: x.fav, unit: x.unit, covers: x.covers }));
   return { aliasRecords: r.aliases, units: r.groups, conflicts: r.conflicts.slice(0, CONFLICT_MAX), conflictCount: r.conflicts.length, rules, legacy, legacyCount: legacy.length };
 }
