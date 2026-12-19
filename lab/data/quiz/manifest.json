@@ -27,8 +27,8 @@
         "target-not-clean": 15
       },
       "senses": 1630,
-      "sha256": "9fab3aa5d014ab3ecda57ecea2bc29d45fd5fe8c318174d4ed9dde221acd85fc",
-      "bytes": 1591938
+      "sha256": "4011840a6b40e8fabfdc38deca94715de6d218f6032f3755dfb874cb72bc2ddd",
+      "bytes": 1591978
     },
     "word-choice": {
       "label": "中翻英四選一",
@@ -94,8 +94,8 @@
         "multiple-blanks": 1
       },
       "senses": 1995,
-      "sha256": "5978402af787ca94eaa7b67e2cd95a624b11b26d23856fa1f98518396e6b6c9c",
-      "bytes": 1926287
+      "sha256": "f99df017e5039826ad3b20d36d95fb98ef78670c2a54606469e70888106e78d3",
+      "bytes": 1926327
     },
     "cloze-typing": {
       "label": "英文例句填空",
@@ -116,8 +116,8 @@
         "cloze-compound": 2
       },
       "senses": 2445,
-      "sha256": "2f5d8391989f4a3b536bc1def1f4c9edee00b6e0af6e0228357ebe63c29b63bb",
-      "bytes": 1726306
+      "sha256": "ad9a6d537631d33ebf91cb86fbacb827fe3865aae8eb2eb2a283078c15d2f09d",
+      "bytes": 1726346
     },
     "listening": {
       "label": "聽音辨義",
@@ -182,8 +182,8 @@
         "multiple-occurrences": 1
       },
       "senses": 2001,
-      "sha256": "88789e0c7e6bd25cfa6a833a6c014ebe7b2b2ab62519e5e072f16bb1a6cb8a04",
-      "bytes": 1687319
+      "sha256": "ed843ca150d90fbd2f4af37a73df4ade3f9346311174fad53ae6c061a049fc01",
+      "bytes": 1687359
     },
     "polysemy": {
       "label": "多義字辨識",
@@ -203,8 +203,8 @@
         "cloze-compound": 2
       },
       "senses": 318,
-      "sha256": "b92d0521d6d8e2014ae94c7aad0676ac812e12f62b43ea2df7883357c4e2794c",
-      "bytes": 334724
+      "sha256": "f9f2d5d32c2db7c39c8440c2d7cd631c93014f7ead72dc49e9f44aaf4fdec41e",
+      "bytes": 334764
     },
     "rare-sense": {
       "label": "熟字僻義測驗",
@@ -315,7 +315,7 @@
     "excludeDistractors": 128,
     "acceptAnswers": 7,
     "explanationNotes": 5,
-    "exampleFixes": 4,
+    "exampleFixes": 5,
     "matchingConflicts": 35,
     "glossFixes": 2,
     "targetFixes": 5

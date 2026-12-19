@@ -203,7 +203,9 @@ function lastActByRaw(logs) {
 function summarizeAbsorb(r) {
   const rules = {};
   r.conflicts.forEach(c => { rules[c.rule] = (rules[c.rule] || 0) + 1; });
-  return { aliasRecords: r.aliases, units: r.groups, conflicts: r.conflicts.slice(0, CONFLICT_MAX), conflictCount: r.conflicts.length, rules };
+  /* v8.8.0：複合欄位的舊紀錄（熟悉度不併入任何用法，原紀錄另外保留） */
+  const legacy = (r.legacy || []).map(x => ({ id: x.id, level: x.level, fav: x.fav, unit: x.unit, covers: x.covers }));
+  return { aliasRecords: r.aliases, units: r.groups, conflicts: r.conflicts.slice(0, CONFLICT_MAX), conflictCount: r.conflicts.length, rules, legacy, legacyCount: legacy.length };
 }
 
 export async function runEarly() {
@@ -220,7 +222,7 @@ export async function runEarly() {
     const strayLogs = rawLogs.some(r => r && isA(r.senseId));
     const ab = await store.absorbAliases(actAt);
     const lg = strayLogs ? await reviewlog.canonicalizeStored() : 0;
-    early = { full: false, info, t0, sweep: { senses: ab.aliases, logs: lg, conflicts: ab.conflicts.length } };
+    early = { full: false, info, t0, sweep: { senses: ab.aliases, logs: lg, conflicts: ab.conflicts.length, legacy: (ab.legacy || []).length } };
     return early;
   }
   const snap = await rawSnapshot();
@@ -290,6 +292,7 @@ export function summaryText() {
   if (n || s.aliasRecords) parts.push(`合併 ${s.aliasRecords || n} 筆舊字義紀錄`);
   else parts.push('沒有需要合併的紀錄');
   if (s.conflictCount) parts.push(`${s.conflictCount} 個義項的熟悉度不同，已依規則取用`);
+  if (s.legacyCount) parts.push(`${s.legacyCount} 筆複合字義的舊熟悉度已原樣保留（拆出來的用法請重新評定）`);
   if (r.reviewLogs && r.reviewLogs.rewritten) parts.push(`作答紀錄 ${r.reviewLogs.rewritten} 筆改用整合後的 ID`);
   return parts.join('，');
 }

@@ -35,6 +35,11 @@ const DAY = 86400000;
 const CALL = 'R111-0087-O', CALL113 = 'R113-0041-O';          // call for「需要」111 原題義＋113 原題義
 const EDGE = 'R111-0102-X1', EDGE113 = 'R113-0103-O';         // edge「優勢」111 延伸義＋113 原題義
 const FEAT = 'R114-0128-O', FEAT115 = 'R115-0223-O';          // feature 同義（只有 115 的舊紀錄）
+/* v8.8.0：數量與 ID 改由目前的對照檔讀取（feature 由 Howard 確認整併為 4 種用法：2,454 → 2,450、mapVersion 2；
+   R114-0128-O 整併到及物義 R112-0141-X3，舊 ID 仍對照到同一個學習單位） */
+const CANON_NOW = JSON.parse(fs.readFileSync(path.join(labDir, 'data/canonical-senses.json'), 'utf8'));
+const UNITS = CANON_NOW.counts.canonicalSenses, UNITS_TXT = UNITS.toLocaleString('en-US'), MAPV = CANON_NOW.mapVersion;
+const FEAT_C = (CANON_NOW.groups.find(g => g.members.includes(FEAT)) || { id: FEAT }).id;
 const ARISE = 'R113-0169-O', ARISE115 = 'R115-0198-O';        // arise（匯入舊備份測試）
 
 const results = [];
@@ -191,7 +196,7 @@ async function seedLegacy(p, T) {
   await IDB.put(p, 'studyPlans', fx.plans);
   return fx;
 }
-const isAliasId = id => [CALL113, EDGE113, FEAT115, ARISE115].includes(id);
+const isAliasId = id => [CALL113, EDGE113, FEAT115, ARISE115].concat(FEAT_C !== FEAT ? [FEAT] : []).includes(id);
 
 (async () => {
   const cleanOld = prepareOld();
@@ -200,7 +205,7 @@ const isAliasId = id => [CALL113, EDGE113, FEAT115, ARISE115].includes(id);
   let M = null;   // 遷移測試共用的瀏覽器內容
   try {
     /* ============================================================ H01 */
-    await step('H01', '資料', '新使用者：868 個詞條、2,454 個字義（原始 2,616 個字義全部保留）；遷移標記完成；沒有錯誤', async () => {
+    await step('H01', '資料', `新使用者：868 個詞條、${UNITS_TXT} 個字義（原始 2,616 個字義全部保留）；遷移標記完成；沒有錯誤`, async () => {
       const c = await browser.newContext(DESK);
       const p = await c.newPage(); const errs = watch(p);
       const b = await boot(p, base + '#/library');
@@ -211,7 +216,7 @@ const isAliasId = id => [CALL113, EDGE113, FEAT115, ARISE115].includes(id);
       await p.goto(base + '#/settings?section=privacy'); await p.waitForSelector('[data-k="canon-migration"]');
       const txt = (await p.textContent('[data-k="canon-migration"]')).trim();
       await c.close();
-      const ok = b === true && /868 個詞條、2,454 個字義/.test(head) && info.entries === 868 && info.senses === 2454 && info.raw === 2616 && info.rawMap === 2616 && info.canon.ok && info.canon.mapVersion === 1
+      const ok = b === true && new RegExp(`868 個詞條、${UNITS_TXT} 個字義`).test(head) && info.entries === 868 && info.senses === UNITS && info.raw === 2616 && info.rawMap === 2616 && info.canon.ok && info.canon.mapVersion === MAPV
         && marker && marker.state === 'done' && marker.mapHash === info.canon.mapHash && /已完成/.test(txt) && !errs.length;
       return { ok, detail: `標題「${head.slice(0, 60)}」；資料 ${info.entries} 詞條、${info.senses} 學習單位、原始 ${info.raw}；對照 v${info.canon.mapVersion}／${info.canon.mapHash}；標記 ${marker && marker.state}；設定頁「${txt}」；錯誤 ${errs.length}${errs.length ? '：' + errs[0] : ''}` };
     });
@@ -316,7 +321,7 @@ const isAliasId = id => [CALL113, EDGE113, FEAT115, ARISE115].includes(id);
       return { ok, detail: `111＋113：${r.n} 個學習單位（不重複 ${r.uniq}，應為 ${r.want}；原始字義 ${r.raw111113}）；牌組 ${r.cards} 張、不重複 ${r.cardsUniq}；實際開始 ${sess.cards.length} 張、義項重複 ${sids.length - new Set(sids).size}` };
     });
 
-    await step('H13', '統計', '學習統計：學習總覽、字庫、學習分析的字義總數都是 2,454；各年度字義數＝不重複學習單位數', async () => {
+    await step('H13', '統計', `學習統計：學習總覽、字庫、學習分析的字義總數都是 ${UNITS_TXT}；各年度字義數＝不重複學習單位數`, async () => {
       await P1.goto(base + '#/'); await P1.waitForSelector('.home-stats, .stats');
       const home = (await P1.textContent('[data-hstat="senses"]')).replace(/\s+/g, ' ');   // v8.4.0：可學字義在首頁四格
       const st = await P1.evaluate(async () => {
@@ -327,9 +332,9 @@ const isAliasId = id => [CALL113, EDGE113, FEAT115, ARISE115].includes(id);
       });
       await P1.goto(base + '#/analytics'); await P1.waitForTimeout(2500);
       const an = (await P1.textContent('main')).replace(/\s+/g, ' ');
-      const want = { 111: 477, 112: 489, 113: 493, 114: 504, 115: 618 };
+      const want = Object.fromEntries(Object.entries(CANON_NOW.counts.byYear).map(([y, v]) => [y, v.canonicalSenses]));   // v8.3.0：477／489／493／504／618
       const yearsOk = !st.years || Object.keys(want).every(y => st.years[y] === want[y]);
-      const ok = st.senses === 2454 && /2,454/.test(home) && yearsOk && !/2,616/.test(an);
+      const ok = st.senses === UNITS && new RegExp(UNITS_TXT).test(home) && yearsOk && !/2,616/.test(an);
       return { ok, detail: `總覽「${home.slice(0, 50)}」；computeStats ${st.senses}；各年度 ${st.years ? JSON.stringify(st.years) : '（無年度統計）'}；學習分析頁含 2,616 ${/2,616/.test(an)}` };
     });
 
@@ -405,9 +410,9 @@ const isAliasId = id => [CALL113, EDGE113, FEAT115, ARISE115].includes(id);
       const mn = await IDB.meta(P2, 'mineNotes');
       const mt = await IDB.meta(P2, 'mineTags');
       const marker = await IDB.meta(P2, 'canonicalMigration');
-      const backupRec = await IDB.meta(P2, 'canonicalMigrationBackup:1');
+      const backupRec = await IDB.meta(P2, 'canonicalMigrationBackup:' + MAPV);
       const S = id => senses.find(r => r.id === id) || {};
-      const call = S(CALL), edge = S(EDGE), feat = S(FEAT);
+      const call = S(CALL), edge = S(EDGE), feat = S(FEAT_C);
       const callState = states.find(s => s.senseId === CALL);
       const list = lists.find(l => l.id === 'LSEEDLIST01');
       const plan = plans.find(p => p.id === 'PSEEDPLAN01');
@@ -421,7 +426,7 @@ const isAliasId = id => [CALL113, EDGE113, FEAT115, ARISE115].includes(id);
         srs: !!callState && callState.reviews >= 3 && oldAliasStates.includes(CALL113),
         results: results.length === 2 && results.every(r => r.senseId === CALL) && results.find(r => r.resultId === 'QSEED1-0').srcSenseId === CALL113,
         quizNotes: qn && Object.keys(qn).length === 1 && /113 錯題筆記/.test(qn[CALL].note) && /111 錯題筆記/.test(qn[CALL].note),
-        list: list && JSON.stringify(list.items.map(i => i.id)) === JSON.stringify([CALL, FEAT]),
+        list: list && JSON.stringify(list.items.map(i => i.id)) === JSON.stringify([CALL, FEAT_C]),
         notes: note && /111 我的筆記/.test(noteTxt) && /113 我的筆記/.test(noteTxt) && /call 叫 for 為了/.test(noteTxt) && !mn['s:' + CALL113],
         tags: mt && mt.links['s:' + CALL] && mt.links['s:' + CALL].t.sort().join() === 'T-again,T-exam' && !mt.links['s:' + CALL113],
         plan: plan && JSON.stringify(plan.senseIds) === JSON.stringify([CALL, EDGE]) && plan.baseline.levels === '12',
@@ -449,12 +454,12 @@ const isAliasId = id => [CALL113, EDGE113, FEAT115, ARISE115].includes(id);
     await step('H09', '冪等', '重新整理兩次：不再遷移（標記時間不變）、資料完全相同、備份保留第一份', async () => {
       const dump = async () => JSON.stringify({ s: (await IDB.all(P2, 'senseStates')).sort((a, b) => (a.id < b.id ? -1 : 1)), l: (await IDB.all(P2, 'reviewLogs')).sort((a, b) => (a.logId < b.logId ? -1 : 1)), r: await IDB.all(P2, 'quizResults'), w: await IDB.all(P2, 'wordLists'), p: (await IDB.all(P2, 'studyPlans')).map(x => ({ ...x, updatedAt: 0 })), qn: await IDB.meta(P2, 'quizNotes'), mn: await IDB.meta(P2, 'mineNotes'), mt: await IDB.meta(P2, 'mineTags') });
       const m0 = await IDB.meta(P2, 'canonicalMigration');
-      const b0 = await IDB.meta(P2, 'canonicalMigrationBackup:1');
+      const b0 = await IDB.meta(P2, 'canonicalMigrationBackup:' + MAPV);
       const d0 = await dump();
       await boot(P2, base + '#/'); await P2.waitForTimeout(600);
       await boot(P2, base + '#/'); await P2.waitForTimeout(600);
       const m1 = await IDB.meta(P2, 'canonicalMigration');
-      const b1 = await IDB.meta(P2, 'canonicalMigrationBackup:1');
+      const b1 = await IDB.meta(P2, 'canonicalMigrationBackup:' + MAPV);
       const d1 = await dump();
       const ok = m0.at === m1.at && b0.at === b1.at && d0 === d1;
       return { ok, detail: `標記時間 ${m0.at === m1.at ? '不變' : '改變'}；備份時間 ${b0.at === b1.at ? '不變' : '改變'}；資料 ${d0 === d1 ? '完全相同' : '有差異'}（${d0.length} 字元）` };

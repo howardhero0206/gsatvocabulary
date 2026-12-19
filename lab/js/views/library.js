@@ -6,7 +6,7 @@
 import * as store from '../store.js';
 import { LEVELS, levelLabel } from '../levels.js';
 import { getData, splitPos, POS_GROUPS, TYPE_FILTERS, KIND_LABELS } from '../data.js';
-import { occMatch, homeOf, occSourceLabel, occKindLabel } from '../canon.js';
+import { occMatch, homeOf, occSourceLabel, occKindLabel, compoundInfo } from '../canon.js';
 import { SCOPES, SORTS, SENSE_THRESHOLDS, defaultState, sanitizeState, activeFilterCount, hasSenseFilters, filterAndSort } from '../search.js';
 import { getSettings, setSetting, onSettings, getViewState, saveViewState, saveLastView, VIEW_MODES, DISPLAY_OPTIONS, FONT_SCALES } from '../settings.js';
 import { entryLevel, entryMarkedCount, isLearned, isFavAny } from '../progress.js';
@@ -663,6 +663,21 @@ export function createLibraryView(root, { mode, listKey }) {
     const extOk = S.showExtended || extOpen.has(id);
     const seen = new Set();
     let hiddenExt = 0;
+    /* v8.8.0：人工確認的詞條（例：feature）依確認的用法順序列出，每個用法只出現一次（不依出處分組）；
+       有年度／大題／來源／類別條件時，只列出有符合出處的用法（複合欄位也列出的用法同樣算） */
+    if (e._.curated) {
+      const list = [];
+      (e.senses || []).forEach(u => {
+        if (filterOn && !matched.has(u.senseId)) return;
+        if (of && !occMatch(u, of.Y, of.P, of.K, of.O)) return;
+        seen.add(u.senseId);
+        const kind = of ? (u._.occ.some(o => o.kind === 'original' && occMatch({ _: { occ: [o] } }, of.Y, of.P, of.K, of.O)) ? 'original' : 'extended') : u.kind;
+        if (!extOk && kind !== 'original') { hiddenExt++; return; }
+        list.push({ u, r: data.rawSenseById.get(homeOf(u)) || u, single: !!of, of });
+      });
+      const total = (e.senses || []).length;
+      return { groups: list.length ? [{ source: null, senses: list }] : [], hiddenByFilter: filterOn ? total - seen.size : 0, hiddenExt };
+    }
     const groups = e._.groups.map(g => {
       const list = [];
       g.senses.forEach(r => {
@@ -703,6 +718,45 @@ export function createLibraryView(root, { mode, listKey }) {
     if (notes.length) html += `<div class="sense-notes">${notes.join('')}</div>`;
     return html;
   }
+  /*
+    v8.8.0：人工確認的用法（curated）的顯示
+    - 字義：人工確認的詞性＋句型＋中文；各出處的原始寫法收在「各出處原始寫法」。
+    - 例句：每句標出自己的來源與角色（原題義／延伸義／補充）；完全相同的例句合併並列出所有出處；有條件時只列符合條件的出處的例句。
+    - 歷屆出處：每個出處一個標籤；複合欄位也列出這個用法時標「複合欄位」（沒有例句）。
+    - 舊版複合欄位的熟悉度（無法明確歸屬到拆出來的用法）已保留：這個用法尚未評定時提示學生重新評定。
+  */
+  function shortSrc(src) { return src ? `${src.year} ${src.part ? src.part.label : ''} ${src.src || ''}`.replace(/\s+/g, ' ').trim() : ''; }
+  function rawSrcLabel(id) { const r = data.rawSenseById.get(id); return r && r._ && r._.source ? shortSrc(r._.source) : (r ? String(r.year) : ''); }
+  function rawRole(id) { const r = data.rawSenseById.get(id); return r ? (r.slotLabel || (r.kind === 'original' ? '原題義' : '延伸義')) : ''; }
+  function rawHit(id, of) { const r = data.rawSenseById.get(id); return !of || !!(r && occMatch(r, of.Y, of.P, of.K, of.O)); }
+  function curatedExamples(s, of) {
+    const all = (s._ && s._.examples) || [];
+    return of ? all.filter(x => [x.senseId, ...(x.alsoFrom || [])].some(id => rawHit(id, of))) : all;
+  }
+  function exSrcHTML(x) {
+    const ids = [x.senseId, ...(x.alsoFrom || [])];
+    return `<span class="ex-src">${ids.map(id => { const r = data.rawSenseById.get(id); return `<span class="ex-src-one${r && r.kind === 'original' ? ' orig' : ''}">${esc(rawSrcLabel(id))}・${esc(rawRole(id))}</span>`; }).join('')}${x.fixed ? `<span class="ex-fix" title="${esc('原譯：' + (x.zhBefore || ''))}">譯文已校訂</span>` : ''}</span>`;
+  }
+  function curatedOccHTML(s, of) {
+    const occ = (s._ && s._.occ) || [];
+    if (!occ.length) return '';
+    const chip = o => {
+      const hit = of && occMatch({ _: { occ: [o] } }, of.Y, of.P, of.K, of.O);
+      const role = occKindLabel(o);
+      return `<span class="occ-chip${o.kind === 'original' && !o.cover ? ' orig' : ''}${o.cover ? ' cover' : ''}${hit ? ' hit' : ''}" title="${esc((o.source ? srcTitle(o.source) : String(o.year)) + '｜原始寫法：' + (o.text || '') + (o.cover ? '｜其中「' + (o.coverPart || '') + '」屬於這個用法' : ''))}"><b>${esc(String(o.year))}</b> ${esc(shortSrc(o.source).replace(/^\d+\s*/, ''))}・${esc(role)}</span>`;
+    };
+    const rows = occ.map(o => `<li><span class="sr-src">${esc(shortSrc(o.source) || String(o.year))}・${esc(occKindLabel(o))}</span><span class="sr-text">${esc(o.text || '')}</span>${o.cover ? `<span class="sr-part">其中「${esc(o.coverPart || '')}」屬於這個用法，這個欄位的例句屬於其他用法</span>` : ''}</li>`).join('');
+    return `<div class="sense-occ"><span class="sense-occ-lbl">歷屆出處</span>${occ.map(chip).join('')}</div>`
+      + `<details class="sense-raw"><summary>各出處原始寫法（${occ.length}）</summary><ul>${rows}</ul></details>`;
+  }
+  function legacyHintHTML(s, level) {
+    if (level !== 0 || !store.legacyRecs) return '';
+    const ids = [...new Set([...((s._ && s._.members) || []), ...(((s._ && s._.covers) || []).map(c => c.senseId))])].filter(id => compoundInfo(id));
+    const recs = ids.map(id => ({ id, rec: store.legacyRecs(id) })).filter(x => x.rec && x.rec.level > 0);
+    if (!recs.length) return '';
+    return `<p class="sense-legacy" data-legacy="${esc(recs.map(x => x.id).join(' '))}">${icon('info', 'icon-sm')}<span>舊紀錄已保留：${recs.map(x => { const r = data.rawSenseById.get(x.id); return `${esc(rawSrcLabel(x.id))}・${esc(rawRole(x.id))}「${esc(r ? r.text : x.id)}」曾標記為「${esc(levelLabel(x.rec.level))}」`; }).join('；')}。這個欄位現在拆成不同用法，無法確定是哪一個用法，請妳為這個用法重新評定。</span></p>`;
+  }
+
   /* s：學習單位（熟悉度、收藏、排程、筆記都用它的 canonical ID）；view.r：顯示的原始字義；view.single：只顯示該年度內容 */
   function senseHTML(e, s, showEx, view = null) {
     const q = nq();
@@ -711,12 +765,18 @@ export function createLibraryView(root, { mode, listKey }) {
     const r = (view && view.r) || s;
     const single = !!(view && view.single);
     const occ = (s._ && s._.occ) || [];
-    const orig = single ? r.kind === 'original' : s.kind === 'original';
-    const { pos, gap, rest } = splitPos(r);
+    const cur = !!(s._ && s._.curated);
+    const hitOcc = cur && single && view.of ? ((s._ && s._.occ) || []).filter(o => occMatch({ _: { occ: [o] } }, view.of.Y, view.of.P, view.of.K, view.of.O)) : null;
+    const orig = hitOcc ? hitOcc.some(o => o.kind === 'original' && !o.cover) : single ? r.kind === 'original' : s.kind === 'original';
+    const { pos, gap, rest } = splitPos(cur ? s : r);
     const hlDef = q && (sc.includes('en') || sc.includes('zh'));
     const posHTML = pos ? masked(s.senseId + ':p', `<span class="sense-pos">${esc(pos)}</span>`, '詞性', S.showPos, 'mask-pos') + esc(gap) : '';
-    const restHTML = masked(s.senseId + ':d', hlDef ? highlight(rest, q) : esc(rest), '點擊顯示中文意思', S.showMeaning, 'mask-def');
-    const exs = single ? (r.example && (r.example.en || r.example.zh) ? [{ ...r.example, year: r._ ? r._.year : null }] : [])
+    const restHTML = cur
+      ? (s.pattern ? masked(s.senseId + ':pt', `<span class="sense-pattern" lang="en">${hlDef ? highlight(s.pattern, q) : esc(s.pattern)}</span>`, '點擊顯示英文', S.showWord, 'mask-word') + '<span class="sense-sep" aria-hidden="true">｜</span>' : '')
+        + masked(s.senseId + ':d', `<span class="sense-gloss">${hlDef ? highlight(s.gloss || '', q) : esc(s.gloss || '')}</span>`, '點擊顯示中文意思', S.showMeaning, 'mask-def')
+      : masked(s.senseId + ':d', hlDef ? highlight(rest, q) : esc(rest), '點擊顯示中文意思', S.showMeaning, 'mask-def');
+    const exs = cur ? curatedExamples(s, view && view.of)
+      : single ? (r.example && (r.example.en || r.example.zh) ? [{ ...r.example, year: r._ ? r._.year : null }] : [])
       : (s._ && s._.examples ? s._.examples : (s.example && (s.example.en || s.example.zh) ? [s.example] : []));
     let ex = '';
     if (showEx && exs.length) {
@@ -724,6 +784,11 @@ export function createLibraryView(root, { mode, listKey }) {
       const yTag = !single && exs.length > 1;
       ex = exs.map((x, i) => {
         const k = s.senseId + (i ? ':' + i : '');
+        if (cur) {
+          const en = x.en ? `<p class="ex-en">${masked(k + ':en', hlEx ? highlight(x.en, q) : esc(x.en), '點擊顯示英文例句', S.showExEn)}</p>` : '';
+          const zh = x.zh ? `<p class="ex-zh">${masked(k + ':zh', hlEx ? highlight(x.zh, q) : esc(x.zh), '點擊顯示中文翻譯', S.showExZh)}</p>` : '';
+          return `<div class="sense-ex${x.kind === 'original' ? ' orig' : ''}" data-ex-src="${esc(x.senseId)}">${exSrcHTML(x)}${en}${zh}</div>`;
+        }
         const en = x.en ? `<p class="ex-en">${yTag && x.year ? `<span class="ex-year">${x.year}</span>` : ''}${masked(k + ':en', hlEx ? highlight(x.en, q) : esc(x.en), '點擊顯示英文例句', S.showExEn)}</p>` : '';
         const zh = x.zh ? `<p class="ex-zh">${masked(k + ':zh', hlEx ? highlight(x.zh, q) : esc(x.zh), '點擊顯示中文翻譯', S.showExZh)}</p>` : '';
         return `<div class="sense-ex${orig ? ' orig' : ''}">${en}${zh}</div>`;
@@ -731,10 +796,11 @@ export function createLibraryView(root, { mode, listKey }) {
     }
     const time = rec.lastStudiedAt ? `<span class="sense-time" title="首次學習 ${fmtFull(rec.firstStudiedAt)}｜最近學習 ${fmtFull(rec.lastStudiedAt)}">最近學習 ${fmtDate(rec.lastStudiedAt)}</span>` : '';
     const srsChip = srsChipHTML(s.senseId);
-    const kindLabel = r.slotLabel || (orig ? '原題義' : '延伸義');
+    const kindLabel = cur ? (orig ? '原題義' : ((hitOcc && hitOcc[0] ? hitOcc[0].slotLabel : r.slotLabel) || '延伸義')) : (r.slotLabel || (orig ? '原題義' : '延伸義'));
     /* 跨年度出處：列出這個義項在每個年度的出處與類別（同一筆熟悉度、收藏、複習排程） */
     let occHTML = '';
-    if (occ.length > 1) {
+    if (cur) occHTML = curatedOccHTML(s, view && view.of) + legacyHintHTML(s, rec.level);
+    else if (occ.length > 1) {
       const others = single ? occ.filter(o => o.senseId !== r.senseId) : occ;
       const texts = single ? [] : [...new Set(occ.map(o => String(o.text || '')))].filter(t => t && t !== String(r.text || ''));
       occHTML = `<div class="sense-occ">${single ? '<span class="sense-occ-lbl">也出現在</span>' : '<span class="sense-occ-lbl">歷屆出處</span>'}${others.map(o =>

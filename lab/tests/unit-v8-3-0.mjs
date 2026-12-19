@@ -21,18 +21,23 @@
      C17 版本與離線清單：site.js 8.3.0、changelog 一致、sw.js 含 canonical-senses.json、build_offline --check 與介面用字檢查通過
      C18 儲存：IndexedDB v1、備份 v6 不變；新增的儲存操作只在 canonmigrate.js（兩個專案前綴的鍵）；不清除資料、不刪資料庫或快取
    需要 git（C01 比對 v8.2.4＝d48a48d）。ONLY=C01,C05 只跑指定項目。
+   v8.8.0：feature 由 Howard 確認整併為 4 種用法（decisions.json curated，見 unit-v8-8-0.mjs）——
+     學習單位 2,454 → 2,450、對照 mapVersion 2；人工確認的組另依 curated 規則檢查（C03／C04 不套用自動合併規則）；
+     題庫只允許 112 例句中文校訂造成的 translation 差異（tests/data-changes.cjs）；出處含「複合欄位也列出這個用法」（covers）。
    ========================================================================== */
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { resolve, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const lab = resolve(here, '..');
 const repo = resolve(lab, '..');
 const lexPath = resolve(process.argv[2] || resolve(lab, 'data/lexicon.json'));
 const git = (...a) => execFileSync('git', a, { cwd: repo, maxBuffer: 512 * 1024 * 1024 });
+const DC = createRequire(import.meta.url)('./data-changes.cjs');
 const OLD_REF = process.env.OLD_REF || 'd48a48d';   // v8.2.4（PR #16 合併）
 
 globalThis.fetch = async url => {
@@ -82,6 +87,12 @@ async function check(id, name, fn) {
   console.log(ok ? 'PASS' : 'FAIL', id, name, detail ? '— ' + detail : '');
 }
 const groups = CANON.groups;
+/* v8.8.0：人工確認的用法（curated）——不套用自動合併規則，改由 build_canonical 的 curated 檢查與 unit-v8-8-0 驗證 */
+const CURATED = new Set(groups.filter(g => g.basis === 'curated').map(g => g.id));
+const coverOcc = new Map(); groups.forEach(g => (g.covers || []).forEach(c => { if (!coverOcc.has(g.id)) coverOcc.set(g.id, []); coverOcc.get(g.id).push(c.senseId); }));
+const EXFIX = CANON.exampleFixes || {};
+const fixedEx = (id, ex) => (ex && EXFIX[id] && ex.zh === EXFIX[id].zhBefore ? { ...ex, zh: EXFIX[id].zh } : ex);
+const EXPECT = { units: 2450, groups: 146, merged: 145, aliases: 166, mapVersion: 2, years: { 111: 477, 112: 489, 113: 493, 114: 503, 115: 617 } };   // v8.8.0（v8.3.0：2,454／146／146／162／1、114＝504、115＝618）
 const aliasOf = new Map(); groups.forEach(g => g.members.slice(1).forEach(m => aliasOf.set(m, g.id)));
 const norm = t => String(t || '').replace(/\s+/g, ' ').trim();
 const posKey = s => [...new Set((s.pos || []).map(p => String(p).toLowerCase()))].sort().join('/');
@@ -92,7 +103,7 @@ await check('C01', '原始資料沒有改動：lexicon.json、111～115 原始 H
   const cur = sha(readFileSync(lexPath));
   const old = sha(git('show', `${OLD_REF}:lab/data/lexicon.json`));
   const htmlDiff = git('diff', '--name-only', OLD_REF, '--', '111gsat.html', '112gsat.html', '113gsat.html', '114gsat.html', '115gsat.html').toString().trim();
-  const quizDiff = git('diff', '--name-only', OLD_REF, '--', 'lab/data/quiz', 'lab/data/supplement').toString().trim();
+  const quizDiff = DC.quizChangesBeyondFixes(repo, OLD_REF).join('、');   // v8.8.0：只允許核准的例句中文校訂
   const nE = rawLex.entries.length, nS = RAW.size;
   const nEx = [...RAW.values()].filter(x => x.s.example && (x.s.example.en || x.s.example.zh)).length;
   const ok = cur === old && !htmlDiff && !quizDiff && nE === 868 && nS === 2616 && data.counts.rawSenses === 2616 && data.counts.rawExamples === nEx;
@@ -100,14 +111,14 @@ await check('C01', '原始資料沒有改動：lexicon.json、111～115 原始 H
 });
 
 /* ================================================================ C02 */
-await check('C02', 'canonical 對照建置：--check 通過；2,616 → 2,454 學習單位、146 組、162 個 alias；登錄檔一致', async () => {
+await check('C02', 'canonical 對照建置：--check 通過；2,616 → 2,450 學習單位（v8.8.0）、146 組、166 個 alias；登錄檔一致', async () => {
   const chk = spawnSync(process.execPath, [resolve(lab, 'tools/build_canonical.mjs'), '--check'], { cwd: repo, encoding: 'utf8' });
   const r = BC.buildCanonical(clone(lex), DEC, REGISTRY);
   const c = CANON.counts || {};
   const regAliases = Object.keys(REGISTRY.aliases || {}).length;
-  const ok = chk.status === 0 && CANON.format === C.CANONICAL_FORMAT && groups.length === 146 && aliasOf.size === 162 && c.rawSenses === 2616 && c.canonicalSenses === 2454 && c.mergedGroups === 146 && c.aliasIds === 162
-    && regAliases === 162 && Object.entries(REGISTRY.aliases).every(([a, cid]) => aliasOf.get(a) === cid) && REGISTRY.mapHash === CANON.mapHash && CANON.mapVersion === 1
-    && r.groups.length === 146;
+  const ok = chk.status === 0 && CANON.format === C.CANONICAL_FORMAT && groups.length === EXPECT.groups && aliasOf.size === EXPECT.aliases && c.rawSenses === 2616 && c.canonicalSenses === EXPECT.units && c.mergedGroups === EXPECT.merged && c.aliasIds === EXPECT.aliases
+    && regAliases === EXPECT.aliases && Object.entries(REGISTRY.aliases).every(([a, cid]) => aliasOf.get(a) === cid) && REGISTRY.mapHash === CANON.mapHash && CANON.mapVersion === EXPECT.mapVersion
+    && r.groups.length === EXPECT.groups;
   return { ok, detail: `${chk.stdout.trim() || chk.stderr.trim()}；檔案 ${groups.length} 組、${aliasOf.size} 個 alias、mapVersion ${CANON.mapVersion}、mapHash ${CANON.mapHash}；登錄檔 ${regAliases} 個 alias` };
 });
 
@@ -117,6 +128,11 @@ await check('C03', '合併規則：同詞條、同詞性、同字詞；canonical
   groups.forEach(g => {
     const ms = g.members.map(id => RAW.get(id));
     if (ms.some(x => !x)) { bad.push(g.id + ' 成員不存在'); return; }
+    if (CURATED.has(g.id)) {   // v8.8.0：人工確認的用法：同詞條、列在 decisions.curated 並註明確認者
+      const cu = (DEC.curated || []).find(x => x.entryId === g.entryId);
+      if (!cu || !/Howard/.test(cu.confirmedBy || '') || new Set(ms.map(x => x.e.entryId)).size !== 1 || ms[0].e.entryId !== g.entryId) bad.push(g.id + ' 人工確認資料不完整');
+      return;
+    }
     if (new Set(ms.map(x => x.e.entryId)).size !== 1 || ms[0].e.entryId !== g.entryId) bad.push(g.id + ' 跨詞條');
     if (new Set(ms.map(x => posKey(x.s))).size !== 1) bad.push(g.id + ' 詞性不同');
     if (new Set(ms.map(x => String(x.s.form || '').toLowerCase())).size !== 1) bad.push(g.id + ' 字詞不同');
@@ -128,14 +144,16 @@ await check('C03', '合併規則：同詞條、同詞性、同字詞；canonical
   });
   const nm = (DEC.notMerged || []);
   const merged = nm.filter(x => { const ids = x.members || x.ids || []; return ids.length > 1 && new Set(ids.map(C.canonId)).size === 1 && ids.every(id => aliasOf.has(id) || groups.some(g => g.id === id)) && new Set(ids.map(id => aliasOf.get(id) || id)).size === 1; });
-  return { ok: !bad.length && !merged.length, detail: `${groups.length} 組全部檢查；違規 ${bad.length}${bad.length ? '：' + bad.slice(0, 5).join('；') : ''}；不合併清單 ${nm.length} 項中被合併 ${merged.length}` };
+  return { ok: !bad.length && !merged.length, detail: `${groups.length} 組全部檢查（人工確認 ${CURATED.size} 組另依 curated 規則）；違規 ${bad.length}${bad.length ? '：' + bad.slice(0, 5).join('；') : ''}；不合併清單 ${nm.length} 項中被合併 ${merged.length}` };
 });
 
 /* ================================================================ C04 */
 await check('C04', '不會錯誤合併：成員文字相同，或屬於人工審定的同義清單（有理由）；複合字義不與單一字義合併', () => {
   let same = 0, manual = 0;
   const bad = [];
+  let curated = 0;
   groups.forEach(g => {
+    if (CURATED.has(g.id)) { curated++; return; }   // v8.8.0：人工確認的用法（含複合欄位拆分）
     const texts = new Set(g.members.map(id => norm(RAW.get(id).s.text)));
     if (texts.size === 1) { same++; return; }
     /* 不同文字：每一組都必須出現在人工審定清單中（以成員是否被某一人工組完整包含判斷） */
@@ -146,12 +164,12 @@ await check('C04', '不會錯誤合併：成員文字相同，或屬於人工審
   });
   /* 複合字義（決策規則 4：以「；」分隔、兩段以上各自以詞性開頭，例如「n. 呼籲、上訴；vi./vt. 呼籲」）不與單一字義合併 */
   const compound = s => String(s.text || '').split('；').filter(seg => /^\s*(n|v|vt|vi|adj|adv|prep|conj|phr|aux|pron|art|num|int)\.(\/(n|v|vt|vi|adj|adv|prep|conj|phr)\.)*\s/.test(seg)).length >= 2;
-  const mixed = groups.filter(g => { const cs = g.members.map(id => compound(RAW.get(id).s)); return cs.some(Boolean) && cs.some(x => !x); });
-  return { ok: !bad.length && !mixed.length && same + manual === groups.length, detail: `文字相同 ${same} 組、人工審定同義 ${manual} 組；不合格 ${bad.length}${bad.length ? '：' + bad.slice(0, 5).join('、') : ''}；複合與單一混合 ${mixed.length}` };
+  const mixed = groups.filter(g => !CURATED.has(g.id)).filter(g => { const cs = g.members.map(id => compound(RAW.get(id).s)); return cs.some(Boolean) && cs.some(x => !x); });
+  return { ok: !bad.length && !mixed.length && same + manual + curated === groups.length, detail: `文字相同 ${same} 組、人工審定同義 ${manual} 組、人工確認用法 ${curated} 組；不合格 ${bad.length}${bad.length ? '：' + bad.slice(0, 5).join('、') : ''}；複合與單一混合 ${mixed.length}` };
 });
 
 /* ================================================================ C05 */
-await check('C05', '資料層：868 詞條、2,454 學習單位；舊 ID 自動對應、列舉只含 canonical；每個原始字義屬於唯一學習單位', () => {
+await check('C05', '資料層：868 詞條、2,450 學習單位（v8.8.0）；舊 ID 自動對應、列舉只含 canonical；每個原始字義屬於唯一學習單位', () => {
   const unitIds = [...data.senseById.keys()];
   const aliasHits = [...aliasOf.entries()].filter(([a, cid]) => data.senseById.get(a) === data.senseById.get(cid) && data.senseById.has(a) && data.senseToEntry.get(a) === data.senseToEntry.get(cid)).length;
   const listed = unitIds.filter(id => aliasOf.has(id)).length;
@@ -161,9 +179,10 @@ await check('C05', '資料層：868 詞條、2,454 學習單位；舊 ID 自動�
   data.entries.forEach(e => e.senses.forEach(u => (u._.members || [u.senseId]).forEach(m => cover.set(m, (cover.get(m) || 0) + 1))));
   const once = [...RAW.keys()].every(id => cover.get(id) === 1) && cover.size === 2616;
   const raws = data.rawSenseById.size;
-  const ok = data.counts.entries === 868 && data.counts.senses === 2454 && unitIds.length === 2454 && data.senseById.size === 2454 && fromEntries.length === 2454
-    && new Set(fromEntries).size === 2454 && aliasHits === 162 && listed === 0 && byEntryAlias === 0 && once && raws === 2616 && data.canonical && data.canonical.ok;
-  return { ok, detail: `詞條 ${data.counts.entries}、學習單位 ${data.counts.senses}（列舉 ${unitIds.length}、詞條內 ${fromEntries.length}）；舊 ID 查詢對應 ${aliasHits}/162；列舉中的舊 ID ${listed}；原始字義各屬唯一學習單位 ${once}（${cover.size}）` };
+  const N = EXPECT.units;
+  const ok = data.counts.entries === 868 && data.counts.senses === N && unitIds.length === N && data.senseById.size === N && fromEntries.length === N
+    && new Set(fromEntries).size === N && aliasHits === EXPECT.aliases && listed === 0 && byEntryAlias === 0 && once && raws === 2616 && data.canonical && data.canonical.ok;
+  return { ok, detail: `詞條 ${data.counts.entries}、學習單位 ${data.counts.senses}（列舉 ${unitIds.length}、詞條內 ${fromEntries.length}）；舊 ID 查詢對應 ${aliasHits}/${EXPECT.aliases}；列舉中的舊 ID ${listed}；原始字義各屬唯一學習單位 ${once}（${cover.size}）` };
 });
 
 /* ================================================================ C06 */
@@ -174,16 +193,18 @@ await check('C06', '出處與例句不遺失：每個學習單位保留全部年
   data.entries.forEach(e => e.senses.forEach(u => {
     const ms = u._.members || [u.senseId];
     const occ = u._.occ || [];
-    const okOcc = occ.length === ms.length && ms.every(id => { const o = occ.find(x => x.senseId === id); const r = RAW.get(id).s; return o && o.kind === r.kind && o.slotLabel === r.slotLabel && o.year === r.year && o.text === r.text && (o.source ? o.source.recordId === r.recordId : true); });
+    const cv = coverOcc.get(u.senseId) || [];   // v8.8.0：複合欄位也列出這個用法的出處
+    const okCover = cv.every(id => occ.some(o => o.senseId === id && o.cover));
+    const okOcc = okCover && occ.length === ms.length + cv.length && ms.every(id => { const o = occ.find(x => x.senseId === id); const r = RAW.get(id).s; return o && o.kind === r.kind && o.slotLabel === r.slotLabel && o.year === r.year && o.text === r.text && (o.source ? o.source.recordId === r.recordId : true); });
     if (okOcc) occOk++; else bad.push(u.senseId + ' 出處');
-    const rawEx = ms.map(id => RAW.get(id).s.example).filter(x => x && (x.en || x.zh));
+    const rawEx = ms.map(id => fixedEx(id, RAW.get(id).s.example)).filter(x => x && (x.en || x.zh));
     const want = new Set(rawEx.map(exKey));
     const got = (u._.examples || []).map(exKey);
     if (got.length === want.size && got.every(k => want.has(k))) exOk++; else bad.push(u.senseId + ' 例句');
     dropped += rawEx.length - got.length; kept += got.length;
   }));
-  const yearsOk = data.entries.every(e => e.senses.every(u => JSON.stringify(u._.years) === JSON.stringify([...new Set((u._.members || [u.senseId]).map(id => RAW.get(id).s.year))].sort((a, b) => a - b))));
-  return { ok: !bad.length && yearsOk && kept === data.counts.examples && kept + dropped === data.counts.rawExamples, detail: `出處完整 ${occOk}/2454、例句正確 ${exOk}/2454；不重複例句 ${kept} 句（原始 ${kept + dropped} 句，去除完全重複 ${dropped} 句）；年度清單正確 ${yearsOk}${bad.length ? '；問題：' + bad.slice(0, 5).join('、') : ''}` };
+  const yearsOk = data.entries.every(e => e.senses.every(u => JSON.stringify(u._.years) === JSON.stringify([...new Set((u._.members || [u.senseId]).concat(coverOcc.get(u.senseId) || []).map(id => RAW.get(id).s.year))].sort((a, b) => a - b))));
+  return { ok: !bad.length && yearsOk && kept === data.counts.examples && kept + dropped === data.counts.rawExamples, detail: `出處完整 ${occOk}/${data.counts.senses}、例句正確 ${exOk}/${data.counts.senses}；不重複例句 ${kept} 句（原始 ${kept + dropped} 句，去除完全重複 ${dropped} 句）；年度清單正確 ${yearsOk}${bad.length ? '；問題：' + bad.slice(0, 5).join('、') : ''}` };
 });
 
 /* ================================================================ C07 */
@@ -191,7 +212,8 @@ await check('C07', '年度篩選：符合某年度的學習單位數＝該年度
   const rows = [];
   let ok = true;
   [111, 112, 113, 114, 115].forEach(y => {
-    const want = new Set([...RAW.values()].filter(x => x.s.year === y).map(x => C.canonId(x.s.senseId))).size;
+    const want = new Set([...RAW.values()].filter(x => x.s.year === y).map(x => C.canonId(x.s.senseId))
+      .concat([...coverOcc.entries()].filter(([, ids]) => ids.some(id => RAW.get(id).s.year === y)).map(([cid]) => cid))).size;   // v8.8.0：複合欄位也列出的用法
     const Y = new Set([y]);
     const got = data.entries.reduce((n, e) => n + e.senses.filter(u => C.occMatch(u, Y, null, null)).length, 0);
     const wantO = new Set([...RAW.values()].filter(x => x.s.year === y && x.s.kind === 'original').map(x => C.canonId(x.s.senseId))).size;
@@ -202,7 +224,7 @@ await check('C07', '年度篩選：符合某年度的學習單位數＝該年度
   /* edge：111 延伸義＋113 原題義 → 「111 且原題義」不符合、「113 且原題義」符合 */
   const edge = data.senseById.get('R111-0102-X1');
   const e1 = C.occMatch(edge, new Set([111]), null, 'original'), e2 = C.occMatch(edge, new Set([113]), null, 'original');
-  const expected = { 111: 477, 112: 489, 113: 493, 114: 504, 115: 618 };
+  const expected = EXPECT.years;
   const exact = [111, 112, 113, 114, 115].every(y => data.entries.reduce((n, e) => n + e.senses.filter(u => C.occMatch(u, new Set([y]), null, null)).length, 0) === expected[y]);
   return { ok: ok && !e1 && e2 && exact, detail: rows.join('、') + `；edge「優勢」111 原題 ${e1}、113 原題 ${e2}` };
 });
@@ -345,7 +367,7 @@ await check('C16', '學習分析：v8.3.0 以前的每日熟悉度快照（原�
   const scope = { mask: dims.list.map(() => 1) };
   const dist = MET.snapshotDist(snap, dims, scope, new Map());
   const total = dist ? dist.reduce((a, b) => a + b, 0) : -1;
-  const ok = dist && total === 2454 && dist[2] === 1 && dist[4] === 0 && dist[0] === 2453;
+  const ok = dist && total === EXPECT.units && dist[2] === 1 && dist[4] === 0 && dist[0] === EXPECT.units - 1;
   return { ok, detail: `分布 ${JSON.stringify(dist)}（合計 ${total}）` };
 });
 
@@ -375,10 +397,11 @@ await check('C18', '儲存：IndexedDB 仍為 v1、備份格式仍為 v6；新�
     if (l.startsWith('+++ ')) { file = l.slice(6); return; }
     if (l.startsWith('+') && /localStorage\.clear|caches\.delete|deleteDatabase|\.unregister\(|indexedDB\.open|LS_PREFIX \+|localStorage\.(set|remove)Item/.test(l)) hits.push({ file, l });
   });
-  const outside = hits.filter(h => h.file !== 'lab/js/canonmigrate.js');
+  /* v8.8.0：複合欄位舊熟悉度的保留區（store.js 的 LS_LEGACY：只在 IndexedDB 不能用時寫入，清除全部資料時一併清除） */
+  const outside = hits.filter(h => h.file !== 'lab/js/canonmigrate.js' && !(h.file === 'lab/js/store.js' && /LS_LEGACY/.test(h.l)));
   const banned = hits.filter(h => /localStorage\.clear|caches\.delete|deleteDatabase|\.unregister\(/.test(h.l));
   const keys = [...new Set(hits.map(h => (h.l.match(/LS_PREFIX \+ '([^']+)'/) || [])[1]).filter(Boolean))].sort();
-  const ok = store.DB_VERSION === 1 && store.EXPORT_FORMAT_VERSION === 6 && !outside.length && !banned.length && JSON.stringify(keys) === JSON.stringify(['canonical.backup.v1', 'canonical.migration.v1']);
+  const ok = store.DB_VERSION === 1 && store.EXPORT_FORMAT_VERSION === 6 && !outside.length && !banned.length && JSON.stringify(keys) === JSON.stringify(['canonical.backup.v1', 'canonical.legacy.v1', 'canonical.migration.v1']);
   return { ok, detail: `IndexedDB v${store.DB_VERSION}、備份 v${store.EXPORT_FORMAT_VERSION}；新增儲存操作 ${hits.length} 行（canonmigrate.js 以外 ${outside.length}）；新增 localStorage 鍵 ${keys.map(k => 'gsatVocabLab.' + k).join('、')}；清除／刪除 ${banned.length}` };
 });
 

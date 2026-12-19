@@ -3,7 +3,7 @@
    並建立網站需要的查找表、搜尋索引與排序鍵。字庫內容一律原樣使用，不做增刪或改寫。
    ========================================================================== */
 import { normalizeForMatch } from './ui.js';
-import { setCanonical, canonId, occMatch, occIn } from './canon.js';
+import { setCanonical, canonId, occMatch, occIn, curatedOf, coversOf, exampleFixOf, curatedEntryOf } from './canon.js';
 export { occMatch, occIn };
 
 export const DATA_URL = 'data/lexicon.json';
@@ -123,25 +123,35 @@ export class AliasMap extends Map {
   has(k) { if (super.has(k)) return true; const c = canonId(k); return c !== k && super.has(c); }
 }
 
-/* 原始字義 → 出處描述（年度、大題、題號、原題義／延伸義、字義文字） */
-function occOf(s) {
+/* 原始字義 → 出處描述（年度、大題、題號、原題義／延伸義、字義文字）；cover：v8.8.0 複合欄位也列出這個用法（part＝欄位中對應的文字） */
+function occOf(s, cover = null) {
   const x = s._ || {};
-  return { senseId: s.senseId, recordId: s.recordId, year: x.year, part: x.part, origin: x.origin, kind: s.kind, slot: s.slot, slotLabel: s.slotLabel, source: x.source, text: s.text };
+  const o = { senseId: s.senseId, recordId: s.recordId, year: x.year, part: x.part, origin: x.origin, kind: s.kind, slot: s.slot, slotLabel: s.slotLabel, source: x.source, text: s.text };
+  if (cover) { o.cover = true; o.coverPart = cover.part || ''; }
+  return o;
 }
 function exKey(ex) { return ex ? String(ex.en || '').replace(/\s+/g, ' ').trim().toLowerCase() + '\u0001' + String(ex.zh || '').replace(/\s+/g, ' ').trim() : ''; }
-/* 不重複例句（完全相同的英文＋中文只保留最早一筆）；每筆附上來源字義 ID 與年度 */
+/* 不重複例句（完全相同的英文＋中文只保留最早一筆）；每筆附上來源字義 ID 與年度
+   v8.8.0：另記 kind／slotLabel（原題義／延伸義／補充）、alsoFrom（例句完全相同的其他出處）、fixed（中文譯文經人工修正，原譯在 zhBefore） */
 function exampleList(raws) {
-  const seen = new Set();
+  const seen = new Map();
   const out = [];
   raws.forEach(r => {
     const ex = r.example;
     if (!ex || !(ex.en || ex.zh)) return;
     const k = exKey(ex);
-    if (seen.has(k)) return;
-    seen.add(k);
-    out.push({ en: ex.en || '', zh: ex.zh || '', senseId: r.senseId, year: r._ ? r._.year : r.year });
+    if (seen.has(k)) { seen.get(k).alsoFrom.push(r.senseId); return; }
+    const item = { en: ex.en || '', zh: ex.zh || '', senseId: r.senseId, year: r._ ? r._.year : r.year, kind: r.kind, slotLabel: r.slotLabel || null, alsoFrom: [] };
+    if (r.exampleFix) { item.fixed = true; item.zhBefore = r.exampleFix.zhBefore; }
+    seen.set(k, item);
+    out.push(item);
   });
   return out;
+}
+/* 原始字義排序：年度 → 原始詞條序 → 字義位置（與 tools/build_canonical.mjs 相同） */
+function rawOrder(id) {
+  const m = /^R(\d{3})-(\d{4})-(O|X(\d+))$/.exec(String(id));
+  return m ? Number(m[1]) * 1e6 + Number(m[2]) * 10 + (m[3] === 'O' ? 0 : Number(m[4])) : 9e9;
 }
 /*
   合併的學習單位：以 canonical（最早出現）的原始字義為顯示基準，另外記錄所有出處。
@@ -149,7 +159,9 @@ function exampleList(raws) {
 */
 function unitOf(canon, g, rawSenseById) {
   const raws = g.members.map(id => rawSenseById.get(id)).filter(Boolean);
-  const occ = raws.map(occOf);
+  const occ = raws.map(r => occOf(r));
+  const cur = curatedOf(canon.senseId);
+  if (cur) return curatedUnitOf(canon, g, raws, occ, cur, rawSenseById);
   /* 顯示內容（文字、詞性、類別、出處、例句）取第一個「原題義」出處，沒有就用最早出處；ID 一律是 canonical */
   const base = raws.find(r => r.kind === 'original') || canon;
   const years = [...new Set(occ.map(o => o.year))].sort((a, b) => a - b);
@@ -168,6 +180,46 @@ function unitOf(canon, g, rawSenseById) {
     merged: true,
     basis: g.basis || null,
     hay: { ...base._.hay, en: hay.en.join(' \u0001 '), zh: hay.zh.join(' \u0001 '), ex: hay.ex.join(' \u0001 '), exzh: hay.exzh.join(' \u0001 '), src: hay.src.join(' \u0001 ') },
+  };
+  return u;
+}
+
+/*
+  v8.8.0：人工確認的用法（curated）。顯示內容改用人工確認的詞性、句型與中文（canonical-senses.json 的 curated），
+  原始寫法全部保留在 _.texts 與每個出處（_.occ），複合欄位也列出這個用法時另加一筆 cover 出處（沒有例句）。
+  例句：原題義出處在前、其他出處在後（各自依年度 → 詞條序 → 字義位置），每句保留自己的來源與角色。
+*/
+function curatedUnitOf(canon, g, raws, occ, cur, rawSenseById) {
+  const covers = coversOf(canon.senseId).map(c => ({ c, r: rawSenseById.get(c.senseId) })).filter(x => x.r);
+  const allOcc = occ.concat(covers.map(x => occOf(x.r, x.c))).sort((a, b) => rawOrder(a.senseId) - rawOrder(b.senseId));
+  const ordered = raws.slice().sort((a, b) => rawOrder(a.senseId) - rawOrder(b.senseId));
+  const exOrder = ordered.filter(r => r.kind === 'original').concat(ordered.filter(r => r.kind !== 'original'));
+  const base = exOrder[0] || canon;
+  const years = [...new Set(allOcc.map(o => o.year))].sort((a, b) => a - b);
+  const texts = [...new Set(ordered.map(r => String(r.text || '')))];
+  const posTokens = (cur.pos || []).map(p => String(p).toLowerCase());
+  const hay = { en: [normalizeForMatch(cur.pattern || '')], zh: [normalizeForMatch(String(cur.gloss || ''))], ex: [], exzh: [], src: [] };
+  raws.forEach(r => { const h = r._.hay; hay.en.push(h.en); hay.zh.push(h.zh); hay.ex.push(h.ex); hay.exzh.push(h.exzh); hay.src.push(h.src); });
+  covers.forEach(x => { hay.src.push(x.r._.hay.src); });
+  const u = {
+    ...base, senseId: canon.senseId, kind: raws.some(r => r.kind === 'original') ? 'original' : 'extended', displayFrom: base.senseId,
+    text: cur.text, posRaw: cur.posRaw, pos: cur.pos.slice(), gloss: cur.gloss, meaning: cur.gloss, pattern: cur.pattern || null,
+    curated: true,
+  };
+  u._ = {
+    ...base._,
+    occ: allOcc,
+    years,
+    members: g.members.slice(),
+    covers: covers.map(x => ({ senseId: x.c.senseId, part: x.c.part })),
+    canonical: canon.senseId,
+    examples: exampleList(exOrder),
+    texts,
+    merged: g.members.length > 1,
+    basis: g.basis || 'curated',
+    curated: { ...cur },
+    posGroups: new Set(posTokens.length ? posTokens.map(posGroupOf) : ['other']),
+    hay: { en: hay.en.join(' \u0001 '), zh: hay.zh.join(' \u0001 '), ex: hay.ex.join(' \u0001 '), exzh: hay.exzh.join(' \u0001 '), pos: posTokens, src: hay.src.join(' \u0001 ') },
   };
   return u;
 }
@@ -204,6 +256,9 @@ function build(lex, manifest, supRaw = null, canonRaw = null) {
     rawList.forEach(s => {
       rawSenseById.set(s.senseId, s);
       rawTotal++;
+      /* v8.8.0：例句中文譯文修正（只改網站顯示；原譯保留在 exampleFix.zhBefore，字庫檔案不改） */
+      const fx = canonOk ? exampleFixOf(s.senseId) : null;
+      if (fx && s.example && s.example.zh === fx.zhBefore && !s.exampleFix) { s.exampleFix = fx; s.example = { ...s.example, zh: fx.zh }; }
       if (s.example && (s.example.en || s.example.zh)) rawExampleTotal++;
       const src = srcByRecord.get(s.recordId) || null;
       const text = String(s.text || '');
@@ -246,6 +301,9 @@ function build(lex, manifest, supRaw = null, canonRaw = null) {
       units.push(unit);
     });
     rawList.forEach(s => { s._.canonical = canonId(s.senseId); });
+    /* v8.8.0：人工確認的詞條依確認的用法順序排列 */
+    const ce = canonOk ? curatedEntryOf(e.entryId) : null;
+    if (ce) { const ord = new Map(ce.units.map((id, i) => [id, i])); units.sort((a, b) => (ord.has(a.senseId) ? ord.get(a.senseId) : 99) - (ord.has(b.senseId) ? ord.get(b.senseId) : 99)); }
     e._raw = rawList;
     e.senses = units;
     const sids = [];
@@ -283,6 +341,7 @@ function build(lex, manifest, supRaw = null, canonRaw = null) {
       hayWord: normalizeForMatch(variants.join(' \u0001 ')),
       rawSenses: rawList,
       rawCount: rawList.length,
+      curated: ce ? { units: ce.units, pending: ce.pending, confirmedBy: ce.confirmedBy } : null,
     };
   });
 
@@ -305,7 +364,7 @@ function build(lex, manifest, supRaw = null, canonRaw = null) {
     senseToEntry,
     senseIdsByEntry,
     rawSenseById,
-    canonical: canonOk ? { ok: true, mapVersion: Number(canonRaw.mapVersion) || 0, mapHash: String(canonRaw.mapHash || ''), groups: groupById.size, aliases: rawTotal - senseTotal, counts: canonRaw.counts || null } : { ok: false, mapVersion: 0, mapHash: '', groups: 0, aliases: 0, counts: null },
+    canonical: canonOk ? { ok: true, mapVersion: Number(canonRaw.mapVersion) || 0, mapHash: String(canonRaw.mapHash || ''), groups: [...groupById.values()].filter(g => Array.isArray(g.members) && g.members.length > 1).length, aliases: rawTotal - senseTotal, counts: canonRaw.counts || null, curatedEntries: canonRaw.curatedEntries ? Object.keys(canonRaw.curatedEntries).length : 0 } : { ok: false, mapVersion: 0, mapHash: '', groups: 0, aliases: 0, counts: null, curatedEntries: 0 },
     years,
     parts,
     letters,

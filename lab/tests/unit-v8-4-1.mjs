@@ -15,6 +15,8 @@
      R11 版本與範圍：site.js 8.4.1、changelog 一致、build_offline --check 與介面用字檢查通過；
          字庫、原始 HTML、題庫、canonical 對照沒有改動；網站程式只改 search.js、views/library.js、site.js，沒有新增任何儲存操作
    需要 git（R04、R05、R08、R11 以 v8.4.0＝b24d114 為基準）。ONLY=R01,R02 只跑指定項目。
+   v8.8.0：feature 改為人工確認的 4 種用法（句型、例句中文校訂、複合欄位出處），舊程式不認得這些欄位，
+     R04 比對時排除人工確認的詞條（另由 unit-v8-8-0／e2e-v8-8-0 驗證）；R11 的資料檢查改為 v8.4.1 發布範圍（b24d114..4a5199f）。
    ========================================================================== */
 import { readFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -145,8 +147,11 @@ await check('R04', '搜尋結果的詞條、字義與數量和 v8.4.0 完全相�
   const list = [...qs];
   const bad = [];
   let n = 0;
+  /* v8.8.0：人工確認用法的詞條（feature）不比較 */
+  const CUR = new Set(data.entries.filter(e => e._ && e._.curated).map(e => e.entryId));
+  const strip = r => { const its = r.items.filter(it => !CUR.has(it.e.entryId)); const cut = r.items.filter(it => CUR.has(it.e.entryId)); return { items: its, entryCount: r.entryCount - cut.length, senseCount: r.senseCount - cut.reduce((t, it) => t + (it.matched ? it.matched.size : (it.e.senses || []).length), 0) }; };
   const cmpRun = (q, extra, opts = {}) => {
-    const a = run(q, extra, opts), b = runOld(q, extra, opts);
+    const a = strip(run(q, extra, opts)), b = strip(runOld(q, extra, opts));
     n++;
     const ma = new Map(a.items.map(it => [it.e.entryId, it.matched ? [...it.matched].sort().join() : '*']));
     const mb = new Map(b.items.map(it => [it.e.entryId, it.matched ? [...it.matched].sort().join() : '*']));
@@ -158,7 +163,7 @@ await check('R04', '搜尋結果的詞條、字義與數量和 v8.4.0 完全相�
   /* 我的單字本（forceFav）與自訂單字本（base） */
   const base = new Map(lex.entries.slice(0, 120).map(e => [e.entryId, new Set(data.byId.get(e.entryId).senses.slice(0, 1).map(s => s.senseId))]));
   ['secure', 'a', 'the', '的'].forEach(q => { cmpRun(q, {}, { forceFav: true }); cmpRun(q, {}, { base }); });
-  return { ok: !bad.length && n > 1500, detail: `${n} 組比較（${list.length} 個搜尋字、${scopeSets.length} 種範圍 × ${filterSets.length} 種篩選、單字本）；不同 ${bad.length}${bad.length ? '：' + bad.slice(0, 5).join('；') : ''}` };
+  return { ok: !bad.length && n > 1500, detail: `${n} 組比較（${list.length} 個搜尋字、排除人工確認詞條 ${CUR.size} 個、${scopeSets.length} 種範圍 × ${filterSets.length} 種篩選、單字本）；不同 ${bad.length}${bad.length ? '：' + bad.slice(0, 5).join('；') : ''}` };
 });
 
 /* ================================================================ R05 */
@@ -277,7 +282,7 @@ await check('R11', '版本與範圍：site ≥ 8.4.1、changelog、離線清單�
   const geq = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return true; };
   const later = ver !== '8.4.1';
   const REL = later ? [process.env.REL_REF || '4a5199f'] : [];
-  const dataDiff = git('diff', '--name-only', OLD_REF, '--', '111gsat.html', '112gsat.html', '113gsat.html', '114gsat.html', '115gsat.html', 'lab/data/lexicon.json', 'lab/data/quiz', 'lab/data/supplement', 'lab/data/canonical', 'lab/data/canonical-senses.json', 'lab/data/years', 'lab/data/index.json', 'lab/data/id-registry.json').toString().trim();
+  const dataDiff = git('diff', '--name-only', OLD_REF, ...REL, '--', '111gsat.html', '112gsat.html', '113gsat.html', '114gsat.html', '115gsat.html', 'lab/data/lexicon.json', 'lab/data/quiz', 'lab/data/supplement', 'lab/data/canonical', 'lab/data/canonical-senses.json', 'lab/data/years', 'lab/data/index.json', 'lab/data/id-registry.json').toString().trim();
   const jsDiff = git('diff', '--name-only', OLD_REF, ...REL, '--', 'lab/js', 'lab/index.html').toString().trim().split('\n').filter(Boolean).sort();
   const patch = git('diff', OLD_REF, ...REL, '--', 'lab/js/search.js', 'lab/js/views/library.js').toString().split('\n').filter(l => l.startsWith('+') && !l.startsWith('+++')).join('\n');
   const storage = /localStorage|sessionStorage|indexedDB|store\.change|saveViewState|setSetting|\.put\(|\.delete\(/.test(patch);

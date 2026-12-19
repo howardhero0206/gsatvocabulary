@@ -2,6 +2,38 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。字庫資料版本見 `lab/data/manifest.json` 的 `dataVersion`。
 
+## [v8.8.0] — 2026-12-19　feature 的用法整併與熟悉度標記（claude/project-thread-3i8jqi）｜網站版本 v8.8.0（Beta）
+
+本 PR 原本使用 v8.6.0；同時進行的 PR #26 以 v8.7.0 先合併，為避免版本倒退改為 v8.8.0（檔名同步改號，功能與資料不變）。
+
+Howard 以 `feature` 的截圖回報：搜尋 feature 時同一個字出現 8 列字義，名詞與動詞寫在同一格，「以……為特色」也在不同年度各出現一次，同一個用法要標好幾次熟悉度。
+原因是 v8.3.0 的整合規則不合併複合欄位（一格寫了兩個以上詞性）與文字不同的同義字義，而熟悉度以學習單位 ID 儲存（詳見 `docs/v8.8.0-notes.md` 第 2 節）。
+`lexicon.json`（868 詞條／2,616 個原始字義與所有 ID、例句原文）與 111～115 原始 HTML 沒有修改；IndexedDB v1、備份格式 v6 不變。測試見 `docs/reports/v8.8.0-test-report.md`。
+
+### 變更
+- 新增「人工確認的用法」（`data/canonical/decisions.json` 的 `curated`、policy 9）：feature 的 14 個原始字義依「詞性＋實際字義」整併為 4 種用法，各共用一筆熟悉度：
+  `vi. feature in + 名詞｜在……中是顯眼或重要的一部分`、`vt. feature + 名詞｜以……為特色、主打……、由……演出`、`n. feature｜特徵、特色`、`n. feature｜專題報導`。
+  複合欄位依例句的實際用法歸屬，格中其他詞性只列為出處（標「複合欄位」，年度／大題篩選找得到，不轉移熟悉度）。4 個用法都沿用既有的學習單位 ID；及物義原本的另一個學習單位 R114-0128-O 與 3 個複合欄位登記在 `canonical/registry.json` 的 `merged`，舊 ID 永久對照。學習單位 2,454 → 2,450，對照 mapVersion 2。
+- 字庫：人工確認的詞條依用法順序列出（不依出處分組），每種用法顯示「詞性＋句型｜中文」、每個出處一個標籤、「各出處原始寫法」可展開；每句例句標出自己的年度、大題、題號、段落與「原題義／延伸義／補充」角色，完全相同的例句合併並列出所有出處；有篩選條件時只列符合的用法、出處與例句。
+- 112 閱讀原題義例句的中文只在網站顯示校訂後的譯文「在世界上好幾個不同地區的傳統慶典上，圓環都是儀式舞蹈中重要的一部分。」（標「譯文已校訂」，可看原譯；字庫保留原譯）；題庫中這句例句的 5 題同步修正 translation（`quality-fixes.json` 新增只改中文的 `exampleFixes`）。
+- 舊紀錄：同一個用法的多筆舊紀錄依既有規則合併（最近一次操作優先；同時取保守）；複合欄位的熟悉度無法確定屬於哪一個用法，原樣保留在 `meta` 的 `canonicalLegacy`（IndexedDB 不能用時 `gsatVocabLab.canonical.legacy.v1`），拆出來的用法維持「尚未學習」並在字庫提示「請妳為這個用法重新評定」；收藏跟著例句所屬的用法。匯入舊備份同樣處理（修正 `store.parseImport`／`applyImport`）。整合前備份 `canonicalMigrationBackup:2`；設定頁說明保留了幾筆。
+- 建置檢查（`tools/build_canonical.mjs`）：人工確認的詞條必須完整分配、詞性相符、例句原譯相符；已發布的對照與整併紀錄不可刪改。新增報告 `docs/reports/sense-merge-candidates.md`：其他詞條的複合欄位候選 99 個（93 詞條）、部分重疊 56 組（27 詞條），只列出、沒有合併。
+- 窄螢幕（≤ 480px）比卡片寬的來源標籤（例：115 混合題 · 47–50 D Something Different）改為換行，不再超出卡片（v8.5.0 在 320px 會超出）。
+
+### 版本與文件
+- `js/site.js` 8.8.0（Phase 8.8.0）、`data/changelog.json` 新增 8.8.0、`sw.js` 重建。
+- `README.md`、`docs/v8.8.0-notes.md`、`docs/DATA-STRUCTURE.md`（第 15.5 節）、`docs/STORAGE.md`（第 11.4 節）、`docs/RELEASE-CHECKLIST.md`、`docs/reports/canonical-report.md`（第 3a 節）。
+
+### 測試
+- 新增 `tests/unit-v8-8-0.mjs`（J01～J11）、`tests/e2e-v8-8-0.js`（E01～E10）、`tests/data-changes.cjs`（辨認核准的題庫譯文修正；升級比對時排除學習單位對照更新依設計寫入的遷移標記與今天的分析快照）。
+- 因整併而調整的既有測試（判斷條件不放寬，只把 feature 整併造成的預期差異改成依對照檔計算或明確排除）：
+  - `tests/canon-model.js`（支援人工確認的用法）、`unit-v8-3-0.mjs`（數量改為 v8.8.0、人工確認的組另依 curated 規則、允許核准的譯文修正與新的 legacy 鍵）、`unit-v8-4-1.mjs`（R04 排除人工確認的詞條、R11 檢查 v8.4.1 發布範圍）。
+  - `e2e-phase2.js`、`e2e-phase3.js`（年度、大題、原題／延伸篩選的預期值含複合欄位出處）、`e2e-v8-3-0.js`（數量、mapVersion 與 feature 的 canonical ID 改由對照檔讀取）。
+  - 從舊版升級後「IndexedDB／localStorage 逐筆相同」的檢查：`e2e-v8-3-1.js` W07、`e2e-v8-3-2.js` X11、`e2e-v8-3-3.js` Y12、`e2e-v8-3-4.js` Z07、`e2e-v8-4-0.js` D11、`e2e-v8-4-1.js` G08、`e2e-v8-5-0.js` Q13，比對前排除 `meta` 的 canonicalMigration*／canonicalLegacy／analyticsOrder:*、今天的 analyticsDay 與 localStorage 的 canonical.*.v1、analytics.v1 今天的快照（熟悉度、收藏、作答紀錄、排程、測驗、計畫、設定仍逐筆比對）。
+  - `e2e-v8-3-3.js` Y11：「關於本站」的學習單位數、合併組數與「資料與隱私」的「對照第 N 版」，新舊版各自必須等於自己的對照檔，其餘文字逐字比對；「本站約使用 X MB（含離線檔案）」是瀏覽器估計的實際用量（合併 v8.7.0 後由 4.9 MB 變 5.0 MB），只確認格式。
+  - `e2e-v8-5-0.js` Q03：新版程式載入 v8.4.1 的對照檔時與 v8.4.1 逐字相同；用目前資料時只有「範圍內字義／可用題數」可以不同。
+  - `e2e-phase2-1.js` P17（給舊版網址時）：舊版自己的學習單位數（v8.5.0 為 2,454）與目前對照不同時，新版「全部字義」必須是目前的 2,450，其他總覽數字仍須相同。
+
 ## [v8.7.0] — 2026-12-19　學習總覽「資料與版本」更新按鈕（claude/project-thread-gydrxq）｜網站版本 v8.7.0（Beta）
 
 Howard 傳 Vocabulary 6000 Lab 學習總覽的 iPhone 截圖並圈出標題右上角：「也像 Vocab 6000 lab 一樣加入更新按鈕，方案跟 Vocab 6000 lab 一樣」。移植該站 PR #46 的「資料與版本」膠囊（方案 C），顏色維持本站綠色。版本號用 8.7.0，因為同時進行中的 PR #25 已使用 8.6.0。

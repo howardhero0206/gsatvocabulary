@@ -1,35 +1,36 @@
 {
  "format": "gsat-vocabulary-lab/canonical-senses",
  "formatVersion": 1,
- "mapVersion": 1,
- "mapHash": "01047c71b7a9",
+ "mapVersion": 2,
+ "mapHash": "0883ed22a7cf",
  "generator": "lab/tools/build_canonical.mjs",
  "lexicon": {
   "dataVersion": "1.0.0",
   "schemaVersion": "1.0.0",
   "sha256": "72f5b02a97fb731d"
  },
- "rule": "canonical sense ID＝該義項最早出現（年度→原始詞條序→字義位置）的原始字義 ID；alias（其他原始字義 ID）永久對照到 canonical ID。",
+ "rule": "canonical sense ID＝該義項最早出現（年度→原始詞條序→字義位置）的原始字義 ID；alias（其他原始字義 ID）永久對照到 canonical ID。人工確認的詞條（basis curated）取最早的單一用法原始字義 ID，複合欄位不當 canonical。",
  "counts": {
   "entries": 868,
   "records": 941,
   "rawSenses": 2616,
-  "canonicalSenses": 2454,
-  "mergedGroups": 146,
-  "aliasIds": 162,
+  "canonicalSenses": 2450,
+  "mergedGroups": 145,
+  "aliasIds": 166,
   "entriesWithMerges": 77,
-  "crossYearGroups": 118,
+  "crossYearGroups": 117,
   "sameYearGroups": 28,
-  "withinRecordGroups": 16,
+  "withinRecordGroups": 17,
   "multiYearCanonicalSenses": 118,
   "originalRaw": 941,
   "originalCanonical": 899,
   "examplesRaw": 2616,
   "examplesUnique": 2566,
   "byBasis": {
-   "identical-text": 100,
-   "same-meaning": 46,
-   "mixed": 0
+   "identical-text": 98,
+   "same-meaning": 44,
+   "mixed": 0,
+   "curated": 3
   },
   "byYear": {
    "111": {
@@ -46,12 +47,41 @@
    },
    "114": {
     "rawSenses": 512,
-    "canonicalSenses": 504
+    "canonicalSenses": 503
    },
    "115": {
     "rawSenses": 626,
-    "canonicalSenses": 618
+    "canonicalSenses": 617
    }
+  },
+  "curated": {
+   "entries": 1,
+   "units": 4,
+   "compoundSources": 3,
+   "covers": 6,
+   "exampleFixes": 1
+  }
+ },
+ "curatedEntries": {
+  "E00329": {
+   "headword": "feature",
+   "confirmedBy": "Howard 2026-12-18",
+   "units": [
+    "R112-0141-O",
+    "R112-0141-X3",
+    "R114-0128-X1",
+    "R112-0141-X2"
+   ],
+   "pending": [
+    "115 閱讀測驗延伸義複合欄位寫了「五官」（n. features 臉部五官），沒有例句，也不在四種用法中；目前只保留在原始寫法，沒有另立用法，請 Howard 確認是否需要第五種用法。"
+   ]
+  }
+ },
+ "exampleFixes": {
+  "R112-0141-O": {
+   "zh": "在世界上好幾個不同地區的傳統慶典上，圓環都是儀式舞蹈中重要的一部分。",
+   "zhBefore": "呼拉圈曾出現在世界好幾個地區傳統慶典中所表演的儀式舞蹈裡。",
+   "reason": "feature in＝在……中是顯眼或重要的一部分。112 學測閱讀第 3 段原文是 hoops featured prominently in the ritual dances（圓環象徵生命循環，在儀式舞蹈中占重要地位）；原譯「曾出現在」沒有譯出圓環在舞蹈中的角色，而且這一段談的是傳統儀式中的圓環，不是後來的塑膠呼拉圈玩具。字庫與原始 HTML 保留原譯（zhBefore）。"
   }
  },
  "groups": [
@@ -1153,6 +1183,37 @@
    "note": null
   },
   {
+   "id": "R112-0141-O",
+   "entryId": "E00329",
+   "members": [
+    "R112-0141-O"
+   ],
+   "basis": "curated",
+   "examples": [
+    "R112-0141-O"
+   ],
+   "note": "112 閱讀測驗 35–38 第 3 段原題義（原文 hoops featured prominently in the ritual dances）。115 閱讀測驗延伸義的複合欄位也列了 feature in。",
+   "curated": {
+    "key": "vi-feature-in",
+    "order": 1,
+    "posRaw": "vi.",
+    "pos": [
+     "vi"
+    ],
+    "pattern": "feature in + 名詞",
+    "gloss": "在……中是顯眼或重要的一部分",
+    "text": "vi. feature in + 名詞｜在……中是顯眼或重要的一部分",
+    "confirmedBy": "Howard 2026-12-18"
+   },
+   "compound": [],
+   "covers": [
+    {
+     "senseId": "R115-0182-X1",
+     "part": "feature in"
+    }
+   ]
+  },
+  {
    "id": "R112-0141-X2",
    "entryId": "E00329",
    "members": [
@@ -1161,26 +1222,79 @@
     "R115-0182-X2",
     "R115-0223-X2"
    ],
-   "basis": "identical-text",
+   "basis": "curated",
    "examples": [
     "R112-0141-X2",
     "R114-0128-X2"
    ],
-   "note": null
+   "note": "與「特徵、特色」同為名詞但語意不同，獨立為一個用法；保留 112、114、115 的補充 1 出處。",
+   "curated": {
+    "key": "n-feature-story",
+    "order": 4,
+    "posRaw": "n.",
+    "pos": [
+     "n"
+    ],
+    "pattern": "feature",
+    "gloss": "專題報導",
+    "text": "n. feature｜專題報導",
+    "confirmedBy": "Howard 2026-12-18"
+   },
+   "compound": [],
+   "covers": [
+    {
+     "senseId": "R115-0182-X1",
+     "part": "n. 專題"
+    },
+    {
+     "senseId": "R115-0223-X1",
+     "part": "n. 專題報導"
+    }
+   ]
   },
   {
    "id": "R112-0141-X3",
    "entryId": "E00329",
    "members": [
     "R112-0141-X3",
-    "R114-0128-X3"
+    "R112-0141-X1",
+    "R114-0128-O",
+    "R114-0128-X3",
+    "R115-0182-X1",
+    "R115-0223-O"
    ],
-   "basis": "identical-text",
+   "basis": "curated",
    "examples": [
     "R112-0141-X3",
-    "R114-0128-X3"
+    "R112-0141-X1",
+    "R114-0128-O",
+    "R114-0128-X3",
+    "R115-0182-X1",
+    "R115-0223-O"
    ],
-   "note": null
+   "note": "112 延伸義（電影由知名演員主演；複合欄位「n. 特徵；vt. 以…為特色」，例句是 vt. 用法）、112／114 補充 2（電影由年輕演員主演）、114 篇章結構原題義（旅館主打現代室內設計）、115 閱讀延伸義（旅館的特色是頂樓花園；複合欄位，例句是 vt. 用法）、115 混合題原題義（商店主打傳統居家配飾）都是「以……為特色、主打……、由……演出」。",
+   "curated": {
+    "key": "vt-feature",
+    "order": 2,
+    "posRaw": "vt.",
+    "pos": [
+     "vt"
+    ],
+    "pattern": "feature + 名詞",
+    "gloss": "以……為特色、主打……、由……演出",
+    "text": "vt. feature + 名詞｜以……為特色、主打……、由……演出",
+    "confirmedBy": "Howard 2026-12-18"
+   },
+   "compound": [
+    "R112-0141-X1",
+    "R115-0182-X1"
+   ],
+   "covers": [
+    {
+     "senseId": "R115-0223-X1",
+     "part": "vt. 以…為特色"
+    }
+   ]
   },
   {
    "id": "R112-0149-O",
@@ -1919,32 +2033,45 @@
    "note": null
   },
   {
-   "id": "R114-0128-O",
-   "entryId": "E00329",
-   "members": [
-    "R114-0128-O",
-    "R115-0223-O"
-   ],
-   "basis": "same-meaning",
-   "examples": [
-    "R114-0128-O",
-    "R115-0223-O"
-   ],
-   "note": "feature vt. 以…為特色／以…為特色：store features accessories；冒號後為原題語境。"
-  },
-  {
    "id": "R114-0128-X1",
    "entryId": "E00329",
    "members": [
     "R114-0128-X1",
-    "R115-0182-O"
+    "R115-0182-O",
+    "R115-0223-X1"
    ],
-   "basis": "same-meaning",
+   "basis": "curated",
    "examples": [
     "R114-0128-X1",
-    "R115-0182-O"
+    "R115-0182-O",
+    "R115-0223-X1"
    ],
-   "note": "feature n. 特徵／特色：feature of castles；皆為「顯著的特點、特色」（a striking feature of the park / a feature of castles）。"
+   "note": "115 閱讀測驗原題義 a feature of castles、114 延伸義 a striking feature of the park、115 混合題延伸義 my favorite feature of the house（複合欄位，例句是名詞用法）都是「顯著的特點、特色」。112 延伸義複合欄位的名詞部分「n. 特徵」拆到這裡（該欄位的例句屬於 vt.）。",
+   "curated": {
+    "key": "n-feature-trait",
+    "order": 3,
+    "posRaw": "n.",
+    "pos": [
+     "n"
+    ],
+    "pattern": "feature",
+    "gloss": "特徵、特色",
+    "text": "n. feature｜特徵、特色",
+    "confirmedBy": "Howard 2026-12-18"
+   },
+   "compound": [
+    "R115-0223-X1"
+   ],
+   "covers": [
+    {
+     "senseId": "R112-0141-X1",
+     "part": "n. 特徵"
+    },
+    {
+     "senseId": "R115-0182-X1",
+     "part": "n. 特徵"
+    }
+   ]
   },
   {
    "id": "R114-0173-X1",

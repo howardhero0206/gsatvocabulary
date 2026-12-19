@@ -80,6 +80,7 @@ const withReview = q => (overrides[q.questionId] && ['approved', 'rejected', 'pe
     explanationNotes：{ questionId: { note } } 附加在解析後的說明
     exampleFixes：{ senseId: { from, to, zh? } } 題庫題目使用修正後的例句（字庫原文保留）；from 必須出現在字庫例句中；
                   zh（Phase 8.2.1）：例句意思改變時同步使用的中文翻譯
+                  v8.8.0：只修正中文譯文時寫 { zhBefore, zh }（不寫 from／to），須與 data/canonical/decisions.json 的 curated.exampleFixes 相同
     matchingConflicts：[{ words:[a, b] }] 字義相近的字詞不放在同一組配對（寫入配對資料的 avoidWith）
   Phase 8.2.1 新增（同樣只改題庫顯示，不改字庫）：
     acceptAnswers 可加 note：自訂解析補充（例：英式拼法），未提供時沿用「同義字…也算正確」
@@ -105,8 +106,12 @@ function infoFor(info) {
   if (!f) return info;
   if (fixedInfo.has(info.senseId)) return fixedInfo.get(info.senseId);
   const en = info.s.example && info.s.example.en;
-  if (!en || !en.includes(f.from)) throw new Error(`quality-fixes.json exampleFixes.${info.senseId}：字庫例句中找不到「${f.from}」`);
-  const fixed = { ...info, s: { ...info.s, example: { ...info.s.example, en: en.replace(f.from, f.to), ...(f.zh ? { zh: f.zh } : {}) } } };
+  /* v8.8.0：只修正中文譯文時不寫 from／to（zhBefore 必須與字庫目前的中文相同） */
+  const zhOnly = f.from == null && f.to == null;
+  if (zhOnly) {
+    if (!f.zh || (info.s.example && info.s.example.zh) !== f.zhBefore) throw new Error(`quality-fixes.json exampleFixes.${info.senseId}：只修正譯文時需要 zh，且 zhBefore 必須與字庫中文相同`);
+  } else if (!en || !en.includes(f.from)) throw new Error(`quality-fixes.json exampleFixes.${info.senseId}：字庫例句中找不到「${f.from}」`);
+  const fixed = { ...info, s: { ...info.s, example: { ...info.s.example, en: zhOnly ? en : en.replace(f.from, f.to), ...(f.zh ? { zh: f.zh } : {}) } } };
   fixedInfo.set(info.senseId, fixed);
   return fixed;
 }
