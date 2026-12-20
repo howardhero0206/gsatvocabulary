@@ -26,10 +26,16 @@ const repo = path.dirname(labDir);
 const origin = new URL(base).origin;
 const OLD_REF = process.env.OLD_REF || '0f70ed1';   // v8.7.0
 const OLD = `${origin}/_old871/lab/`;
+/* v8.8.0 起：學習單位對照（data/canonical-senses.json）與舊版不同時（feature 用法整併），L06 讓新版程式改載入舊版的對照檔，
+   確認版面修改沒有改變內容；目前資料只允許人工確認詞條（feature）那一列不同 */
+const CANON_NOW = JSON.parse(fs.readFileSync(path.join(labDir, 'data/canonical-senses.json'), 'utf8'));
+const CANON_OLD_TXT = execFileSync('git', ['show', `${OLD_REF}:lab/data/canonical-senses.json`], { cwd: repo, maxBuffer: 1 << 30 }).toString();
+const CANON_CHANGED = JSON.parse(CANON_OLD_TXT).mapHash !== CANON_NOW.mapHash;
 const lex = JSON.parse(fs.readFileSync(lexPath, 'utf8'));
 const E = lex.entries;
 const yearsOf = e => [...new Set(e.sources.map(s => s.year))];
 const YEARS = new Map(E.map(e => [e.headword, yearsOf(e).length]));
+const CURATED_WORDS = new Set(Object.keys(CANON_NOW.curatedEntries || {}).map(id => (E.find(e => e.entryId === id) || {}).headword).filter(Boolean));
 /* 全字庫的單字（片語拆開）依字母數排序，取前 12 個作為「最長單字」候選，在頁面上量實際寬度 */
 const TOKENS = [...new Set(E.flatMap(e => e.headword.split(/\s+/)).filter(Boolean))].sort((a, b) => (b.length - a.length) || (a < b ? -1 : 1));
 const CANDS = TOKENS.slice(0, 12);
@@ -134,8 +140,13 @@ function widestIn(cands) {
     page.on('console', m => { if (m.type() === 'error') errors.push(`${tag} console ${m.text()}`); });
     page.on('request', r => { const u = r.url(); if (!u.startsWith(origin) && !/^(blob|data):/.test(u)) external.push(`${tag} ${u}`); });
   }
-  async function fresh(opts, tag, { theme = null, site = base } = {}) {
-    const c = await browser.newContext({ ...opts, ...(theme ? { colorScheme: theme } : {}) });
+  async function fresh(opts, tag, { theme = null, site = base, canonData = null } = {}) {
+    const c = await browser.newContext({ ...opts, ...(theme ? { colorScheme: theme } : {}), ...(canonData ? { serviceWorkers: 'block' } : {}) });
+    if (canonData) {
+      /* 以指定內容取代 data/canonical-senses.json；擋住離線快取時 Playwright 的 register() 會回傳 undefined，改成「註冊失敗」讓網站照既有流程略過 */
+      await c.route(/\/data\/canonical-senses\.json(\?.*)?$/, r => r.fulfill({ status: 200, contentType: 'application/json', body: canonData }));
+      await c.addInitScript(() => { try { if (navigator.serviceWorker) navigator.serviceWorker.register = () => Promise.reject(new Error('service worker blocked in test')); } catch (e) { /* noop */ } });
+    }
     const p = await c.newPage(); watch(p, tag);
     await p.goto(site + '#/');
     await p.waitForFunction(() => window.__gsatBooted === true, null, { timeout: 30000 });
@@ -256,9 +267,11 @@ function widestIn(cands) {
     });
 
     /* ============================================================ L06 */
-    await step('L06', '內容不變', '與 v8.7.0 比對：表格版型每一列的文字完全相同；其他 8 種版型的講義 HTML 完全相同（只改版面，不改內容）', async () => {
+    await step('L06', '內容不變', '與 v8.7.0 比對：表格版型每一列的文字完全相同；其他 8 種版型的講義 HTML 完全相同（只改版面，不改內容）（v8.8.0 起：新版程式載入 v8.7.0 的學習單位對照時逐字相同；目前資料只有 feature 那一列不同）', async () => {
       const o = await fresh(DESK, 'L06-old', { site: OLD }); await printPage(o.p, OLD);
-      const n = await fresh(DESK, 'L06-new'); await printPage(n.p);
+      const n = await fresh(DESK, 'L06-new', { canonData: CANON_CHANGED ? CANON_OLD_TXT : null }); await printPage(n.p);
+      const cur = CANON_CHANGED ? await fresh(DESK, 'L06-cur') : null; if (cur) await printPage(cur.p);
+      const curDiff = [];
       const det = []; let ok = true;
       const fmts = await n.p.$$eval('#pr-format option', a => a.map(x => x.value));
       for (const src of ['poly', 'all', 'highfreq']) for (const format of ['exam', 'compact']) {
@@ -267,6 +280,13 @@ function widestIn(cands) {
         const same = a.rowText.length === b.rowText.length && a.rowText.every((t, i) => t === b.rowText[i]);
         if (!same || !a.rowText.length) ok = false;
         det.push(`${src}/${format} ${b.rowText.length} 列${same ? '相同' : '不同'}`);
+        if (cur) {
+          await setOpts(cur.p, { src, format });
+          const c2 = await cur.p.evaluate(measureSheet, false);
+          const bad = c2.rowText.length !== a.rowText.length ? ['列數'] : a.rowText.map((t, i) => (t === c2.rowText[i] ? null : c2.rowText[i])).filter(Boolean).filter(t => ![...CURATED_WORDS].some(w => new RegExp(`^(□|\\d+)\\s?${w}`).test(t)));
+          const nDiff = a.rowText.filter((t, i) => t !== c2.rowText[i]).length;
+          if (bad.length) { ok = false; curDiff.push(`${src}/${format} 預期以外 ${bad.length} 列`); } else curDiff.push(`${src}/${format} ${nDiff} 列（feature）`);
+        }
       }
       const others = fmts.filter(f => !['exam', 'compact'].includes(f));
       const diff = [];
@@ -276,8 +296,8 @@ function widestIn(cands) {
         if (a !== b) diff.push(format);
       }
       if (diff.length || others.length !== 8) ok = false;
-      await o.c.close(); await n.c.close();
-      return { ok, detail: `${det.join('、')}；其他 ${others.length} 種版型 HTML ${diff.length ? '不同：' + diff.join('、') : '全部相同'}` };
+      await o.c.close(); await n.c.close(); if (cur) await cur.c.close();
+      return { ok, detail: `${CANON_CHANGED ? '（新版程式載入 v8.7.0 的對照）' : ''}${det.join('、')}；其他 ${others.length} 種版型 HTML ${diff.length ? '不同：' + diff.join('、') : '全部相同'}${curDiff.length ? `；目前資料與 v8.7.0 不同的列：${curDiff.join('、')}` : ''}` };
     });
 
     /* ============================================================ L07 */
