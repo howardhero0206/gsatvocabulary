@@ -51,6 +51,30 @@ const DEF_PRINT = { src: 'filter', years: [], parts: [], pos: [], kinds: [], lev
   show: { en: true, zh: true, pos: true, ex: true, exZh: true, src: true, ext: true, notes: false, answers: true }, perPage: 0, font: 'md', cols: 1, title: '' };
 const DEF_LISTEN = { src: 'smart:fav', unit: 'entry', hide: true };
 
+/* v8.7.1：表格版型（精簡單字表、考前重點清單）的「單字」欄寬以全字庫最長的單字為準，
+   每一頁、每一份清單的欄寬一致；單字本身不拆開，片語只在字與字之間換行。
+   從全字庫單字（片語拆成單字）中取字母最多的幾個，再用與講義相同的字型量出最寬的一個；
+   量不到時（沒有 canvas）取字母最多的。結果依字庫快取，字庫更新後自動重算。 */
+const widestCache = new WeakMap();
+export function widestWord(data) {
+  if (widestCache.has(data)) return widestCache.get(data);
+  const toks = new Set();
+  data.entries.forEach(e => String(e.headword || '').split(/\s+/).forEach(t => { if (t) toks.add(t); }));
+  const cands = [...toks].sort((a, b) => (b.length - a.length) || (a < b ? -1 : a > b ? 1 : 0)).slice(0, 12);
+  let best = cands[0] || '';
+  try {
+    const ctx = document.createElement('canvas').getContext('2d');
+    const serif = getComputedStyle(document.documentElement).getPropertyValue('--font-serif').trim() || 'serif';
+    ctx.font = `700 100px ${serif}`;
+    let w = -1;
+    cands.forEach(t => { const m = ctx.measureText(t).width; if (m > w) { w = m; best = t; } });
+  } catch (e) { /* 沒有 canvas：維持字母最多的單字 */ }
+  widestCache.set(data, best);
+  return best;
+}
+/* 單字儲存格：每個字包在不換行的 span 內（連字號也不斷開），片語只在空格處換行 */
+function wordCell(hw) { return String(hw || '').split(' ').map(t => `<span class="pr-nw">${esc(t)}</span>`).join(' '); }
+
 function qp() { return new URLSearchParams((location.hash.split('?')[1] || '')); }
 function setHash(h) { try { history.replaceState(null, '', h); } catch (e) { /* noop */ } }
 function loadOpts() {
@@ -176,8 +200,11 @@ export function createToolsView(root) {
     } else if (f.key === 'compact' || f.key === 'exam') {
       const gs = cap(groups); count = gs.length;
       const exam = f.key === 'exam';
-      body = `<table class="pr-table"><thead><tr>${exam ? '<th class="pr-c-chk">✓</th>' : '<th class="pr-c-no">#</th>'}${P.show.en ? '<th>單字</th>' : ''}${P.show.pos ? '<th>詞性</th>' : ''}${P.show.zh ? '<th>中文意思</th>' : ''}${exam ? '<th>年度數</th><th>熟悉度</th>' : P.show.src ? '<th>年度</th>' : ''}</tr></thead><tbody>
-        ${gs.map((g, i) => `<tr>${exam ? '<td class="pr-c-chk">□</td>' : `<td class="pr-c-no">${i + 1}</td>`}${P.show.en ? `<td lang="en" class="pr-w">${esc(g.e.headword)}</td>` : ''}${P.show.pos ? `<td class="pr-pos">${esc([...new Set(g.senses.map(posOf).filter(Boolean))].join(' '))}</td>` : ''}${P.show.zh ? `<td>${esc(g.senses.map(meanOf).join('；'))}${P.show.notes ? noteHTML('e:' + g.e.entryId) : ''}</td>` : ''}${exam ? `<td class="pr-c-num">${g.e._.years.length}</td><td>${esc(levelLabel(entryLevel(g.e)))}</td>` : P.show.src ? `<td class="pr-c-yr">${g.e._.years.join('・')}</td>` : ''}</tr>${P.perPage && (i + 1) % P.perPage === 0 && i + 1 < gs.length ? '</tbody></table><div class="pr-break" aria-hidden="true"></div><table class="pr-table"><tbody>' : ''}`).join('')}</tbody></table>`;
+      /* v8.7.1：單字欄用全字庫最長的單字撐開欄寬（th 的 data-w，CSS 以隱形文字量寬）；年度數、熟悉度不換行。
+         每頁數量分頁時每一段都重複表頭，欄寬與第一頁相同。 */
+      const head = `<thead><tr>${exam ? '<th class="pr-c-chk">✓</th>' : '<th class="pr-c-no">#</th>'}${P.show.en ? `<th class="pr-c-w" data-w="${esc(widestWord(data))}">單字</th>` : ''}${P.show.pos ? '<th>詞性</th>' : ''}${P.show.zh ? '<th class="pr-c-zh">中文意思</th>' : ''}${exam ? '<th class="pr-c-num">年度數</th><th class="pr-c-lv">熟悉度</th>' : P.show.src ? '<th class="pr-c-yr">年度</th>' : ''}</tr></thead>`;
+      body = `<table class="pr-table">${head}<tbody>
+        ${gs.map((g, i) => `<tr>${exam ? '<td class="pr-c-chk">□</td>' : `<td class="pr-c-no">${i + 1}</td>`}${P.show.en ? `<td lang="en" class="pr-w pr-c-w">${wordCell(g.e.headword)}</td>` : ''}${P.show.pos ? `<td class="pr-pos">${esc([...new Set(g.senses.map(posOf).filter(Boolean))].join(' '))}</td>` : ''}${P.show.zh ? `<td class="pr-c-zh">${esc(g.senses.map(meanOf).join('；'))}${P.show.notes ? noteHTML('e:' + g.e.entryId) : ''}</td>` : ''}${exam ? `<td class="pr-c-num">${g.e._.years.length}</td><td class="pr-c-lv">${esc(levelLabel(entryLevel(g.e)))}</td>` : P.show.src ? `<td class="pr-c-yr">${g.e._.years.join('・')}</td>` : ''}</tr>${P.perPage && (i + 1) % P.perPage === 0 && i + 1 < gs.length ? `</tbody></table><div class="pr-break" aria-hidden="true"></div><table class="pr-table">${head}<tbody>` : ''}`).join('')}</tbody></table>`;
     } else if (f.key === 'poly') {
       const gs = cap(groups.filter(g => g.senses.length >= 2)); count = gs.length; skipped = groups.length - gs.length;
       body = gs.map((g, i) => {
