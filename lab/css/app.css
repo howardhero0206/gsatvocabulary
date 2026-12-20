@@ -480,6 +480,29 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .occ-chip.orig { color: var(--accent-ink); background: var(--accent-soft); }
 .sense-alt { margin-top: 4px; font-size: calc(12.5px * var(--fs)); color: var(--text-2); line-height: 1.6; word-break: break-word; }
 .ex-year { display: inline-block; font-family: var(--font-sans, inherit); font-size: calc(11px * var(--fs)); color: var(--text-3); background: var(--surface-2); border-radius: 5px; padding: 0 5px; margin-right: 6px; vertical-align: 2px; }
+/* v8.8.0：人工確認的用法（例：feature）— 句型、例句來源與角色、複合欄位出處、各出處原始寫法、舊紀錄提示 */
+.sense-pattern { font-family: var(--font-serif); font-weight: 600; color: var(--text); }
+.sense-sep { color: var(--text-3); margin: 0 4px; font-weight: 400; }
+.sense-gloss { color: var(--text); }
+.ex-src { display: flex; flex-wrap: wrap; gap: 3px 5px; margin: 0 0 4px; font-size: calc(11px * var(--fs)); line-height: 1.5; }
+.ex-src-one { padding: 0 6px; border-radius: 5px; background: var(--surface-2); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ex-src-one.orig { color: var(--accent-ink); background: var(--accent-soft); }
+.ex-fix { padding: 0 6px; border-radius: 5px; border: 1px dashed var(--border-strong); color: var(--text-3); }
+.occ-chip.cover { background: transparent; border: 1px dashed var(--border-strong); color: var(--text-3); }
+.occ-chip.hit { outline: 2px solid var(--accent); outline-offset: -1px; }
+/* v8.8.0：比容器寬的來源標籤（例：115 混合題 · 47–50 D Something Different）在窄螢幕改為換行，不再超出卡片 */
+.src-badge, .occ-chip { max-width: 100%; }
+@media (max-width: 480px) { .src-badge, .occ-chip { white-space: normal; overflow-wrap: anywhere; } }
+.sense-raw { margin-top: 6px; font-size: calc(12.5px * var(--fs)); color: var(--text-2); }
+.sense-raw summary { cursor: pointer; color: var(--text-3); min-height: 28px; display: inline-flex; align-items: center; }
+.sense-raw ul { margin: 4px 0 0; padding-left: 18px; line-height: 1.6; }
+.sense-raw li { margin: 2px 0; word-break: break-word; }
+.sr-src { color: var(--text-3); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.sr-text { color: var(--text-2); }
+.sr-part { display: block; color: var(--text-3); font-size: calc(11.5px * var(--fs)); }
+.sense-legacy { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0 0; padding: 6px 9px; border-radius: 8px; background: var(--surface-2); color: var(--text-2); font-size: calc(12.5px * var(--fs)); line-height: 1.6; }
+.sense-legacy .icon { flex: none; margin-top: 3px; }
+@media (max-width: 640px) { .ex-src { font-size: calc(10.5px * var(--fs)); } .sense-pattern { display: inline-block; } }
 @media (max-width: 640px) {
   .sense { grid-template-columns: minmax(0, 1fr); padding: 12px 14px; }
   .sense-ctrl { justify-content: flex-end; }

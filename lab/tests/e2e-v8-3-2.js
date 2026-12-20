@@ -16,6 +16,7 @@ const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const DC = require('./data-changes.cjs');
 
 const base = process.argv[2];
 const lexPath = process.argv[3];
@@ -480,22 +481,25 @@ async function seed(p) {
         localStorage.setItem('gsatVocabLab.voice.v1', JSON.stringify({ ...(JSON.parse(localStorage.getItem('gsatVocabLab.voice.v1') || '{}')), volume: 0.7 }));
       });
       await p2.reload(); await p2.waitForFunction(() => window.__gsatBooted === true); await p2.waitForTimeout(800);
-      const a2 = await p2.evaluate(dumpAll);
+      let a2 = await p2.evaluate(dumpAll);
       await boot(p2, base); await p2.waitForTimeout(1200);
       const v1 = ws(await p2.textContent('.footer-ver'));
-      const b2 = await p2.evaluate(dumpAll);
+      let b2 = await p2.evaluate(dumpAll);
       await p2.goto(base + '#/settings?section=voice'); await p2.waitForSelector('[data-act="voice-test"]');
       await resetLog(p2);
       await p2.click('[data-act="voice-test"]'); await p2.waitForTimeout(400);
       const sp = await p2.evaluate(() => window.__spoken.filter(x => x.text)[0]);
       const lv = await p2.evaluate(async ids => { const S = await import(new URL('js/store.js', location.href).href); return ids.map(id => S.getSenseLevel(id)); }, sd.senses);
       await c2.close();
+      /* v8.8.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
+      let stripped = [];
+      if (DC.canonMapChanged(repo, OLD_REF)) [a2, b2, stripped] = DC.stripCanonUpgrade(a2, b2);
       const diffs = [];
       for (const n of new Set([...Object.keys(a2.idb), ...Object.keys(b2.idb)])) if (JSON.stringify(a2.idb[n]) !== JSON.stringify(b2.idb[n])) diffs.push('IDB ' + n);
       for (const k of new Set([...Object.keys(a2.ls), ...Object.keys(b2.ls)])) if (k !== 'gsatVocabLab.lastView.v1' && a2.ls[k] !== b2.ls[k]) diffs.push('LS ' + k);
       const ok = same1 && nSense >= 10 && v0 === 'v8.3.1' && v1 === `v${SITE_VERSION}` && !diffs.length && JSON.stringify(lv) === JSON.stringify(sd.levels)
         && sp && sp.lang === 'en-GB' && sp.rate === 0.85 && sp.volume === 0.7;
-      return { ok, detail: `發音前後學習紀錄相同 ${same1}${d1.length ? '（不同：' + d1.join('、') + '）' : ''}（senseStates ${nSense} 筆）；${v0} → ${v1}：不同的項目 ${diffs.length ? diffs.join('、') : '無'}；熟悉度 ${lv.join(',')}；更新後試聽 ${sp && sp.lang}／速度 ${sp && sp.rate}／音量 ${sp && sp.volume}` };
+      return { ok, detail: `發音前後學習紀錄相同 ${same1}${d1.length ? '（不同：' + d1.join('、') + '）' : ''}（senseStates ${nSense} 筆）；${v0} → ${v1}：不同的項目 ${diffs.length ? diffs.join('、') : '無'}${stripped.length ? `（學習單位對照更新，比對前排除：${stripped.join('、')}）` : ''}；熟悉度 ${lv.join(',')}；更新後試聽 ${sp && sp.lang}／速度 ${sp && sp.rate}／音量 ${sp && sp.volume}` };
     });
 
     /* ============================================================ X12 */

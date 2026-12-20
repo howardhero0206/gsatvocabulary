@@ -44,17 +44,21 @@ const multiPos = e => new Set((e.pos || []).map(p => String(p).toLowerCase()).fi
 const canonPath = path.join(dataDir, 'canonical-senses.json');
 const CANON = fs.existsSync(canonPath) ? JSON.parse(fs.readFileSync(canonPath, 'utf8')) : null;
 const canonOf = new Map();
-if (CANON) CANON.groups.forEach(g => g.members.forEach(m => canonOf.set(m, g.id)));
+/* v8.8.0：人工確認的用法整併（curated）另有 covers＝複合欄位也列出這個用法的出處；篩選也會找到（與網站 data.js、tests/canon-model.js 相同） */
+const coversOf = new Map();
+if (CANON) CANON.groups.forEach(g => { g.members.forEach(m => canonOf.set(m, g.id)); if (g.covers && g.covers.length) coversOf.set(g.id, g.covers.map(c => c.senseId)); });
 const cid = id => canonOf.get(id) || id;
 function unitsOf(e) {
   const m = new Map();
+  const occOf = s => { const src = senseSrc(e, s); return { year: s.year, part: src && src.part ? src.part.code : null, kind: s.kind }; };
   e.senses.forEach(s => {
     const k = cid(s.senseId);
     if (!m.has(k)) m.set(k, { id: k, occ: [] });
-    const src = senseSrc(e, s);
-    m.get(k).occ.push({ year: s.year, part: src && src.part ? src.part.code : null, kind: s.kind });
+    m.get(k).occ.push(occOf(s));
   });
-  return [...m.values()].map(u => ({ ...u, original: u.occ.some(o => o.kind === 'original') }));
+  m.forEach(u => (coversOf.get(u.id) || []).forEach(sid => { const x = senseById.get(sid); if (x) u.occ.push({ ...occOf(x.s), cover: true }); }));
+  /* 原題義與否只看成員（複合欄位的出處不改變學習單位的種類） */
+  return [...m.values()].map(u => ({ ...u, original: u.occ.some(o => !o.cover && o.kind === 'original') }));
 }
 const unitById = new Map(E.flatMap(e => unitsOf(e).map(u => [u.id, u])));
 function expectScope(f) {

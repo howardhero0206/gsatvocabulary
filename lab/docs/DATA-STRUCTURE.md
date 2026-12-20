@@ -21,6 +21,8 @@
 >
 > v8.5.0（自我測驗設定頁改版）只修改自我測驗設定頁的版面（`js/views/quiz.js`、`css/quiz.css`、`js/ui.js` 對話框可加樣式），沒有修改字庫、題庫、學習紀錄或任何資料結構，也沒有新增儲存鍵；測驗條件仍存在既有 `gsatVocabLab.quiz.settings.v1` 的 `lastConfig`，格式不變。
 >
+> v8.8.0（feature 的用法整併）**沒有修改 `lexicon.json`**：在對照層新增 Howard 確認的「人工確認的用法」（第 15.5 節），feature 的 14 個原始字義整併為 4 種用法，學習單位 2,454 → 2,450（mapVersion 2）；112 原題義例句只在網站顯示校訂後的中文（字庫保留原譯）。複合欄位的舊熟悉度原樣保留在 `meta` 的 `canonicalLegacy`（見 `STORAGE.md` 第 11.4 節）。
+>
 > v8.4.1（字庫搜尋完全相同的單字排最前）只修改搜尋結果的排列順序（`js/search.js` 的 `matchRank()`，規則見 `docs/v8.4.1-notes.md`），沒有修改字庫、題庫、學習紀錄或任何資料結構，也沒有新增儲存鍵；搜尋字與篩選仍存在既有的 `gsatVocabLab.ui.v1`，格式不變。
 > v8.2.3（測驗個別字義收藏）沒有修改字庫、題庫或資料結構：測驗中的字義星星沿用既有的 `senseStates.fav`（見 `STORAGE.md`），IndexedDB 仍為 v1、備份格式仍為 v6。
 > v8.3.0（跨年度重複義項整合）**沒有修改 `lexicon.json`**（2,616 個原始字義與 ID 全部保留），另外新增跨年度相同義項的對照層 `data/canonical-senses.json`（第 15 節）：網站把同一詞條、同詞性、同語義的原始字義當作一個學習單位（canonical sense，2,454 個）。
@@ -488,3 +490,35 @@ Phase 7 **沒有新增或修改 `lab/data/` 下的任何檔案**；字庫、索�
 - 對照表無法載入時，網站退回 2,616 個原始字義照常使用，且不執行學習紀錄遷移。
 
 學習紀錄如何改用 canonical ID，見 [`STORAGE.md`](STORAGE.md) 第 11 節；整合結果與完整清單見 `docs/reports/canonical-report.md`、`canonical-groups.csv`。
+
+### 15.5 人工確認的用法 `curated`（v8.8.0 起）
+
+自動規則（15.1）不合併「一格寫了兩個以上詞性」的複合欄位，也不合併文字不同的同義字義。Howard 逐一確認過的詞條改寫在 `data/canonical/decisions.json` 的 `curated`，依「詞性＋實際字義」把該詞條的**每一個**原始字義分到一個用法（v8.8.0：`feature` E00329，4 種用法）：
+
+```json
+"curated": [{
+  "entryId": "E00329", "headword": "feature", "confirmedBy": "Howard", "confirmedAt": "2026-12-18",
+  "units": [
+    { "key": "vt-feature", "posRaw": "vt.", "pattern": "feature + 名詞", "gloss": "以……為特色、主打……、由……演出",
+      "members": ["R112-0141-X1", "R112-0141-X3", "R114-0128-O", "R114-0128-X3", "R115-0182-X1", "R115-0223-O"],
+      "covers": [{ "senseId": "R115-0223-X1", "part": "vt. 以…為特色" }], "note": "…" }
+  ],
+  "exampleFixes": [{ "senseId": "R112-0141-O", "zhBefore": "呼拉圈曾出現在…", "zh": "在世界上好幾個不同地區的傳統慶典上，圓環都是儀式舞蹈中重要的一部分。", "reason": "…" }],
+  "pending": ["115 閱讀測驗延伸義複合欄位寫了「五官」…"]
+}]
+```
+
+| 欄位 | 說明 |
+|---|---|
+| `units[]` | 用法，依顯示順序。`posRaw`／`pattern`／`gloss` 是畫面顯示的「詞性＋句型｜中文」 |
+| `units[].members` | 共用一筆熟悉度的原始字義。單一詞性的成員詞性必須與用法相同；複合欄位依**例句的實際用法**歸到一個用法 |
+| `units[].covers` | 複合欄位中也列出這個用法的部分（`part`）：只當出處顯示、年度／大題篩選找得到；沒有例句、不轉移熟悉度 |
+| `exampleFixes` | 只修正網站顯示的例句中文；`zhBefore` 必須等於字庫目前的中文（建置會檢查），字庫保留原譯 |
+| `pending` | 待 Howard 確認的事項（列在報告） |
+
+`canonical-senses.json` 中，人工確認的用法也是 `groups[]` 的一組（含單一成員的用法）：`basis: "curated"`，另有 `curated`（`key`、`order`、`posRaw`、`pos`、`pattern`、`gloss`、`text`、`confirmedBy`）、`compound`（成員中的複合欄位）、`covers`；檔案另有 `curatedEntries`（每個詞條的用法順序與待確認事項）與 `exampleFixes`。`counts.mergedGroups` 只算 2 個以上成員的組，`counts.curated` 記錄人工確認的詞條、用法、複合欄位、covers 與例句修正數。
+
+- **canonical ID**：用法中最早出現的**非複合欄位**成員（沿用既有 ID）。已發布的學習單位整併到另一個學習單位時，`canonical/registry.json` 的 `merged` 會記錄 `{ into, mapVersion, reason, prevAliases }`，只能新增、不能改寫；舊 ID 經由它連到新的學習單位（例：R115-0223-O → R114-0128-O → R112-0141-X3）。
+- **建置檢查**（`tools/build_canonical.mjs`）：每個原始字義只能屬於一個用法、不能漏分；詞性必須相符；covers 必須寫出 `part`；`exampleFixes` 原譯必須相符；`decisions.groups` 不得再引用人工確認的詞條；已發布的對照與整併紀錄不可刪改。`--check` 另檢查 `docs/reports/sense-merge-candidates.md`（其他詞條的複合欄位與部分重疊候選，只列出、不合併）。
+- **網站**（`js/canon.js` 的 `curatedOf`、`coversOf`、`compoundInfo`、`isCompoundSource`、`exampleFixOf`、`curatedEntryOf`；`js/data.js`）：人工確認的學習單位 `text`／`posRaw`／`pos`／`gloss`／`pattern` 取確認的寫法，`curated: true`；`_.occ` 含 covers（`cover: true`、`coverPart`）；`_.examples` 原題義出處的例句在前，每句記 `kind`、`slotLabel`、`alsoFrom`（完全相同的其他出處）、`fixed`／`zhBefore`；詞條 `_.curated` 記錄用法順序。字庫（`js/views/library.js`）依用法順序列出，不依出處分組。
+- 題庫：例句中文修正同步寫在 `data/quiz/quality-fixes.json` 的 `exampleFixes`（只有 `zhBefore`／`zh`，沒有 `from`／`to`），建置時只改對應題目的 `translation`。

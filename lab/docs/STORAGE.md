@@ -828,3 +828,18 @@ sessionStorage：`gsatVocabLab.pwa.updating`、`gsatVocabLab.pwa.reloadedAt`、`
 - **還原**：個人設定 › 資料與隱私 ›「跨年度義項整合」可下載整合前的原始資料（JSON，儲存空間原樣複本，與一般備份檔不同），或按「還原並重新整合」：把備份中的資料表與 localStorage 鍵原樣寫回（`meta` 只寫回備份中的鍵）、清除完成標記；重新整理後依目前規則重新整合。還原後，整合之後新增的紀錄不會保留，畫面會先提醒匯出備份。
 - 「清除全部學習紀錄」會一併清除整合前備份與完成標記。
 - 對照表無法載入時（例如舊快取），網站以原始字義運作，不執行遷移、不改寫任何紀錄。
+
+### 11.4 v8.8.0：人工確認的用法（feature）與複合欄位的舊紀錄
+- `feature` 由 Howard 確認整併為 4 種用法（`DATA-STRUCTURE.md` 第 15.5 節），對照改為第 2 版（`mapVersion: 2`、`mapHash: 0883ed22a7cf`）。學生端依 11.3「對照改版」再整合一次，整合前備份存在 `canonicalMigrationBackup:2`。整合規則與 11.2 相同（IndexedDB 仍為 v1、備份格式仍為 v6）。
+- 同一個用法的多筆舊紀錄（例：及物義的 R112-0141-X3 與 R114-0128-O）依 11.2 第 3 點合併（最近一次有效操作優先；同時或無法判斷取較低）。
+- **複合欄位**（一格寫了兩個以上詞性的延伸義：`R112-0141-X1`、`R115-0182-X1`、`R115-0223-X1`；`canon.isCompoundSource()`）：熟悉度只有一個狀態，無法確定屬於哪一個用法，所以**不併入任何用法**。`store.absorbAliases()` 把原紀錄原樣存到 `meta` 鍵 `canonicalLegacy`，再刪除舊 ID 的 `senseStates`；拆出來的用法沒有其他紀錄時維持「尚未學習」。收藏沿用既有規則（任一筆有收藏就保留），加到例句所屬的用法。作答紀錄、排程、測驗、單字本、筆記、學習計畫照 11.2 改用例句所屬用法的 ID（作答紀錄保留 `srcSenseId`）。
+
+```json
+{ "key": "canonicalLegacy", "updatedAt": 1766100000000,
+  "value": { "v": 1, "note": "舊版複合欄位的字義紀錄（原樣保留；…）",
+             "items": { "R112-0141-X1": { "rec": { "id": "R112-0141-X1", "entryId": "E00329", "level": 4, "fav": true, "favAt": 1765700000000, "firstStudiedAt": 1765600000000, "lastStudiedAt": 1765700000000, "updatedAt": 1765700000000 },
+                                         "savedAt": 1766100000000, "unit": "R112-0141-X3", "covers": ["R114-0128-X1"] } } } }
+```
+- `unit`＝例句所屬的用法、`covers`＝這一格也列出的其他用法。同一個 ID 只保留 `updatedAt` 較新的一筆。IndexedDB 不能用時改存 localStorage `gsatVocabLab.canonical.legacy.v1`（同樣格式）。字庫在相關用法尚未評定（熟悉度 0）時顯示「舊紀錄已保留：…曾標記為『…』…請妳為這個用法重新評定」；評定後提示消失，原紀錄仍保留。
+- 匯入 v8.5.0 以前的備份（`store.parseImport`／`applyImport`）用同樣規則：複合欄位的紀錄放在 `parsed.compound`，不參與熟悉度合併，只把收藏加到例句所屬的用法，原紀錄存入 `canonicalLegacy`。匯出的新備份不含舊 ID，也不含 `canonicalLegacy`（只在本機提示用）。
+- 「清除全部學習紀錄」會一併清除 `canonicalLegacy` 與 `gsatVocabLab.canonical.legacy.v1`。完成標記的 `report.senses` 另記 `legacy`（`{ id, level, fav, unit, covers }`）與 `legacyCount`，設定頁顯示「N 筆複合字義的舊熟悉度已原樣保留（拆出來的用法請重新評定）」。

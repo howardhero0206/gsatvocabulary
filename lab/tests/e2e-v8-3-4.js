@@ -16,6 +16,7 @@ const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const DC = require('./data-changes.cjs');
 
 const base = process.argv[2];
 const lexPath = process.argv[3];
@@ -481,10 +482,13 @@ async function seed(p) {
       const sp = await p2.evaluate(() => window.__spoken.filter(x => x.text)[0]);
       const lv = await p2.evaluate(async ids => { const S = await import(new URL('js/store.js', location.href).href); return ids.map(id => S.getSenseLevel(id)); }, sd.senses);
       await c2.close();
-      const d2 = diff(a2, b2).filter(x => x !== 'LS gsatVocabLab.lastView.v1');
+      /* v8.8.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
+      let A2 = a2, B2 = b2, stripped = [];
+      if (DC.canonMapChanged(repo, OLD_REF)) [A2, B2, stripped] = DC.stripCanonUpgrade(a2, b2);
+      const d2 = diff(A2, B2).filter(x => x !== 'LS gsatVocabLab.lastView.v1');
       const ok = !d1.length && nSense >= 10 && !d3.length && plays === 2 && v0 === 'v8.3.3' && v1 === `v${SITE_VERSION}` && !d2.length && JSON.stringify(lv) === JSON.stringify(sd.levels)
         && sp && sp.lang === 'en-GB' && sp.rate === 0.85;
-      return { ok, detail: `發音前後學習紀錄相同 ${!d1.length}${d1.length ? '（' + d1.join('、') + '）' : ''}（senseStates ${nSense} 筆）；聽音辨義重播 ${plays} 次，作答草稿以外相同 ${!d3.length}${d3.length ? '（' + d3.join('、') + '）' : ''}；${v0} → ${v1}：不同 ${d2.length ? d2.join('、') : '無'}；熟悉度 ${lv.join(',')}；更新後聽力題 ${sp && sp.lang}／速度 ${sp && sp.rate}` };
+      return { ok, detail: `發音前後學習紀錄相同 ${!d1.length}${d1.length ? '（' + d1.join('、') + '）' : ''}（senseStates ${nSense} 筆）；聽音辨義重播 ${plays} 次，作答草稿以外相同 ${!d3.length}${d3.length ? '（' + d3.join('、') + '）' : ''}；${v0} → ${v1}：不同 ${d2.length ? d2.join('、') : '無'}${stripped.length ? `（學習單位對照更新，比對前排除：${stripped.join('、')}）` : ''}；熟悉度 ${lv.join(',')}；更新後聽力題 ${sp && sp.lang}／速度 ${sp && sp.rate}` };
     });
 
     /* ============================================================ Z08 */

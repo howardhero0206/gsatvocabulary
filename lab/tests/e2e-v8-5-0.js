@@ -25,6 +25,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const DC = require('./data-changes.cjs');
 
 const base = process.argv[2];
 const lexPath = process.argv[3];
@@ -106,8 +107,14 @@ function setupState() {
   }
   const phone = (w, h, extra = {}) => ({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, ...extra });
   const DESK = { viewport: { width: 1280, height: 900 } };
-  async function open(site, ctxOpts, { tag = 'q', fontScale = null, speech = false, lastConfig = null } = {}) {
-    const c = await browser.newContext(ctxOpts);
+  async function open(site, ctxOpts, { tag = 'q', fontScale = null, speech = false, lastConfig = null, canonData = null } = {}) {
+    /* canonData：以指定內容取代網站載入的 data/canonical-senses.json（v8.8.0 起 Q03 用舊版對照比較新版程式；需擋住離線快取才攔得到） */
+    const c = await browser.newContext(canonData ? { ...ctxOpts, serviceWorkers: 'block' } : ctxOpts);
+    if (canonData) {
+      await c.route(/\/data\/canonical-senses\.json(\?.*)?$/, r => r.fulfill({ status: 200, contentType: 'application/json', body: canonData }));
+      /* 擋住離線快取時 Playwright 的 register() 會回傳 undefined（真實瀏覽器不會）；改成「註冊失敗」，網站照既有流程略過離線功能 */
+      await c.addInitScript(() => { try { if (navigator.serviceWorker) navigator.serviceWorker.register = () => Promise.reject(new Error('service worker blocked in test')); } catch (e) { /* noop */ } });
+    }
     if (!speech) await c.addInitScript(noSpeechInit);
     const p = await c.newPage(); watch(p, tag);
     await p.goto(site + '#/'); await p.waitForSelector('.home-stats, .stats', { timeout: 30000 });
@@ -172,7 +179,12 @@ function setupState() {
     });
 
     /* ============================================================ Q03 */
-    await step('Q03', '數字不變', '8 組測驗條件（年度、大題、字義範圍、多義字、熟悉度、收藏、題型、難度、題數、時間）下，摘要數字、範圍說明、開始按鈕文字與 v8.4.1 完全相同', async () => {
+    /* v8.8.0 起：feature 的學習單位由 8 個整併為 4 個（學習單位對照 mapHash 改變），用目前資料時「範圍內字義／可用題數」會依設計少幾個。
+       因此 Q03 分兩段：(1) 新版程式改載入 v8.4.1 的對照檔，與 v8.4.1 逐字相同（確認程式本身沒有改變數字）；
+       (2) 新版程式＋目前資料：只有這兩個數字可以不同，且差異不超過 feature 舊有的 8 個學習單位，其他文字必須相同。 */
+    const CANON_OLD = execFileSync('git', ['show', `${OLD_REF}:lab/data/canonical-senses.json`], { cwd: repo, maxBuffer: 1 << 30 }).toString();
+    const CANON_SAME = JSON.parse(CANON_OLD).mapHash === JSON.parse(fs.readFileSync(path.join(labDir, 'data/canonical-senses.json'), 'utf8')).mapHash;
+    await step('Q03', '數字不變', '8 組測驗條件（年度、大題、字義範圍、多義字、熟悉度、收藏、題型、難度、題數、時間）下，摘要數字、範圍說明、開始按鈕文字與 v8.4.1 完全相同（v8.8.0 起：新版程式載入 v8.4.1 的學習單位對照時逐字相同；目前資料只有範圍內字義／可用題數因 feature 整併而不同）', async () => {
       const configs = [
         null,
         { years: [113], kinds: 'original' },
@@ -183,11 +195,12 @@ function setupState() {
         { types: ['gsat-mock'], difficulty: 'B2', years: [114, 115] },
         { wordTypes: ['phrase'], multiPos: true, highFreq: true, kinds: 'extended', mode: 'weakness' },
       ];
-      const f = [], det = [];
+      const f = [], det = [], now = [];
+      const num = v => Number(String(v).replace(/[^\d]/g, ''));
       for (const cfg of configs) {
         const got = [];
-        for (const site of [OLD, base]) {
-          const { c, p } = await open(site, DESK, { tag: 'Q03', lastConfig: cfg });
+        for (const [site, canonData] of [[OLD, null], [base, CANON_SAME ? null : CANON_OLD], ...(CANON_SAME ? [] : [[base, null]])]) {
+          const { c, p } = await open(site, DESK, { tag: 'Q03', lastConfig: cfg, canonData });
           await goQuiz(p, site);
           got.push((await state(p)).sum);
           await c.close();
@@ -195,8 +208,15 @@ function setupState() {
         const a = JSON.stringify(got[0]), b = JSON.stringify(got[1]);
         if (a !== b) f.push(`${JSON.stringify(cfg)}：${a} ≠ ${b}`);
         else det.push(`${got[1].senses}/${got[1].available}/${got[1].n.replace(/\s/g, '')}`);
+        if (got[2]) {
+          const x = got[1], y = got[2];
+          const other = Object.keys({ ...x, ...y }).filter(k => k !== 'senses' && k !== 'available' && JSON.stringify(x[k]) !== JSON.stringify(y[k]));
+          const ds = num(y.senses) - num(x.senses), da = num(y.available) - num(x.available);
+          if (other.length || Math.abs(ds) > 8 || Math.abs(da) > 8) f.push(`目前資料 ${JSON.stringify(cfg)}：${other.join('、')} 不同或差異過大（字義 ${ds}、題數 ${da}）`);
+          now.push(`${y.senses}/${y.available}（${ds >= 0 ? '+' : ''}${ds}/${da >= 0 ? '+' : ''}${da}）`);
+        }
       }
-      return { ok: !f.length, detail: f.join(' | ') || `${configs.length} 組相同（範圍內字義／可用題數／本次題數：${det.join('、')}）` };
+      return { ok: !f.length, detail: f.join(' | ') || `${configs.length} 組相同（範圍內字義／可用題數／本次題數：${det.join('、')}）${now.length ? `；目前資料：${now.join('、')}` : ''}` };
     });
 
     /* ============================================================ Q04 */
@@ -483,14 +503,17 @@ function setupState() {
       /* 交卷後延遲寫入的草稿由舊版自己在開啟測驗頁時清除（qstore.loadDraft，v8.5.0 沒有修改）；比對前先讓舊版再開一次測驗頁 */
       await p.goto(OLD + '#/'); await p.waitForSelector('.home-stats, .stats'); await p.waitForTimeout(500); await goQuiz(p, OLD);
       await p.goto(OLD + '#/'); await p.waitForSelector('.home-stats, .stats'); await p.reload(); await p.waitForSelector('.home-stats, .stats'); await p.waitForTimeout(500);
-      const before = await p.evaluate(dumpAll);
+      let before = await p.evaluate(dumpAll);
       await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await p.waitForTimeout(300);
       await goQuiz(p);
       const s = await state(p);
       await p.screenshot({ path: path.join(shots, 'Q13-upgraded.png') });
       await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await p.waitForTimeout(500);
-      const after = await p.evaluate(dumpAll);
+      let after = await p.evaluate(dumpAll);
       await c.close();
+      /* v8.8.0 起：學習單位對照（mapHash）與舊版不同時，新版依設計寫入的遷移標記與今天的分析快照先移除（tests/data-changes.cjs） */
+      let stripped = [];
+      if (DC.canonMapChanged(repo, OLD_REF)) [before, after, stripped] = DC.stripCanonUpgrade(before, after);
       const norm = x => JSON.stringify(x, (k, v) => (k === 'analyticsDay' ? undefined : v));
       const idbBefore = Object.fromEntries(Object.entries(before.idb).map(([k, v]) => [k, v.filter(([key]) => !/^analyticsDay/.test(String(key)))]));
       const idbAfter = Object.fromEntries(Object.entries(after.idb).map(([k, v]) => [k, v.filter(([key]) => !/^analyticsDay/.test(String(key)))]));
@@ -504,7 +527,7 @@ function setupState() {
       if (lsKeys.length) f.push('localStorage 不同：' + lsKeys.join('、'));
       if (!s.advOpen || s.advNote !== '已設定：字義範圍' || s.dock.n !== '5' || s.dock.start !== '開始考試' || !s.cfg.years.includes(113)) f.push(`新版顯示 ${JSON.stringify({ adv: s.advOpen, note: s.advNote, n: s.dock.n, start: s.dock.start })}`);
       const counts = Object.entries(after.idb).filter(([, v]) => v.length).map(([k, v]) => `${k} ${v.length}`).join('、');
-      return { ok: !f.length, detail: f.join('；') || `IDB ${counts}；LS ${Object.keys(after.ls).length} 鍵逐筆相同；新版：「${s.advNote}」、浮動列 ${s.dock.n} 題、${s.dock.start}` };
+      return { ok: !f.length, detail: f.join('；') || `IDB ${counts}；LS ${Object.keys(after.ls).length} 鍵逐筆相同${stripped.length ? `（學習單位對照更新，比對前排除：${stripped.join('、')}）` : ''}；新版：「${s.advNote}」、浮動列 ${s.dock.n} 題、${s.dock.start}` };
     });
 
     /* ============================================================ Q14 */

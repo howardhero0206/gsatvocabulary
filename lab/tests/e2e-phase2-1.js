@@ -399,6 +399,8 @@ async function uiText(page) {
         return ['entries', 'senses', 'learnedEntries', 'masteredEntries', 'masteredSenses', 'unlearned', 'fav', 'mastery'].map(k => (o[k] || '').replace(/\s+/g, ''));
       });
       const oldStats = await (async () => { await p.goto(oldBase + '#/'); await p.waitForSelector('.home-stats, .stats'); return homeStats(); })();
+      /* v8.8.0 起：舊版若已有學習單位對照（v8.3.0 以後），讀出舊版自己的學習單位數（對照更新時新舊版的「全部字義」依設計不同） */
+      const oldCanonUnits = await p.evaluate(u => fetch(u, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => (j && j.counts ? j.counts.canonicalSenses : null)).catch(() => null), oldBase + 'data/canonical-senses.json');
       // 2) 開啟 Phase 2.1 新版（同一個網域）
       await p.goto(base + '#/'); await p.waitForSelector('.home-stats, .stats'); await p.waitForTimeout(500);
       const newStats = await homeStats();
@@ -417,7 +419,8 @@ async function uiText(page) {
       const expectS = picks[0].senses.length + 2;
       /* v8.3.0：舊版（v8.3.0 以前）的「全部字義」是原始字義數 2,616，新版是學習單位數 2,454；其他數字必須相同 */
       const fN = n => n.toLocaleString('zh-TW');
-      const expStats = oldStats.map((v, i) => (i === 1 && CANON && v === fN(CANON.counts.rawSenses) ? fN(CANON.counts.canonicalSenses) : v));
+      /* v8.8.0：舊版的學習單位數（例：v8.5.0 的 2,454）與目前對照檔不同時，新版必須是目前的學習單位數（2,450）；其他數字必須相同 */
+      const expStats = oldStats.map((v, i) => (i === 1 && CANON && (v === fN(CANON.counts.rawSenses) || (oldCanonUnits && v === fN(oldCanonUnits))) ? fN(CANON.counts.canonicalSenses) : v));
       const ok = same && before.s.length === expectS && JSON.stringify(expStats) === JSON.stringify(newStats) && resume === picks[1].headword
         && ex.format === 'gsat-vocabulary-lab/progress' && ex.formatVersion >= 6 && ex.senses.length === before.s.length;
       return { ok, detail: `接續上次瀏覽 預期 ${picks[1].headword}／實際 ${resume}；字義紀錄 ${before.s.length}（預期 ${expectS}）→ ${after.s.length}、詞條紀錄 ${before.e.length} → ${after.e.length}（逐欄相同 ${same}）；總覽數字 ${oldStats.join('/')} → ${newStats.join('/')}；匯出格式 v${ex.formatVersion}` };
