@@ -91,6 +91,17 @@
 .pr-table tr { break-inside: avoid; }
 .pr-c-no, .pr-c-chk, .pr-c-num { width: 2.2em; color: #888; text-align: center !important; font-variant-numeric: tabular-nums; }
 .pr-c-yr { white-space: nowrap; color: #888; font-size: .85em; }
+/* v8.7.1：表格的單字欄寬＝全字庫最長的單字（th[data-w] 以隱形文字撐開，字型與單字相同），每頁欄寬一致；
+   單字本身不拆開（.pr-nw），片語只在字與字之間換行；年度數、熟悉度、年度欄縮到內容寬度且不換行 */
+.pr-table .pr-c-w, .pr-table .pr-c-num, .pr-table .pr-c-lv, .pr-table .pr-c-yr { width: 1px; white-space: nowrap; }
+.pr-table td.pr-c-w { white-space: normal; overflow-wrap: normal; word-break: normal; }
+.pr-nw { white-space: nowrap; }
+.pr-table th.pr-c-w::after { content: attr(data-w); display: block; height: 0; overflow: hidden; visibility: hidden; white-space: nowrap; font-family: var(--font-serif); font-weight: 700; font-size: calc(1.18em / .8); }
+/* 中文意思欄吸收剩下的寬度：其中的英文搭配詞只在欄寬不夠時才換行，表格不會超出紙張 */
+.pr-table td.pr-c-zh { overflow-wrap: anywhere; }
+.pr-table th.pr-c-zh::after { content: ""; display: block; width: 10em; height: 0; }
+/* 螢幕預覽比 A4 窄時（手機），紙張至少和表格一樣寬，預覽區可左右捲動，表格不會跑出白色紙張 */
+.pr-sheet.pr-compact, .pr-sheet.pr-exam { min-width: min-content; }
 .pr-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pr-cmp h4 { margin: 4px 0 0; font-size: .8em; color: #666; }
 .pr-cmp ol { margin: 0; padding-left: 1.3em; }

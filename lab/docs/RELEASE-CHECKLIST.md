@@ -5,7 +5,7 @@
 - [ ] 版本號：`lab/js/site.js` 的 `SITE.version` 已更新；`lab/data/changelog.json` 最上方有同版本紀錄與更新內容。
 - [ ] `node lab/tools/build_offline.mjs` 已執行，`node lab/tools/build_offline.mjs --check` 通過，`lab/sw.js` 已一起提交。
 - [ ] 單元測試全部通過：`node lab/tests/unit-phase3.mjs` ～ `unit-phase8.mjs`、之後各版本的 `unit-phase8-2*.mjs`、`unit-v8-*.mjs`（v8.4.1 起含 `unit-v8-4-1.mjs`）、`node lab/tests/check-ui-text.mjs`。
-- [ ] 端對端測試全部通過：`e2e-phase2.js`、`e2e-phase2-1.js`、`e2e-phase3.js` ～ `e2e-phase8.js`（Phase 8 建議附舊版資料夾，跑實際升級）、`e2e-phase8-1.js`（W01～W18：匯入失敗保護、空白覆蓋、XSS、CSV、待審題、首次匯入入口、備份提醒、兩個獨立環境、離線下載量、斷網更新、長時間使用）。之後各版本的 `e2e-phase8-2.js`、`e2e-phase8-2-1.js`、`e2e-v8-2-2.js` ～ `e2e-v8-7-0.js` 也要一起跑（各自會從 git 取出舊版做升級比對）。
+- [ ] 端對端測試全部通過：`e2e-phase2.js`、`e2e-phase2-1.js`、`e2e-phase3.js` ～ `e2e-phase8.js`（Phase 8 建議附舊版資料夾，跑實際升級）、`e2e-phase8-1.js`（W01～W18：匯入失敗保護、空白覆蓋、XSS、CSV、待審題、首次匯入入口、備份提醒、兩個獨立環境、離線下載量、斷網更新、長時間使用）。之後各版本的 `e2e-phase8-2.js`、`e2e-phase8-2-1.js`、`e2e-v8-2-2.js` ～ `e2e-v8-7-1.js` 也要一起跑（各自會從 git 取出舊版做升級比對）。
 - [ ] 傳輸量沒有意外增加：`node lab/tests/measure-phase8-1.js lab <輸出資料夾> <標籤>`，第一次開啟約 1.3 MB（gzip）、重複下載 0。
 - [ ] 資料保護：`lexicon.json`、`data/quiz/*`、`111gsat.html`～`115gsat.html` 與 main 相同（U819）；待審題庫仍為待審（U816）。
 - [ ] 沒有開發者紀錄被打包：網站檔案中沒有備份檔、測試紀錄（U815）；新使用者從空白開始（V33）。
@@ -21,6 +21,7 @@
 - [ ] 已開啟舊版的分頁：30 分鐘內（或按「檢查更新」）出現更新提示；「立即更新」後版本正確、紀錄保留。
 - [ ] `111gsat.html`～`115gsat.html` 仍可正常開啟（不受 Service Worker 影響）。
 - [ ] 手機實機（iPhone Safari、Android Chrome）與學校電腦：依 `reports/phase8.1-device-verification.md` 的 A～D 項確認。
+- [ ] 列印講義（v8.7.1 起）：學習工具 → 列印講義 → 範圍「多義字」、版型「考前重點清單」，預覽與列印預覽中單字（例：accommodation）都在同一行，「年度數」「熟悉度」標題是一行。
 - [ ] 資料與版本（v8.7.0 起）：學習總覽標題右側顯示新版本號；舊版分頁按膠囊 →「檢查更新」後膠囊變成「有新版本」，「立即更新」後膠囊顯示新版本號、紀錄保留。
 - [ ] 自我測驗設定頁（v8.5.0 起）：手機依序為測驗範圍、測驗方式、題數與時間；「更多範圍條件」預設收合；下方浮動列可改題數並開始，捲到頁尾時隱藏、只留完整面板。
 - [ ] 字庫搜尋（v8.4.1 起）：搜尋 `secure`，第一張卡片是 secure（mechanism 在後面），筆數下方有「依符合程度排列…」小字。
